@@ -617,88 +617,7 @@
   }
 
   /* ---------- 级联选择组件 ---------- */
-  function cascadeHTML(key,label,req,groups,err,full,placeholder){
-    return '<div class="sw-form-item'+(full?' full':'')+'" data-sw-field="'+key+'" data-sw-cascade="'+key+'"><label>'+(req?'<span class="req">*</span>':'')+esc(label)+'</label>'
-      +'<input data-sw-cv="'+key+'" readonly placeholder="'+esc(placeholder||'点击选择')+'" aria-label="'+esc(label)+'">'
-      +'<div class="sw-cascade-panel" hidden><input class="sw-cascade-search" placeholder="搜索" aria-label="搜索'+esc(label)+'"><div class="sw-cascade-groups">'
-      +groups.map(function(g){return '<div class="sw-cascade-group" data-kw="'+esc((g.name+' '+g.items.map(function(x){return x.label}).join(' ')).toLowerCase())+'"><div class="sw-cascade-h">'+esc(g.name)+'</div>'
-        +g.items.map(function(x){return '<div class="sw-cascade-row" data-sw-pick="'+key+'" data-value="'+esc(x.value)+'" data-label="'+esc(x.label)+'" data-cat="'+esc(x.cat||'')+'" title="'+esc(x.label)+'">'+esc(x.label)+'</div>'}).join('')
-        +'</div>'}).join('')
-      +'<div class="sw-cascade-empty" hidden>未找到匹配项</div>'
-      +'</div></div>'
-      +'<div class="sw-err" data-sw-err>'+esc(err||('请选择'+label))+'</div></div>';
-  }
-  function bindCascades(root){
-    root.querySelectorAll('[data-sw-cascade]').forEach(function(f){
-      var inp=f.querySelector('[data-sw-cv]');
-      var panel=f.querySelector('.sw-cascade-panel');
-      var search=f.querySelector('.sw-cascade-search');
-      inp.addEventListener('click',function(){
-        var open=panel.parentNode===document.body&&!panel.hidden;
-        root.querySelectorAll('.sw-cascade-panel').forEach(function(p){p.hidden=true});
-        if(!open){
-          var rect=inp.getBoundingClientRect();
-          panel.classList.add('fixed-pos');
-          panel.style.left=rect.left+'px';panel.style.width=Math.max(rect.width,240)+'px';
-          if(rect.bottom+290<window.innerHeight){panel.style.top=rect.bottom+6+'px';panel.style.bottom='auto'}
-          else{panel.style.bottom=(window.innerHeight-rect.top+6)+'px';panel.style.top='auto'}
-          document.body.appendChild(panel);
-          panel.hidden=false;search.value='';panel.querySelectorAll('.sw-cascade-group').forEach(function(g){g.hidden=false;g.querySelectorAll('.sw-cascade-row').forEach(function(r2){r2.hidden=false})});panel.querySelector('.sw-cascade-empty').hidden=true;search.focus();
-        }
-      });
-      panel.addEventListener('click',function(e){
-        var row=e.target.closest('[data-sw-pick]');
-        if(!row)return;
-        var inp2=f.querySelector('[data-sw-cv]');
-        if(inp2)inp2.value=row.getAttribute('data-label')||'';
-        f.dataset.value=row.getAttribute('data-value')||'';
-        f.dataset.label=row.getAttribute('data-label')||'';
-        f.classList.remove('invalid');
-        panel.hidden=true;
-      });
-      panel.addEventListener('click',function(e){e.stopPropagation()});
-      search.addEventListener('input',function(){
-        var kw=search.value.trim().toLowerCase(),any=false;
-        panel.querySelectorAll('.sw-cascade-group').forEach(function(g){
-          var show=g.getAttribute('data-kw').indexOf(kw)>=0;
-          g.hidden=!show&&kw!=='';
-          if(show){any=true}
-          g.querySelectorAll('.sw-cascade-row').forEach(function(r2){
-            var m=kw===''||r2.getAttribute('data-label').toLowerCase().indexOf(kw)>=0||r2.getAttribute('data-value').toLowerCase().indexOf(kw)>=0;
-            r2.hidden=!m;if(m)any=true;
-          });
-        });
-        panel.querySelector('.sw-cascade-empty').hidden=any;
-      });
-    });
-  }
-  function cascadeSet(root,key,label,value){
-    var f=root.querySelector('[data-sw-cascade="'+key+'"]');
-    if(!f)return;
-    f.querySelector('[data-sw-cv]').value=label;
-    f.dataset.value=value||'';
-    f.dataset.label=label||'';
-    var pn=f.querySelector('.sw-cascade-panel');if(pn)pn.hidden=true;
-    f.classList.remove('invalid');
-  }
-  document.addEventListener('click',function(e){
-    if(!e.target.closest('[data-sw-cascade]')&&!e.target.closest('.sw-cascade-panel')){
-      document.querySelectorAll('.sw-cascade-panel').forEach(function(p){p.hidden=true});
-      return;
-    }
-    var row=e.target.closest('[data-sw-pick]');
-    if(!row||row.getAttribute('data-sw-pick')==='code')return;
-    var f=row.closest('[data-sw-cascade]');
-    if(!f)return;
-    var inp=f.querySelector('[data-sw-cv]');
-    if(inp)inp.value=row.getAttribute('data-label')||'';
-    f.dataset.value=row.getAttribute('data-value')||'';
-    f.dataset.label=row.getAttribute('data-label')||'';
-    var p=f.querySelector('.sw-cascade-panel');if(p)p.hidden=true;
-    f.classList.remove('invalid');
-  });
-
-  /* ---------- 表单通用 ---------- */
+  /* ---------- 级联选择（Element Cascader 面板：面包屑逐级下钻 + 搜索平铺） ---------- */
   function fItem(opts){
     return '<div class="sw-form-item'+(opts.full?' full':'')+'" data-sw-field="'+opts.key+'"><label>'+(opts.required?'<span class="req">*</span>':'')+esc(opts.label)+'</label>'
       +(opts.control)
@@ -720,61 +639,157 @@
       t.addEventListener('input',upd);upd();
     });
   }
+  function swCascadeField(key,label,req,err,full,placeholder){
+    return '<div class="sw-form-item'+(full?' full':'')+'" data-sw-field="'+key+'" data-sw-cascade="'+key+'"><label>'+(req?'<span class="req">*</span>':'')+esc(label)+'</label>'
+      +'<input data-sw-cv="'+key+'" readonly placeholder="'+esc(placeholder||'点击选择')+'" aria-label="'+esc(label)+'">'
+      +'<div class="sw-cascade-panel" hidden><div class="sw-cs-wrap"><svg class="icon"><use href="#i-search"/></svg><input class="sw-cascade-search" placeholder="搜索" aria-label="搜索'+esc(label)+'"></div>'
+      +'<div class="sw-crumbs"></div><div class="sw-cascade-groups"></div>'
+      +'<div class="sw-cascade-empty" hidden>未找到匹配项</div></div>'
+      +'<div class="sw-err" data-sw-err>'+esc(err||('请选择'+label))+'</div></div>';
+  }
+  function flatLeaves(nodes,path,out){
+    out=out||[];
+    nodes.forEach(function(n){
+      var p2=path.concat([n.name]);
+      if(n.children&&n.children.length)flatLeaves(n.children,p2,out);
+      else out.push({leaf:n,path:p2});
+    });
+    return out;
+  }
+  function attachCascader(key,tree,onpick){
+    var f=document.querySelector('.modal-body [data-sw-cascade="'+key+'"]');
+    if(!f)return;
+    var inp=f.querySelector('[data-sw-cv]'),panel=f.querySelector('.sw-cascade-panel'),
+        search=panel.querySelector('.sw-cascade-search'),groupsBox=panel.querySelector('.sw-cascade-groups'),
+        crumbs=panel.querySelector('.sw-crumbs'),empty=panel.querySelector('.sw-cascade-empty');
+    var path=[];
+    var escLocal=esc;
+    function nodesAt(p){
+      var nodes=tree;
+      p.forEach(function(name){nodes=nodes.filter(function(n){return n.name===name})[0].children});
+      return nodes;
+    }
+    function renderCrumb(){
+      var html='<button class="cb" data-crumb="-1" type="button">全部</button>';
+      path.forEach(function(name,i2){
+        html+='<span class="sep">/</span><button class="cb" data-crumb="'+i2+'" type="button">'+esc(name)+'</button>';
+      });
+      crumbs.innerHTML=html;
+    }
+    function renderRows(nodes,flat){
+      if(!nodes.length){empty.hidden=false;groupsBox.innerHTML='';return}
+      empty.hidden=true;
+      groupsBox.innerHTML=nodes.map(function(n){
+        if(n.children&&n.children.length&&!flat)
+          return '<div class="sw-cascade-row" data-branch="'+esc(n.name)+'"><span class="tx">'+esc(n.name)+'</span><span class="ch">›</span></div>';
+        var lb=n.label||n.name;
+        var pathTxt=(n.pathNames?n.pathNames.join(' / ')+' / ':'');
+        return '<div class="sw-cascade-row" data-leaf="1" data-value="'+esc(n.value!=null?n.value:lb)+'" data-label="'+esc(lb)+'" data-cat="'+esc(n.cat||'')+'" title="'+esc(pathTxt+lb)+'"><span class="tx">'+esc(lb)+'</span><span class="ch">✓</span></div>';
+      }).join('');
+    }
+    function renderCurrent(){
+      renderCrumb();
+      var nodes=nodesAt(path);
+      renderRows(nodes,false);
+    }
+    function renderSearch(kw){
+      var leaves=flatLeaves(tree,[]).filter(function(x){return (x.leaf.label||'').indexOf(kw)>=0||(x.path.join(' ')).indexOf(kw)>=0});
+      groupsBox.innerHTML=leaves.map(function(x){
+        var lb=x.leaf.label||x.leaf.name;
+        var pathTxt=x.path.slice(0,-1).join(' / ');
+        return '<div class="sw-cascade-row" data-leaf="1" data-value="'+esc(x.leaf.value!=null?x.leaf.value:lb)+'" data-label="'+esc(lb)+'" data-cat="'+esc(x.leaf.cat||'')+'" title="'+esc(pathTxt+' / '+lb)+'"><span class="tx">'+esc(lb)+'</span><span class="ch">✓</span></div>';
+      }).join('');
+      empty.hidden=leaves.length>0;
+    }
+    function openPanel(){
+      var other=document.querySelectorAll('.sw-cascade-panel').forEach(function(p){if(p!==panel)p.hidden=true});
+      var rect=inp.getBoundingClientRect();
+      panel.classList.add('fixed-pos');
+      panel.style.left=rect.left+'px';panel.style.width=Math.max(rect.width,240)+'px';
+      if(rect.bottom+290<window.innerHeight){panel.style.top=rect.bottom+6+'px';panel.style.bottom='auto'}
+      else{panel.style.bottom=(window.innerHeight-rect.top+6)+'px';panel.style.top='auto'}
+      document.body.appendChild(panel);
+      path=[];search.value='';
+      renderCurrent();
+      panel.hidden=false;search.focus();
+    }
+    inp.addEventListener('click',openPanel);
+    search.addEventListener('input',function(){
+      var kw=search.value.trim();
+      if(kw)renderSearch(kw);else renderCurrent();
+    });
+    panel.addEventListener('click',function(e){
+      var cb=e.target.closest('[data-crumb]');
+      if(cb){
+        var i2=Number(cb.getAttribute('data-crumb'));
+        path=i2<0?[]:path.slice(0,i2+1);
+        search.value='';
+        if(path.length){renderCrumb();renderRows(nodesAt(path),false)}else renderCurrent();
+        return;
+      }
+      var row=e.target.closest('.sw-cascade-row');
+      if(!row||row.hidden)return;
+      if(row.hasAttribute('data-branch')){
+        path.push(row.getAttribute('data-branch'));
+        renderCrumb();renderRows(nodesAt(path),false);
+        return;
+      }
+      if(!row.hasAttribute('data-leaf'))return;
+      var val=row.getAttribute('data-value'),lb=row.getAttribute('data-label');
+      inp.value=lb;f.dataset.value=val;f.dataset.label=lb;
+      f.classList.remove('invalid');
+      panel.hidden=true;
+      if(onpick)onpick(val,lb);
+    });
+  }
 
   /* ---------- 弹窗：登记三违 ---------- */
-  var F=null,MEDIA=null;
-  function placeGroups(){
+  var F=null,MEDIA=[];
+  function groupTree(list,deptIdx,nameIdx){
+    var g={};
+    list.forEach(function(x){(g[x[deptIdx]]=g[x[deptIdx]]||[]).push({label:x[nameIdx],value:x[nameIdx]})});
+    return Object.keys(g).map(function(t){return {name:t,children:g[t]}});
+  }
+  function personTree(){return groupTree(WORKERS,2,0)}
+  function punisherTree(){return groupTree(PUN,1,0)}
+  function placeTree(){
     var bp={};
     try{bp=(window.qaBasePlaces&&window.qaBasePlaces.list())||{}}catch(e){}
-    var types=['掘进面','采面','其他巷道'];
-    Object.keys(bp).forEach(function(k){if(types.indexOf(k)<0)types.push(k)});
-    return types.map(function(t){
-      var arr=(bp[t]||[]);
-      return {name:t,items:arr.map(function(p){return {label:p,value:p}})};
-    }).filter(function(g){return g.items.length});
+    return Object.keys(bp).map(function(t){return {name:t,children:(bp[t]||[]).map(function(p){return {label:p,value:p}})}}).filter(function(g){return g.children.length});
   }
-  function reasonGroups(){
+  function reasonTree(){
     return LEVELS.map(function(lv){
       var of=STD.filter(function(x){return x.lv===lv});
       var cats=[];
       of.forEach(function(x){if(cats.indexOf(x.cat)<0)cats.push(x.cat)});
-      return {name:lv,items:[],sub:cats.map(function(c){
-        return {name:c,items:of.filter(function(x){return x.cat===c}).map(function(x){return {label:x.text,value:x.code,cat:x.cat}})};
-      })};
-    });
+      return {name:lv,children:cats.map(function(c){
+        return {name:c,children:of.filter(function(x){return x.cat===c}).map(function(x){return {label:x.text,value:x.code}})};
+      }).filter(function(c){return c.children.length})};
+    }).filter(function(l){return l.children.length});
   }
-  function openRegister(prefill){
+  function openRegister(){
     F={};MEDIA=[];
-    var lvs=['一般三违','严重三违','特别严重三违'];
-    var personGroups=WORKERS.map(function(w){return {label:w[0]+'（'+w[1]+' · '+w[2]+'）',value:w[0]}});
-    var pg={};
-    WORKERS.forEach(function(w){(pg[w[2]]=pg[w[2]]||[]).push({label:w[0]+'（'+w[1]+'）',value:w[0]})});
-    var personG=Object.keys(pg).map(function(t){return {name:t,items:pg[t]}});
-    var punG={};PUN.forEach(function(p){(punG[p[1]]=punG[p[1]]||[]).push({label:p[0],value:p[0]})});
-    var punG2=Object.keys(punG).map(function(t){return {name:t,items:punG[t]}});
-    var plG=placeGroups();
     openModal('登记三违',
       '<div class="sw-form-grid">'
-      +cascadeHTML('person','当事人姓名',true,personG,'请选择当事人姓名')
-      +cascadeHTML('punisher','处罚人',true,punG2,'请选择处罚人')
+      +swCascadeField('person','当事人姓名',true,'请选择当事人姓名',false,'点击选择（按部门级联）')
+      +swCascadeField('punisher','处罚人',true,'请选择处罚人',false,'点击选择（按部门级联）')
       +fItem({key:'shift',label:'点班',required:true,err:'请填写点班（≤ 6 字）',control:'<input data-sw-f="shift" maxlength="6" placeholder="如：8点班" aria-label="点班">'})
       +fItem({key:'time',label:'处罚日期',required:true,err:'请选择处罚日期（不能晚于当前日期）',control:'<input data-sw-f="date" type="date" aria-label="处罚日期">'})
-      +cascadeHTML('place','发生地点',true,plG,'请选择发生地点')
-      +cascadeHTML('code','处罚原因（级别 → 处罚类别 → 条款）',true,reasonGroups(),'请选择违规条款',true,'按级别 / 类别 / 条款逐级选择')
+      +swCascadeField('place','发生地点',true,'请选择发生地点',false,'点击选择（地点类型 → 地点）')
+      +swCascadeField('code','处罚原因（级别 → 处罚类别 → 条款）',true,'请选择违规条款',true,'点击选择（逐级下钻，可搜索）')
       +fItem({key:'swAmt',label:'处罚金额（元）',required:true,err:'请填写处罚金额（0 – 50000 的整数）',control:'<input data-sw-f="swamt" type="number" min="0" max="50000" step="50" aria-label="处罚金额">'})
       +fItem({key:'swCat',label:'处罚类别',required:true,err:'请选择处罚类别',control:'<select data-sw-f="swcat" aria-label="处罚类别">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select>'})
-      +fItem({key:'source',label:'发现途径',required:true,err:'请选择发现途径',control:'<select data-sw-f="source" aria-label="发现途径">'+['矿自查','视频倒查','集团转办','监管转办','双全日现场'].map(function(s2){return '<option '+(prefill&&prefill.source===s2?'selected':'')+'>'+s2+'</option>'}).join('')+'</select>'})
+      +fItem({key:'source',label:'发现途径',required:true,err:'请选择发现途径',control:'<select data-sw-f="source" aria-label="发现途径">'+['矿自查','视频倒查','集团转办','监管转办','双全日现场'].map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
       +fItem({key:'media',label:'附件（图片 ≤ 6 张，视频 ≤ 3 段）',full:true,control:'<div class="sw-upload" data-sw-media><input type="file" accept="image/*,video/*" multiple data-sw-file hidden><div class="sw-up-add" data-sw-up-add title="点击上传附件">+</div></div>'})
       +fItem({key:'remark',label:'备注（选填，≤ 200 字）',full:true,counter:true,max:200,control:'<textarea data-sw-f="remark" maxlength="200" aria-label="备注"></textarea>'})
       +'</div>',
       '保存登记',
       function(){
         var root=document.querySelector('.modal-body');clearErrs(root);
-        var v=function(k){return root.querySelector('[data-sw-f="'+k+'"]')};
-        var cv=function(k){var f=root.querySelector('[data-sw-cascade="'+k+'"]');return f?f.dataset.value:''};
-        var person=cv('person'),punisher=cv('punisher'),shift=v('shift').value.trim(),date=v('date').value,
-            place=cv('place'),code=cv('code'),source=v('source').value,
-            swAmt=Number(v('swamt').value),swCat=v('swcat').value;
+        var cv=function(k){var f=root.querySelector('[data-sw-cascade="'+k+'"]');return f?(f.dataset.value||''):''};
+        var v=function(k){var el=root.querySelector('[data-sw-f="'+k+'"]');return el?el.value:''};
+        var person=cv('person'),punisher=cv('punisher'),place=cv('place'),code=cv('code'),
+            shift=v('shift').trim(),date=v('date'),swAmt=Number(v('swamt')),swCat=v('swcat'),source=v('source');
         var bad=false;
         if(!person){markErr(root,'person');bad=true}
         if(!punisher){markErr(root,'punisher');bad=true}
@@ -785,49 +800,31 @@
         if(!code){markErr(root,'code');bad=true}
         if(!(v('swamt').value!==''&&Number.isInteger(swAmt)&&swAmt>=0&&swAmt<=50000)){markErr(root,'swAmt','处罚金额必填，0 – 50000 的整数');bad=true}
         if(bad){showToast('请完善带 * 的必填项。');return}
-        var w=WORKERS.filter(function(x){return x[0]===person})[0],s=findStd(code);
+        var w=WORKERS.filter(function(x){return x[0]===person})[0]||['',person,''];
+        var s=findStd(code);
         var dk=date.replace(/-/g,''),n=1;
         while(RECORDS.some(function(x){return x.id==='SW-'+dk+'-'+String(n).padStart(3,'0')}))n++;
         var rid='SW-'+dk+'-'+String(n).padStart(3,'0');
-        var rec={id:rid,date:date,shift:shift,person:w?person:person,duty:w?w[1]:'',team:w?w[2]:'',place:place,content:s.text,code:code,
-          level:s?s.lv:'',cat:swCat,punisher:punisher,amount:swAmt,source:source,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:v('remark').value.trim(),media:MEDIA.slice()};
-        if(prefill&&prefill.transferId){rec.source=source}
+        var rec={id:rid,date:date,shift:shift,person:person,duty:w[1]||'',team:w[2]||'',place:place,content:s.text,code:code,
+          level:s.lv,cat:swCat,punisher:punisher,amount:swAmt,source:source,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:v('remark'),media:MEDIA.slice()};
         RECORDS.unshift(rec);
         closeModal();render();showToast('已登记三违记录 '+rid+'（未开单）。');
       });
-    var root=document.querySelector('.modal-body');
-    var dsel=root.querySelector('[data-sw-f="date"]');
-    if(!dsel.value)dsel.value=new Date().toISOString().slice(0,10);
-    /* 处罚原因联动：级别 → 处罚类别 → 条款（三级渲染） */
-    var rg=root.querySelector('[data-sw-cascade="code"]');
-    var grpBox=rg.querySelector('.sw-cascade-groups');
-    var buildReason=function(){
-      grpBox.innerHTML=reasonGroups().map(function(lv){
-        return '<div class="sw-cascade-group" data-kw="'+esc((lv.name+' '+lv.sub.map(function(c){return c.name+' '+c.items.map(function(x){return x.label}).join(' ')}).join(' ')).toLowerCase())+'"><div class="sw-cascade-h">'+esc(lv.name)+'</div>'
-          +lv.sub.map(function(c){
-            return '<div class="sw-cascade-sub">'+esc(c.name)+'</div>'+c.items.map(function(x){
-              return '<div class="sw-cascade-row" data-sw-pick="code" data-value="'+esc(x.value)+'" data-label="'+esc(x.label)+'" data-cat="'+esc(x.cat)+'">'+esc(x.label)+'</div>';
-            }).join('');
-          }).join('')+'</div>';
-      }).join('')+'<div class="sw-cascade-empty" hidden>未找到匹配项</div>';
-    };
-    buildReason();
-    var catSel=root.querySelector('[data-sw-f="swcat"]');
-    bindCascades(root);
-    rg.querySelector('[data-sw-cv]').addEventListener('click',function(){buildReason()});
-    rg.addEventListener('click',function(e){
-      var row=e.target.closest('[data-sw-pick="code"]');
-      if(!row)return;
-      var s=findStd(row.getAttribute('data-value'));
-      if(s){catSel.value=s.cat;
-        var amt2=root.querySelector('[data-sw-f="swamt"]');if(s.amount!=null)amt2.value=s.amount;
-        var amt=root.querySelector('[data-sw-f="swamt"]');if(s.amount!=null)amt.value=s.amount;
-        var box=rg.querySelector('[data-sw-linkinfo]');
-        if(box){box.style.display='flex';box.querySelector('[data-sw-lv]').textContent=s.lv}
-      }
+    var dsel=document.querySelector('.modal-body [data-sw-f="date"]');
+    if(dsel&&!dsel.value)dsel.value=new Date().toISOString().slice(0,10);
+    /* 级联初始化（处罚原因选条款后联动金额与处罚类别） */
+    attachCascader('person',personTree());
+    attachCascader('punisher',punisherTree());
+    attachCascader('place',placeTree());
+    attachCascader('code',reasonTree(),function(codeVal){
+      var s2=findStd(codeVal),root=document.querySelector('.modal-body');
+      var amt=root.querySelector('[data-sw-f="swamt"]');
+      if(s2&&s2.amount!=null&&amt&&!amt.value)amt.value=s2.amount;
+      var catSel=root.querySelector('[data-sw-f="swcat"]');
+      if(s2&&catSel)catSel.value=s2.cat;
     });
-    /* 附件：单一上传入口，图片 ≤6 / 视频 ≤3（Element Upload 图片卡片） */
-    var mBox=root.querySelector('[data-sw-media]');
+    /* 附件：Element Upload 图片卡片（图片 ≤6 / 视频 ≤3） */
+    var mBox=document.querySelector('.modal-body [data-sw-media]');
     function renderMedia(){
       mBox.querySelectorAll('.sw-up-card').forEach(function(x){x.remove()});
       MEDIA.forEach(function(m,idx){
@@ -838,13 +835,13 @@
       });
     }
     mBox.addEventListener('click',function(e){
-      if(e.target.closest('[data-sw-up-add]')){root.querySelector('[data-sw-file]').click();return}
+      if(e.target.closest('[data-sw-up-add]')){mBox.querySelector('[data-sw-file]').click();return}
       var b=e.target.closest('[data-sw-media-rm]');if(!b)return;
       var u=MEDIA[Number(b.getAttribute('data-sw-media-rm'))];
       if(u&&u.url)URL.revokeObjectURL(u.url);
       MEDIA.splice(Number(b.getAttribute('data-sw-media-rm')),1);renderMedia();
     });
-    root.querySelector('[data-sw-file]').addEventListener('change',function(){
+    mBox.querySelector('[data-sw-file]').addEventListener('change',function(){
       var files=[].slice.call(this.files);
       this.value='';
       files.forEach(function(f){
@@ -856,23 +853,22 @@
       });
       renderMedia();
     });
-    renderMedia();
-    /* 演示自动填写钩子（引导使用） */
+    /* 演示自动填写钩子（模拟演示引导用） */
     window.__swRegFillDemo=function(){
-      var set=function(k,l,v2){cascadeSet(root,k,l,v2)};
+      var set=function(k,label,value){var f=document.querySelector('.modal-body [data-sw-cascade="'+k+'"]');if(f){f.querySelector('[data-sw-cv]').value=label;f.dataset.value=value||'';f.dataset.label=label||''}};
       set('person','张卫国（掘进工）','张卫国');
       set('punisher','朱孔令（安监科）','朱孔令');
-      root.querySelector('[data-sw-f="shift"]').value='8点班';
-      root.querySelector('[data-sw-f="date"]').value=new Date().toISOString().slice(0,10);
+      document.querySelector('.modal-body [data-sw-f="shift"]').value='8点班';
+      document.querySelector('.modal-body [data-sw-f="date"]').value=new Date().toISOString().slice(0,10);
       set('place','1470 回风大巷','1470 回风大巷');
-      set('code','YB-43 职工井下睡觉，考核200元。','YB-43');
-      root.querySelector('[data-sw-f="swamt"]').value='200';
-      root.querySelector('[data-sw-f="swcat"]').value='违反劳动纪律';
-      clearErrs(root);
+      set('code','职工井下睡觉，考核200元。','YB-43');
+      var s2=findStd('YB-43');
+      document.querySelector('.modal-body [data-sw-f="swamt"]').value=s2.amount==null?'200':s2.amount;
+      document.querySelector('.modal-body [data-sw-f="swcat"]').value=s2.cat;
+      clearErrs(document.querySelector('.modal-body'));
     };
-    bindCounters(root);
+    bindCounters(document.querySelector('.modal-body'));
   }
-
   /* ---------- 弹窗：详情 ---------- */
   function openDetail(id){
     var r=RECORDS.filter(function(x){return x.id===id})[0];if(!r)return;
