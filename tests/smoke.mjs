@@ -52,13 +52,36 @@ step((await page.locator('[data-sw="payreg"]').count()) > 0, '财务角色可见
 // 引导按钮
 step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');
 
-// APP 占位
+// APP 工作台与三违管理二级页
 await page.locator('#toApp').click(); await sleep(600);
 step(await page.locator('.phone').isVisible(), 'APP 手机壳显示');
 step((await page.locator('.app-bottom button').count()) === 4, 'APP 底部四页签');
-step(await page.locator('.app-icon[data-soon]').first().isVisible(), '工作台三违入口占位');
-await page.locator('.app-icon[data-soon]').first().click(); await sleep(300);
-step(/建设中/.test(await page.locator('#toast').textContent()), '占位入口提示建设中');
+step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
+await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
+step(await page.locator('.swapp-head').isVisible(), '三违管理二级页打开');
+step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 4, '二级页底部四子 tab');
+step((await page.locator('.swapp-metrics article').count()) === 5, '总览指标 5 项（同 PC 口径）');
+step((await page.locator('.swapp-card').count()) === 4, '总览图表卡 4 张');
+step(await page.locator('.swapp-fab').isVisible(), '右下角三违登记悬浮按钮');
+step(await page.locator('.swapp-item[data-sw="detail"]').first().isVisible(), '最近登记卡片列表');
+await page.locator('.swapp-fab').click(); await sleep(600);
+step(await page.locator('.modal-mask.open').isVisible(), '登记表单抽屉打开');
+step((await page.locator('.modal-body [data-sw-field]').count()) === 11, 'APP 登记表单 11 字段（同 PC）');
+await page.keyboard.press('Escape'); await sleep(300);
+await page.locator('.app-bottom [data-swapp-tab="pay"]').click(); await sleep(400);
+step((await page.locator('.swapp-pay-list .swapp-item').count()) > 0, '罚款管理列表有数据');
+step((await page.locator('.app-bottom [data-swapp-tab="pay"].active').count()) === 1, '子 tab 高亮跟随');
+await page.locator('.swapp-filter input').fill('李'); await sleep(300);
+step((await page.locator('.swapp-pay-list .swapp-item').count()) >= 1, '姓名输入即筛');
+await page.locator('.swapp-reset').click(); await sleep(400);
+await page.locator('.app-bottom [data-swapp-tab="study"]').click(); await sleep(400);
+step(/SB-2026/.test(await page.locator('.swapp-body').textContent()), '停班学习任务展示');
+step((await page.locator('[data-sw="study-new"]').count()) === 1, '创建学习任务入口');
+await page.locator('.app-bottom [data-swapp-tab="warn"]').click(); await sleep(400);
+step(/YJ-2026/.test(await page.locator('.swapp-body').textContent()), '重复违规预警展示');
+step((await page.locator('[data-sw="warn-ok"]').count()) === 1, '待处置预警可确认处置');
+await page.locator('.swapp-back').click(); await sleep(400);
+step((await page.locator('.app-bottom [data-tab]').count()) === 4, '返回工作台恢复全局页签');
 await page.locator('#toPc').click(); await sleep(600);
 step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
 

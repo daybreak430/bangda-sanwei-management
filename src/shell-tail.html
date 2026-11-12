@@ -57,30 +57,52 @@
     appMode.classList.toggle('active',m==='app');
     toPc.classList.toggle('active',m==='pc');
     toApp.classList.toggle('active',m==='app');
+    document.body.classList.toggle('app-on',m==='app');
+    /* 弹层宿主迁移：APP 模式下弹窗与轻提示挂入手机壳内（.phone 为 transform 上下文） */
+    var phone=document.querySelector('.phone');
+    if(phone){
+      var host=(m==='app')?phone:document.body,
+          mask=document.getElementById('modalMask'),toast=document.getElementById('toast');
+      if(mask.parentNode!==host)host.appendChild(mask);
+      if(toast.parentNode!==host)host.appendChild(toast);
+    }
     if(m==='pc'){if(window.qaEnterSanwei)window.qaEnterSanwei()}
-    else renderApp('workbench');
+    else{
+      /* PC 模拟演示引导属于 PC 端：进入 APP 前停止并隐藏其悬浮按钮，避免遮挡手机壳底部 */
+      if(window.qaSwGuideStop)window.qaSwGuideStop();
+      var gf=document.querySelector('.qa-sw-fab');if(gf)gf.style.display='none';
+      renderApp('workbench');
+    }
   }
   toPc.addEventListener('click',function(){setMode('pc')});
   toApp.addEventListener('click',function(){setMode('app')});
 
-  /* ===== APP 占位（三违 APP 版建设中；框架与四页签可切换） ===== */
+  /* ===== APP 外壳（工作台 → 三违管理二级页：底部子 tab 由三违模块接管） ===== */
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
   function renderBottom(){
     appBottom.innerHTML=[['workbench','⌁','工作台'],['stats','▥','统计'],['contacts','☎','通讯录'],['my','♟','我的']]
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><span class="navglyph">'+x[1]+'</span>'+x[2]+'</button>'}).join('');
   }
+  /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
+  var SW_TABS=[['overview','◫','总览'],['pay','¥','罚款管理'],['study','✎','停班学习'],['warn','⚠','重复违规']];
+  window.renderAppBottom=function(mode){
+    if(mode==='sanwei'){
+      var cur=(window.swApp&&window.swApp.tab)||'overview';
+      appBottom.innerHTML=SW_TABS.map(function(x){
+        return '<button class="'+(cur===x[0]?'active':'')+'" data-swapp-tab="'+x[0]+'" type="button"><span class="navglyph">'+x[1]+'</span>'+x[2]+'</button>';
+      }).join('');
+    }else renderBottom();
+  };
+  window.appGoHome=function(){renderApp('workbench')};
   function renderApp(tab){
     appTab=tab||'workbench';
-    var soon=function(){showToast('三违管理 APP 版建设中，请在 PC 端操作。')};
     if(appTab==='workbench'){
       appPage.innerHTML='<div class="app-head">工作台</div><div class="app-content">'
         +'<section class="app-section"><h2>三违管理</h2><div class="icon-grid">'
-        +[['三违登记','⚠'],['三违台账','▤'],['停班学习','✎'],['我的三违','♢']].map(function(x){
-          return '<button class="app-icon" data-soon="1" type="button"><span class="glyph">'+x[1]+'</span>'+x[0]+'</button>';
-        }).join('')
+        +'<button class="app-icon" data-swapp-open type="button"><span class="glyph">⚠</span>三违管理</button>'
         +'</div></section></div>';
     }else if(appTab==='stats'){
-      appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">APP 版建设中，统计数据请在 PC 端「三违总览」查看。</p></section></div>';
+      appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';
     }else if(appTab==='contacts'){
       appPage.innerHTML='<div class="app-head">通讯录</div><div class="app-content"><section class="app-section"><h2>通讯录</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">演示占位，后续随 APP 版接入组织主数据。</p></section></div>';
     }else{
@@ -89,11 +111,13 @@
     renderBottom();
   }
   appBottom.addEventListener('click',function(e){
-    var b=e.target.closest('[data-tab]');if(!b)return;
-    renderApp(b.getAttribute('data-tab'));
+    var b=e.target.closest('[data-tab]');
+    if(b){renderApp(b.getAttribute('data-tab'));return}
+    var s=e.target.closest('[data-swapp-tab]');
+    if(s&&window.swApp&&window.swApp.active){window.swApp.go(s.getAttribute('data-swapp-tab'));return}
   });
   appPage.addEventListener('click',function(e){
-    if(e.target.closest('[data-soon]'))showToast('三违管理 APP 版建设中，请在 PC 端操作。');
+    if(e.target.closest('[data-swapp-open]')&&window.swApp){window.swApp.enter()}
   });
 
   /* ===== 启动 ===== */

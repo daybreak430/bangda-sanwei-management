@@ -105,7 +105,7 @@ tbody tr:last-child td{border-bottom:0}
 
 /* ===== APP 手机壳 ===== */
 .app-wrap{background:#e9edf3;height:100%;display:grid;place-items:center;padding:72px 32px 32px}
-.phone{width:405px;height:820px;max-height:calc(100% - 40px);background:#f6f7fb;border-radius:28px;box-shadow:0 22px 70px rgba(0,17,74,.35);overflow:hidden;position:relative;color:#20242b}
+.phone{width:405px;height:820px;max-height:calc(100% - 40px);background:#f6f7fb;border-radius:28px;box-shadow:0 22px 70px rgba(0,17,74,.35);overflow:hidden;position:relative;color:#20242b;transform:translateZ(0)}
 .app-status{height:38px;background:#fff;display:flex;justify-content:space-between;padding:12px 22px 0;font-weight:700;font-size:13px}
 .app-page{height:calc(100% - 38px);padding-bottom:72px;overflow:auto;background:#f6f7fb}
 .app-head{height:56px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;border-bottom:1px solid #eef0f4;position:sticky;top:0;z-index:2}
@@ -121,6 +121,17 @@ tbody tr:last-child td{border-bottom:0}
 .app-bottom button{border:0;background:#fff;color:#a7a9ad;font-size:12px;display:grid;place-items:center;gap:0;padding:7px}
 .app-bottom .navglyph{font-size:22px;line-height:20px}
 .app-bottom button.active{color:#1668fa;font-weight:600}
+
+/* ===== APP 模式弹层（body.app-on：弹窗/轻提示挂入手机壳，弹窗贴底抽屉化） ===== */
+body.app-on .modal-mask{align-items:flex-end;justify-content:center;padding:0}
+body.app-on .modal{width:100%;max-width:none;max-height:86%;border:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(9,20,48,.32);animation:bdSheetUp .2s var(--bd-ease)}
+body.app-on .modal-head{height:52px;padding:0 16px;font-size:15px}
+body.app-on .modal-body{padding:14px 16px}
+body.app-on .modal-foot{padding:12px 16px 16px}
+body.app-on .modal-foot .btn{height:40px;font-size:14px}
+@keyframes bdSheetUp{from{transform:translateY(48px);opacity:.5}to{transform:none;opacity:1}}
+body.app-on #toast{left:50%;top:52px;transform:translate(-50%,-14px);max-width:86%;text-align:center;font-size:13px}
+body.app-on #toast.show{transform:translate(-50%,0)}
 
 /* ===== PC / APP 切换器 ===== */
 .demo-switch{position:fixed;z-index:60;top:12px;left:calc(50% + 120px);transform:translateX(-50%);display:flex;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(12px)}
@@ -175,3 +186,16 @@ tbody tr:last-child td{border-bottom:0}
     <div class="modal-foot"><button class="btn" data-modal-close style="background:#fff;color:#606266;border-color:#dcdfe6">取消</button><button class="btn" id="modalConfirm">保存并继续</button></div>
   </section>
 </div>
+<script>
+/* APP 模式弹层宿主：弹窗/轻提示/级联面板挂入手机壳（.phone 有 transform 上下文，壳内 fixed 元素相对手机壳定位） */
+window.bdLayerHost=function(){
+  var p=document.querySelector('.phone');
+  return (p&&document.getElementById('appMode').classList.contains('active'))?p:document.body;
+};
+window.bdLayerOffset=function(){
+  var h=window.bdLayerHost();
+  if(h===document.body)return{x:0,y:0};
+  var r=h.getBoundingClientRect();
+  return{x:r.left,y:r.top};
+};
+</script>

@@ -189,6 +189,67 @@
 .qa-sw-guide-tip .gt-next{height:30px;padding:0 14px;border:0;border-radius:var(--bd-r-sm);background:var(--bd-primary);color:#fff;font-size:12.5px;font-weight:600;cursor:pointer}
 .qa-sw-guide-tip .gt-next:hover{background:#4096ff}
 .qa-sw-guide-tip .gt-auto{font-size:12px;color:var(--bd-text-3)}
+/* ===== 三违 APP 端（手机壳内移动版式：卡片列表 / 2 列指标 / 底部子 tab / FAB） ===== */
+.swapp{font-size:14px}
+.swapp-head{position:sticky;top:0;z-index:3;height:50px;display:flex;align-items:center;gap:4px;padding:0 8px;background:#fff;border-bottom:1px solid #eef0f4}
+.swapp-back{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#3d4655;font-size:24px;line-height:1}
+.swapp-back:active{background:#f0f2f6}
+.swapp-head b{font-size:17px;color:#20242b}
+.swapp-body{padding:12px 12px 6px}
+.swapp-sec{margin-bottom:12px}
+.swapp-sec-t{display:flex;justify-content:space-between;align-items:center;margin:2px 2px 8px;font-size:14px;font-weight:600;color:#343940}
+.swapp-metrics{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.swapp-metrics article{min-height:0;padding:12px 14px;border-radius:12px;background:#fff}
+.swapp-metrics article b{display:block;font-size:22px;line-height:1.2;color:#20242b;font-variant-numeric:tabular-nums}
+.swapp-metrics article span{display:block;margin-top:4px;font-size:12px;color:#8e95a2}
+.swapp-metrics article.warn b{color:#e34d59}
+.swapp-metrics .full{grid-column:1/-1}
+.swapp-card{padding:12px 14px;border-radius:12px;background:#fff}
+.swapp-card h4{margin:0 0 10px;font-size:14px;color:#343940;font-weight:600}
+.swapp .sw-bar-row{grid-template-columns:92px 1fr 40px;margin:8px 0}
+.swapp .sw-bar-row .lb{text-align:left;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.swapp .sw-bar-row .tk{height:8px}
+.swapp-rank{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:7px 0;font-size:13px;border-bottom:1px dashed #f0f2f6}
+.swapp-rank:last-child{border-bottom:0}
+.swapp-rank .n{color:#20242b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swapp-rank .c{color:#8e95a2;white-space:nowrap;font-size:12.5px}
+.swapp-item{margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#fff}
+.swapp-item .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.swapp-item .who{font-size:15px;font-weight:600;color:#20242b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.swapp-item .who small{margin-left:6px;font-size:11.5px;font-weight:400;color:#8e95a2}
+.swapp-item .reason{margin-top:6px;font-size:13px;color:#4a5160;line-height:1.6}
+.swapp-item .meta{margin-top:6px;font-size:12px;color:#8e95a2;display:flex;flex-wrap:wrap;gap:3px 10px}
+.swapp-item .ops{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;padding-top:10px;border-top:1px solid #f0f2f6}
+.swapp-item .ops .mini-btn{height:30px;padding:0 13px;font-size:12.5px;border-radius:15px}
+.swapp-item .amt{font-size:16px;font-weight:600;color:#20242b;font-variant-numeric:tabular-nums;white-space:nowrap}
+.swapp-item .amt small{font-size:11px;font-weight:400;color:#8e95a2}
+.swapp-prog{display:flex;gap:12px;margin-top:8px;font-size:12px}
+.swapp-prog span{color:#b3bac6}
+.swapp-prog span.ok{color:#0f8a5f;font-weight:600}
+.swapp-filter input:not([type]),.swapp-filter input[type=text]{flex:1;min-width:0;height:36px;border:1px solid #e2e6ee;border-radius:18px;background:#fff;padding:0 14px;font-size:13px;color:#20242b;outline:none}
+.swapp-filter input:not([type]):focus,.swapp-filter input[type=text]:focus{border-color:var(--bd-primary)}
+.swapp-daterow{display:flex;gap:8px;align-items:center;margin-bottom:10px}
+.swapp-daterow input[type=date]{flex:1;height:36px;border:1px solid #e2e6ee;border-radius:10px;background:#fff;padding:0 10px;font-size:13px;color:#20242b;outline:none}
+.swapp-reset{height:36px;padding:0 14px;border:1px solid #e2e6ee;border-radius:18px;background:#fff;color:#5b6472;font-size:13px}
+.swapp-note{margin:2px 2px 10px;font-size:12px;color:#8e95a2;line-height:1.7}
+.swapp-empty{padding:30px 0;text-align:center;color:#a8abb2;font-size:13px}
+.swapp-block-btn{display:flex;width:100%;align-items:center;justify-content:center;height:42px;margin:2px 0 10px;border:0;border-radius:12px;background:var(--bd-primary);color:#fff;font-size:14px;font-weight:600}
+.swapp-block-btn:active{background:var(--bd-primary-active)}
+.swapp-block-btn.ghost{background:#fff;color:var(--bd-primary);border:1px solid #bcd4ff}
+.swapp-fab{position:fixed;right:14px;bottom:86px;z-index:20;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--bd-primary);color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 22px rgba(22,104,250,.4);display:flex;align-items:center;gap:6px}
+.swapp-fab:active{background:var(--bd-primary-active)}
+/* APP 模式下弹窗内容移动适配（单列表单 / 紧凑 kv / 触控目标增大） */
+body.app-on .sw-form-grid{grid-template-columns:1fr;gap:14px 0}
+body.app-on .sw-form-item input,body.app-on .sw-form-item select{height:38px;font-size:14px}
+body.app-on .sw-form-item textarea{font-size:14px}
+body.app-on .sw-kv{grid-template-columns:96px minmax(0,1fr);font-size:12.5px}
+body.app-on .sw-kv dt,body.app-on .sw-kv dd{padding:7px 10px}
+body.app-on .mini-btn{height:32px;padding:0 14px}
+body.app-on .sw-cascade-row{padding:11px 14px}
+body.app-on .sw-cs-wrap input{height:34px;font-size:13px}
+body.app-on .qa-pc-table-wrap{border:0}
+body.app-on .qa-pc-table-wrap table{font-size:12px}
+body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 </style>
 <script>
 /* ===== 三违管理 PC 端（覆盖占位页 qaEnterSanwei；数据为演示 Mock，条款/台账字段口径见《红果煤矿三违考核办法》与现场台账截图） ===== */
@@ -334,7 +395,7 @@
 
   /* ---------- 助手 ---------- */
   function fmtMoney(n){return String(n)+' 元'}
-  function levelChip(lv){var m={'一般三违':'lvA','严重三违':'lvZ','特别严重三违':'lvTB'};return '<span class="sw-chip '+(m[lv]||'lvA')+'">'+esc(lv)+'</span>'}
+  function levelChip(lv){var m={'一般三违':'lvA','严重三违':'lvC','特别严重三违':'lvS'};return '<span class="sw-chip '+(m[lv]||'lvA')+'">'+esc(lv)+'</span>'}
   function payChip(r){if(r.invalid)return '<span class="sw-chip payVoid">已作废</span>';
     var m={'已缴':['payOk','已缴'],'未缴':['payNo','未缴'],'工资代扣':['payHold','工资代扣'],'逾期':['payLate','逾期未缴']};
     var c=m[r.pay]||['payVoid',r.pay];return '<span class="sw-chip '+c[0]+'">'+c[1]+'</span>'}
@@ -374,8 +435,11 @@
   window.addEventListener('message',function(e){
     var m=e.data||{};
     if(m.type==='qa-goto-quality'||m.type==='qa-goto-notices'||m.type==='qa-goto-baseinfo'||m.type==='qa-goto-datacollect'){swExit();return}
-    /* 财务角色切换后重绘台账 / 罚款页（缴纳登记按钮按角色显隐） */
-    if(m.type==='qa-role-switch'&&(SW.page==='三违台账'||SW.page==='罚款管理'))render();
+    /* 财务角色切换后重绘台账 / 罚款页（缴纳登记按钮按角色显隐；APP 端同步罚款页） */
+    if(m.type==='qa-role-switch'){
+      if(SWAPP.active){if(SWAPP.tab==='pay')swRender()}
+      else if(SW.page==='三违台账'||SW.page==='罚款管理')render();
+    }
   });
   window.qaEnterSanwei=function(){swEnter()};
 
@@ -429,8 +493,14 @@
     (fn||pDash)();
     if(typeof bind==='function')bind();
   }
+  /* 弹窗保存后的页面刷新：APP 模式刷 APP 页，PC 模式刷 PC 页 */
+  function refreshView(){
+    if(SWAPP.active)swRender();
+    else render();
+  }
 
-  function pDash(){
+  /* 总览聚合（PC 与 APP 端共用同一口径） */
+  function dashAgg(){
     var cur=RECORDS.filter(function(r){return monthOf(r.date)===curMonth()&&!r.invalid});
     var prev=RECORDS.filter(function(r){return monthOf(r.date)==='2026-10'&&!r.invalid});
     var money=cur.reduce(function(s,r){return s+r.amount},0);
@@ -443,23 +513,27 @@
     var lvOrder=LEVELS.slice().reverse();
     var teams=Object.keys(byTeam).sort(function(a,b){return byTeam[b]-byTeam[a]}).slice(0,3);
     var recent=RECORDS.filter(function(r){return !r.invalid}).slice().sort(function(a,b){return b.date.localeCompare(a.date)}).slice(0,5);
+    return {cur:cur,prev:prev,money:money,unpaid:unpaid,stops:stops,openWarns:openWarns,bySrc:bySrc,byLv:byLv,byTeam:byTeam,maxSrc:maxSrc,lvOrder:lvOrder,teams:teams,recent:recent};
+  }
+  function pDash(){
+    var a=dashAgg();
     bodyEl().innerHTML=swHead('三违总览','','<button class="btn" data-sw="register">登记三违</button>')
       +'<div class="sw-metrics">'
-      +'<article><b>'+cur.length+'</b><span>本月三违（上月 '+prev.length+'）</span></article>'
-      +'<article><b>'+money+'</b><span>本月考核金额（元）</span></article>'
-      +'<article class="warn"><b>'+unpaid+'</b><span>未缴 / 逾期</span></article>'
-      +'<article><b>'+stops+'</b><span>停班学习人次</span></article>'
-      +'<article class="warn"><b>'+openWarns+'</b><span>待处置预警</span></article>'
+      +'<article><b>'+a.cur.length+'</b><span>本月三违（上月 '+a.prev.length+'）</span></article>'
+      +'<article><b>'+a.money+'</b><span>本月考核金额（元）</span></article>'
+      +'<article class="warn"><b>'+a.unpaid+'</b><span>未缴 / 逾期</span></article>'
+      +'<article><b>'+a.stops+'</b><span>停班学习人次</span></article>'
+      +'<article class="warn"><b>'+a.openWarns+'</b><span>待处置预警</span></article>'
       +'</div>'
       +'<div class="sw-cards2">'
-      +'<div class="sw-card"><h4>发现途径占比（本月）</h4>'+Object.keys(bySrc).map(function(k){return barRow(k,bySrc[k],maxSrc,'')}).join('')+'</div>'
-      +'<div class="sw-card"><h4>级别分布（本月）</h4>'+lvOrder.map(function(lv){var n=byLv[lv]||0;return barRow(lv,n,Math.max(1,cur.length/2),lv==='特别严重三违'?'red':lv==='严重三违'?'amber':'green')}).join('')+'</div>'
-      +'<div class="sw-card"><h4>班组排名（本月）</h4>'+teams.map(function(t,i2){return barRow(t,byTeam[t],Math.max(1,byTeam[teams[0]]),i2===0?'':'green')}).join('')+'</div>'
+      +'<div class="sw-card"><h4>发现途径占比（本月）</h4>'+Object.keys(a.bySrc).map(function(k){return barRow(k,a.bySrc[k],a.maxSrc,'')}).join('')+'</div>'
+      +'<div class="sw-card"><h4>级别分布（本月）</h4>'+a.lvOrder.map(function(lv){var n=a.byLv[lv]||0;return barRow(lv,n,Math.max(1,a.cur.length/2),lv==='特别严重三违'?'red':lv==='严重三违'?'amber':'green')}).join('')+'</div>'
+      +'<div class="sw-card"><h4>班组排名（本月）</h4>'+a.teams.map(function(t,i2){return barRow(t,a.byTeam[t],Math.max(1,a.byTeam[a.teams[0]]),i2===0?'':'green')}).join('')+'</div>'
       +'<div class="sw-card"><h4>重复违规预警榜</h4>'+WARNS.map(function(w){return '<div class="sw-bar-row" style="grid-template-columns:1fr auto"><span class="lb" style="text-align:left;color:var(--bd-text)">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="ct">'+esc(w.type.split(' ')[0])+' × '+w.count+'（'+esc(w.status)+'）</span></div>'}).join('')+'</div>'
       +'</div>'
       +'<div class="sw-sub"><b>最近登记</b><button class="sw-link" data-sw="page" data-sw-page="三违台账">进入三违台账 →</button></div>'
       +'<div class="tw"><table><thead><tr><th>编号</th><th>处罚时间 · 点班</th><th>被处罚人</th><th>处罚原因</th><th>级别</th><th>金额</th><th>开票 · 缴纳</th></tr></thead><tbody>'
-      +recent.map(function(r){return '<tr><td>'+r.id+'</td><td>'+r.date+' · '+esc(r.shift)+'</td><td>'+esc(r.person)+'</td><td>'+esc(r.content.slice(0,22))+'…</td><td>'+levelChip(r.level)+'</td><td>'+fmtMoney(r.amount)+'</td><td>'+invoiceCell(r)+'</td></tr>'}).join('')
+      +a.recent.map(function(r){return '<tr><td>'+r.id+'</td><td>'+r.date+' · '+esc(r.shift)+'</td><td>'+esc(r.person)+'</td><td>'+esc(r.content.slice(0,22))+'…</td><td>'+levelChip(r.level)+'</td><td>'+fmtMoney(r.amount)+'</td><td>'+invoiceCell(r)+'</td></tr>'}).join('')
       +'</tbody></table></div>';
   }
   function barRow(label,count,max,cls){
@@ -704,11 +778,14 @@
     function openPanel(){
       var other=document.querySelectorAll('.sw-cascade-panel').forEach(function(p){if(p!==panel)p.hidden=true});
       var rect=inp.getBoundingClientRect();
+      var host=window.bdLayerHost?window.bdLayerHost():document.body;
+      var off=window.bdLayerOffset?window.bdLayerOffset():{x:0,y:0};
+      host.appendChild(panel);
       panel.classList.add('fixed-pos');
-      panel.style.left=rect.left+'px';panel.style.width=Math.max(rect.width,240)+'px';
-      if(rect.bottom+290<window.innerHeight){panel.style.top=rect.bottom+6+'px';panel.style.bottom='auto'}
-      else{panel.style.bottom=(window.innerHeight-rect.top+6)+'px';panel.style.top='auto'}
-      document.body.appendChild(panel);
+      panel.style.left=(rect.left-off.x)+'px';panel.style.width=Math.max(rect.width,240)+'px';
+      var vh=(host===document.body)?window.innerHeight:off.y+host.clientHeight;
+      if(rect.bottom+290<vh){panel.style.top=(rect.bottom-off.y+6)+'px';panel.style.bottom='auto'}
+      else{panel.style.bottom=(vh-rect.top+6)+'px';panel.style.top='auto'}
       path=[];search.value='';
       renderCurrent();
       panel.hidden=false;search.focus();
@@ -808,7 +885,7 @@
         var rec={id:rid,date:date,shift:shift,person:person,duty:w[1]||'',team:w[2]||'',place:place,content:s.text,code:code,
           level:s.lv,cat:swCat,punisher:punisher,amount:swAmt,source:source,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:v('remark'),media:MEDIA.slice()};
         RECORDS.unshift(rec);
-        closeModal();render();showToast('已登记三违记录 '+rid+'（未开单）。');
+        closeModal();refreshView();showToast('已登记三违记录 '+rid+'（未开单）。');
       });
     var dsel=document.querySelector('.modal-body [data-sw-f="date"]');
     if(dsel&&!dsel.value)dsel.value=new Date().toISOString().slice(0,10);
@@ -925,12 +1002,12 @@
       +'</dl>'
       +'<div class="sw-alert-warn" style="margin:12px 0 0"><div class="ttl">缴纳与联单</div>请持通知单在告知时间后'+RULE.payDays+'日内到财务缴纳罚款，并返回收据；逾期不缴纳罚款的停止工作，按该罚款金额的两倍数额移交财务。一联存安监科（白）、二联送被处罚人（红）、三联送财务作为扣款凭证（黄）。</div>',
       '确认开单并生成打印',
-      function(){r.order='已开单';r.orderNo=no;closeModal();render();showToast('已开单 '+no+'，处罚通知单已生成打印任务（演示）。')});
+      function(){r.order='已开单';r.orderNo=no;closeModal();refreshView();showToast('已开单 '+no+'，处罚通知单已生成打印任务（演示）。')});
   }
 
   /* ---------- 弹窗：缴纳登记（财务角色）/ 催缴 / 作废 ---------- */
   function openPay(id){
-    if(!isFin()){showToast('缴纳登记由财务人员执行，请切换右上角角色。');return}
+    if(!isFin()){showToast('缴纳登记由财务人员执行，请在 PC 端右上角切换为财务角色。');return}
     var r=RECORDS.filter(function(x){return x.id===id})[0];if(!r)return;
     var cash=r.amount<=RULE.cashMax;
     openModal('缴纳登记 · '+r.id,
@@ -949,7 +1026,7 @@
         if(bad){showToast('请完善必填项。');return}
         if(way==='现金自缴'){r.pay='已缴';r.payDate=pd;r.deductMonth=''}
         else{r.pay='工资代扣';r.deductMonth=dm;r.payDate=''}
-        closeModal();render();showToast('已登记缴纳：'+r.person+' '+fmtMoney(r.amount)+'（'+way+'）。');
+        closeModal();refreshView();showToast('已登记缴纳：'+r.person+' '+fmtMoney(r.amount)+'（'+way+'）。');
       });
     var root=document.querySelector('.modal-body');
     var way=root.querySelector('[data-sw-f="way"]'),pd=root.querySelector('[data-sw-f="payDate"]').closest('.sw-form-item'),dm=root.querySelector('[data-sw-f="deduct"]').closest('.sw-form-item');
@@ -972,7 +1049,7 @@
         var root=document.querySelector('.modal-body');clearErrs(root);
         var rs=root.querySelector('[data-sw-f="reason"]').value.trim();
         if(!rs){markErr(root,'reason');showToast('请填写作废理由。');return}
-        r.invalid=true;r.voidReason=rs;closeModal();render();showToast('记录 '+r.id+' 已作废（留痕）。');
+        r.invalid=true;r.voidReason=rs;closeModal();refreshView();showToast('记录 '+r.id+' 已作废（留痕）。');
       });
     bindCounters(document.querySelector('.modal-body'));
   }
@@ -1017,7 +1094,10 @@
         SEQS.sb++;var id='SB-'+curMonth().replace('-','')+'-'+String(SEQS.sb).padStart(2,'0');
         STUDIES.unshift({id:id,person:r.person,team:r.team,reason:r.code+' '+stdBrief(r.code),recordId:r.id,days:3,exam:1,start:st,end:ed,coach:coach,status:'学习中',sign:false,note:false,video:false,score:''});
         r.studyId=id;
-        closeModal();SW.page='停班学习';window.qaEnterSanwei();showToast('学习任务 '+id+' 已创建。');
+        closeModal();
+        if(SWAPP.active){SWAPP.tab='study';swRender()}
+        else{SW.page='停班学习';window.qaEnterSanwei()}
+        showToast('学习任务 '+id+' 已创建。');
       });
   }
   function openStudy(id){
@@ -1030,7 +1110,7 @@
       '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===3?'3 天 + 考试':'1 天帮教')+' · '+s.start+' ~ '+s.end+'</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
       +'<div class="sw-dlg-title">帮教进度</div>'+prog,
       '关闭',function(){closeModal()});
-    document.querySelector('.modal-body').addEventListener('click',function(e){
+    document.querySelector('.modal-body').onclick=function(e){
       var b=e.target.closest('[data-sw-studyact]');if(!b)return;
       var act=b.getAttribute('data-sw-studyact');
       if(act==='sign'){s.sign=true;showToast('已登记帮教签到。')}
@@ -1043,8 +1123,10 @@
         if(v>=60){s.status='已复岗';showToast('成绩 '+v+' 分（合格），已复岗。')}
         else{showToast('成绩 '+v+' 分（不合格），继续留班学习，任务不关闭。')}
       }
-      closeModal();render();if(SW.page==='停班学习')openStudy(s.id);
-    });
+      closeModal();refreshView();
+      if(SWAPP.active){if(SWAPP.tab==='study')openStudy(s.id)}
+      else if(SW.page==='停班学习')openStudy(s.id);
+    };
   }
 
   /* ---------- 弹窗：预警处置 ---------- */
@@ -1060,7 +1142,7 @@
         var act=root.querySelector('[data-sw-f="act"]').value.trim();
         if(!act){markErr(root,'act');showToast('请填写处置措施。');return}
         w.status='已确认';w.dispose=curMonth()+'-12 · 安监办 · '+act;
-        closeModal();render();showToast('预警 '+w.id+' 已处置（留痕）。');
+        closeModal();refreshView();showToast('预警 '+w.id+' 已处置（留痕）。');
       });
     bindCounters(document.querySelector('.modal-body'));
   }
@@ -1075,7 +1157,7 @@
         var rs=root.querySelector('[data-sw-f="reason"]').value.trim();
         if(!rs){markErr(root,'reason');showToast('请填写忽略理由。');return}
         w.status='已确认';w.dispose=curMonth()+'-12 · 安监办 · 忽略：'+rs;
-        closeModal();render();showToast('预警 '+w.id+' 已忽略（留痕）。');
+        closeModal();refreshView();showToast('预警 '+w.id+' 已忽略（留痕）。');
       });
     bindCounters(document.querySelector('.modal-body'));
   }
@@ -1272,6 +1354,7 @@
   }
   function inModal(){var m=document.getElementById('modalMask');return !!(m&&m.classList.contains('open'))}
   function modalHas(sel){return !!document.querySelector('.modal-body '+sel)}
+  window.qaSwGuideStop=function(){if(G.on)gStop()};
   function gBindTip(){
     document.addEventListener('click',function(e){
       var b=e.target.closest('[data-sw-guide]');
@@ -1287,5 +1370,172 @@
   var fab=document.createElement('button');
   fab.className='qa-sw-fab';fab.setAttribute('data-sw-guide','start');fab.textContent='▶ 模拟演示';fab.setAttribute('aria-label','启动三违管理模拟演示');
   document.body.appendChild(fab);
+
+  /* ---------- APP 端三违管理（工作台 →「三违管理」二级页；移动版式：卡片列表 / 2 列指标 / 底部子 tab / FAB。
+     数据、级联、登记与处置弹窗全部复用 PC 闭包，弹窗在 APP 模式下由外壳 CSS 抽屉化） ---------- */
+  var SWAPP={active:false,tab:'overview',pay:{name:'',date:''}};
+  var SWAPP_TITLES={overview:'三违总览',pay:'罚款管理',study:'停班学习',warn:'重复违规'};
+  var swElCached=null;
+  function swEl(){return swElCached||(swElCached=document.getElementById('appPage'))}
+  function swRender(){
+    if(!SWAPP.active)return;
+    var fn={overview:swOverview,pay:swPay,study:swStudy,warn:swWarn}[SWAPP.tab]||swOverview;
+    var el=swEl();
+    el.scrollTop=0;
+    el.innerHTML='<div class="swapp">'+swHeadBar()+'<div class="swapp-body">'+fn()+'</div></div>';
+    if(window.renderAppBottom)window.renderAppBottom('sanwei');
+  }
+  function swHeadBar(){
+    return '<div class="swapp-head"><button class="swapp-back" data-swapp="exit" aria-label="返回工作台">‹</button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
+  }
+
+  function swOverview(){
+    var a=dashAgg();
+    return '<div class="swapp-metrics">'
+      +'<article class="full"><b>'+a.cur.length+'</b><span>本月三违（上月 '+a.prev.length+'）</span></article>'
+      +'<article><b>'+a.money+'</b><span>本月考核金额（元）</span></article>'
+      +'<article class="warn"><b>'+a.unpaid+'</b><span>未缴 / 逾期</span></article>'
+      +'<article><b>'+a.stops+'</b><span>停班学习人次</span></article>'
+      +'<article class="warn"><b>'+a.openWarns+'</b><span>待处置预警</span></article>'
+      +'</div>'
+      +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>发现途径占比（本月）</h4>'+Object.keys(a.bySrc).map(function(k){return barRow(k,a.bySrc[k],a.maxSrc,'')}).join('')+'</div></div>'
+      +'<div class="swapp-sec"><div class="swapp-card"><h4>级别分布（本月）</h4>'+a.lvOrder.map(function(lv){var n=a.byLv[lv]||0;return barRow(lv,n,Math.max(1,a.cur.length/2),lv==='特别严重三违'?'red':lv==='严重三违'?'amber':'green')}).join('')+'</div></div>'
+      +'<div class="swapp-sec"><div class="swapp-card"><h4>班组排名（本月）</h4>'+a.teams.map(function(t,i2){return barRow(t,a.byTeam[t],Math.max(1,a.byTeam[a.teams[0]]),i2===0?'':'green')}).join('')+'</div></div>'
+      +'<div class="swapp-sec"><div class="swapp-card"><h4>重复违规预警榜</h4>'+WARNS.map(function(w){return '<div class="swapp-rank"><span class="n">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="c">'+esc(w.type.split(' ')[0])+' × '+w.count+'（'+esc(w.status)+'）</span></div>'}).join('')+'</div></div>'
+      +'<div class="swapp-sec"><div class="swapp-sec-t">最近登记</div>'
+      +(a.recent.length?a.recent.map(swRecentCard).join(''):'<div class="swapp-empty">暂无登记记录</div>')
+      +'</div>'
+      +'<button class="swapp-fab" data-sw="register" aria-label="三违登记">＋ 三违登记</button>';
+  }
+  function swRecentCard(r){
+    return '<div class="swapp-item" data-sw="detail" data-sw-id="'+r.id+'" role="button">'
+      +'<div class="row1"><span class="who">'+esc(r.person)+'<small>'+esc(r.team)+' · '+esc(r.duty)+'</small></span>'+levelChip(r.level)+'</div>'
+      +'<div class="reason">'+esc(r.content)+'</div>'
+      +'<div class="meta"><span>'+r.date+' · '+esc(r.shift)+'</span><span>'+esc(r.place)+'</span><span>'+r.id+'</span></div>'
+      +'<div class="row1" style="margin-top:8px"><span class="amt">'+fmtMoney(r.amount)+'</span>'+payChip(r)+'</div>'
+      +'</div>';
+  }
+
+  function swPay(){
+    return '<div class="swapp-filter"><input data-swapp-pay-kw value="'+esc(SWAPP.pay.name)+'" placeholder="姓名搜索，输入即筛" aria-label="姓名搜索"></div>'
+      +'<div class="swapp-daterow"><input type="date" data-swapp-pay-date value="'+esc(SWAPP.pay.date)+'" aria-label="处罚日期筛选"><button class="swapp-reset" data-swapp="pay-clear">重置</button></div>'
+      +'<div class="swapp-metrics" id="swPayMetrics">'+swPayMetricsHtml()+'</div>'
+      +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">处罚单列表</div>'
+      +'<div class="swapp-pay-list">'+swPayListHtml()+'</div></div>'
+      +'<button class="swapp-block-btn ghost" data-sw="settle">生成本月对账单</button>'
+      +'<p class="swapp-note">缴纳登记由财务人员执行：金额 ≤ '+RULE.cashMax+' 元登记现金缴纳日期，＞ '+RULE.cashMax+' 元并入职代扣清单。</p>';
+  }
+  function swPayRows(){
+    return RECORDS.filter(function(r){
+      if(r.invalid||r.order!=='已开单'||monthOf(r.date)!==curMonth())return false;
+      if(SWAPP.pay.name&&r.person.indexOf(SWAPP.pay.name)<0)return false;
+      if(SWAPP.pay.date&&r.date!==SWAPP.pay.date)return false;
+      return true;
+    });
+  }
+  function swPayMetricsHtml(){
+    var rows=swPayRows();
+    var paid=rows.filter(function(r){return r.pay==='已缴'});
+    var hold=rows.filter(function(r){return r.pay==='工资代扣'});
+    var unpaid=rows.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'});
+    return '<article><b>'+rows.length+'</b><span>本月处罚单</span></article>'
+      +'<article><b>'+rows.reduce(function(s,r){return s+r.amount},0)+'</b><span>应收金额（元）</span></article>'
+      +'<article><b>'+(paid.length+hold.length)+'</b><span>已缴 / 代扣</span></article>'
+      +'<article class="warn"><b>'+unpaid.length+'</b><span>未缴 / 逾期</span></article>';
+  }
+  function swPayListHtml(){
+    var rows=swPayRows(),fin=isFin();
+    return rows.length?rows.map(function(r){return swPayCard(r,fin)}).join(''):'<div class="swapp-empty">当前筛选条件下暂无处罚单</div>';
+  }
+  function swPayCard(r,fin){
+    var way=r.pay==='工资代扣'?'工资代扣（'+(r.deductMonth||curMonth())+' 月工资）':(r.pay==='已缴'?'现金自缴':'现金自缴（'+RULE.payDays+' 日内）');
+    var d=r.pay==='工资代扣'?(r.deductMonth||curMonth())+' 月底代扣':(r.payDate||(r.pay==='逾期'?'已逾期':r.date+' + '+RULE.payDays+' 日'));
+    var ops='';
+    if(r.pay==='未缴')ops=(fin?'<button class="mini-btn" data-sw="payreg" data-sw-id="'+r.id+'">缴纳登记</button>':'')+'<button class="mini-btn" data-sw="urge" data-sw-id="'+r.id+'">催缴</button>';
+    else if(r.pay==='逾期')ops=(fin?'<button class="mini-btn danger" data-sw="payreg" data-sw-id="'+r.id+'">补缴登记</button>':'')+'<button class="mini-btn" data-sw="urge" data-sw-id="'+r.id+'">催缴</button>';
+    else ops='<button class="mini-btn" data-sw="detail" data-sw-id="'+r.id+'">详情</button>';
+    return '<div class="swapp-item">'
+      +'<div class="row1"><span class="who">'+esc(r.person)+'<small>'+esc(r.team)+'</small></span>'+payChip(r)+'</div>'
+      +'<div class="reason">'+esc(stdBrief(r.code))+'</div>'
+      +'<div class="row1" style="margin-top:8px"><span class="amt">'+fmtMoney(r.amount)+'<small> · '+r.id+'</small></span></div>'
+      +'<div class="meta"><span>'+esc(way)+'</span><span>'+esc(d)+'</span></div>'
+      +'<div class="ops">'+ops+'</div>'
+      +'</div>';
+  }
+
+  function swStudy(){
+    return '<div class="swapp-sec"><div class="swapp-sec-t">学习任务</div>'
+      +(STUDIES.length?STUDIES.map(swStudyCard).join(''):'<div class="swapp-empty">暂无停班学习任务</div>')
+      +'</div>'
+      +'<button class="swapp-block-btn" data-sw="study-new">从严重三违记录创建</button>'
+      +'<p class="swapp-note">严重 / 特别严重三违须停班学习：帮教签到、学习笔记（三问）、帮教录像齐备后参加考试，合格复岗。</p>';
+  }
+  function swStudyCard(s){
+    return '<div class="swapp-item" data-sw="study" data-sw-id="'+s.id+'" role="button">'
+      +'<div class="row1"><span class="who">'+esc(s.person)+'<small>'+esc(s.team)+'</small></span>'+statusChip(s.status)+'</div>'
+      +'<div class="reason">'+esc(s.reason)+'</div>'
+      +'<div class="meta"><span>'+esc(s.id)+'</span><span>'+(s.days===3?'3 天 + 考试':'1 天帮教')+'</span><span>'+s.start+' ~ '+s.end+'</span></div>'
+      +'<div class="meta"><span>帮教人：'+esc(s.coach)+'</span>'+(s.exam?(s.score===''?'<span>待考试</span>':'<span>成绩 '+s.score+' 分'+(s.score>=60?'':'（不合格）')+'</span>'):'<span>帮教任务，无需考试</span>')+'</div>'
+      +'<div class="swapp-prog">'
+      +'<span class="'+(s.sign?'ok':'')+'">签到'+(s.sign?'✓':'…')+'</span>'
+      +'<span class="'+(s.note?'ok':'')+'">笔记'+(s.note?'✓':'…')+'</span>'
+      +'<span class="'+(s.video?'ok':'')+'">录像'+(s.video?'✓':'…')+'</span>'
+      +'</div></div>';
+  }
+
+  function swWarn(){
+    return '<p class="swapp-note">同一人员同一条款三违 ≥ '+RULE.warnLine+' 次自动预警；同一违规重复出现两次以上，公司有权解除劳动合同。</p>'
+      +'<div class="swapp-sec"><div class="swapp-sec-t">预警列表</div>'
+      +(WARNS.length?WARNS.map(swWarnCard).join(''):'<div class="swapp-empty">暂无预警</div>')
+      +'</div>';
+  }
+  function swWarnCard(w){
+    var ops=w.status==='待处置'
+      ?'<button class="mini-btn primary" data-sw="warn-ok" data-sw-id="'+w.id+'">确认处置</button><button class="mini-btn" data-sw="warn-ignore" data-sw-id="'+w.id+'">忽略</button>'
+      :'<span style="font-size:12px;color:#8e95a2;align-self:center">'+esc(w.dispose)+'</span>';
+    return '<div class="swapp-item">'
+      +'<div class="row1"><span class="who">'+esc(w.person)+'<small>'+esc(w.team)+' · '+esc(w.id)+'</small></span>'+(w.status==='待处置'?'<span class="sw-chip payNo">待处置</span>':'<span class="sw-chip payOk">已确认</span>')+'</div>'
+      +'<div class="reason">'+esc(w.type)+' × <b style="color:#e34d59">'+w.count+'</b> 次</div>'
+      +'<div class="meta"><span>发生记录：'+esc(w.times)+'</span></div>'
+      +'<div class="meta"><span>'+esc(w.note)+'</span></div>'
+      +'<div class="ops">'+ops+'</div>'
+      +'</div>';
+  }
+
+  /* APP 端控制流与事件（进入 / 子 tab / 返回由外壳触发；罚款筛选输入即筛局部重绘保焦点） */
+  function swAppEnter(){
+    if(SWAPP.active)return;
+    SWAPP.active=true;SWAPP.tab='overview';
+    swRender();
+  }
+  function swAppExit(){
+    SWAPP.active=false;
+    if(window.appGoHome)window.appGoHome();
+  }
+  function swAppGo(tab){
+    if(!SWAPP.active)return;
+    SWAPP.tab=tab;swRender();
+  }
+  window.swApp={enter:swAppEnter,go:swAppGo,exit:swAppExit,render:swRender,
+    get active(){return SWAPP.active},get tab(){return SWAPP.tab}};
+  var swAppPage=swEl();
+  swAppPage.addEventListener('click',function(e){
+    var b=e.target.closest('[data-swapp]');
+    if(!b)return;
+    var act=b.getAttribute('data-swapp');
+    if(act==='exit')swAppExit();
+    else if(act==='pay-clear'){SWAPP.pay.name='';SWAPP.pay.date='';swRender()}
+  });
+  swAppPage.addEventListener('input',function(e){
+    var i=e.target;
+    if(!i.hasAttribute)return;
+    if(i.hasAttribute('data-swapp-pay-kw')){SWAPP.pay.name=i.value.trim();if(SWAPP.active&&SWAPP.tab==='pay')swPayLive()}
+    else if(i.hasAttribute('data-swapp-pay-date')){SWAPP.pay.date=i.value;if(SWAPP.active&&SWAPP.tab==='pay')swPayLive()}
+  });
+  function swPayLive(){
+    var m=document.getElementById('swPayMetrics'),l=document.querySelector('#appPage .swapp-pay-list');
+    if(m)m.innerHTML=swPayMetricsHtml();
+    if(l)l.innerHTML=swPayListHtml();
+  }
 })();
 </script>
