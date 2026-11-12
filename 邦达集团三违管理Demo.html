@@ -71,6 +71,8 @@ button{font:inherit;cursor:pointer}
 .toolbar b{font-size:15px;color:var(--bd-text)}
 .btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border:1px solid var(--bd-primary);border-radius:var(--bd-r-sm);background:var(--bd-primary);color:#fff;font-size:13px;font-weight:500;line-height:1;white-space:nowrap;transition:background var(--bd-dur) var(--bd-ease)}
 .btn:hover{background:var(--bd-primary-hover);border-color:var(--bd-primary-hover)}
+.btn.plain{background:#fff;color:var(--bd-text-2);border-color:var(--bd-border-strong)}
+.btn.plain:hover{background:#f5f7fa;color:var(--bd-text)}
 .mini-btn{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border:1px solid var(--bd-border-strong);border-radius:var(--bd-r-xs);background:#fff;color:var(--bd-text-2);font-size:12px;line-height:1;white-space:nowrap;transition:border-color var(--bd-dur),color var(--bd-dur)}
 .mini-btn:hover{border-color:var(--bd-primary);color:var(--bd-primary)}
 .mini-btn.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
@@ -96,6 +98,7 @@ tbody tr:last-child td{border-bottom:0}
 .modal-foot{flex:0 0 auto;padding:14px 20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--bd-split)}
 .close{display:inline-grid;place-items:center;width:32px;height:32px;border:0;border-radius:var(--bd-r-sm);background:transparent;color:var(--bd-text-3);font-size:18px;line-height:1}
 .close:hover{background:#f5f7fa;color:var(--bd-text)}
+.close .icon{width:16px;height:16px}
 
 /* ===== 分页 ===== */
 .qa-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 2px}
@@ -116,11 +119,12 @@ tbody tr:last-child td{border-bottom:0}
 .icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
 .app-icon{border:0;background:transparent;color:#3d4655;font-size:13px;line-height:1.3;text-align:center;padding:0}
 .app-icon .glyph{margin:0 auto 6px;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#1668fa;color:#fff;font-size:20px}
+.app-icon .glyph .icon{width:22px;height:22px}
 .app-icon.off{color:#b8bec8;cursor:not-allowed}
 .app-icon.off .glyph{background:#dfe3ea}
 .app-bottom{height:72px;position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d7dbe2;display:grid;grid-template-columns:repeat(4,1fr);z-index:4}
-.app-bottom button{border:0;background:#fff;color:#a7a9ad;font-size:12px;display:grid;place-items:center;gap:0;padding:7px}
-.app-bottom .navglyph{font-size:22px;line-height:20px}
+.app-bottom button{border:0;background:#fff;color:#a7a9ad;font-size:12px;display:grid;place-items:center;gap:2px;padding:7px}
+.app-bottom .icon{width:22px;height:22px}
 .app-bottom button.active{color:#1668fa;font-weight:600}
 
 /* ===== APP 模式弹层（body.app-on：弹窗/轻提示挂入手机壳，弹窗贴底抽屉化） ===== */
@@ -172,19 +176,32 @@ body.app-on #toast.show{transform:translate(-50%,0)}
   </div>
 </div>
 <svg width="0" height="0" aria-hidden="true" style="position:absolute">
-  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol>
-  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19zM12 9v4m0 4h.01"/></symbol>
-  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a3 3 0 0 1 3-3h12v17H7a3 3 0 0 0-3 3z"/><path d="M4 5v17M8 6h7M8 10h7"/></symbol>
-  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
-  <symbol id="i-task" viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></symbol>
-  <symbol id="i-source" viewBox="0 0 24 24"><ellipse cx="15" cy="7" rx="6" ry="2.5"/><path d="M9 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M9 11v4c0 1.2 2 2.2 4.6 2.5"/><path d="M2 17h6m-6 0 2.2-2.2M2 17l2.2 2.2"/></symbol>
+  <!-- lucide 图标内联路径（自包含无 CDN）：chart-column / triangle-alert / book-open / clipboard-list / banknote / graduation-cap / bell / search / house / phone / user / layout-dashboard / repeat / plus / chevron-left / x -->
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 20h16a2 2 0 0 0 1.73-2Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24"><rect width="8" height="4" x="8" y="2" rx="1" ry="1"/><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><path d="M12 11h4"/><path d="M12 16h4"/><path d="M8 11h.01"/><path d="M8 16h.01"/></symbol>
+  <symbol id="i-banknote" viewBox="0 0 24 24"><rect width="18" height="12" x="2" y="6" rx="2"/><circle cx="12" cy="12" r="2"/><path d="M6 12h.01M18 12h.01"/></symbol>
+  <symbol id="i-cap" viewBox="0 0 24 24"><path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/></symbol>
+  <symbol id="i-bell" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></symbol>
+  <symbol id="i-home" viewBox="0 0 24 24"><path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></symbol>
+  <symbol id="i-phone" viewBox="0 0 24 24"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></symbol>
+  <symbol id="i-user" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></symbol>
+  <symbol id="i-dash" viewBox="0 0 24 24"><rect width="7" height="9" x="3" y="3" rx="1"/><rect width="7" height="5" x="14" y="3" rx="1"/><rect width="7" height="9" x="14" y="12" rx="1"/><rect width="7" height="5" x="3" y="16" rx="1"/></symbol>
+  <symbol id="i-repeat" viewBox="0 0 24 24"><path d="m17 2 4 4-4 4"/><path d="M3 11v-1a4 4 0 0 1 4-4h14"/><path d="m7 22-4-4 4-4"/><path d="M21 13v1a4 4 0 0 1-4 4H3"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
+  <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
+  <symbol id="i-image" viewBox="0 0 24 24"><rect width="18" height="18" x="3" y="3" rx="2" ry="2"/><circle cx="9" cy="9" r="2"/><path d="m21 15-3.086-3.086a2 2 0 0 0-2.828 0L6 21"/></symbol>
 </svg>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
   <section class="modal">
-    <div class="modal-head"><strong id="modalTitle">操作</strong><button class="close" data-modal-close aria-label="关闭">×</button></div>
+    <div class="modal-head"><strong id="modalTitle">操作</strong><button class="close" data-modal-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div>
     <div class="modal-body" id="modalBody"></div>
-    <div class="modal-foot"><button class="btn" data-modal-close style="background:#fff;color:#606266;border-color:#dcdfe6">取消</button><button class="btn" id="modalConfirm">保存并继续</button></div>
+    <div class="modal-foot"><button class="btn plain" data-modal-close>取消</button><button class="btn" id="modalConfirm">保存并继续</button></div>
   </section>
 </div>
 <script>
@@ -292,8 +309,7 @@ window.bdLayerOffset=function(){
 .sw-bar-row .ct{color:var(--bd-text-2);font-variant-numeric:tabular-nums}
 .sw-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
 .sw-sub b{font-size:15px;color:var(--bd-text)}
-.sw-info{display:flex;gap:14px;flex-wrap:wrap;padding:8px 14px;border-radius:4px;background:#ecf5ff;color:#1668fa;font-size:12.5px;line-height:1.7;margin:10px 0}
-.sw-info b{color:#1668fa}
+.sw-info{display:none}
 .sw-link{padding:2px 0;border:0;background:none;color:var(--bd-primary);font-size:12.5px;font-weight:500;cursor:pointer}
 .sw-link:hover{text-decoration:underline}
 .sw-kv{display:grid;grid-template-columns:112px minmax(0,1fr);font-size:13px;margin:0 0 4px;border:1px solid #ebeef5;border-radius:4px;overflow:hidden;background:#fff}
@@ -332,7 +348,8 @@ window.bdLayerOffset=function(){
 .sw-up-card{position:relative;width:72px;height:72px;border-radius:4px;border:1px solid #e4e7ed;overflow:hidden;background:#f5f7fa}
 .sw-up-card img{width:100%;height:100%;object-fit:cover;display:block}
 .sw-up-card .vtag{position:absolute;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);color:#fff;font-size:10px;text-align:center;padding:2px 0}
-.sw-up-card .rm{position:absolute;top:2px;right:2px;width:16px;height:16px;border:0;border-radius:2px;background:rgba(0,0,0,.5);color:#fff;font-size:11px;line-height:16px;padding:0;cursor:pointer;text-align:center}
+.sw-up-card .rm{position:absolute;top:2px;right:2px;width:16px;height:16px;border:0;border-radius:2px;background:rgba(0,0,0,.5);color:#fff;padding:0;cursor:pointer;display:grid;place-items:center}
+.sw-up-card svg.icon{position:absolute;left:50%;top:42%;transform:translate(-50%,-50%)}
 .sw-up-add{width:72px;height:72px;border:1px dashed #dcdfe6;border-radius:4px;display:grid;place-items:center;color:#a8abb2;cursor:pointer;background:#fff;font-size:24px;transition:border-color .15s,color .15s}
 .sw-up-add:hover{border-color:var(--bd-primary);color:var(--bd-primary)}
 .sw-alert-warn{background:#fdf6ec;color:#b88230;border-radius:4px;padding:8px 14px;font-size:12.5px;line-height:1.8}
@@ -396,7 +413,8 @@ window.bdLayerOffset=function(){
 /* ===== 三违 APP 端（手机壳内移动版式：卡片列表 / 2 列指标 / 底部子 tab / FAB） ===== */
 .swapp{font-size:14px}
 .swapp-head{position:sticky;top:0;z-index:3;height:50px;display:flex;align-items:center;gap:4px;padding:0 8px;background:#fff;border-bottom:1px solid #eef0f4}
-.swapp-back{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#3d4655;font-size:24px;line-height:1}
+.swapp-back{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#3d4655;line-height:1}
+.swapp-back .icon{width:20px;height:20px}
 .swapp-back:active{background:#f0f2f6}
 .swapp-head b{font-size:17px;color:#20242b}
 .swapp-body{padding:12px 12px 6px}
@@ -418,6 +436,7 @@ window.bdLayerOffset=function(){
 .swapp-rank .n{color:#20242b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swapp-rank .c{color:#8e95a2;white-space:nowrap;font-size:12.5px}
 .swapp-item{margin-bottom:10px;padding:12px 14px;border-radius:12px;background:#fff}
+.swapp-item[role="button"]:active{background:#f5f7fb}
 .swapp-item .row1{display:flex;justify-content:space-between;align-items:center;gap:8px}
 .swapp-item .who{font-size:15px;font-weight:600;color:#20242b;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .swapp-item .who small{margin-left:6px;font-size:11.5px;font-weight:400;color:#8e95a2}
@@ -441,12 +460,15 @@ window.bdLayerOffset=function(){
 .swapp-block-btn:active{background:var(--bd-primary-active)}
 .swapp-block-btn.ghost{background:#fff;color:var(--bd-primary);border:1px solid #bcd4ff}
 .swapp-fab{position:fixed;right:14px;bottom:86px;z-index:20;height:44px;padding:0 18px;border:0;border-radius:22px;background:var(--bd-primary);color:#fff;font-size:14px;font-weight:600;box-shadow:0 8px 22px rgba(22,104,250,.4);display:flex;align-items:center;gap:6px}
+.swapp-fab .icon{width:18px;height:18px}
 .swapp-fab:active{background:var(--bd-primary-active)}
+.sw-up-add .icon{width:20px;height:20px}
 /* APP 模式下弹窗内容移动适配（单列表单 / 紧凑 kv / 触控目标增大） */
 body.app-on .sw-form-grid{grid-template-columns:1fr;gap:14px 0}
 body.app-on .sw-form-item input,body.app-on .sw-form-item select{height:38px;font-size:14px}
 body.app-on .sw-form-item textarea{font-size:14px}
-body.app-on .sw-kv{grid-template-columns:96px minmax(0,1fr);font-size:12.5px}
+body.app-on .sw-kv{grid-template-columns:auto minmax(0,1fr);font-size:12.5px}
+body.app-on .sw-kv dt{white-space:nowrap}
 body.app-on .sw-kv dt,body.app-on .sw-kv dd{padding:7px 10px}
 body.app-on .mini-btn{height:32px;padding:0 14px}
 body.app-on .sw-cascade-row{padding:11px 14px}
@@ -458,7 +480,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 <script>
 /* ===== 三违管理 PC 端（覆盖占位页 qaEnterSanwei；数据为演示 Mock，条款/台账字段口径见《红果煤矿三违考核办法》与现场台账截图） ===== */
 (function(){
-  var MENU=[['三违总览','#i-chart'],['三违台账','#i-alert'],['三违标准','#i-book'],['罚款管理','#i-data'],['停班学习','#i-task'],['预警管理','#i-source']];
+  var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['罚款管理','#i-banknote'],['停班学习','#i-cap'],['预警管理','#i-bell']];
   var LEVELS=['一般三违','严重三违','特别严重三违'];
   var RULE={cashMax:500,payDays:3,warnLine:2};
   var CATS=['违反劳动纪律','违章作业','违章指挥','工程质量','工作失职','文明卫生'];
@@ -470,7 +492,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function bodyEl(){return (typeof main!=='undefined'&&main)?main:document.getElementById('main');}
   function swHead(title,sub,actions){
     return '<div class="crumb">三违管理 / <strong>'+esc(title)+'</strong></div>'
-      +'<div class="page-title"><div><h1>'+esc(title)+'</h1>'+(sub?'<small style="display:inline-block;margin-top:6px!important;font-size:13px;color:#909399!important">'+esc(sub)+'</small>':'')+'</div>'+(actions?'<div style="display:flex;gap:10px">'+actions+'</div>':'')+'</div>';
+      +'<div class="page-title"><div><h1>'+esc(title)+'</h1>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+(actions?'<div style="display:flex;gap:10px">'+actions+'</div>':'')+'</div>';
   }
 
   /* ---------- 标准库：275 条真实条款（红矿发〔2025〕222号） ---------- */
@@ -656,6 +678,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var act=a.getAttribute('data-sw'),id=a.getAttribute('data-sw-id');
     if(act==='kw-clear'){SW.filter.kw='';SW.restoreFocus=true;if(SW.page==='三违台账')render();return}
     if(act==='std-kw-clear'){SW.stdKw='';SW.restoreStdFocus=true;if(SW.page==='三违标准')render();return}
+    if(act==='pay-clear'){SW.payName='';SW.payDate='';if(SW.page==='罚款管理')render();return}
     if(act==='page'){SW.page=a.getAttribute('data-sw-page');window.qaEnterSanwei();return}
     if(act==='register'){openRegister();return}
     if(act==='detail'){openDetail(id);return}
@@ -735,10 +758,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="sw-card"><h4>班组排名（本月）</h4>'+a.teams.map(function(t,i2){return barRow(t,a.byTeam[t],Math.max(1,a.byTeam[a.teams[0]]),i2===0?'':'green')}).join('')+'</div>'
       +'<div class="sw-card"><h4>重复违规预警榜</h4>'+WARNS.map(function(w){return '<div class="sw-bar-row" style="grid-template-columns:1fr auto"><span class="lb" style="text-align:left;color:var(--bd-text)">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="ct">'+esc(w.type.split(' ')[0])+' × '+w.count+'（'+esc(w.status)+'）</span></div>'}).join('')+'</div>'
       +'</div>'
-      +'<div class="sw-sub"><b>最近登记</b><button class="sw-link" data-sw="page" data-sw-page="三违台账">进入三违台账 →</button></div>'
-      +'<div class="tw"><table><thead><tr><th>编号</th><th>处罚时间 · 点班</th><th>被处罚人</th><th>处罚原因</th><th>级别</th><th>金额</th><th>开票 · 缴纳</th></tr></thead><tbody>'
+      +'<section class="page-card" style="margin-top:16px"><div class="sw-sub" style="margin:0 0 10px"><b>最近登记</b><button class="sw-link" data-sw="page" data-sw-page="三违台账">进入三违台账 →</button></div>'
+      +'<div class="qa-pc-table-wrap"><table><thead><tr><th>编号</th><th>处罚时间 · 点班</th><th>被处罚人</th><th>处罚原因</th><th>级别</th><th>金额</th><th>开票 · 缴纳</th></tr></thead><tbody>'
       +a.recent.map(function(r){return '<tr><td>'+r.id+'</td><td>'+r.date+' · '+esc(r.shift)+'</td><td>'+esc(r.person)+'</td><td>'+esc(r.content.slice(0,22))+'…</td><td>'+levelChip(r.level)+'</td><td>'+fmtMoney(r.amount)+'</td><td>'+invoiceCell(r)+'</td></tr>'}).join('')
-      +'</tbody></table></div>';
+      +'</tbody></table></div></section>';
   }
   function barRow(label,count,max,cls){
     var w=Math.round(count/max*100);
@@ -779,7 +802,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     rows=pg.rows;
     function elOpts(name,cur){return null}
 
-    bodyEl().innerHTML=swHead('三违台账','','<button class="btn" data-sw="export">导出台账</button><button class="btn" data-sw="register" style="margin-left:10px">登记三违</button>')
+    bodyEl().innerHTML=swHead('三违台账','','<button class="btn" data-sw="export">导出台账</button><button class="btn" data-sw="register">登记三违</button>')
       +'<section class="page-card">'
       +'<div class="sw-filterbar">'
       +'<div class="sw-fitem"><span class="sw-flabel">级别</span><span class="sw-sel"><select name="swF-level" aria-label="级别筛选">'+[['全部','全部'],['一般三违','一般三违'],['严重三违','严重三违'],['特别严重三违','特别严重三违']].map(function(o){return '<option value="'+esc(o[0])+'" '+(SW.filter.level===o[0]?'selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></span></div>'
@@ -814,7 +837,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="sw-fitem"><span class="sw-flabel">级别</span><span class="sw-sel"><select name="swStdLv" aria-label="级别筛选">'+['全部'].concat(LEVELS).map(function(c){return '<option value="'+esc(c)+'" '+(SW.stdCat===c?'selected':'')+'>'+esc(c)+(c==='全部'?' '+STD.length:' '+cnt(c))+'</option>'}).join('')+'</select></span></div>'
       +'<div class="sw-fitem" style="flex:1;min-width:220px"><input data-sw-std-kw value="'+esc(SW.stdKw||'')+'" placeholder="条款编号 / 内容关键词" style="width:100%;height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 11px;color:#303133" aria-label="条款搜索"></div>'
       +'<button class="mini-btn" data-sw="std-kw-clear">重置</button></div>'
-      +'<div class="toolbar" style="margin-top:12px"><b>条款列表</b><span class="sw-chip lvB" title="'+esc(DOC.no+' · '+DOC.date+' 发布 · '+DOC.name)+'">'+esc(DOC.no)+'</span><button class="btn" data-sw="lv-mgr">级别管理</button><button class="btn" data-sw="std-add" style="margin-left:10px">新增条款</button></div>'
+      +'<div class="toolbar" style="margin-top:12px"><b>条款列表</b><span class="sw-chip lvB" title="'+esc(DOC.no+' · '+DOC.date+' 发布 · '+DOC.name)+'">'+esc(DOC.no)+'</span><span style="flex:1"></span><button class="btn" data-sw="lv-mgr">级别管理</button><button class="btn" data-sw="std-add">新增条款</button></div>'
       +'<div class="qa-pc-table-wrap"><table><thead><tr><th>条款编号</th><th>级别</th><th>条款内容（金额以矿发文件为准）</th><th>处罚类别</th><th>考核金额</th><th>操作</th></tr></thead><tbody>'
       +(list.length?list.map(function(x){
         var amt=x.amount==null?'按文件规定执行':fmtMoney(x.amount);
@@ -842,9 +865,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var fin=isFin();
     bodyEl().innerHTML=swHead('罚款管理','')
       +'<section class="page-card">'
-      +'<div class="qa-radio-filterbar">'
-      +'<div class="qa-inline-row" style="flex:1;min-width:240px"><input data-sw-pay-name value="'+esc(SW.payName||'')+'" placeholder="姓名搜索，输入即筛" style="width:100%;height:32px;padding:0 11px" aria-label="姓名搜索"></div>'
-      +'<div class="qa-inline-row"><input type="date" data-sw-pay-date value="'+esc(SW.payDate||'')+'" aria-label="处罚日期筛选" style="height:32px;padding:0 11px"><button class="mini-btn" data-sw="pay-clear">重置</button></div>'
+      +'<div class="sw-filterbar">'
+      +'<div class="sw-fitem" style="flex:1;min-width:220px"><span class="sw-flabel">姓名</span><input data-sw-pay-name value="'+esc(SW.payName||'')+'" placeholder="姓名搜索，输入即筛" style="flex:1;height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 11px;color:#303133" aria-label="姓名搜索"></div>'
+      +'<div class="sw-fitem"><span class="sw-flabel">日期</span><input type="date" data-sw-pay-date value="'+esc(SW.payDate||'')+'" aria-label="处罚日期筛选" style="height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 11px;color:#303133"></div>'
+      +'<button class="mini-btn" data-sw="pay-clear">重置</button>'
       +'</div>'
       +'<div class="sw-metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
       +'<article><b>'+rows.length+'</b><span>本月处罚单</span></article>'
@@ -917,6 +941,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       t.addEventListener('input',upd);upd();
     });
   }
+  /* 级联面板点击外部收起（面板已 reparent 至弹层宿主，按面板自身范围判断；
+     面板内 branch/crumb 点击会触发 innerHTML 重写，旧节点已 detach，须豁免避免误收起） */
+  document.addEventListener('click',function(e){
+    if(!e.target.isConnected)return;
+    if(e.target.closest('.sw-cascade-panel')||e.target.closest('[data-sw-cv]'))return;
+    document.querySelectorAll('.sw-cascade-panel').forEach(function(p){if(!p.hidden)p.hidden=true});
+  });
   function swCascadeField(key,label,req,err,full,placeholder){
     return '<div class="sw-form-item'+(full?' full':'')+'" data-sw-field="'+key+'" data-sw-cascade="'+key+'"><label>'+(req?'<span class="req">*</span>':'')+esc(label)+'</label>'
       +'<input data-sw-cv="'+key+'" readonly placeholder="'+esc(placeholder||'点击选择')+'" aria-label="'+esc(label)+'">'
@@ -1057,11 +1088,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +fItem({key:'shift',label:'点班',required:true,err:'请填写点班（≤ 6 字）',control:'<input data-sw-f="shift" maxlength="6" placeholder="如：8点班" aria-label="点班">'})
       +fItem({key:'time',label:'处罚日期',required:true,err:'请选择处罚日期（不能晚于当前日期）',control:'<input data-sw-f="date" type="date" aria-label="处罚日期">'})
       +swCascadeField('place','发生地点',true,'请选择发生地点',false,'点击选择（地点类型 → 地点）')
+      +fItem({key:'source',label:'发现途径',required:true,err:'请选择发现途径',control:'<select data-sw-f="source" aria-label="发现途径">'+['矿自查','视频倒查','集团转办','监管转办','双全日现场'].map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
       +swCascadeField('code','处罚原因（级别 → 处罚类别 → 条款）',true,'请选择违规条款',true,'点击选择（逐级下钻，可搜索）')
       +fItem({key:'swAmt',label:'处罚金额（元）',required:true,err:'请填写处罚金额（0 – 50000 的整数）',control:'<input data-sw-f="swamt" type="number" min="0" max="50000" step="50" aria-label="处罚金额">'})
       +fItem({key:'swCat',label:'处罚类别',required:true,err:'请选择处罚类别',control:'<select data-sw-f="swcat" aria-label="处罚类别">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select>'})
-      +fItem({key:'source',label:'发现途径',required:true,err:'请选择发现途径',control:'<select data-sw-f="source" aria-label="发现途径">'+['矿自查','视频倒查','集团转办','监管转办','双全日现场'].map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
-      +fItem({key:'media',label:'附件（图片 ≤ 6 张，视频 ≤ 3 段）',full:true,control:'<div class="sw-upload" data-sw-media><input type="file" accept="image/*,video/*" multiple data-sw-file hidden><div class="sw-up-add" data-sw-up-add title="点击上传附件">+</div></div>'})
+      +fItem({key:'media',label:'附件（图片 ≤ 6 张，视频 ≤ 3 段）',full:true,control:'<div class="sw-upload" data-sw-media><input type="file" accept="image/*,video/*" multiple data-sw-file hidden><div class="sw-up-add" data-sw-up-add title="点击上传附件"><svg class="icon"><use href="#i-plus"/></svg></div></div>'})
       +fItem({key:'remark',label:'备注（选填，≤ 200 字）',full:true,counter:true,max:200,control:'<textarea data-sw-f="remark" maxlength="200" aria-label="备注"></textarea>'})
       +'</div>',
       '保存登记',
@@ -1110,8 +1141,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       mBox.querySelectorAll('.sw-up-card').forEach(function(x){x.remove()});
       MEDIA.forEach(function(m,idx){
         var t=document.createElement('span');t.className='sw-up-card'+(m.type==='video'?' video':'');
-        t.innerHTML=(m.type==='img'&&m.url?'<img src="'+m.url+'" alt="">':'<span style="font-size:20px">▶</span><span class="vtag">'+esc((m.name||'').slice(-14))+'</span>')
-          +'<button class="rm" data-sw-media-rm="'+idx+'" aria-label="删除附件">×</button>';
+        t.innerHTML=(m.type==='img'&&m.url?'<img src="'+m.url+'" alt="">':'<svg class="icon" style="width:22px;height:22px;color:#5b6472"><use href="#i-play"/></svg><span class="vtag">'+esc((m.name||'').slice(-14))+'</span>')
+          +'<button class="rm" data-sw-media-rm="'+idx+'" aria-label="删除附件"><svg class="icon" style="width:10px;height:10px"><use href="#i-x"/></svg></button>';
         mBox.appendChild(t);
       });
     }
@@ -1159,7 +1190,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<p class="'+(r.order==='已开单'?'done':'')+'"><b>开单</b> · '+(r.orderNo?r.orderNo:'待安监确认开单')+'</p>'
       +'<p class="'+(r.pay==='已缴'||r.pay==='工资代扣'?'done':'')+'"><b>缴纳</b> · '+({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+RULE.payDays+' 日内）',逾期:'已逾期，已催缴'}[r.pay]||'—')+'</p>'
       +'<p><b>归档</b> · 三违记录'+(r.archive?'已':'未')+'推送个人档案</p></div>';
-    var media=r.media&&r.media.length?'<dd>'+r.media.map(function(m){return '<span class="sw-chip payHold">'+esc(m.type==='video'?'▶ ':'🖼 ')+esc((m.name||'').slice(-16))+'</span>'}).join(' ')+'</dd>':'<dd>—</dd>';
+    var mediaIcon=function(m){return '<svg class="icon" style="width:12px;height:12px;vertical-align:-2px"><use href="'+(m.type==='video'?'#i-play':'#i-image')+'"/></svg>'};
+    var media=r.media&&r.media.length?'<dd>'+r.media.map(function(m){return '<span class="sw-chip payHold">'+mediaIcon(m)+' '+esc((m.name||'').slice(-16))+'</span>'}).join(' ')+'</dd>':'<dd>—</dd>';
     openModal('三违记录详情 · '+r.id,
       '<div class="sw-dlg-title">基本信息</div>'
       +'<dl class="sw-kv">'
@@ -1182,7 +1214,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'</dl>'
       +'<div class="sw-dlg-title">处置进度</div>'
       +tl
-      +(r.invalid?'<div class="sw-alert-warn" style="margin-top:10px">该记录已作废，仅留档查询。</div>':''),
+      +(r.invalid?'<div class="sw-alert-warn" style="margin-top:10px">该记录已作废，仅留档查询。</div>':'<div style="margin-top:14px;text-align:right"><button class="mini-btn danger" data-sw="void" data-sw-id="'+r.id+'">作废记录</button></div>'),
       '关闭',function(){closeModal()});
   }
 
@@ -1590,7 +1622,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(window.renderAppBottom)window.renderAppBottom('sanwei');
   }
   function swHeadBar(){
-    return '<div class="swapp-head"><button class="swapp-back" data-swapp="exit" aria-label="返回工作台">‹</button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
+    return '<div class="swapp-head"><button class="swapp-back" data-swapp="exit" aria-label="返回工作台"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
   }
 
   function swOverview(){
@@ -1609,7 +1641,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="swapp-sec"><div class="swapp-sec-t">最近登记</div>'
       +(a.recent.length?a.recent.map(swRecentCard).join(''):'<div class="swapp-empty">暂无登记记录</div>')
       +'</div>'
-      +'<button class="swapp-fab" data-sw="register" aria-label="三违登记">＋ 三违登记</button>';
+      +'<button class="swapp-fab" data-sw="register" aria-label="三违登记"><svg class="icon"><use href="#i-plus"/></svg>三违登记</button>'
+      +'<div style="height:52px"></div>';
   }
   function swRecentCard(r){
     return '<div class="swapp-item" data-sw="detail" data-sw-id="'+r.id+'" role="button">'
@@ -1622,7 +1655,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   function swPay(){
     return '<div class="swapp-filter"><input data-swapp-pay-kw value="'+esc(SWAPP.pay.name)+'" placeholder="姓名搜索，输入即筛" aria-label="姓名搜索"></div>'
-      +'<div class="swapp-daterow"><input type="date" data-swapp-pay-date value="'+esc(SWAPP.pay.date)+'" aria-label="处罚日期筛选"><button class="swapp-reset" data-swapp="pay-clear">重置</button></div>'
+      +'<div class="swapp-daterow"><span style="font-size:13px;color:#5b6472">日期</span><input type="date" data-swapp-pay-date value="'+esc(SWAPP.pay.date)+'" aria-label="处罚日期筛选"><button class="swapp-reset" data-swapp="pay-clear">重置</button></div>'
       +'<div class="swapp-metrics" id="swPayMetrics">'+swPayMetricsHtml()+'</div>'
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">处罚单列表</div>'
       +'<div class="swapp-pay-list">'+swPayListHtml()+'</div></div>'
@@ -1696,7 +1729,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function swWarnCard(w){
     var ops=w.status==='待处置'
       ?'<button class="mini-btn primary" data-sw="warn-ok" data-sw-id="'+w.id+'">确认处置</button><button class="mini-btn" data-sw="warn-ignore" data-sw-id="'+w.id+'">忽略</button>'
-      :'<span style="font-size:12px;color:#8e95a2;align-self:center">'+esc(w.dispose)+'</span>';
+      :'<span style="flex:1;font-size:12px;color:#8e95a2">'+esc(w.dispose)+'</span>';
     return '<div class="swapp-item">'
       +'<div class="row1"><span class="who">'+esc(w.person)+'<small>'+esc(w.team)+' · '+esc(w.id)+'</small></span>'+(w.status==='待处置'?'<span class="sw-chip payNo">待处置</span>':'<span class="sw-chip payOk">已确认</span>')+'</div>'
       +'<div class="reason">'+esc(w.type)+' × <b style="color:#e34d59">'+w.count+'</b> 次</div>'
@@ -1826,16 +1859,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* ===== APP 外壳（工作台 → 三违管理二级页：底部子 tab 由三违模块接管） ===== */
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
   function renderBottom(){
-    appBottom.innerHTML=[['workbench','⌁','工作台'],['stats','▥','统计'],['contacts','☎','通讯录'],['my','♟','我的']]
-      .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><span class="navglyph">'+x[1]+'</span>'+x[2]+'</button>'}).join('');
+    appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
+      .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
-  var SW_TABS=[['overview','◫','总览'],['pay','¥','罚款管理'],['study','✎','停班学习'],['warn','⚠','重复违规']];
+  var SW_TABS=[['overview','#i-dash','总览'],['pay','#i-banknote','罚款管理'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
   window.renderAppBottom=function(mode){
     if(mode==='sanwei'){
       var cur=(window.swApp&&window.swApp.tab)||'overview';
       appBottom.innerHTML=SW_TABS.map(function(x){
-        return '<button class="'+(cur===x[0]?'active':'')+'" data-swapp-tab="'+x[0]+'" type="button"><span class="navglyph">'+x[1]+'</span>'+x[2]+'</button>';
+        return '<button class="'+(cur===x[0]?'active':'')+'" data-swapp-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>';
       }).join('');
     }else renderBottom();
   };
@@ -1845,7 +1878,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(appTab==='workbench'){
       appPage.innerHTML='<div class="app-head">工作台</div><div class="app-content">'
         +'<section class="app-section"><h2>三违管理</h2><div class="icon-grid">'
-        +'<button class="app-icon" data-swapp-open type="button"><span class="glyph">⚠</span>三违管理</button>'
+        +'<button class="app-icon" data-swapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span>三违管理</button>'
         +'</div></section></div>';
     }else if(appTab==='stats'){
       appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';

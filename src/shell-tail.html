@@ -80,16 +80,16 @@
   /* ===== APP 外壳（工作台 → 三违管理二级页：底部子 tab 由三违模块接管） ===== */
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
   function renderBottom(){
-    appBottom.innerHTML=[['workbench','⌁','工作台'],['stats','▥','统计'],['contacts','☎','通讯录'],['my','♟','我的']]
-      .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><span class="navglyph">'+x[1]+'</span>'+x[2]+'</button>'}).join('');
+    appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
+      .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
-  var SW_TABS=[['overview','◫','总览'],['pay','¥','罚款管理'],['study','✎','停班学习'],['warn','⚠','重复违规']];
+  var SW_TABS=[['overview','#i-dash','总览'],['pay','#i-banknote','罚款管理'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
   window.renderAppBottom=function(mode){
     if(mode==='sanwei'){
       var cur=(window.swApp&&window.swApp.tab)||'overview';
       appBottom.innerHTML=SW_TABS.map(function(x){
-        return '<button class="'+(cur===x[0]?'active':'')+'" data-swapp-tab="'+x[0]+'" type="button"><span class="navglyph">'+x[1]+'</span>'+x[2]+'</button>';
+        return '<button class="'+(cur===x[0]?'active':'')+'" data-swapp-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>';
       }).join('');
     }else renderBottom();
   };
@@ -99,7 +99,7 @@
     if(appTab==='workbench'){
       appPage.innerHTML='<div class="app-head">工作台</div><div class="app-content">'
         +'<section class="app-section"><h2>三违管理</h2><div class="icon-grid">'
-        +'<button class="app-icon" data-swapp-open type="button"><span class="glyph">⚠</span>三违管理</button>'
+        +'<button class="app-icon" data-swapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span>三违管理</button>'
         +'</div></section></div>';
     }else if(appTab==='stats'){
       appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';
