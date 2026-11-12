@@ -1,0 +1,104 @@
+<script>
+/* ===== 启动与路由：导航渲染 / 角色胶囊 / PC↔APP 切换 / APP 占位 ===== */
+(function(){
+  var TABS=[
+    {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
+  ];
+  var ROLES=[
+    {id:'mine',name:'安监台账员',sub:'红果煤矿 · 三违台账与开单'},
+    {id:'fin',name:'财务人员',sub:'红果煤矿 · 罚款收缴与对账'},
+    {id:'group',name:'集团管理员',sub:'贵州邦达能源 · 集团数据'}
+  ];
+
+  var nav=document.getElementById('pcNav');
+  function renderPcNav(){
+    nav.innerHTML=TABS.map(function(x){
+      return '<button class="pc-tab '+((x.t==='三违管理')?'active':'')+(x.off?' disabled':'')+'"'+(x.off?' disabled':'')+' type="button">'+x.t+'</button>';
+    }).join('');
+  }
+
+  var userEl=document.getElementById('pcUser');
+  function flow(){
+    try{return JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}')}catch(e){return {}}
+  }
+  function renderUser(){
+    var role=flow().pcRole||'mine';
+    var cur=ROLES.filter(function(r){return r.id===role})[0]||ROLES[0];
+    userEl.innerHTML='<span class="pc-user-name" data-user-name>'+cur.name+'</span>'
+      +'<div class="pc-user-menu" role="menu"><div class="pc-user-menu-head">切换用户</div>'
+      +ROLES.map(function(r){
+        return '<button class="pc-user-item'+(r.id===cur.id?' active':'')+'" data-role="'+r.id+'" type="button" role="menuitem">'
+          +'<span class="pc-user-avatar">'+r.name.slice(0,1)+'</span>'
+          +'<span class="pc-user-item-body"><b>'+r.name+'</b><span>'+r.sub+'</span></span>'
+          +'<span class="pc-user-check">✓</span></button>';
+      }).join('')+'</div>';
+    userEl.setAttribute('aria-expanded',userEl.classList.contains('open')?'true':'false');
+  }
+  userEl.addEventListener('click',function(e){
+    var item=e.target.closest('.pc-user-item');
+    if(item){
+      var f=flow();f.pcRole=item.getAttribute('data-role');
+      localStorage.setItem('bonda-qa-flow',JSON.stringify(f));
+      userEl.classList.remove('open');
+      renderUser();
+      window.postMessage({type:'qa-role-switch',role:f.pcRole},'*'); /* 三违模块监听此消息按角色重绘台账/罚款页 */
+      return;
+    }
+    userEl.classList.toggle('open');
+    userEl.setAttribute('aria-expanded',userEl.classList.contains('open')?'true':'false');
+  });
+  document.addEventListener('click',function(e){if(!userEl.contains(e.target)){userEl.classList.remove('open');userEl.setAttribute('aria-expanded','false')}});
+
+  /* ===== PC / APP 切换 ===== */
+  var pcMode=document.getElementById('pcMode'),appMode=document.getElementById('appMode'),
+      toPc=document.getElementById('toPc'),toApp=document.getElementById('toApp');
+  function setMode(m){
+    pcMode.classList.toggle('active',m==='pc');
+    appMode.classList.toggle('active',m==='app');
+    toPc.classList.toggle('active',m==='pc');
+    toApp.classList.toggle('active',m==='app');
+    if(m==='pc'){if(window.qaEnterSanwei)window.qaEnterSanwei()}
+    else renderApp('workbench');
+  }
+  toPc.addEventListener('click',function(){setMode('pc')});
+  toApp.addEventListener('click',function(){setMode('app')});
+
+  /* ===== APP 占位（三违 APP 版建设中；框架与四页签可切换） ===== */
+  var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
+  function renderBottom(){
+    appBottom.innerHTML=[['workbench','⌁','工作台'],['stats','▥','统计'],['contacts','☎','通讯录'],['my','♟','我的']]
+      .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><span class="navglyph">'+x[1]+'</span>'+x[2]+'</button>'}).join('');
+  }
+  function renderApp(tab){
+    appTab=tab||'workbench';
+    var soon=function(){showToast('三违管理 APP 版建设中，请在 PC 端操作。')};
+    if(appTab==='workbench'){
+      appPage.innerHTML='<div class="app-head">工作台</div><div class="app-content">'
+        +'<section class="app-section"><h2>三违管理</h2><div class="icon-grid">'
+        +[['三违登记','⚠'],['三违台账','▤'],['停班学习','✎'],['我的三违','♢']].map(function(x){
+          return '<button class="app-icon" data-soon="1" type="button"><span class="glyph">'+x[1]+'</span>'+x[0]+'</button>';
+        }).join('')
+        +'</div></section></div>';
+    }else if(appTab==='stats'){
+      appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">APP 版建设中，统计数据请在 PC 端「三违总览」查看。</p></section></div>';
+    }else if(appTab==='contacts'){
+      appPage.innerHTML='<div class="app-head">通讯录</div><div class="app-content"><section class="app-section"><h2>通讯录</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">演示占位，后续随 APP 版接入组织主数据。</p></section></div>';
+    }else{
+      appPage.innerHTML='<div class="app-head">我的</div><div class="app-content"><section class="app-section"><h2>我的</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">演示占位：本人三违记录与处罚单将在 APP 版提供。</p></section></div>';
+    }
+    renderBottom();
+  }
+  appBottom.addEventListener('click',function(e){
+    var b=e.target.closest('[data-tab]');if(!b)return;
+    renderApp(b.getAttribute('data-tab'));
+  });
+  appPage.addEventListener('click',function(e){
+    if(e.target.closest('[data-soon]'))showToast('三违管理 APP 版建设中，请在 PC 端操作。');
+  });
+
+  /* ===== 启动 ===== */
+  renderPcNav();
+  renderUser();
+  if(window.qaEnterSanwei)window.qaEnterSanwei();
+})();
+</script>

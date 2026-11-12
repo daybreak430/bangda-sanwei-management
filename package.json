@@ -1,0 +1,16 @@
+{
+  "name": "bangda-sanwei-management-demo",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "build:check": "node scripts/build.mjs --check",
+    "serve": "node scripts/serve.mjs",
+    "check": "npm run build:check && node scripts/check.mjs",
+    "test:browser": "node tests/smoke.mjs",
+    "publish:axhub": "node scripts/publish-axhub.mjs"
+  },
+  "devDependencies": {
+    "playwright": "1.63.0"
+  }
+}

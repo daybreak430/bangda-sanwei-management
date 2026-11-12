@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<link rel="icon" href="data:,">
+<title>邦达三违管理 - Web Demo</title>
+<style>
+/* ===== bd 设计令牌（浅色 · Element 口径） ===== */
+:root{
+  --bd-primary:#1668fa;--bd-primary-hover:#4096ff;--bd-primary-active:#0d54d6;
+  --bd-primary-1:rgba(22,104,250,.08);--bd-primary-2:rgba(22,104,250,.25);
+  --bd-success:#0f8a5f;--bd-warning:#d48806;--bd-danger:#f56c6c;--bd-danger-1:rgba(245,108,108,.1);
+  --bd-bg-body:#f5f7fa;--bd-border:#e4e7ed;--bd-border-strong:#dcdfe6;--bd-split:#eef2f7;
+  --bd-text:#303133;--bd-text-2:#606266;--bd-text-3:#909399;--bd-text-4:#a8abb2;
+  --bd-r-xs:4px;--bd-r-sm:4px;--bd-r:4px;--bd-r-lg:8px;
+  --bd-dur:.15s;--bd-ease:cubic-bezier(.34,.69,.1,1);
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;font-family:"Microsoft YaHei","PingFang SC",-apple-system,"Segoe UI",Arial,sans-serif;background:var(--bd-bg-body);color:var(--bd-text);font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;cursor:pointer}
+.icon{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:2px solid var(--bd-primary-hover);outline-offset:1px}
+.demo-shell{position:fixed;inset:0;overflow:hidden}
+.mode{display:none;height:100%}
+.mode.active{display:block}
+
+/* ===== 顶部导航（蓝色品牌条） ===== */
+.pc-header{height:60px;padding:0 16px;background:linear-gradient(180deg,#2377ff,#0e5ef0);border-bottom:1px solid rgba(255,255,255,.14);box-shadow:0 1px 0 rgba(9,60,180,.25);display:flex;align-items:center}
+.pc-nav{display:flex;align-items:stretch;gap:2px;height:60px;flex-shrink:0}
+.pc-tab{position:relative;display:inline-flex;align-items:center;height:60px;padding:0 15px;border:0;border-radius:0;background:transparent;color:rgba(255,255,255,.85);font-size:14px;font-weight:500;line-height:1;white-space:nowrap;cursor:pointer;transition:background var(--bd-dur) var(--bd-ease),color var(--bd-dur) var(--bd-ease)}
+.pc-tab:hover{background:rgba(255,255,255,.14);color:#fff}
+.pc-tab.active,.pc-tab.active:hover{background:transparent;color:#fff;font-weight:600}
+.pc-tab.active::after{content:"";position:absolute;left:15px;right:15px;bottom:0;height:2px;border-radius:2px 2px 0 0;background:#fff}
+.pc-tab.disabled,.pc-tab.disabled:hover{background:transparent;color:rgba(255,255,255,.45);cursor:not-allowed}
+.pc-brand{margin-left:auto;margin-right:26px;font-size:18px;font-weight:600;letter-spacing:.5px;color:#fff;white-space:nowrap}
+.pc-user{position:relative;display:flex;align-items:center;gap:8px;padding:5px 12px 5px 14px;border:1px solid transparent;border-radius:999px;background:rgba(255,255,255,.14);font-size:13px;line-height:18px;cursor:pointer;user-select:none}
+.pc-user:hover{background:rgba(255,255,255,.2)}
+.pc-user.open{background:rgba(255,255,255,.24)}
+.pc-user-name{color:#fff;font-weight:600}
+.pc-user-name::after{content:"⌄";display:inline-block;margin-left:6px;font-size:10px}
+.pc-user.open .pc-user-name::after{transform:rotate(180deg)}
+.pc-user-menu{display:none;position:absolute;right:0;top:calc(100% + 6px);z-index:50;min-width:200px;padding:6px;border:1px solid var(--bd-border);border-radius:8px;background:#fff;box-shadow:0 12px 36px rgba(15,23,42,.14)}
+.pc-user.open .pc-user-menu{display:block}
+.pc-user-menu-head{padding:8px 10px 6px;color:var(--bd-text-4);font-size:11px;font-weight:600;letter-spacing:.5px}
+.pc-user-item{display:flex;width:100%;align-items:center;gap:10px;padding:8px 10px;border:0;border-radius:6px;background:transparent;color:var(--bd-text-2);text-align:left}
+.pc-user-item:hover{background:#f5f7fa;color:var(--bd-primary)}
+.pc-user-item.active{background:var(--bd-primary-1);color:var(--bd-primary)}
+.pc-user-avatar{display:grid;place-items:center;width:30px;height:30px;flex:none;border-radius:50%;background:linear-gradient(135deg,#2f6bff,#5b8bf0);color:#fff;font-size:13px;font-weight:600}
+.pc-user-item-body b{display:block;color:var(--bd-text);font-size:13px}
+.pc-user-item-body span{display:block;color:var(--bd-text-3);font-size:11px}
+.pc-user-check{color:var(--bd-success);visibility:hidden}
+.pc-user-item.active .pc-user-check{visibility:visible}
+
+/* ===== PC 布局 ===== */
+#pcMode.active{display:flex;flex-direction:column}
+.pc-body{flex:1;min-height:0;display:grid;grid-template-columns:210px 1fr}
+.sidebar{background:#fff;border-right:1px solid var(--bd-split);overflow:auto}
+.main{min-width:0;overflow:auto;padding:20px 24px 90px}
+
+/* ===== 基础组件 ===== */
+.crumb{font-size:13px;color:var(--bd-text-3);margin:0 0 10px}
+.crumb strong{color:var(--bd-text);font-weight:600}
+.page-title{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;margin-bottom:16px}
+.page-title h1{margin:0;font-size:20px;font-weight:600;color:var(--bd-text);line-height:1.35}
+.page-title small{display:inline-block;margin-top:6px;font-size:13px;color:var(--bd-text-3)}
+.page-card{background:#fff;border:1px solid var(--bd-border);border-radius:var(--bd-r);padding:20px}
+.toolbar{display:flex;gap:10px;justify-content:space-between;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.toolbar b{font-size:15px;color:var(--bd-text)}
+.btn{display:inline-flex;align-items:center;justify-content:center;height:32px;padding:0 16px;border:1px solid var(--bd-primary);border-radius:var(--bd-r-sm);background:var(--bd-primary);color:#fff;font-size:13px;font-weight:500;line-height:1;white-space:nowrap;transition:background var(--bd-dur) var(--bd-ease)}
+.btn:hover{background:var(--bd-primary-hover);border-color:var(--bd-primary-hover)}
+.mini-btn{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border:1px solid var(--bd-border-strong);border-radius:var(--bd-r-xs);background:#fff;color:var(--bd-text-2);font-size:12px;line-height:1;white-space:nowrap;transition:border-color var(--bd-dur),color var(--bd-dur)}
+.mini-btn:hover{border-color:var(--bd-primary);color:var(--bd-primary)}
+.mini-btn.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
+.mini-btn.primary:hover{background:var(--bd-primary-hover)}
+.mini-btn.danger{color:var(--bd-danger);border-color:var(--bd-danger);background:#fff}
+.mini-btn:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+th{padding:11px 10px;background:#f4f7fc;color:var(--bd-text);font-size:13px;font-weight:600;text-align:left;border:0;border-bottom:1px solid #ebeef5;white-space:nowrap}
+td{padding:12px 10px;background:transparent;color:var(--bd-text-2);border:0;border-bottom:1px solid var(--bd-split);vertical-align:middle;line-height:1.6}
+tbody tr:hover td{background:#f7faff;color:var(--bd-text)}
+tbody tr:last-child td{border-bottom:0}
+.qa-pc-table-wrap{border:1px solid #ebeef5;border-radius:var(--bd-r-xs);overflow:auto}
+.qa-num{font-variant-numeric:tabular-nums}
+
+/* ===== 轻提示 / 弹窗 ===== */
+.toast{position:fixed;left:50%;top:76px;transform:translate(-50%,-20px);z-index:120;padding:10px 18px;border:1px solid var(--bd-border);border-radius:var(--bd-r-sm);background:#fff;color:var(--bd-text);box-shadow:0 4px 12px rgba(15,23,42,.12);font-size:13px;opacity:0;pointer-events:none;transition:.2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.modal-mask{position:fixed;inset:0;z-index:90;display:none;align-items:center;justify-content:center;padding:24px;background:rgba(15,23,42,.45)}
+.modal-mask.open{display:flex}
+.modal{display:flex;flex-direction:column;width:min(760px,94vw);max-height:88vh;overflow:hidden;background:#fff;border:1px solid var(--bd-border-strong);border-radius:var(--bd-r-lg);box-shadow:0 12px 36px rgba(15,23,42,.18)}
+.modal-head{flex:0 0 auto;height:56px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd-split);font-size:16px;font-weight:600;color:var(--bd-text)}
+.modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px}
+.modal-foot{flex:0 0 auto;padding:14px 20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--bd-split)}
+.close{display:inline-grid;place-items:center;width:32px;height:32px;border:0;border-radius:var(--bd-r-sm);background:transparent;color:var(--bd-text-3);font-size:18px;line-height:1}
+.close:hover{background:#f5f7fa;color:var(--bd-text)}
+
+/* ===== 分页 ===== */
+.qa-pager{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:12px 0 2px}
+.qa-pager-info{font-size:12px;color:var(--bd-text-3)}
+.qa-pager-btns{display:flex;align-items:center;gap:6px}
+.qa-pager-btns .mini-btn{min-width:34px;text-align:center}
+.qa-pager-btns .mini-btn[disabled]{opacity:.45;cursor:not-allowed}
+
+/* ===== APP 手机壳 ===== */
+.app-wrap{background:#e9edf3;height:100%;display:grid;place-items:center;padding:72px 32px 32px}
+.phone{width:405px;height:820px;max-height:calc(100% - 40px);background:#f6f7fb;border-radius:28px;box-shadow:0 22px 70px rgba(0,17,74,.35);overflow:hidden;position:relative;color:#20242b}
+.app-status{height:38px;background:#fff;display:flex;justify-content:space-between;padding:12px 22px 0;font-weight:700;font-size:13px}
+.app-page{height:calc(100% - 38px);padding-bottom:72px;overflow:auto;background:#f6f7fb}
+.app-head{height:56px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:18px;font-weight:700;border-bottom:1px solid #eef0f4;position:sticky;top:0;z-index:2}
+.app-content{padding:16px}
+.app-section{margin-bottom:16px;padding:14px 12px;background:#fff;border-radius:12px}
+.app-section h2{margin:0 0 12px;font-size:15px;color:#343940}
+.icon-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px 8px}
+.app-icon{border:0;background:transparent;color:#3d4655;font-size:13px;line-height:1.3;text-align:center;padding:0}
+.app-icon .glyph{margin:0 auto 6px;display:grid;place-items:center;width:44px;height:44px;border-radius:12px;background:#1668fa;color:#fff;font-size:20px}
+.app-icon.off{color:#b8bec8;cursor:not-allowed}
+.app-icon.off .glyph{background:#dfe3ea}
+.app-bottom{height:72px;position:absolute;bottom:0;left:0;right:0;background:#fff;border-top:1px solid #d7dbe2;display:grid;grid-template-columns:repeat(4,1fr);z-index:4}
+.app-bottom button{border:0;background:#fff;color:#a7a9ad;font-size:12px;display:grid;place-items:center;gap:0;padding:7px}
+.app-bottom .navglyph{font-size:22px;line-height:20px}
+.app-bottom button.active{color:#1668fa;font-weight:600}
+
+/* ===== PC / APP 切换器 ===== */
+.demo-switch{position:fixed;z-index:60;top:12px;left:calc(50% + 120px);transform:translateX(-50%);display:flex;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(12px)}
+#appMode.active ~ .demo-switch{border-color:rgba(0,0,0,.12);background:rgba(255,255,255,.7)}
+.demo-switch button{padding:6px 14px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.9);font-size:12px;font-weight:500;line-height:1}
+.demo-switch button.active{background:#fff;color:#0d54d6;font-weight:600}
+#appMode.active ~ .demo-switch button{color:#4e5969}
+#appMode.active ~ .demo-switch button.active{color:#1668fa}
+@media(max-width:900px){.app-wrap{padding:0}.phone{border-radius:0;height:100%;max-height:none;width:100%;max-width:440px}.demo-switch{top:8px;left:auto;right:10px;transform:none}}
+</style>
+</head>
+<body>
+<div class="demo-shell">
+  <section id="pcMode" class="mode active">
+    <header class="pc-header">
+      <nav class="pc-nav" id="pcNav" aria-label="平台模块"></nav>
+      <div class="pc-brand">贵州邦达能源安全生产风险监测预警系统</div>
+      <div class="pc-user" id="pcUser" tabindex="0" aria-haspopup="menu" aria-expanded="false"></div>
+    </header>
+    <div class="pc-body">
+      <aside class="sidebar" id="sideBar"></aside>
+      <main class="main" id="main"></main>
+    </div>
+  </section>
+  <section id="appMode" class="mode">
+    <div class="app-wrap">
+      <div class="phone">
+        <div class="app-status"><span>14:46　◉</span><span>◔　5G　▰ 96</span></div>
+        <div id="appPage" class="app-page"></div>
+        <nav id="appBottom" class="app-bottom"></nav>
+      </div>
+    </div>
+  </section>
+  <div class="demo-switch" role="group" aria-label="切换 PC / APP">
+    <button id="toPc" class="active" type="button">PC</button>
+    <button id="toApp" type="button">APP</button>
+  </div>
+</div>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="i-chart" viewBox="0 0 24 24"><path d="M4 20V10m6 10V4m6 16v-7m4 7H2"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24"><path d="M12 3 2.5 20h19zM12 9v4m0 4h.01"/></symbol>
+  <symbol id="i-book" viewBox="0 0 24 24"><path d="M4 5a3 3 0 0 1 3-3h12v17H7a3 3 0 0 0-3 3z"/><path d="M4 5v17M8 6h7M8 10h7"/></symbol>
+  <symbol id="i-data" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="8" ry="3"/><path d="M4 5v6c0 1.7 3.6 3 8 3s8-1.3 8-3V5M4 11v6c0 1.7 3.6 3 8 3s8-1.3 8-3v-6"/></symbol>
+  <symbol id="i-task" viewBox="0 0 24 24"><path d="M9 5h11M9 12h11M9 19h11M4 5l1 1 2-2M4 12l1 1 2-2M4 19l1 1 2-2"/></symbol>
+  <symbol id="i-source" viewBox="0 0 24 24"><ellipse cx="15" cy="7" rx="6" ry="2.5"/><path d="M9 7v4c0 1.4 2.7 2.5 6 2.5s6-1.1 6-2.5V7"/><path d="M9 11v4c0 1.2 2 2.2 4.6 2.5"/><path d="M2 17h6m-6 0 2.2-2.2M2 17l2.2 2.2"/></symbol>
+</svg>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <section class="modal">
+    <div class="modal-head"><strong id="modalTitle">操作</strong><button class="close" data-modal-close aria-label="关闭">×</button></div>
+    <div class="modal-body" id="modalBody"></div>
+    <div class="modal-foot"><button class="btn" data-modal-close style="background:#fff;color:#606266;border-color:#dcdfe6">取消</button><button class="btn" id="modalConfirm">保存并继续</button></div>
+  </section>
+</div>
