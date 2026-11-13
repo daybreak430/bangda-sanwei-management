@@ -12,5 +12,9 @@
   },
   "devDependencies": {
     "playwright": "1.63.0"
+  },
+  "dependencies": {
+    "element-plus": "^2.14.8",
+    "vue": "^3.5.45"
   }
 }

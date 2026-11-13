@@ -1,28 +1,30 @@
 # 邦达三违管理 Demo（独立项目）
 
-从质量标准化主 Demo 拆出的三违管理专项原型（2026-11-13 拆分）：PC 端完整功能 + APP 端三违管理（工作台入口 → 二级页四底部 tab）。
+从质量标准化主 Demo 拆出的三违管理专项原型（2026-11-13 拆分）。**PC 端为 Vue 3 + Element Plus 真组件应用（2026-11-13 全量重写）；APP 端为 Vant 风格原生实现**，两端共用同一 reactive 数据层。
 
 ## 代码边界
 
-- `邦达集团三违管理Demo.html` 为**构建产物**，由 `src/` 三片段按序拼装（shell-head → pc → shell-tail），禁止手改产物；改动进片段后 `npm run build`。
-- `src/shell-head.html`：外壳（顶部导航 / PC 布局 / APP 手机框 / 弹窗与 toast 基础 DOM 与样式 / bd 设计令牌 / APP 模式弹层宿主 bdLayerHost）。
-- `src/pc.html`：通用工具（弹窗 / 轻提示 / 分页库 / 地点 mock）+ 三违管理模块（唯一业务层，含 APP 端页面 swApp）。
-- `src/shell-tail.html`：启动与路由（进入三违管理、角色胶囊、PC↔APP 切换、APP 工作台与底部导航）。
-- 顶部导航其余模块为禁用占位，不搬运质量标准化业务代码。
-- 标准库为《红果煤矿三违考核办法》（红矿发〔2025〕222号）**演示节选 19 条**（覆盖 3 级别 × 6 类别 × 金额档位 × 特殊态），条文为文件原文，不得杜撰。
+- `邦达集团三违管理Demo.html` 为**构建产物**：`scripts/build.mjs` 按 shell-head → **vendor 内联（vue.global.prod + element-plus dist + zh-cn 语言包 + index.css，来自 node_modules，单文件自包含不依赖 CDN）** → pc → shell-tail 拼装；禁止手改产物；改动进片段后 `npm run build`。依赖 `npm i vue element-plus`。
+- `src/shell-head.html`：外壳（顶部导航 / PC 布局 / APP 手机框 / 弹窗 toast 基础 DOM / bd 设计令牌 / bdLayerHost 弹层宿主 / lucide 图标 symbols）。
+- `src/pc.html` 四层：
+  1. 通用工具（轻提示 / APP 弹窗 openModal / 地点 mock）；
+  2. **共享数据层 `window.SWStore`（Vue reactive）**——标准库 19 条 / 台账 46 条 / 学习 / 预警 / 级别 / UI 状态，PC 与 APP 经同一代理读写、弹窗保存即双端同步；`window.SWH` 纯助手；
+  3. 业务层 IIFE：侧栏 / 页签路由（setPage）/ 动作委托路由（APP→原生弹窗，PC→`swPc.action`）/ **APP 端（Vant 风格：swapp 四子 tab 页 + 抽屉表单 + 级联底部弹层 sheet）** / 演示引导（目标经 dlgEl/modalPrimary 指向 el-dialog）；
+  4. **PC 端 Vue 应用**：`#sw-pc-tpl` x-template + createApp 挂 `#main`——六页面（el-table / el-pagination / el-select / el-date-picker / el-cascader hover 级联）+ 十二个 el-dialog（el-form 校验 / el-descriptions / el-timeline / el-alert / el-upload picture-card）+ ElMessage；`ElementPlusLocaleZhCn` 中文语言包。
+- `src/shell-tail.html`：启动与路由（角色胶囊 / PC↔APP 切换与弹层宿主迁移 / APP 工作台与底部导航 / 三违二级子 tab 壳）。
+- 顶部导航其余模块为禁用占位；标准库为《红果煤矿三违考核办法》（红矿发〔2025〕222号）**演示节选 19 条**，条文为文件原文，不得杜撰。
 
-## APP 端结构（移动版式，不照搬 PC）
+## 关键约定
 
-- 工作台「三违管理」功能组单一入口 → 二级页接管底部导航为四子 tab：总览 / 罚款管理 / 停班学习 / 重复违规（对应 PC 预警管理）；顶部 `swapp-head` 返回工作台。
-- 总览图表指标与 PC 同口径（dashAgg 共用聚合）；右下角 FAB「三违登记」，登记表单复用 PC 弹窗（抽屉化 + 单列表单 + 级联面板壳内弹出）。
-- 数据、级联、登记与处置弹窗全部复用 PC 闭包；APP 模式（`body.app-on`）下弹窗贴底抽屉化、toast/级联面板挂入手机壳（`.phone` 为 transform 上下文），弹层宿主由 `bdLayerHost/bdLayerOffset` 决定。
-- PC 端「模拟演示」引导属 PC 端：进入 APP 时停止并隐藏其悬浮按钮。
+- PC 加功能改 Vue 模板与 setup（`window.swPc` 动作表）；APP 加页面改业务层 swapp 段。两端共用数据只经 `SWStore`。
+- Element 全局：`Vue` / `ElementPlus` 命名空间（**ElMessage 需从 ElementPlus 解构，非独立全局**）/ `ElementPlusLocaleZhCn`。
+- 只读控件白底（Element 规范）；图标一律 lucide 内联 symbols，勿用 unicode 字符。
 
 ## 验证
 
-- 每次改动后：`npm run check`（拼装一致性 + 脚本语法 + 标记断言）；涉及页面交互跑 `npm run test:browser`（Playwright 冒烟：导航 / 台账 / 登记表单 / 标准库 / 引导 / APP 工作台与二级页四 tab / 登记抽屉 / 罚款筛选 / 学习 / 预警）；级联链路 `node tests/cascade.mjs`。
+- 每次改动后：`npm run check`（拼装一致 + 9 段脚本语法 + 标记/19 条断言）；`npm run test:browser`（34 项冒烟：导航 / 台账分页 / EP 登记表单 / 级联 / 标准库 / 角色切换 / 引导 / APP 全链路 / 双端同步）；`node tests/cascade.mjs`（22 项：PC el-cascader hover 多列 + 搜索建议面板 + 保存链路 + APP sheet）。
 - 本地预览：`npm run serve` → http://127.0.0.1:4181/
 
 ## 发布
 
-- `npm run publish:axhub`（Axhub Runtime API JSON 文件数组；Token 读 macOS 钥匙串，勿打印）。改完即发。
+- `npm run publish:axhub`（Axhub Runtime API JSON 文件数组；Token 读 macOS 钥匙串，勿打印）。改完即发。产物含 vendor ≈ 1.7MB（内联后自包含）。

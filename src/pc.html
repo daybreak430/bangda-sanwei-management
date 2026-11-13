@@ -29,45 +29,6 @@
   }};
 })();
 </script>
-<script>
-(function(){
-  if(window.qaPagerSlice)return;
-  window.qaPagerState={};window.qaPagerSig={};window.qaPagerOnChange={};window.qaPagerSize=20;
-  window.qaPagerSlice=function(key,rows,size,sig){
-    var st=window.qaPagerState,sg=window.qaPagerSig;
-    if(sig!=null&&sg[key]!==sig){sg[key]=sig;st[key]=1}
-    size=size||window.qaPagerSize;
-    var total=rows.length,pages=Math.max(1,Math.ceil(total/size)),page=st[key]||1;
-    if(page>pages)page=pages;
-    if(page<1)page=1;
-    st[key]=page;
-    return{key:key,total:total,page:page,pages:pages,size:size,rows:rows.slice((page-1)*size,page*size)};
-  };
-  window.qaPagerBar=function(pg){
-    if(!pg)return '';
-    var info='<span class="qa-pager-info">共 '+pg.total+' 条'+(pg.pages>1?' · 第 '+pg.page+' / '+pg.pages+' 页':'')+'</span>';
-    if(pg.pages<=1)return '<div class="qa-pager">'+info+'</div>';
-    var from=Math.max(1,pg.page-2),to=Math.min(pg.pages,from+4);
-    from=Math.max(1,to-4);
-    var btns='<button class="mini-btn" data-qa-pager="prev" data-qa-pager-key="'+pg.key+'"'+(pg.page<=1?' disabled':'')+'>上一页</button>';
-    for(var i=from;i<=to;i++)btns+='<button class="mini-btn'+(i===pg.page?' primary':'')+'" data-qa-pager="goto" data-qa-pager-page="'+i+'" data-qa-pager-key="'+pg.key+'">'+i+'</button>';
-    btns+='<button class="mini-btn" data-qa-pager="next" data-qa-pager-key="'+pg.key+'"'+(pg.page>=pg.pages?' disabled':'')+'>下一页</button>';
-    return '<div class="qa-pager">'+info+'<div class="qa-pager-btns">'+btns+'</div></div>';
-  };
-  document.addEventListener('click',function(e){
-    var b=e.target.closest('[data-qa-pager]');
-    if(!b||b.hasAttribute('disabled'))return;
-    e.preventDefault();
-    var key=b.getAttribute('data-qa-pager-key'),st=window.qaPagerState,act=b.getAttribute('data-qa-pager');
-    if(act==='prev')st[key]=(st[key]||1)-1;
-    else if(act==='next')st[key]=(st[key]||1)+1;
-    else st[key]=Number(b.getAttribute('data-qa-pager-page'))||1;
-    if(st[key]<1)st[key]=1;
-    var cb=window.qaPagerOnChange[key];
-    if(typeof cb==='function')cb();
-  });
-})();
-</script>
 <style id="qa-sanwei-style">
 /* 三违管理 PC 端（浅色，复用 bd 令牌） */
 .sw-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
@@ -88,7 +49,6 @@
 .sw-bar-row .ct{color:var(--bd-text-2);font-variant-numeric:tabular-nums}
 .sw-sub{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:16px 0 10px;flex-wrap:wrap}
 .sw-sub b{font-size:15px;color:var(--bd-text)}
-.sw-info{display:none}
 .sw-link{padding:2px 0;border:0;background:none;color:var(--bd-primary);font-size:12.5px;font-weight:500;cursor:pointer}
 .sw-link:hover{text-decoration:underline}
 .sw-kv{display:grid;grid-template-columns:112px minmax(0,1fr);font-size:13px;margin:0 0 4px;border:1px solid #ebeef5;border-radius:4px;overflow:hidden;background:#fff}
@@ -96,28 +56,28 @@
 .sw-kv dd{margin:0;padding:8px 12px;color:#303133;word-break:break-all}
 .sw-kv dt:nth-of-type(n+2),.sw-kv dd:nth-of-type(n+2){border-top:1px solid #ebeef5}
 .sw-dlg-title{margin:16px 0 8px;font-size:14px;font-weight:600;color:#303133}
-/* 级联选择：PC = Element Cascader 多列 hover 面板；APP = Vant Cascader 底部弹层 */
-.sw-cascade{position:relative}
-.sw-cv-wrap{position:relative;display:block}
-.sw-cv-wrap [data-sw-cv]{cursor:pointer}
-.sw-cv-wrap:after{content:"";position:absolute;right:12px;top:50%;transform:translateY(-30%);border:4px solid transparent;border-top-color:#a8abb2;pointer-events:none}
-.sw-cascade-panel{position:absolute;left:0;top:calc(100% + 6px);z-index:40;background:#fff;border:1px solid #e4e7ed;border-radius:4px;box-shadow:0 4px 16px rgba(0,0,0,.1);display:flex;flex-direction:column}
-.sw-cascade-panel[hidden]{display:none}
-.sw-cascade-panel.fixed-pos{position:fixed;z-index:96}
+/* PC Vue 应用辅助（Element 接管后仍需的自定义小件） */
+.sw-metrics4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.sw-rank-row{display:flex;justify-content:space-between;gap:10px;padding:6px 0;font-size:13px;border-bottom:1px dashed #f0f2f6}
+.sw-rank-row:last-child{border-bottom:0}
+.sw-rank-row .n{color:#303133;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-rank-row .c{color:#909399;white-space:nowrap;font-size:12.5px}
+.qa-cell-sub{color:#909399;font-size:11.5px;line-height:1.4}
+.qa-code{color:#606266;font-size:12.5px;margin-right:4px}
+.qa-inv-note{color:#909399;font-size:11px;line-height:1.5}
+.qa-note{margin:14px 2px 0;font-size:12px;color:#909399}
+.qa-danger{color:#f56c6c}
+.qa-ok{color:#0f8a5f;font-weight:600}
+.qa-dim{color:#a8abb2}
+.qa-help{color:#a8abb2;cursor:help;font-size:13px}
+.el-dialog .el-upload--picture-card,.el-dialog .el-upload-list--picture-card .el-upload-list__item{--el-upload-picture-card-size:72px}
+.el-table .sw-dim-row{opacity:.55}
+/* 级联：PC 由 Element el-cascader 真组件接管；APP = Vant Cascader 底部弹层 */
 .sw-cs-wrap{position:relative;flex:none;padding:8px}
 .sw-cs-wrap .icon{position:absolute;left:17px;top:50%;transform:translateY(-50%);color:#a8abb2;width:14px;height:14px}
 .sw-cs-wrap input{width:100%;height:28px;border:1px solid #dcdfe6;border-radius:4px;padding:0 8px 0 30px;font-size:12.5px;color:#303133;outline:none;background:#fff}
 .sw-cs-wrap input:focus{border-color:var(--bd-primary)}
 .sw-cs-wrap input::placeholder{color:#a8abb2}
-.sw-cascade-cols{display:flex;height:246px;overflow:hidden;padding:4px 0}
-.sw-c-col{width:200px;flex:none;height:100%;overflow:auto;list-style:none;margin:0;padding:0;border-right:1px solid #ebeef5}
-.sw-c-col:last-child{border-right:0}
-.sw-c-row{display:flex;align-items:center;justify-content:space-between;gap:6px;height:34px;padding:0 16px;font-size:13px;color:#606266;cursor:pointer;white-space:nowrap}
-.sw-c-row:hover,.sw-c-row.active:hover{background:#f5f7fa}
-.sw-c-row.active{color:var(--bd-primary);font-weight:600}
-.sw-c-row .icon{width:12px;height:12px;flex:none;color:#c0c4cc}
-.sw-c-row .lft{display:flex;flex-direction:column;min-width:0}
-.sw-c-row .pp{font-size:11px;color:#a8abb2;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .sw-cascade-empty{padding:20px 0;text-align:center;color:#a8abb2;font-size:12px}
 /* APP：Vant Cascader 底部弹层（遮罩 + 标题 + 已选 tabs 回退 + 选中勾 + 搜索平铺） */
 .sw-cascade-mask{position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.32)}
@@ -278,32 +238,18 @@ body.app-on .sw-kv{grid-template-columns:auto minmax(0,1fr);font-size:12.5px}
 body.app-on .sw-kv dt{white-space:nowrap}
 body.app-on .sw-kv dt,body.app-on .sw-kv dd{padding:7px 10px}
 body.app-on .mini-btn{height:32px;padding:0 14px}
-body.app-on .sw-cs-wrap input{height:34px;font-size:13px}
 body.app-on .sw-cascade-sheet .sw-cs-wrap input{height:36px;border-radius:10px;border-color:#e2e6ee}
 body.app-on .qa-pc-table-wrap{border:0}
 body.app-on .qa-pc-table-wrap table{font-size:12px}
 body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 </style>
 <script>
-/* ===== 三违管理 PC 端（覆盖占位页 qaEnterSanwei；数据为演示 Mock，条款/台账字段口径见《红果煤矿三违考核办法》与现场台账截图） ===== */
+/* ===== 共享数据层（Vue reactive 代理）：PC 端（Element Plus Vue 应用）与 APP 端（Vant 风格原生）共用同一事实源。
+   演示 Mock 口径见《红果煤矿三违考核办法》与现场台账截图；标准库条文为文件原文，不得杜撰 ===== */
 (function(){
-  var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['罚款管理','#i-banknote'],['停班学习','#i-cap'],['预警管理','#i-bell']];
-  var LEVELS=['一般三违','严重三违','特别严重三违'];
   var RULE={cashMax:500,payDays:3,warnLine:2};
   var CATS=['违反劳动纪律','违章作业','违章指挥','工程质量','工作失职','文明卫生'];
-  var CAT_MAP={'通风瓦斯管理':'违章作业','安全监控':'违章作业','运输提升':'违章作业','机电管理':'违章作业','防治水':'违章作业','调度管理':'工作失职','教育培训':'工作失职'};
-  /* 级别定义（支持级别管理自定义） */
-  var LEVELS=['一般三违','严重三违','特别严重三违'];
-  if(typeof STD!=='undefined'&&STD.forEach&&typeof CAT_MAP!=='undefined'){}
-  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]})}
-  function bodyEl(){return (typeof main!=='undefined'&&main)?main:document.getElementById('main');}
-  function swHead(title,sub,actions){
-    return '<div class="crumb">三违管理 / <strong>'+esc(title)+'</strong></div>'
-      +'<div class="page-title"><div><h1>'+esc(title)+'</h1>'+(sub?'<small>'+esc(sub)+'</small>':'')+'</div>'+(actions?'<div style="display:flex;gap:10px">'+actions+'</div>':'')+'</div>';
-  }
-
-  /* ---------- 标准库：275 条真实条款（红矿发〔2025〕222号） ---------- */
-    var STD=[
+  var STD=[
     {code:'YB-2',lv:'一般三违',no:2,cat:'违章作业',amount:100,text:'岗位工种、关键工序不执行"手指口述"安全确认的，考核100元。'},
     {code:'YB-10',lv:'一般三违',no:10,cat:'违章作业',amount:300,text:'高空作业未系安全绳，考核300元。'},
     {code:'YB-11',lv:'一般三违',no:11,cat:'违反劳动纪律',amount:200,text:'工人未在现场交接班的、出早班，考核200元。'},
@@ -420,42 +366,62 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     {id:'YJ-202610-02',person:'李长顺',team:'运输队',type:'YB-10 登高作业未系安全带',count:2,times:'2026-09-20 · 2026-10-23',status:'已确认',dispose:'2026-10-26 · 安监办 · 已按加倍考核并全队通报'}
   ];
   var SEQS={sw:0,swp:0,sb:0};
-
-  /* ---------- 状态 ---------- */
-  var SW={page:'三违总览',filter:{kw:'',level:'全部',source:'全部',pay:'全部',month:'全部'},stdCat:'全部',stdKw:'',restoreFocus:false,restoreStdFocus:false,payName:'',payDate:''};
+  var LEVELS=['一般三违','严重三违','特别严重三违'];
   var MONTHS=['2026-11','2026-10','2026-09','2026-08'];
-  function isFin(){try{return (JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole)==='fin'}catch(e){return false}}
 
-  /* ---------- 助手 ---------- */
-  function fmtMoney(n){return String(n)+' 元'}
+  /* 响应式导出：此后 PC / APP 两端经同一 reactive 代理读写，弹窗保存即两端同步 */
+  window.SWStore=Vue.reactive({std:STD,doc:DOC,records:RECORDS,studies:STUDIES,warns:WARNS,
+    levels:LEVELS,seq:SEQS,rule:RULE,cats:CATS,months:MONTHS,workers:WORKERS,pun:PUN,
+    ui:{page:'三违总览',fin:false}});
+  window.SWH=(function(){
+    function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]})}
+    function fmtMoney(n){return String(n)+' 元'}
+    function monthOf(d){return d.slice(0,7)}
+    function curMonth(){return '2026-11'}
+    function findStd(code){return window.SWStore.std.filter(function(x){return x.code===code})[0]}
+    function stdBrief(code){var x=findStd(code);if(!x)return code||'—';var t=x.text;return x.code+' '+(t.length>18?t.slice(0,18)+'…':t)}
+    function isFin(){try{return (JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole)==='fin'}catch(e){return false}}
+    function download(name,rows){
+      var csv='﻿'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]+/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
+      var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
+    }
+    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,isFin:isFin,download:download};
+  })();
+})();
+</script>
+<script>
+/* ===== 业务层：侧栏 / 路由 / APP 端共用弹窗（Vant 风格原生实现）/ 演示引导；PC 页面渲染已移交下方 Vue 应用 ===== */
+(function(){
+  var store=window.SWStore,S=window.SWH;
+  var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,WARNS=store.warns,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun;
+  var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['罚款管理','#i-banknote'],['停班学习','#i-cap'],['预警管理','#i-bell']];
+  function esc(v){return S.esc(v)}
+  function fmtMoney(n){return S.fmtMoney(n)}
+  function monthOf(d){return S.monthOf(d)}
+  function curMonth(){return S.curMonth()}
+  function findStd(code){return S.findStd(code)}
+  function stdBrief(code){return S.stdBrief(code)}
+  function isFin(){var f=S.isFin();store.ui.fin=f;return f}
   function levelChip(lv){var m={'一般三违':'lvA','严重三违':'lvC','特别严重三违':'lvS'};return '<span class="sw-chip '+(m[lv]||'lvA')+'">'+esc(lv)+'</span>'}
   function payChip(r){if(r.invalid)return '<span class="sw-chip payVoid">已作废</span>';
     var m={'已缴':['payOk','已缴'],'未缴':['payNo','未缴'],'工资代扣':['payHold','工资代扣'],'逾期':['payLate','逾期未缴']};
     var c=m[r.pay]||['payVoid',r.pay];return '<span class="sw-chip '+c[0]+'">'+c[1]+'</span>'}
   function srcChip(s){return /转办/.test(s)?'<span class="sw-chip srcOut">'+esc(s)+'</span>':'<span style="color:var(--bd-text-2);font-size:12.5px">'+esc(s)+'</span>'}
-  function findStd(code){return STD.filter(function(x){return x.code===code})[0]}
-  function stdBrief(code){var x=findStd(code);if(!x)return code||'—';var t=x.text;return x.code+' '+(t.length>18?t.slice(0,18)+'…':t)}
-  function invoiceCell(r){
-    if(r.invalid)return '<span class="sw-chip payVoid">已作废</span>';
-    if(r.order==='未开单')return '<span class="sw-chip payVoid">待开票</span>';
-    var t='';
-    var sub=r.amount>=RULE.cashMax?'<br><span style="color:#f56c6c;font-size:11px">'+r.amount+' 元及以上从工资扣除</span>':'<br><span style="color:var(--bd-text-3);font-size:11px">'+(r.payDate||r.deductMonth||'')+'</span>';
-    return '<span style="font-size:12px">'+t+'</span>'+sub+'<br>'+payChip(r);
-  }
-  function monthOf(d){return d.slice(0,7)}
-  function curMonth(){return '2026-11'}
 
-  /* ---------- 侧栏 / 路由 ---------- */
+  /* ---------- 侧栏 / 路由（页面渲染移交 Vue 应用；此处维护侧栏与页签状态） ---------- */
   var swSideEl=null;
-  function swEnter(){
+  function setPage(p){store.ui.page=p;renderSide()}
+  function renderSide(){
     var sb=document.querySelector('.sidebar');if(!sb)return;
     if(!swSideEl){swSideEl=document.createElement('div');swSideEl.className='qa-sw-side';sb.appendChild(swSideEl)}
     swSideEl.innerHTML='<div class="qa-sw-side-title">三违管理</div><ul class="qa-sw-side-nav">'
-      +MENU.map(function(m){return '<li><button'+(m[0]===SW.page?' class="active"':'')+' data-qa-top-module="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>'}).join('')
+      +MENU.map(function(m){return '<li><button'+(m[0]===store.ui.page?' class="active"':'')+' data-qa-top-module="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>'}).join('')
       +'</ul>';
     sb.classList.add('sw-mode');
+  }
+  function swEnter(){
+    renderSide();
     var f=document.querySelector('.qa-sw-fab');if(f)f.style.display='block';
-    render();
   }
   function swExit(){
     if(!swSideEl)return;
@@ -468,69 +434,41 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   window.addEventListener('message',function(e){
     var m=e.data||{};
     if(m.type==='qa-goto-quality'||m.type==='qa-goto-notices'||m.type==='qa-goto-baseinfo'||m.type==='qa-goto-datacollect'){swExit();return}
-    /* 财务角色切换后重绘台账 / 罚款页（缴纳登记按钮按角色显隐；APP 端同步罚款页） */
+    /* 财务角色切换：Vue 端经 store.ui.fin 自动响应；APP 端罚款页同步重绘 */
     if(m.type==='qa-role-switch'){
-      if(SWAPP.active){if(SWAPP.tab==='pay')swRender()}
-      else if(SW.page==='三违台账'||SW.page==='罚款管理')render();
+      store.ui.fin=isFin();
+      if(SWAPP.active&&SWAPP.tab==='pay')swRender();
     }
   });
   window.qaEnterSanwei=function(){swEnter()};
 
+  /* 动作路由：APP 模式走 Vant 风格原生弹窗；PC 模式交由下方 Vue 应用（window.swPc.action） */
   document.addEventListener('click',function(e){
     var t=e.target;
     var mi=t.closest('button[data-qa-top-module]');
-    if(mi&&MENU.some(function(m){return m[0]===mi.textContent.trim()})){SW.page=mi.textContent.trim();window.qaEnterSanwei();return}
+    if(mi&&MENU.some(function(m){return m[0]===mi.textContent.trim()})){setPage(mi.textContent.trim());return}
     var a=t.closest('[data-sw]');
     if(!a)return;
     var act=a.getAttribute('data-sw'),id=a.getAttribute('data-sw-id');
-    if(act==='kw-clear'){SW.filter.kw='';SW.restoreFocus=true;if(SW.page==='三违台账')render();return}
-    if(act==='std-kw-clear'){SW.stdKw='';SW.restoreStdFocus=true;if(SW.page==='三违标准')render();return}
-    if(act==='pay-clear'){SW.payName='';SW.payDate='';if(SW.page==='罚款管理')render();return}
-    if(act==='page'){SW.page=a.getAttribute('data-sw-page');window.qaEnterSanwei();return}
-    if(act==='register'){openRegister();return}
-    if(act==='detail'){openDetail(id);return}
-    if(act==='ticket'){openTicket(id);return}
-    if(act==='payreg'){openPay(id);return}
-    if(act==='urge'){openUrge(id);return}
-    if(act==='void'){openVoid(id);return}
-    if(act==='export'){exportLedger();return}
-    if(act==='std-add'){openStdAdd();return}
-    if(act==='std-edit'){openStdEdit(a.getAttribute('data-sw-code'));return}
-    if(act==='lv-mgr'){openLevels();return}
-    if(act==='settle'){openSettle();return}
-    if(act==='study-new'){openStudyNew();return}
-    if(act==='study'){openStudy(id);return}
-    if(act==='warn-ok'){openWarnOk(id);return}
-    if(act==='warn-ignore'){openWarnIgnore(id);return}
+    if(act==='page'){setPage(a.getAttribute('data-sw-page'));return}
+    if(SWAPP.active){
+      if(act==='register')openRegister();
+      else if(act==='detail')openDetail(id);
+      else if(act==='payreg')openPay(id);
+      else if(act==='urge')openUrge(id);
+      else if(act==='settle')openSettle();
+      else if(act==='study-new')openStudyNew();
+      else if(act==='study')openStudy(id);
+      else if(act==='warn-ok')openWarnOk(id);
+      else if(act==='warn-ignore')openWarnIgnore(id);
+      return;
+    }
+    if(window.swPc)window.swPc.action(act,id,a.getAttribute('data-sw-code'));
   });
 
-  document.addEventListener('change',function(e){
-    var i=e.target;if(!i.name)return;
-    if(i.name==='swF-level'){SW.filter.level=i.value;render();return}
-    if(i.name==='swF-source'){SW.filter.source=i.value;render();return}
-    if(i.name==='swF-pay'){SW.filter.pay=i.value;render();return}
-    if(i.name==='swF-month'){SW.filter.month=i.value;render();return}
-    if(i.name==='swStdLv'){SW.stdCat=i.value;render();return}
-  });
-  document.addEventListener('input',function(e){
-    var i=e.target;
-    if(i.hasAttribute&&i.hasAttribute('data-sw-kw')){SW.filter.kw=i.value.trim();SW.restoreFocus=true;if(SW.page==='三违台账')render()}
-    if(i.hasAttribute&&i.hasAttribute('data-sw-std-kw')){SW.stdKw=i.value.trim();SW.restoreStdFocus=true;if(SW.page==='三违标准')render()}
-    if(i.hasAttribute&&i.hasAttribute('data-sw-pay-name')){SW.payName=i.value.trim();if(SW.page==='罚款管理')render()}
-    if(i.hasAttribute&&i.hasAttribute('data-sw-pay-date')){SW.payDate=i.value;if(SW.page==='罚款管理')render()}
-  });
-
-  /* ---------- 渲染 ---------- */
-  function render(){
-    if(typeof currentPage!=='undefined')currentPage='sw-'+SW.page;
-    var fn={'三违总览':pDash,'三违台账':pLedger,'三违标准':pStd,'罚款管理':pPay,'停班学习':pStudy,'预警管理':pWarn}[SW.page];
-    (fn||pDash)();
-    if(typeof bind==='function')bind();
-  }
-  /* 弹窗保存后的页面刷新：APP 模式刷 APP 页，PC 模式刷 PC 页 */
+  /* ---------- 共用：APP 模式弹窗保存后重绘 APP 页（PC 端由 Vue reactive 自动更新） ---------- */
   function refreshView(){
     if(SWAPP.active)swRender();
-    else render();
   }
 
   /* 总览聚合（PC 与 APP 端共用同一口径） */
@@ -549,180 +487,21 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var recent=RECORDS.filter(function(r){return !r.invalid}).slice().sort(function(a,b){return b.date.localeCompare(a.date)}).slice(0,5);
     return {cur:cur,prev:prev,money:money,unpaid:unpaid,stops:stops,openWarns:openWarns,bySrc:bySrc,byLv:byLv,byTeam:byTeam,maxSrc:maxSrc,lvOrder:lvOrder,teams:teams,recent:recent};
   }
-  function pDash(){
-    var a=dashAgg();
-    bodyEl().innerHTML=swHead('三违总览','','<button class="btn" data-sw="register">登记三违</button>')
-      +'<div class="sw-metrics">'
-      +'<article><b>'+a.cur.length+'</b><span>本月三违（上月 '+a.prev.length+'）</span></article>'
-      +'<article><b>'+a.money+'</b><span>本月考核金额（元）</span></article>'
-      +'<article class="warn"><b>'+a.unpaid+'</b><span>未缴 / 逾期</span></article>'
-      +'<article><b>'+a.stops+'</b><span>停班学习人次</span></article>'
-      +'<article class="warn"><b>'+a.openWarns+'</b><span>待处置预警</span></article>'
-      +'</div>'
-      +'<div class="sw-cards2">'
-      +'<div class="sw-card"><h4>发现途径占比（本月）</h4>'+Object.keys(a.bySrc).map(function(k){return barRow(k,a.bySrc[k],a.maxSrc,'')}).join('')+'</div>'
-      +'<div class="sw-card"><h4>级别分布（本月）</h4>'+a.lvOrder.map(function(lv){var n=a.byLv[lv]||0;return barRow(lv,n,Math.max(1,a.cur.length/2),lv==='特别严重三违'?'red':lv==='严重三违'?'amber':'green')}).join('')+'</div>'
-      +'<div class="sw-card"><h4>班组排名（本月）</h4>'+a.teams.map(function(t,i2){return barRow(t,a.byTeam[t],Math.max(1,a.byTeam[a.teams[0]]),i2===0?'':'green')}).join('')+'</div>'
-      +'<div class="sw-card"><h4>重复违规预警榜</h4>'+WARNS.map(function(w){return '<div class="sw-bar-row" style="grid-template-columns:1fr auto"><span class="lb" style="text-align:left;color:var(--bd-text)">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="ct">'+esc(w.type.split(' ')[0])+' × '+w.count+'（'+esc(w.status)+'）</span></div>'}).join('')+'</div>'
-      +'</div>'
-      +'<section class="page-card" style="margin-top:16px"><div class="sw-sub" style="margin:0 0 10px"><b>最近登记</b><button class="sw-link" data-sw="page" data-sw-page="三违台账">进入三违台账 →</button></div>'
-      +'<div class="qa-pc-table-wrap"><table><thead><tr><th>编号</th><th>处罚时间 · 点班</th><th>被处罚人</th><th>处罚原因</th><th>级别</th><th>金额</th><th>开票 · 缴纳</th></tr></thead><tbody>'
-      +a.recent.map(function(r){return '<tr><td>'+r.id+'</td><td>'+r.date+' · '+esc(r.shift)+'</td><td>'+esc(r.person)+'</td><td>'+esc(r.content.slice(0,22))+'…</td><td>'+levelChip(r.level)+'</td><td>'+fmtMoney(r.amount)+'</td><td>'+invoiceCell(r)+'</td></tr>'}).join('')
-      +'</tbody></table></div></section>';
-  }
   function barRow(label,count,max,cls){
     var w=Math.round(count/max*100);
     return '<div class="sw-bar-row"><span class="lb">'+esc(label)+'</span><span class="tk"><i class="'+cls+'" style="width:'+Math.max(4,w)+'%"></i></span><span class="ct">'+count+'</span></div>';
   }
-
-  function filteredRecords(){
-    var f=SW.filter;
-    return RECORDS.filter(function(r){
-      if(f.level!=='全部'&&r.level!==f.level)return false;
-      if(f.source!=='全部'&&r.source!==f.source)return false;
-      if(f.pay!=='全部'&&payGroup(r)!==f.pay)return false;
-      if(f.month!=='全部'&&monthOf(r.date)!==f.month)return false;
-      if(f.kw){var kw=f.kw.toLowerCase();
-        if(r.id.toLowerCase().indexOf(kw)<0&&r.person.indexOf(f.kw)<0&&r.place.indexOf(f.kw)<0&&r.content.indexOf(f.kw)<0)return false}
-      return true;
-    }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});
-  }
-  function payGroup(r){return r.invalid?'已作废':r.pay}
-
-  function rowHtml(r){
-    var s=findStd(r.code);
-    var ops='<button class="mini-btn" data-sw="detail" data-sw-id="'+r.id+'">详情</button> ';
-    if(r.invalid){}
-    else if(r.order==='未开单'){ops+='<button class="mini-btn primary" data-sw="ticket" data-sw-id="'+r.id+'">开单</button>'}
-    else if(r.pay==='未缴'){ops+=(isFin()?'<button class="mini-btn" data-sw="payreg" data-sw-id="'+r.id+'">缴纳登记</button> ':'')+'<button class="mini-btn" data-sw="urge" data-sw-id="'+r.id+'">催缴</button>'}
-    else if(r.pay==='逾期'){ops+=(isFin()?'<button class="mini-btn danger" data-sw="payreg" data-sw-id="'+r.id+'">补缴登记</button> ':'')+'<button class="mini-btn" data-sw="urge" data-sw-id="'+r.id+'">催缴</button>'}
-    else{ops+='<button class="mini-btn" data-sw="detail" data-sw-id="'+r.id+'">收据</button>'}
-    if(s&&(s.lv==='严重三违'||s.lv==='特别严重三违')&&!r.invalid){ops+=' <button class="mini-btn" data-sw="study" data-sw-id="'+(r.studyId||'')+'">学习</button>'}
-    return '<tr'+(r.invalid?' class="sw-dim"':'')+'><td>'+r.id+'</td><td>'+r.date+' · '+esc(r.shift)+'</td><td>'+esc(r.person)+'<br><span style="color:var(--bd-text-3);font-size:11.5px">'+esc(r.team)+' · '+esc(r.duty)+'</span></td><td>'+esc(r.punisher)+'</td><td>'+esc(r.place)+'</td><td title="'+esc(r.content)+'" style="max-width:180px">'+esc(r.content.length>22?r.content.slice(0,22)+'…':r.content)+'</td><td>'+esc(r.code)+' '+levelChip(r.level)+'</td><td class="qa-num">'+fmtMoney(r.amount)+'</td><td>'+invoiceCell(r)+'</td><td style="white-space:nowrap">'+ops+'</td></tr>';
-  }
-
-  function pLedger(){
-    var rows=filteredRecords();
-    var sig=SW.filter.kw+'|'+SW.filter.level+'|'+SW.filter.source+'|'+SW.filter.pay+'|'+SW.filter.month;
-    var pg=window.qaPagerSlice('sw-ledger',rows,20,sig);
-    window.qaPagerOnChange['sw-ledger']=pLedger;
-    rows=pg.rows;
-    function elOpts(name,cur){return null}
-
-    bodyEl().innerHTML=swHead('三违台账','','<button class="btn" data-sw="export">导出台账</button><button class="btn" data-sw="register">登记三违</button>')
-      +'<section class="page-card">'
-      +'<div class="sw-filterbar">'
-      +'<div class="sw-fitem"><span class="sw-flabel">级别</span><span class="sw-sel"><select name="swF-level" aria-label="级别筛选">'+[['全部','全部'],['一般三违','一般三违'],['严重三违','严重三违'],['特别严重三违','特别严重三违']].map(function(o){return '<option value="'+esc(o[0])+'" '+(SW.filter.level===o[0]?'selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></span></div>'
-      +'<div class="sw-fitem"><span class="sw-flabel">来源</span><span class="sw-sel"><select name="swF-source" aria-label="来源筛选">'+[['全部','全部'],['矿自查','矿自查'],['视频倒查','视频倒查'],['集团转办','集团转办'],['监管转办','监管转办'],['双全日现场','双全日现场']].map(function(o){return '<option value="'+esc(o[0])+'" '+(SW.filter.source===o[0]?'selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></span></div>'
-      +'<div class="sw-fitem"><span class="sw-flabel">缴纳</span><span class="sw-sel"><select name="swF-pay" aria-label="缴纳筛选">'+[['全部','全部'],['未缴','未缴'],['工资代扣','工资代扣'],['逾期','逾期'],['已缴','已缴'],['已作废','已作废']].map(function(o){return '<option value="'+esc(o[0])+'" '+(SW.filter.pay===o[0]?'selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></span></div>'
-      +'<div class="sw-fitem"><span class="sw-flabel">月份</span><span class="sw-sel"><select name="swF-month" aria-label="月份筛选">'+[['全部','全部']].concat(MONTHS.map(function(m){return [m,m.replace('2026-','')+' 月']})).map(function(o){return '<option value="'+esc(o[0])+'" '+(SW.filter.month===o[0]?'selected':'')+'>'+esc(o[1])+'</option>'}).join('')+'</select></span></div>'
-      +'<div class="sw-fitem" style="flex:1;min-width:220px"><input data-sw-kw value="'+esc(SW.filter.kw)+'" placeholder="编号 / 姓名 / 地点 / 内容" style="width:100%;height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 11px;color:#303133" aria-label="台账关键词筛选"></div>'
-      +'<button class="mini-btn" data-sw="kw-clear">重置</button>'
-      +'</div>'
-      +'<div class="qa-pc-table-wrap"><table><thead><tr><th>编号</th><th>处罚时间 · 点班</th><th>姓名（部门 · 职务）</th><th>处罚人</th><th>地点</th><th>处罚原因</th><th>条款 · 级别</th><th>金额</th><th>开票 · 缴纳</th><th>操作</th></tr></thead><tbody>'
-      +(rows.length?rows.map(rowHtml).join(''):'<tr><td colspan="10" style="text-align:center;padding:40px;color:var(--bd-text-3)">当前筛选条件下暂无三违记录</td></tr>')
-      +'</tbody></table></div>'
-      +window.qaPagerBar(pg)
-      +'</section>';
-    if(SW.restoreFocus){SW.restoreFocus=false;var kw=bodyEl().querySelector('input[data-sw-kw]');if(kw){kw.focus();try{kw.setSelectionRange(kw.value.length,kw.value.length)}catch(e){}}}
-  }
-
-  function pStd(){
-    var kw=(SW.stdKw||'').trim();
-    var list=STD.filter(function(x){
-      if(SW.stdCat!=='全部'&&x.lv!==SW.stdCat)return false;
-      if(kw&&(x.code.toLowerCase().indexOf(kw.toLowerCase())<0&&x.text.indexOf(kw)<0))return false;
-      return true;
-    });
-    var cnt=function(l){return STD.filter(function(x){return x.lv===l}).length};
-    var pg=window.qaPagerSlice('sw-std',list,20,(SW.stdCat||'')+'|'+kw);
-    window.qaPagerOnChange['sw-std']=pStd;
-    list=pg.rows;
-    bodyEl().innerHTML=swHead('三违标准','')
-      +'<section class="page-card">'
-      +'<div class="sw-filterbar">'
-      +'<div class="sw-fitem"><span class="sw-flabel">级别</span><span class="sw-sel"><select name="swStdLv" aria-label="级别筛选">'+['全部'].concat(LEVELS).map(function(c){return '<option value="'+esc(c)+'" '+(SW.stdCat===c?'selected':'')+'>'+esc(c)+(c==='全部'?' '+STD.length:' '+cnt(c))+'</option>'}).join('')+'</select></span></div>'
-      +'<div class="sw-fitem" style="flex:1;min-width:220px"><input data-sw-std-kw value="'+esc(SW.stdKw||'')+'" placeholder="条款编号 / 内容关键词" style="width:100%;height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 11px;color:#303133" aria-label="条款搜索"></div>'
-      +'<button class="mini-btn" data-sw="std-kw-clear">重置</button></div>'
-      +'<div class="toolbar" style="margin-top:12px"><b>条款列表</b><span class="sw-chip lvB" title="'+esc(DOC.no+' · '+DOC.date+' 发布 · '+DOC.name)+'">'+esc(DOC.no)+'</span><span style="flex:1"></span><button class="btn" data-sw="lv-mgr">级别管理</button><button class="btn" data-sw="std-add">新增条款</button></div>'
-      +'<div class="qa-pc-table-wrap"><table><thead><tr><th>条款编号</th><th>级别</th><th>条款内容（金额以矿发文件为准）</th><th>处罚类别</th><th>考核金额</th><th>操作</th></tr></thead><tbody>'
-      +(list.length?list.map(function(x){
-        var amt=x.amount==null?'按文件规定执行':fmtMoney(x.amount);
-        return '<tr><td>'+esc(x.code)+'</td><td>'+levelChip(x.lv)+'</td><td title="'+esc(x.text)+'" style="max-width:420px">'+esc(x.text.length>56?x.text.slice(0,56)+'…':x.text)+'</td><td>'+esc(x.cat)+'</td><td class="qa-num">'+amt+'</td><td><button class="mini-btn" data-sw="std-edit" data-sw-code="'+esc(x.code)+'">编辑</button></td></tr>';
-      }).join(''):'<tr><td colspan="6" style="text-align:center;padding:40px;color:var(--bd-text-3)">当前筛选条件下暂无条款</td></tr>')
-      +'</tbody></table></div>'
-      +window.qaPagerBar(pg)
-      +'</section>';
-    if(SW.restoreStdFocus){SW.restoreStdFocus=false;var kw=bodyEl().querySelector('input[data-sw-std-kw]');if(kw){kw.focus();try{kw.setSelectionRange(kw.value.length,kw.value.length)}catch(e){}}}
-  }
-
-  function payRows(){
-    return RECORDS.filter(function(r){
-      if(r.invalid||r.order!=='已开单'||monthOf(r.date)!==curMonth())return false;
-      if(SW.payName&&r.person.indexOf(SW.payName)<0)return false;
-      if(SW.payDate&&r.date!==SW.payDate)return false;
-      return true;
-    });
-  }
-  function pPay(){
-    var rows=payRows();
-    var paid=rows.filter(function(r){return r.pay==='已缴'});
-    var hold=rows.filter(function(r){return r.pay==='工资代扣'});
-    var unpaid=rows.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'});
-    var fin=isFin();
-    bodyEl().innerHTML=swHead('罚款管理','')
-      +'<section class="page-card">'
-      +'<div class="sw-filterbar">'
-      +'<div class="sw-fitem" style="flex:1;min-width:220px"><span class="sw-flabel">姓名</span><input data-sw-pay-name value="'+esc(SW.payName||'')+'" placeholder="姓名搜索，输入即筛" style="flex:1;height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 11px;color:#303133" aria-label="姓名搜索"></div>'
-      +'<div class="sw-fitem"><span class="sw-flabel">日期</span><input type="date" data-sw-pay-date value="'+esc(SW.payDate||'')+'" aria-label="处罚日期筛选" style="height:32px;border:1px solid #dcdfe6;border-radius:4px;padding:0 11px;color:#303133"></div>'
-      +'<button class="mini-btn" data-sw="pay-clear">重置</button>'
-      +'</div>'
-      +'<div class="sw-metrics" style="grid-template-columns:repeat(4,minmax(0,1fr))">'
-      +'<article><b>'+rows.length+'</b><span>本月处罚单</span></article>'
-      +'<article><b>'+rows.reduce(function(s,r){return s+r.amount},0)+'</b><span>应收金额（元）</span></article>'
-      +'<article><b>'+paid.length+hold.length+'</b><span>已缴 / 代扣</span></article>'
-      +'<article class="warn"><b>'+unpaid.length+'</b><span>未缴 / 逾期</span></article>'
-      +'</div>'
-      +'<div class="qa-pc-table-wrap"><table><thead><tr><th>记录编号</th><th>当事人</th><th>条款 · 级别</th><th>金额</th><th>缴纳方式</th><th>缴纳 / 计划日期</th><th>状态</th><th>操作</th></tr></thead><tbody>'
-      +rows.map(function(r){
-        var way=r.pay==='工资代扣'?'工资代扣（'+(r.deductMonth||curMonth())+' 月工资）':(r.pay==='已缴'?'现金自缴':'现金自缴（'+RULE.payDays+' 日内）');
-        var d=r.pay==='工资代扣'?(r.deductMonth||curMonth())+' 月底代扣':(r.payDate||(r.pay==='逾期'?'已逾期':r.date+' + '+RULE.payDays+' 日'));
-        var ops='';
-        if(r.pay==='未缴')ops=(fin?'<button class="mini-btn" data-sw="payreg" data-sw-id="'+r.id+'">缴纳登记</button> ':'')+'<button class="mini-btn" data-sw="urge" data-sw-id="'+r.id+'">催缴</button>';
-        else if(r.pay==='逾期')ops=(fin?'<button class="mini-btn danger" data-sw="payreg" data-sw-id="'+r.id+'">补缴登记</button> ':'')+'<button class="mini-btn" data-sw="urge" data-sw-id="'+r.id+'">催缴</button>';
-        else ops='<button class="mini-btn" data-sw="detail" data-sw-id="'+r.id+'">详情</button>';
-        return '<tr><td>'+r.id+'</td><td>'+esc(r.person)+'</td><td>'+esc(stdBrief(r.code))+'</td><td class="qa-num">'+fmtMoney(r.amount)+'</td><td>'+way+'</td><td>'+d+'</td><td>'+payChip(r)+'</td><td style="white-space:nowrap">'+ops+'</td></tr>';
-      }).join('')
-      +'</tbody></table></div>'
-      +'<div class="sw-sub" style="margin-top:16px"><b>月结对账</b><button class="btn" data-sw="settle">生成本月对账单</button></div>'
-      +'<p style="margin:0;font-size:12px;color:#909399">缴纳登记由财务人员执行：金额 ≤ '+RULE.cashMax+' 元登记现金缴纳日期，＞ '+RULE.cashMax+' 元并入职代扣清单。</p>'
-      +'</section>';
-  }
-
-  function pStudy(){
-    bodyEl().innerHTML=swHead('停班学习','')
-      +'<section class="page-card">'
-      +'<div class="qa-pc-table-wrap"><table><thead><tr><th>任务号</th><th>当事人</th><th>事由</th><th>时长</th><th>起止</th><th>帮教人</th><th>进度（签到 / 笔记 / 录像）</th><th>考试成绩</th><th>状态</th><th>操作</th></tr></thead><tbody>'
-      +STUDIES.map(function(s){
-        var prog='<span style="color:'+(s.sign?'#0f8a5f':'var(--bd-text-4)')+'">签到'+(s.sign?'✓':'…')+'</span> · <span style="color:'+(s.note?'#0f8a5f':'var(--bd-text-4)')+'">笔记'+(s.note?'✓':'…')+'</span> · <span style="color:'+(s.video?'#0f8a5f':'var(--bd-text-4)')+'">录像'+(s.video?'✓':'…')+'</span>';
-        return '<tr><td>'+s.id+'</td><td>'+esc(s.person)+'<br><span style="color:var(--bd-text-3);font-size:11.5px">'+esc(s.team)+'</span></td><td style="max-width:220px">'+esc(s.reason)+'</td><td>'+(s.days===3?'3 天 + 考试':'1 天帮教')+'</td><td>'+s.start+' ~ '+s.end+'</td><td>'+esc(s.coach)+'</td><td>'+prog+'</td><td>'+(s.exam?(s.score===''?'<span style="color:var(--bd-text-4)">待考试</span>':s.score+' 分'+(s.score>=60?'（合格）':'（不合格 · 留班）')):'—')+'</td><td>'+statusChip(s.status)+'</td><td><button class="mini-btn" data-sw="study" data-sw-id="'+s.id+'">'+(s.status==='学习中'?'登记进度':'详情')+'</button></td></tr>';
-      }).join('')
-      +'</tbody></table></div>'
-      +'<div class="sw-sub" style="margin-top:14px"><b>创建停班学习任务</b><button class="btn" data-sw="study-new">从严重三违记录创建</button></div>'
-      +'</section>';
-  }
   function statusChip(st){var cls=st==='学习中'?'payNo':(st==='已复岗'?'payOk':'payVoid');return '<span class="sw-chip '+cls+'">'+esc(st)+'</span>'}
 
-  function pWarn(){
-    bodyEl().innerHTML=swHead('预警管理','')
-      +'<section class="page-card">'
-      +'<div class="sw-sub"><b>预警列表</b><span title="同一人员同一条款三违 ≥ '+RULE.warnLine+' 次自动预警；同一违规重复出现两次以上，公司有权解除劳动合同" style="color:#a8abb2;cursor:help;font-size:13px">ⓘ</span></div>'
-      +'<div class="qa-pc-table-wrap"><table><thead><tr><th>预警号</th><th>人员</th><th>同类三违</th><th>次数</th><th>发生记录</th><th>制度依据</th><th>状态 / 处置</th><th>操作</th></tr></thead><tbody>'
-      +WARNS.map(function(w){
-        var ops=w.status==='待处置'?'<button class="mini-btn primary" data-sw="warn-ok" data-sw-id="'+w.id+'">确认处置</button> <button class="mini-btn" data-sw="warn-ignore" data-sw-id="'+w.id+'">忽略</button>':'—';
-        return '<tr><td>'+w.id+'</td><td>'+esc(w.person)+'<br><span style="color:var(--bd-text-3);font-size:11.5px">'+esc(w.team)+'</span></td><td>'+esc(w.type)+'</td><td class="qa-num"><b style="color:#f56c6c">'+w.count+'</b> 次</td><td style="font-size:12px">'+esc(w.times)+'</td><td style="max-width:220px;font-size:12px;color:var(--bd-text-3)">'+esc(w.note)+'</td><td>'+(w.status==='待处置'?'<span class="sw-chip payNo">待处置</span>':'<span class="sw-chip payOk">已确认</span><br><span style="font-size:11.5px;color:var(--bd-text-3)">'+esc(w.dispose)+'</span>')+'</td><td style="white-space:nowrap">'+ops+'</td></tr>';
-      }).join('')
-      +'</tbody></table></div></section>';
+  /* 罚款共用行集（本月已开单 + APP 端筛选；PC 端筛选与对账在 Vue 应用内实现） */
+  function payRows(){
+    var pf=(SWAPP&&SWAPP.pay)||{name:'',date:''};
+    return RECORDS.filter(function(r){
+      if(r.invalid||r.order!=='已开单'||monthOf(r.date)!==curMonth())return false;
+      if(pf.name&&r.person.indexOf(pf.name)<0)return false;
+      if(pf.date&&r.date!==pf.date)return false;
+      return true;
+    });
   }
 
   /* ---------- 级联选择组件 ---------- */
@@ -748,19 +527,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       t.addEventListener('input',upd);upd();
     });
   }
-  /* 级联面板点击外部收起（面板已 reparent 至弹层宿主，按面板自身范围判断；
-     面板内 branch/crumb 点击会触发 innerHTML 重写，旧节点已 detach，须豁免避免误收起） */
-  document.addEventListener('click',function(e){
-    if(!e.target.isConnected)return;
-    if(e.target.closest('.sw-cascade-panel')||e.target.closest('[data-sw-cv]'))return;
-    document.querySelectorAll('.sw-cascade-panel').forEach(function(p){if(!p.hidden)p.hidden=true});
-  });
+  /* 级联：PC 端已由 Element el-cascader 真组件接管（见下方 Vue 应用）；此处保留 APP 底部弹层实现 */
   function swCascadeField(key,label,req,err,full,placeholder){
     return '<div class="sw-form-item'+(full?' full':'')+'" data-sw-field="'+key+'" data-sw-cascade="'+key+'"><label>'+(req?'<span class="req">*</span>':'')+esc(label)+'</label>'
-      +'<span class="sw-cv-wrap"><input data-sw-cv="'+key+'" readonly placeholder="'+esc(placeholder||'点击选择')+'" aria-label="'+esc(label)+'"></span>'
-      +'<div class="sw-cascade-panel" hidden><div class="sw-cs-wrap"><svg class="icon"><use href="#i-search"/></svg><input class="sw-cascade-search" placeholder="搜索" aria-label="搜索'+esc(label)+'"></div>'
-      +'<div class="sw-cascade-cols"></div>'
-      +'<div class="sw-cascade-empty" hidden>未找到匹配项</div></div>'
+      +'<input data-sw-cv="'+key+'" readonly placeholder="'+esc(placeholder||'点击选择')+'" aria-label="'+esc(label)+'">'
       +'<div class="sw-err" data-sw-err>'+esc(err||('请选择'+label))+'</div></div>';
   }
   function flatLeaves(nodes,path,out){
@@ -772,115 +542,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     });
     return out;
   }
-  /* PC：Element Cascader 多列 hover 面板（悬停展开子级、选中路径高亮、搜索平铺含路径）；APP 分派到 Vant 底部弹层 */
   function attachCascader(key,tree,onpick){
-    if(SWAPP.active)return attachCascaderSheet(key,tree,onpick);
-    var f=document.querySelector('.modal-body [data-sw-cascade="'+key+'"]');
-    if(!f)return;
-    var inp=f.querySelector('[data-sw-cv]'),panel=f.querySelector('.sw-cascade-panel'),
-        search=panel.querySelector('.sw-cascade-search'),colsBox=panel.querySelector('.sw-cascade-cols'),
-        empty=panel.querySelector('.sw-cascade-empty');
-    var path=[];
-    function nodesAt(p){
-      var nodes=tree;
-      for(var i=0;i<p.length;i++){
-        var hit=null;
-        for(var j=0;j<nodes.length;j++)if(nodes[j].name===p[i]){hit=nodes[j];break}
-        nodes=(hit&&hit.children)||[];
-      }
-      return nodes;
-    }
-    function colWidth(cols){return Math.max(240,cols*200)}
-    function renderCols(){
-      var cols=[],p=[];
-      var curVal=f.dataset.value||'';
-      for(var d=0;d<=path.length;d++){
-        var nodes=nodesAt(p);
-        if(!nodes.length)break;
-        var rows=nodes.map(function(n){
-          var hasChild=!!(n.children&&n.children.length);
-          var lb=n.label||n.name;
-          var v=n.value!=null?n.value:lb;
-          var act=(d<path.length&&path[d]===n.name)||(!hasChild&&curVal&&v===curVal);
-          return '<li class="sw-c-row'+(act?' active':'')+'" data-col="'+d+'" data-name="'+esc(n.name)+'" data-branch="'+(hasChild?'1':'0')+'"'+(hasChild?'':' data-leaf="1" data-value="'+esc(v)+'" data-label="'+esc(lb)+'"')+'>'
-            +'<span class="tx">'+esc(lb)+'</span>'
-            +(hasChild?'<svg class="icon"><use href="#i-chev-right"/></svg>':'')
-            +'</li>';
-        }).join('');
-        cols.push('<ul class="sw-c-col">'+rows+'</ul>');
-        if(d>=path.length)break;
-        p.push(path[d]);
-      }
-      empty.hidden=cols.length>0;
-      colsBox.innerHTML=cols.join('');
-      panel.style.width=colWidth(Math.max(1,cols.length))+'px';
-    }
-    function renderSearch(kw){
-      var leaves=flatLeaves(tree,[]).filter(function(x){return (x.leaf.label||'').indexOf(kw)>=0||(x.path.join(' ')).indexOf(kw)>=0});
-      colsBox.innerHTML='<ul class="sw-c-col sw-c-flat">'+leaves.map(function(x){
-        var lb=x.leaf.label||x.leaf.name;
-        var v=x.leaf.value!=null?x.leaf.value:lb;
-        var pt=x.path.slice(0,-1).join(' / ');
-        return '<li class="sw-c-row" data-leaf="1" data-value="'+esc(v)+'" data-label="'+esc(lb)+'" title="'+esc(pt+' / '+lb)+'"><span class="lft"><span class="tx">'+esc(lb)+'</span><span class="pp">'+esc(pt)+'</span></span></li>';
-      }).join('')+'</ul>';
-      empty.hidden=leaves.length>0;
-      panel.style.width=Math.max(320,240)+'px';
-    }
-    function locate(){
-      var val=f.dataset.value;
-      if(!val)return;
-      var hits=flatLeaves(tree,[]);
-      for(var i=0;i<hits.length;i++){
-        var v=hits[i].leaf.value!=null?hits[i].leaf.value:(hits[i].leaf.label||hits[i].leaf.name);
-        if(v===val){path=hits[i].path.slice(0,-1);return}
-      }
-    }
-    function openPanel(){
-      document.querySelectorAll('.sw-cascade-panel').forEach(function(p){if(p!==panel)p.hidden=true});
-      var rect=inp.getBoundingClientRect();
-      var host=window.bdLayerHost?window.bdLayerHost():document.body;
-      var off=window.bdLayerOffset?window.bdLayerOffset():{x:0,y:0};
-      host.appendChild(panel);
-      panel.classList.add('fixed-pos');
-      var vh=(host===document.body)?window.innerHeight:off.y+host.clientHeight;
-      locate();renderCols();
-      var w=parseInt(panel.style.width,10)||240;
-      var left=Math.min(rect.left-off.x,Math.max(8,(host===document.body?window.innerWidth:off.x+host.clientWidth)-w-12));
-      panel.style.left=left+'px';
-      if(rect.bottom+300<vh){panel.style.top=(rect.bottom-off.y+6)+'px';panel.style.bottom='auto'}
-      else{panel.style.bottom=(vh-rect.top+6)+'px';panel.style.top='auto'}
-      panel.hidden=false;search.focus();
-    }
-    inp.addEventListener('click',function(){
-      if(!panel.hidden){panel.hidden=true;return}
-      openPanel();
-    });
-    search.addEventListener('input',function(){
-      var kw=search.value.trim();
-      if(kw)renderSearch(kw);else renderCols();
-    });
-    colsBox.addEventListener('mouseover',function(e){
-      var row=e.target.closest('.sw-c-row');
-      if(!row||row.getAttribute('data-leaf'))return;
-      var d=Number(row.getAttribute('data-col')),name=row.getAttribute('data-name');
-      var np=path.slice(0,d);
-      if(row.getAttribute('data-branch')==='1')np=np.concat([name]);
-      if(np.length!==path.length||np.some(function(v,i2){return v!==path[i2]})){path=np;renderCols()}
-    });
-    colsBox.addEventListener('click',function(e){
-      var row=e.target.closest('.sw-c-row');
-      if(!row)return;
-      if(row.getAttribute('data-leaf')){
-        var val=row.getAttribute('data-value'),lb=row.getAttribute('data-label');
-        inp.value=lb;f.dataset.value=val;f.dataset.label=lb;
-        f.classList.remove('invalid');
-        panel.hidden=true;
-        if(onpick)onpick(val,lb);
-        return;
-      }
-      var d=Number(row.getAttribute('data-col')),name=row.getAttribute('data-name');
-      if(row.getAttribute('data-branch')==='1'){path=path.slice(0,d).concat([name]);renderCols()}
-    });
+    return attachCascaderSheet(key,tree,onpick);
   }
   /* APP：Vant Cascader 底部弹层（遮罩 + 已选 tabs 回退 + 选中勾回显 + 搜索平铺含路径） */
   function attachCascaderSheet(key,tree,onpick){
@@ -1157,29 +820,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       '关闭',function(){closeModal()});
   }
 
-  /* ---------- 弹窗：开单（处罚通知单） ---------- */
-  function openTicket(id){
-    var r=RECORDS.filter(function(x){return x.id===id})[0];if(!r||r.order==='已开单')return;
-    var s=findStd(r.code);
-    SEQS.swp++;var no='SWP-'+r.date.slice(0,7).replace('-','')+'-'+String(SEQS.swp).padStart(3,'0');
-    openModal('处罚通知单 · '+no,
-      '<dl class="sw-kv">'
-      +'<dt>被处罚单位</dt><dd>'+esc(r.team)+'</dd>'
-      +'<dt>被处罚人姓名</dt><dd>'+esc(r.person)+'</dd>'
-      +'<dt>职务</dt><dd>'+esc(r.duty)+'</dd>'
-      +'<dt>处罚原因</dt><dd>'+esc(r.content)+'</dd>'
-      +'<dt>违规条款</dt><dd>'+esc(stdBrief(r.code))+'（'+esc(r.level)+'）</dd>'
-      +'<dt>处罚金额</dt><dd><b>'+fmtMoney(r.amount)+'</b></dd>'
-      +'<dt>处罚人</dt><dd>'+esc(r.punisher)+'（安监科）</dd>'
-      +'<dt>罚款时间</dt><dd>告知后 '+RULE.payDays+' 日内</dd>'
-      +'<dt>告知时间</dt><dd>'+curMonth()+'-12（开单当日）</dd>'
-      +'<dt>通知单编号</dt><dd>'+no+'</dd>'
-      +'</dl>'
-      +'<div class="sw-alert-warn" style="margin:12px 0 0"><div class="ttl">缴纳与联单</div>请持通知单在告知时间后'+RULE.payDays+'日内到财务缴纳罚款，并返回收据；逾期不缴纳罚款的停止工作，按该罚款金额的两倍数额移交财务。一联存安监科（白）、二联送被处罚人（红）、三联送财务作为扣款凭证（黄）。</div>',
-      '确认开单并生成打印',
-      function(){r.order='已开单';r.orderNo=no;closeModal();refreshView();showToast('已开单 '+no+'，处罚通知单已生成打印任务（演示）。')});
-  }
-
+  /* 开单弹窗已移交 PC Vue 应用（el-dialog + el-descriptions） */
   /* ---------- 弹窗：缴纳登记（财务角色）/ 催缴 / 作废 ---------- */
   function openPay(id){
     if(!isFin()){showToast('缴纳登记由财务人员执行，请在 PC 端右上角切换为财务角色。');return}
@@ -1214,21 +855,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     openModal('催缴提醒 · '+esc(r.person),'<p style="font-size:13px">将向其所在队（'+esc(r.team)+'）队长推送催缴提醒：<b>'+fmtMoney(r.amount)+'</b> · 记录 '+r.id+'（'+(r.pay==='逾期'?'已逾期':'未缴，已超 '+RULE.payDays+' 日期限')+'）。</p>','推送催缴',
       function(){closeModal();showToast('已推送催缴提醒（队长 APP 可见）。')});
   }
-  function openVoid(id){
-    var r=RECORDS.filter(function(x){return x.id===id})[0];if(!r)return;
-    openModal('作废记录 · '+r.id,
-      fItem({key:'reason',label:'作废理由',required:true,err:'请填写作废理由（1–100 字）',full:true,counter:true,max:100,control:'<textarea data-sw-f="reason" maxlength="100" placeholder="如：重复登记，与 SW-xxx 为同一事项" aria-label="作废理由"></textarea>'})
-      +'<p style="margin:8px 2px 0;font-size:12px;color:#f56c6c">作废后记录保留可查但不再计入考核，操作留痕；不可恢复。</p>',
-      '确认作废',
-      function(){
-        var root=document.querySelector('.modal-body');clearErrs(root);
-        var rs=root.querySelector('[data-sw-f="reason"]').value.trim();
-        if(!rs){markErr(root,'reason');showToast('请填写作废理由。');return}
-        r.invalid=true;r.voidReason=rs;closeModal();refreshView();showToast('记录 '+r.id+' 已作废（留痕）。');
-      });
-    bindCounters(document.querySelector('.modal-body'));
-  }
-
   /* ---------- 弹窗：对账单（合计 + 矿长签认） ---------- */
   function openSettle(){
     var rows=payRows();
@@ -1271,7 +897,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         r.studyId=id;
         closeModal();
         if(SWAPP.active){SWAPP.tab='study';swRender()}
-        else{SW.page='停班学习';window.qaEnterSanwei()}
+        else{setPage('停班学习')}
         showToast('学习任务 '+id+' 已创建。');
       });
   }
@@ -1300,7 +926,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
       closeModal();refreshView();
       if(SWAPP.active){if(SWAPP.tab==='study')openStudy(s.id)}
-      else if(SW.page==='停班学习')openStudy(s.id);
+      else if(store.ui.page==='停班学习')openStudy(s.id);
     };
   }
 
@@ -1337,112 +963,32 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     bindCounters(document.querySelector('.modal-body'));
   }
 
-  /* ---------- 导出 ---------- */
-  function exportLedger(){
-    var rows=filteredRecords();
-    if(!rows.length){showToast('当前筛选条件下无数据可导出。');return}
-    download('三违台账_'+curMonth()+'.csv',[['编号','处罚日期','点班','姓名','职务','部门','地点','处罚原因','条款编号','级别','处罚类别','处罚人','金额','来源','缴纳状态','缴纳日期','处罚单号']]
-      .concat(rows.map(function(r){return [r.id,r.date,r.shift,r.person,r.duty,r.team,r.place,r.content,r.code,r.level,r.cat,r.punisher,r.amount,r.source,r.invalid?'已作废':r.pay,r.payDate,r.orderNo]})));
-    showToast('已导出三违台账 '+rows.length+' 条。');
-  }
-  function download(name,rows){
-    var csv='﻿'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]+/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
-    var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
-  }
+  /* 导出台账 / 级别管理 / 条款新增编辑已移交 PC Vue 应用（SWH.download 提供 CSV 能力） */
 
-  /* ---------- 弹窗：级别管理 / 条款编辑 / 新增 ---------- */
-  function openLevels(){
-    var lvBox=function(){
-      return '<div class="qa-pc-table-wrap"><table><thead><tr><th>级别</th><th>条款数</th><th>重命名</th><th>操作</th></tr></thead><tbody>'
-      +LEVELS.map(function(l,i){return '<tr><td>'+levelChip(l)+'</td><td class="qa-num">'+STD.filter(function(x){return x.lv===l}).length+'</td><td><input data-sw-lv-name="'+i+'" value="'+esc(l)+'" maxlength="10" style="height:28px;width:140px;padding:0 8px" aria-label="级别名称"></td><td><button class="mini-btn primary" data-sw-lv-save="'+i+'">保存</button></td></tr>'}).join('')
-      +'</tbody></table></div>'
-      +'<div class="sw-form-item" style="margin-top:12px"><label>新增级别</label><div style="display:flex;gap:8px"><input data-sw-lv-new maxlength="10" placeholder="如：较严重三违" style="height:32px;padding:0 11px" aria-label="新增级别名称"><button class="btn" data-sw="lv-add">新增级别</button></div></div>';
-    };
-    openModal('三违级别管理','<div data-sw-lv-box>'+lvBox()+'</div><p style="margin:10px 2px 0;font-size:12px;color:#909399">重命名会同步更新全部条款的级别归属；新增级别后可在新增条款时选用。</p>','关闭',function(){closeModal()});
-    var box=document.querySelector('[data-sw-lv-box]');
-    box.addEventListener('click',function(e){
-      var sv=e.target.closest('[data-sw-lv-save]');
-      if(sv){
-        var i=Number(sv.getAttribute('data-sw-lv-save'));
-        var inp=box.querySelector('[data-sw-lv-name="'+i+'"]');
-        var old=LEVELS[i],nv=inp.value.trim();
-        if(!nv){showToast('级别名称不能为空。');return}
-        if(LEVELS.indexOf(nv)>=0&&nv!==old){showToast('级别「'+nv+'」已存在。');return}
-        STD.forEach(function(x){if(x.lv===old)x.lv=nv});
-        LEVELS[i]=nv;
-        box.innerHTML=lvBox();showToast('级别已重命名为「'+nv+'」，条款归属同步更新。');
-        return;
-      }
-      var ad=e.target.closest('[data-sw="lv-add"]');
-      if(ad){
-        var inp2=box.querySelector('[data-sw-lv-new]');
-        var nv2=inp2.value.trim();
-        if(!nv2){showToast('请填写新增级别名称。');return}
-        if(LEVELS.indexOf(nv2)>=0){showToast('级别「'+nv2+'」已存在。');return}
-        LEVELS.push(nv2);box.innerHTML=lvBox();showToast('级别「'+nv2+'」已新增。');
-      }
-    });
+  /* ---------- 模拟演示引导：每步高亮目标，全部由用户手动操作（弹窗为 Element el-dialog） ---------- */
+  function dlgEl(){
+    var list=document.querySelectorAll('.el-overlay');
+    for(var i=0;i<list.length;i++){if(list[i].style.display!=='none')return list[i]}
+    return null;
   }
-  function stdForm(code,isNew){
-    var x=code?findStd(code):null;
-    var cats=['违反劳动纪律','违章作业','违章指挥','工程质量','工作失职','文明卫生'];
-    return '<div class="sw-form-grid">'
-      +(isNew
-        ?fItem({key:'lv',label:'级别',required:true,err:'请选择级别',control:'<select data-sw-f="lv" aria-label="级别">'+LEVELS.map(function(l){return '<option>'+l+'</option>'}).join('')+'</select>'})
-        :(x?fItem({key:'lv',label:'级别',control:'<input value="'+esc(x.lv)+'" readonly aria-label="级别">'})+fItem({key:'code',label:'条款编号（系统生成）',control:'<input value="'+esc(x.code)+'" readonly aria-label="条款编号">'}):''))
-      +fItem({key:'text',label:'条款内容'+(isNew?'（≤ 200 字）':'（以矿发文件为准，不可修改）'),required:isNew,err:'请填写条款内容（1 – 200 字）',full:true,counter:isNew,max:200,control:'<textarea data-sw-f="text" maxlength="200" '+(isNew?'':'disabled ')+'aria-label="条款内容">'+esc(x?x.text:'')+'</textarea>'})
-      +fItem({key:'amount',label:'默认考核金额（元）',required:true,err:'0 – 50000 的整数；留空表示按文件规定执行',control:'<input data-sw-f="amount" type="number" min="0" max="50000" step="50" aria-label="默认考核金额" value="'+(x&&x.amount!=null?x.amount:'')+'">'})
-      +fItem({key:'cat',label:'处罚类别',required:true,err:'请选择处罚类别',control:'<select data-sw-f="cat" aria-label="处罚类别">'+cats.map(function(c){return '<option '+((x&&x.cat===c)||(!x&&c==='违章作业')?'selected':'')+'>'+c+'</option>'}).join('')+'</select>'})
-      +'</div>';
-  }
-  function openStdAdd(){
-    openModal('新增条款',stdForm(null,true),'保存条款',function(){
-      var root=document.querySelector('.modal-body');clearErrs(root);
-      var g=function(k){return root.querySelector('[data-sw-f="'+k+'"]')};
-      var lv=g('lv').value,text=g('text').value.trim(),amount=g('amount').value===''?null:Number(g('amount').value),cat=g('cat').value;
-      var bad=false;
-      if(!text){markErr(root,'text');bad=true}
-      if(!(g('amount').value===''||(Number.isInteger(amount)&&amount>=0&&amount<=50000))){markErr(root,'amount','0 – 50000 的整数，留空表示按文件规定执行');bad=true}
-      if(bad){showToast('请按提示修正后保存。');return}
-      var pre={'一般三违':'YB','严重三违':'YZ','特别严重三违':'TB'}[lv]||'YB',no=1;
-      while(STD.some(function(x){return x.code===pre+'-'+no}))no++;
-      var code=pre+'-'+no;
-      STD.push({code:code,lv:lv,no:no,cat:cat,amount:amount,text:text});
-      closeModal();render();showToast('补充条款 '+code+' 已新增（级别内序号系统自动生成）。');
-    });
-    bindCounters(document.querySelector('.modal-body'));
-  }
-  function openStdEdit(code){
-    openModal('条款 · '+code,stdForm(code,false),'保存修改',function(){
-      var root=document.querySelector('.modal-body');clearErrs(root);
-      var x=findStd(code),g=function(k){return root.querySelector('[data-sw-f="'+k+'"]')};
-      var amount=g('amount').value===''?null:Number(g('amount').value);
-      if(!(g('amount').value===''||(Number.isInteger(amount)&&amount>=0&&amount<=50000))){markErr(root,'amount','0 – 50000 的整数，留空表示按文件规定执行');showToast('请按提示修正后保存。');return}
-      x.amount=amount;x.cat=g('cat').value;
-      closeModal();render();showToast('条款 '+code+' 已更新（默认金额与处罚类别）。');
-    });
-  }
-
-  /* ---------- 导出外的模板变量 ---------- */
-  var SEQS={sw:0,swp:0,sb:0};
-
-  /* ---------- 模拟演示引导：每步高亮目标，全部由用户手动操作 ---------- */
+  function modalPrimary(){var d=dlgEl();return d?d.querySelector('.el-dialog .el-button--primary'):null}
+  function inModal(){return !!dlgEl()}
   var GUIDE=[
     {page:'三违总览',title:'本月三违态势',desc:'总览呈现本月登记数、考核金额、未缴 / 逾期、停班学习与待处置预警。',manual:true},
     {page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写（级联选择与金额均已带出），核对后点「保存登记」。',
-      target:function(){return inModal()?document.getElementById('modalConfirm'):document.querySelector('[data-sw="register"]')},
+      target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="register"]')},
       done:function(){return !inModal()&&RECORDS.length>G.mark}},
     {page:'三违台账',title:'电子开单',desc:'点击该记录的「开单」，核对《处罚通知单》信息后点「确认开单并生成打印」。',
-      target:function(){return inModal()?document.getElementById('modalConfirm'):document.querySelector('tbody tr td .mini-btn.primary[data-sw="ticket"]')},
+      target:function(){return inModal()?modalPrimary():document.querySelector('.el-table__row [data-sw="ticket"]')},
       done:function(){var r=RECORDS.filter(function(x){return x.id===G.markId})[0];return !!r&&r.order==='已开单'}},
     {page:'三违台账',title:'缴纳登记（财务）',desc:'缴纳登记由财务执行：先在右上角切换角色为「财务人员」，再点击「缴纳登记」并确认。',
-      target:function(){return inModal()?document.getElementById('modalConfirm'):(isFin()?document.querySelector('[data-sw="payreg"]'):null)},
+      target:function(){return inModal()?modalPrimary():(isFin()?document.querySelector('[data-sw="payreg"]'):null)},
       done:function(){var r=RECORDS.filter(function(x){return x.id===G.markId})[0];return !!r&&r.pay==='已缴'}},
     {page:'三违标准',title:'级别管理',desc:'点击「级别管理」查看三违级别——支持自定义新增与重命名，条款归属同步更新；看完后关闭弹窗。',
-      target:function(){return inModal()?document.querySelector('.modal'):document.querySelector('[data-sw="lv-mgr"]')},
+      target:function(){var d=inModal()?dlgEl():null;return d?d.querySelector('.el-dialog'):document.querySelector('[data-sw="lv-mgr"]')},
       done:function(){return G.opened&&!inModal()}},
     {page:'预警管理',title:'重复违规预警',desc:'张卫国「井下睡岗」已达预警线，措施已自动填写；点「确认处置」留痕。',
-      target:function(){return inModal()?document.getElementById('modalConfirm'):document.querySelector('[data-sw="warn-ok"]')},
+      target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="warn-ok"]')},
       done:function(){return !!WARNS[0]&&WARNS[0].status==='已确认'}},
     {page:'三违总览',title:'演示完成',desc:'已走完登记 → 开单 → 缴纳 → 级别管理 → 预警处置闭环。数据保留在演示环境。',manual:true,end:true}
   ];
@@ -1458,7 +1004,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(G.tip)G.tip.style.display='none';
     var f=gEl('qa-sw-fab');if(f)f.style.display='block';
   }
-  function swGo(p){SW.page=p;window.qaEnterSanwei()}
+  function swGo(p){setPage(p);window.qaEnterSanwei()}
   function gShow(i){
     if(G.timer){clearInterval(G.timer);G.timer=null}
     G.i=i;var st=GUIDE[i];G.fillDone=false;G.opened=false;G._adv=false;G.tipStep=-1;
@@ -1478,17 +1024,15 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   function gAuto(st){
     if(!inModal())return;
-    if(st.title==='登记一条三违'&&!G.fillDone&&typeof window.__swRegFillDemo==='function'){
-      window.__swRegFillDemo();G.fillDone=true;
+    if(st.title==='登记一条三违'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoRegister){
+      window.swPc.fillDemoRegister();G.fillDone=true;
       showToast('演示：表单已自动填写，请核对后点「保存登记」。');
     }
-    if(st.title==='缴纳登记'&&!G.fillDone&&modalHas('[data-sw-f="payDate"]')){
-      var pd=document.querySelector('[data-sw-f="payDate"]');if(!pd.value)pd.value=new Date().toISOString().slice(0,10);
-      G.fillDone=true;
+    if(st.title==='缴纳登记'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoPay){
+      window.swPc.fillDemoPay();G.fillDone=true;
     }
-    if(st.title==='重复违规预警'&&!G.fillDone&&modalHas('[data-sw-f="act"]')){
-      var at=document.querySelector('[data-sw-f="act"]');if(!at.value)at.value='加倍考核并全队通报（演示处置）';
-      G.fillDone=true;
+    if(st.title==='重复违规预警'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoWarn){
+      window.swPc.fillDemoWarn();G.fillDone=true;
     }
   }
   function gPlace(st){
@@ -1527,8 +1071,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(G.i+1<GUIDE.length)setTimeout(function(){G._adv=false;if(G.on)gShow(G.i+1)},650);
     else{G._adv=false;gStop()}
   }
-  function inModal(){var m=document.getElementById('modalMask');return !!(m&&m.classList.contains('open'))}
-  function modalHas(sel){return !!document.querySelector('.modal-body '+sel)}
   window.qaSwGuideStop=function(){if(G.on)gStop()};
   function gBindTip(){
     document.addEventListener('click',function(e){
@@ -1713,5 +1255,913 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(m)m.innerHTML=swPayMetricsHtml();
     if(l)l.innerHTML=swPayListHtml();
   }
+})();
+</script><script type="text/x-template" id="sw-pc-tpl">
+<div class="sw-pc">
+  <!-- 页头 -->
+  <div class="crumb">三违管理 / <strong>{{pageTitle}}</strong></div>
+  <div class="page-title">
+    <div><h1>{{pageTitle}}</h1></div>
+    <div style="display:flex;gap:10px">
+      <template v-if="page==='三违总览'"><el-button type="primary" data-sw="register">登记三违</el-button></template>
+      <template v-else-if="page==='三违台账'">
+        <el-button data-sw="export">导出台账</el-button>
+        <el-button type="primary" data-sw="register">登记三违</el-button>
+      </template>
+      <template v-else-if="page==='三违标准'">
+        <el-button data-sw="lv-mgr">级别管理</el-button>
+        <el-button type="primary" data-sw="std-add">新增条款</el-button>
+      </template>
+      <template v-else-if="page==='罚款管理'"><el-button type="primary" data-sw="settle">生成本月对账单</el-button></template>
+      <template v-else-if="page==='停班学习'"><el-button type="primary" data-sw="study-new">从严重三违记录创建</el-button></template>
+    </div>
+  </div>
+
+  <!-- 三违总览 -->
+  <section v-if="page==='三违总览'">
+    <div class="sw-metrics">
+      <article><b>{{dash.cur.length}}</b><span>本月三违（上月 {{dash.prev.length}}）</span></article>
+      <article><b>{{dash.money}}</b><span>本月考核金额（元）</span></article>
+      <article class="warn"><b>{{dash.unpaid}}</b><span>未缴 / 逾期</span></article>
+      <article><b>{{dash.stops}}</b><span>停班学习人次</span></article>
+      <article class="warn"><b>{{dash.openWarns}}</b><span>待处置预警</span></article>
+    </div>
+    <div class="sw-cards2">
+      <div class="sw-card"><h4>发现途径占比（本月）</h4>
+        <div v-for="b in srcBars" :key="b.label" class="sw-bar-row"><span class="lb">{{b.label}}</span><span class="tk"><i :class="b.cls" :style="{width:b.w+'%'}"></i></span><span class="ct">{{b.count}}</span></div>
+      </div>
+      <div class="sw-card"><h4>级别分布（本月）</h4>
+        <div v-for="b in lvBars" :key="b.label" class="sw-bar-row"><span class="lb">{{b.label}}</span><span class="tk"><i :class="b.cls" :style="{width:b.w+'%'}"></i></span><span class="ct">{{b.count}}</span></div>
+      </div>
+      <div class="sw-card"><h4>班组排名（本月）</h4>
+        <div v-for="b in teamBars" :key="b.label" class="sw-bar-row"><span class="lb">{{b.label}}</span><span class="tk"><i :class="b.cls" :style="{width:b.w+'%'}"></i></span><span class="ct">{{b.count}}</span></div>
+      </div>
+      <div class="sw-card"><h4>重复违规预警榜</h4>
+        <div v-for="w in store.warns" :key="w.id" class="sw-rank-row"><span class="n">{{w.person}} · {{w.team}}</span><span class="c">{{w.type.split(' ')[0]}} × {{w.count}}（{{w.status}}）</span></div>
+      </div>
+    </div>
+    <section class="page-card" style="margin-top:16px">
+      <div class="sw-sub" style="margin:0 0 10px"><b>最近登记</b><el-button link type="primary" data-sw="page" data-sw-page="三违台账">进入三违台账 →</el-button></div>
+      <el-table :data="dash.recent" style="width:100%">
+        <el-table-column prop="id" label="编号" width="150"/>
+        <el-table-column label="处罚时间 · 点班" width="150"><template #default="s">{{s.row.date}} · {{s.row.shift}}</template></el-table-column>
+        <el-table-column prop="person" label="被处罚人" width="100"/>
+        <el-table-column label="处罚原因" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
+        <el-table-column label="级别" width="120"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
+        <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
+        <el-table-column label="开票 · 缴纳" width="140"><template #default="s">
+          <template v-if="s.row.invalid"><el-tag size="small" type="info">已作废</el-tag></template>
+          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开票</el-tag></template>
+          <template v-else>
+            <div class="qa-inv-note">{{invNote(s.row)}}</div>
+            <el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag>
+          </template>
+        </template></el-table-column>
+      </el-table>
+    </section>
+  </section>
+
+  <!-- 三违台账 -->
+  <section v-else-if="page==='三违台账'">
+    <section class="page-card">
+      <div class="sw-filterbar">
+        <div class="sw-fitem"><span class="sw-flabel">级别</span><el-select v-model="led.level" style="width:130px"><el-option v-for="o in levelOpts" :key="o" :label="o" :value="o"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">来源</span><el-select v-model="led.source" style="width:130px"><el-option v-for="o in sourceOpts" :key="o" :label="o" :value="o"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">缴纳</span><el-select v-model="led.pay" style="width:120px"><el-option v-for="o in payOpts" :key="o" :label="o" :value="o"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">月份</span><el-select v-model="led.month" style="width:110px"><el-option label="全部" value="全部"/><el-option v-for="m in store.months" :key="m" :label="m.replace('2026-','')+' 月'" :value="m"/></el-select></div>
+        <div class="sw-fitem" style="flex:1;min-width:220px"><el-input v-model="led.kw" clearable placeholder="编号 / 姓名 / 地点 / 内容"/></div>
+        <el-button @click="ledgerReset">重置</el-button>
+      </div>
+      <el-table :data="ledgerPage" style="width:100%" :row-class-name="rowCls">
+        <el-table-column prop="id" label="编号" width="142"/>
+        <el-table-column label="处罚时间 · 点班" width="148"><template #default="s"><span style="white-space:nowrap">{{s.row.date}} · {{s.row.shift}}</span></template></el-table-column>
+        <el-table-column label="姓名（部门 · 职务）" width="140"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}} · {{s.row.duty}}</div></template></el-table-column>
+        <el-table-column prop="punisher" label="处罚人" width="82"/>
+        <el-table-column prop="place" label="地点" width="128" show-overflow-tooltip/>
+        <el-table-column label="处罚原因" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
+        <el-table-column label="条款 · 级别" width="158"><template #default="s"><span class="qa-code">{{s.row.code}}</span> <el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
+        <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
+        <el-table-column label="开票 · 缴纳" width="140"><template #default="s">
+          <template v-if="s.row.invalid"><el-tag size="small" type="info">已作废</el-tag></template>
+          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开票</el-tag></template>
+          <template v-else>
+            <div class="qa-inv-note">{{invNote(s.row)}}</div>
+            <el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag>
+          </template>
+        </template></el-table-column>
+        <el-table-column label="操作" width="196" fixed="right"><template #default="s">
+          <el-button link type="primary" size="small" data-sw="detail" :data-sw-id="s.row.id">详情</el-button>
+          <el-button v-if="!s.row.invalid&&s.row.order==='未开单'" link type="primary" size="small" data-sw="ticket" :data-sw-id="s.row.id">开单</el-button>
+          <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&s.row.pay==='未缴'&&fin" link size="small" data-sw="payreg" :data-sw-id="s.row.id">缴纳登记</el-button>
+          <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&s.row.pay==='逾期'&&fin" link type="danger" size="small" data-sw="payreg" :data-sw-id="s.row.id">补缴登记</el-button>
+          <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&(s.row.pay==='未缴'||s.row.pay==='逾期')" link size="small" data-sw="urge" :data-sw-id="s.row.id">催缴</el-button>
+          <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&s.row.pay!=='未缴'&&s.row.pay!=='逾期'" link size="small" data-sw="detail" :data-sw-id="s.row.id">收据</el-button>
+          <el-button v-if="canStudy(s.row)" link size="small" data-sw="study" :data-sw-id="s.row.id">学习</el-button>
+        </template></el-table-column>
+      </el-table>
+      <el-pagination v-model:current-page="led.num" :page-size="20" :total="ledgerRows.length" layout="total, prev, pager, next" background style="margin-top:12px"/>
+    </section>
+  </section>
+
+  <!-- 三违标准 -->
+  <section v-else-if="page==='三违标准'">
+    <section class="page-card">
+      <div class="sw-filterbar">
+        <div class="sw-fitem"><span class="sw-flabel">级别</span><el-select v-model="stdF.lv" style="width:180px">
+          <el-option :label="'全部（'+store.std.length+'）'" value="全部"/>
+          <el-option v-for="l in store.levels" :key="l" :label="l+'（'+lvCount(l)+'）'" :value="l"/>
+        </el-select></div>
+        <div class="sw-fitem" style="flex:1;min-width:220px"><el-input v-model="stdF.kw" clearable placeholder="条款编号 / 内容关键词"/></div>
+        <el-button @click="stdF.lv='全部';stdF.kw=''">重置</el-button>
+      </div>
+      <div class="toolbar" style="margin-top:12px"><b>条款列表</b>
+        <el-tooltip :content="store.doc.no+' · '+store.doc.date+' 发布 · '+store.doc.name" placement="top"><el-tag size="small" type="success">{{store.doc.no}}</el-tag></el-tooltip>
+        <span style="flex:1"></span>
+      </div>
+      <el-table :data="stdPage" style="width:100%">
+        <el-table-column prop="code" label="条款编号" width="110"/>
+        <el-table-column label="级别" width="130"><template #default="s"><el-tag size="small" :type="lvType(s.row.lv)">{{s.row.lv}}</el-tag></template></el-table-column>
+        <el-table-column label="条款内容（金额以矿发文件为准）" show-overflow-tooltip><template #default="s">{{s.row.text}}</template></el-table-column>
+        <el-table-column prop="cat" label="处罚类别" width="120"/>
+        <el-table-column label="考核金额" width="140"><template #default="s"><span class="qa-num">{{s.row.amount==null?'按文件规定执行':s.row.amount+' 元'}}</span></template></el-table-column>
+        <el-table-column label="操作" width="90" fixed="right"><template #default="s"><el-button link type="primary" size="small" data-sw="std-edit" :data-sw-code="s.row.code">编辑</el-button></template></el-table-column>
+      </el-table>
+      <el-pagination v-model:current-page="stdF.num" :page-size="20" :total="stdRows.length" layout="total, prev, pager, next" background style="margin-top:12px"/>
+    </section>
+  </section>
+
+  <!-- 罚款管理 -->
+  <section v-else-if="page==='罚款管理'">
+    <section class="page-card">
+      <div class="sw-filterbar">
+        <div class="sw-fitem" style="flex:1;min-width:220px"><span class="sw-flabel">姓名</span><el-input v-model="payF.name" clearable placeholder="姓名搜索，输入即筛"/></div>
+        <div class="sw-fitem"><span class="sw-flabel">日期</span><el-date-picker v-model="payF.date" type="date" value-format="YYYY-MM-DD" placeholder="处罚日期" style="width:150px"/></div>
+        <el-button @click="payF.name='';payF.date=''">重置</el-button>
+      </div>
+      <div class="sw-metrics sw-metrics4">
+        <article><b>{{payAgg.cnt}}</b><span>本月处罚单</span></article>
+        <article><b>{{payAgg.amt}}</b><span>应收金额（元）</span></article>
+        <article><b>{{payAgg.ok}}</b><span>已缴 / 代扣</span></article>
+        <article class="warn"><b>{{payAgg.no}}</b><span>未缴 / 逾期</span></article>
+      </div>
+      <el-table :data="payRowsP" style="width:100%">
+        <el-table-column prop="id" label="记录编号" width="150"/>
+        <el-table-column prop="person" label="当事人" width="90"/>
+        <el-table-column label="条款 · 级别" show-overflow-tooltip><template #default="s">{{stdBrief(s.row.code)}}</template></el-table-column>
+        <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
+        <el-table-column label="缴纳方式" width="180"><template #default="s">{{payWay(s.row)}}</template></el-table-column>
+        <el-table-column label="缴纳 / 计划日期" width="150"><template #default="s">{{payDue(s.row)}}</template></el-table-column>
+        <el-table-column label="状态" width="100"><template #default="s"><el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag></template></el-table-column>
+        <el-table-column label="操作" width="170" fixed="right"><template #default="s">
+          <el-button v-if="s.row.pay==='未缴'&&fin" link size="small" data-sw="payreg" :data-sw-id="s.row.id">缴纳登记</el-button>
+          <el-button v-if="s.row.pay==='逾期'&&fin" link type="danger" size="small" data-sw="payreg" :data-sw-id="s.row.id">补缴登记</el-button>
+          <el-button v-if="s.row.pay==='未缴'||s.row.pay==='逾期'" link size="small" data-sw="urge" :data-sw-id="s.row.id">催缴</el-button>
+          <el-button v-else link type="primary" size="small" data-sw="detail" :data-sw-id="s.row.id">详情</el-button>
+        </template></el-table-column>
+      </el-table>
+      <p class="qa-note">缴纳登记由财务人员执行：金额 ≤ {{store.rule.cashMax}} 元登记现金缴纳日期，＞ {{store.rule.cashMax}} 元并入职代扣清单。</p>
+    </section>
+  </section>
+
+  <!-- 停班学习 -->
+  <section v-else-if="page==='停班学习'">
+    <section class="page-card">
+      <el-table :data="store.studies" style="width:100%">
+        <el-table-column prop="id" label="任务号" width="130"/>
+        <el-table-column label="当事人" width="110"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}}</div></template></el-table-column>
+        <el-table-column label="事由" show-overflow-tooltip><template #default="s">{{s.row.reason}}</template></el-table-column>
+        <el-table-column label="时长" width="100"><template #default="s">{{s.row.days===3?'3 天 + 考试':'1 天帮教'}}</template></el-table-column>
+        <el-table-column label="起止" width="190"><template #default="s">{{s.row.start}} ~ {{s.row.end}}</template></el-table-column>
+        <el-table-column prop="coach" label="帮教人" width="170"/>
+        <el-table-column label="进度（签到 / 笔记 / 录像）" width="190"><template #default="s">
+          <span :class="s.row.sign?'qa-ok':'qa-dim'">签到{{s.row.sign?'✓':'…'}}</span> ·
+          <span :class="s.row.note?'qa-ok':'qa-dim'">笔记{{s.row.note?'✓':'…'}}</span> ·
+          <span :class="s.row.video?'qa-ok':'qa-dim'">录像{{s.row.video?'✓':'…'}}</span>
+        </template></el-table-column>
+        <el-table-column label="考试成绩" width="140"><template #default="s">
+          <template v-if="s.row.exam">
+            <span v-if="s.row.score===''" class="qa-dim">待考试</span>
+            <span v-else>{{s.row.score}} 分{{s.row.score>=60?'（合格）':'（不合格 · 留班）'}}</span>
+          </template>
+          <template v-else>—</template>
+        </template></el-table-column>
+        <el-table-column label="状态" width="90"><template #default="s"><el-tag size="small" :type="s.row.status==='学习中'?'warning':(s.row.status==='已复岗'?'success':'info')">{{s.row.status}}</el-tag></template></el-table-column>
+        <el-table-column label="操作" width="100" fixed="right"><template #default="s"><el-button link type="primary" size="small" data-sw="study" :data-sw-id="s.row.id">{{s.row.status==='学习中'?'登记进度':'详情'}}</el-button></template></el-table-column>
+      </el-table>
+    </section>
+  </section>
+
+  <!-- 预警管理（重复违规） -->
+  <section v-else-if="page==='预警管理'">
+    <section class="page-card">
+      <div class="sw-sub"><b>预警列表</b>
+        <el-tooltip content="同一人员同一条款三违 ≥ 2 次自动预警；同一违规重复出现两次以上，公司有权解除劳动合同" placement="top"><span class="qa-help">ⓘ</span></el-tooltip>
+      </div>
+      <el-table :data="store.warns" style="width:100%">
+        <el-table-column prop="id" label="预警号" width="130"/>
+        <el-table-column label="人员" width="120"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}}</div></template></el-table-column>
+        <el-table-column prop="type" label="同类三违" min-width="170"/>
+        <el-table-column label="次数" width="80"><template #default="s"><span class="qa-danger"><b>{{s.row.count}}</b> 次</span></template></el-table-column>
+        <el-table-column prop="times" label="发生记录" width="200"/>
+        <el-table-column prop="note" label="制度依据" min-width="240" show-overflow-tooltip/>
+        <el-table-column label="状态 / 处置" min-width="220"><template #default="s">
+          <template v-if="s.row.status==='待处置'"><el-tag size="small" type="warning">待处置</el-tag></template>
+          <template v-else><el-tag size="small" type="success">已确认</el-tag><div class="qa-cell-sub" style="margin-top:4px">{{s.row.dispose}}</div></template>
+        </template></el-table-column>
+        <el-table-column label="操作" width="170" fixed="right"><template #default="s">
+          <template v-if="s.row.status==='待处置'">
+            <el-button link type="primary" size="small" data-sw="warn-ok" :data-sw-id="s.row.id">确认处置</el-button>
+            <el-button link size="small" data-sw="warn-ignore" :data-sw-id="s.row.id">忽略</el-button>
+          </template>
+          <template v-else>—</template>
+        </template></el-table-column>
+      </el-table>
+    </section>
+  </section>
+
+  <!-- 弹窗：登记三违 -->
+  <el-dialog v-model="reg.visible" title="登记三违" width="680px" :close-on-click-modal="false">
+    <el-form ref="regFormRef" :model="reg.form" :rules="regRules" label-position="top">
+      <div class="sw-form-grid">
+        <el-form-item label="当事人姓名" prop="person"><el-cascader v-model="reg.form.person" :options="personOpts" :props="cascProps" placeholder="点击选择（按部门级联）" style="width:100%" clearable/></el-form-item>
+        <el-form-item label="处罚人" prop="punisher"><el-cascader v-model="reg.form.punisher" :options="punisherOpts" :props="cascProps" placeholder="点击选择（按部门级联）" style="width:100%" clearable/></el-form-item>
+        <el-form-item label="点班" prop="shift"><el-input v-model="reg.form.shift" maxlength="6" placeholder="如：8点班"/></el-form-item>
+        <el-form-item label="处罚日期" prop="date"><el-date-picker v-model="reg.form.date" type="date" value-format="YYYY-MM-DD" placeholder="选择处罚日期" style="width:100%"/></el-form-item>
+        <el-form-item label="发生地点" prop="place"><el-cascader v-model="reg.form.place" :options="placeOpts" :props="cascProps" placeholder="点击选择（地点类型 → 地点）" style="width:100%" clearable/></el-form-item>
+        <el-form-item label="发现途径" prop="source"><el-select v-model="reg.form.source" style="width:100%"><el-option v-for="s in sourceList" :key="s" :label="s" :value="s"/></el-select></el-form-item>
+        <el-form-item label="处罚原因（级别 → 处罚类别 → 条款）" prop="code" class="full"><el-cascader v-model="reg.form.code" :options="reasonOpts" :props="cascProps" placeholder="悬停逐级展开，可搜索" style="width:100%" filterable clearable @change="onRegCode"/></el-form-item>
+        <el-form-item label="处罚金额（元）" prop="amount"><el-input-number v-model="reg.form.amount" :min="0" :max="50000" :step="50" :controls="false" placeholder="0 – 50000 的整数" style="width:100%"/></el-form-item>
+        <el-form-item label="处罚类别" prop="cat"><el-select v-model="reg.form.cat" style="width:100%"><el-option v-for="c in store.cats" :key="c" :label="c" :value="c"/></el-select></el-form-item>
+        <el-form-item label="附件（图片 ≤ 6 张，视频 ≤ 3 段）" class="full">
+          <el-upload v-model:file-list="reg.media" list-type="picture-card" :auto-upload="false" accept="image/*,video/*" multiple :on-change="onMedia">
+            <svg class="icon"><use href="#i-plus"/></svg>
+            <template #file="scope">
+              <div class="qa-up-card">
+                <img v-if="!scope.file.video&&scope.file.url" :src="scope.file.url" alt="">
+                <template v-else>
+                  <svg class="icon qa-up-play"><use href="#i-play"/></svg>
+                  <span class="vtag">{{(scope.file.name||'').slice(-14)}}</span>
+                </template>
+                <button type="button" class="rm" aria-label="删除附件" @click="rmMedia(scope.file)"><svg class="icon" style="width:10px;height:10px"><use href="#i-x"/></svg></button>
+              </div>
+            </template>
+          </el-upload>
+        </el-form-item>
+        <el-form-item label="备注（选填，≤ 200 字）" class="full"><el-input v-model="reg.form.remark" type="textarea" :maxlength="200" show-word-limit :rows="3"/></el-form-item>
+      </div>
+    </el-form>
+    <template #footer><el-button @click="reg.visible=false">取消</el-button><el-button type="primary" @click="saveReg">保存登记</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：记录详情 -->
+  <el-dialog v-model="detail.visible" :title="'三违记录详情 · '+(detail.r?detail.r.id:'')" width="640px">
+    <template v-if="detail.r">
+      <div class="sw-dlg-title">基本信息</div>
+      <el-descriptions :column="1" border size="small">
+        <el-descriptions-item label="被处罚人">{{detail.r.person}}（{{detail.r.duty}}）</el-descriptions-item>
+        <el-descriptions-item label="被处罚单位">{{detail.r.team}}</el-descriptions-item>
+        <el-descriptions-item label="处罚时间 · 点班">{{detail.r.date}} · {{detail.r.shift}}</el-descriptions-item>
+        <el-descriptions-item label="地点">{{detail.r.place}}</el-descriptions-item>
+        <el-descriptions-item label="处罚人">{{detail.r.punisher}}（安监科）</el-descriptions-item>
+        <el-descriptions-item label="处罚类别">{{detail.r.cat||'—'}}</el-descriptions-item>
+        <el-descriptions-item label="发现途径">{{detail.r.source}}</el-descriptions-item>
+        <el-descriptions-item label="附件">
+          <template v-if="detail.r.media&&detail.r.media.length">
+            <el-tag v-for="(m,i) in detail.r.media" :key="i" size="small" type="primary" effect="plain" style="margin-right:6px"><svg class="icon" style="width:12px;height:12px;vertical-align:-2px;margin-right:2px"><use :href="m.type==='video'?'#i-play':'#i-image'"/></svg>{{(m.name||'').slice(-16)}}</el-tag>
+          </template>
+          <template v-else>—</template>
+        </el-descriptions-item>
+        <el-descriptions-item v-if="detail.r.remark" label="备注">{{detail.r.remark}}</el-descriptions-item>
+      </el-descriptions>
+      <div class="sw-dlg-title">处罚内容</div>
+      <el-descriptions :column="1" border size="small">
+        <el-descriptions-item label="违规条款">{{detail.r.code}}（{{detail.r.level}}）</el-descriptions-item>
+        <el-descriptions-item label="条款内容">{{stdText(detail.r.code)}}</el-descriptions-item>
+        <el-descriptions-item label="本次考核金额"><b>{{detail.r.amount}} 元</b></el-descriptions-item>
+        <el-descriptions-item label="处罚原因">{{detail.r.content}}</el-descriptions-item>
+      </el-descriptions>
+      <div class="sw-dlg-title">处置进度</div>
+      <el-timeline>
+        <el-timeline-item type="primary" :timestamp="detail.r.date+' '+detail.r.shift+' · 安监办'">登记</el-timeline-item>
+        <el-timeline-item :type="detail.r.order==='已开单'?'primary':''" :timestamp="detail.r.orderNo||'待安监确认开单'">开单</el-timeline-item>
+        <el-timeline-item :type="(detail.r.pay==='已缴'||detail.r.pay==='工资代扣')?'primary':''" :timestamp="payStamp(detail.r)">缴纳</el-timeline-item>
+        <el-timeline-item :timestamp="'三违记录'+(detail.r.archive?'已':'未')+'推送个人档案'">归档</el-timeline-item>
+      </el-timeline>
+      <el-alert v-if="detail.r.invalid" type="warning" :closable="false" title="该记录已作废，仅留档查询。" style="margin-top:8px"/>
+      <div v-else style="margin-top:12px;text-align:right"><el-button type="danger" plain size="small" data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button></div>
+    </template>
+    <template #footer><el-button @click="detail.visible=false">关闭</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：处罚通知单（开单） -->
+  <el-dialog v-model="ticket.visible" :title="'处罚通知单 · '+ticket.no" width="600px">
+    <template v-if="ticket.r">
+      <el-descriptions :column="1" border size="small">
+        <el-descriptions-item label="被处罚单位">{{ticket.r.team}}</el-descriptions-item>
+        <el-descriptions-item label="被处罚人姓名">{{ticket.r.person}}</el-descriptions-item>
+        <el-descriptions-item label="职务">{{ticket.r.duty}}</el-descriptions-item>
+        <el-descriptions-item label="处罚原因">{{ticket.r.content}}</el-descriptions-item>
+        <el-descriptions-item label="违规条款">{{stdBrief(ticket.r.code)}}（{{ticket.r.level}}）</el-descriptions-item>
+        <el-descriptions-item label="处罚金额"><b>{{ticket.r.amount}} 元</b></el-descriptions-item>
+        <el-descriptions-item label="处罚人">{{ticket.r.punisher}}（安监科）</el-descriptions-item>
+        <el-descriptions-item label="罚款时间">告知后 {{store.rule.payDays}} 日内</el-descriptions-item>
+        <el-descriptions-item label="通知单编号">{{ticket.no}}</el-descriptions-item>
+      </el-descriptions>
+      <el-alert type="warning" :closable="false" style="margin-top:12px">
+        <template #title>缴纳与联单</template>
+        请持通知单在告知时间后{{store.rule.payDays}}日内到财务缴纳罚款，并返回收据；逾期不缴纳罚款的停止工作，按该罚款金额的两倍数额移交财务。一联存安监科（白）、二联送被处罚人（红）、三联送财务作为扣款凭证（黄）。
+      </el-alert>
+    </template>
+    <template #footer><el-button @click="ticket.visible=false">取消</el-button><el-button type="primary" @click="confirmTicket">确认开单并生成打印</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：缴纳登记（财务） -->
+  <el-dialog v-model="payR.visible" :title="'缴纳登记 · '+(payR.r?payR.r.id:'')" width="480px">
+    <el-form label-width="130px">
+      <el-form-item label="缴纳方式" required><el-select v-model="payR.form.way" style="width:100%"><el-option label="现金自缴" value="现金自缴"/><el-option label="工资代扣" value="工资代扣"/></el-select></el-form-item>
+      <el-form-item v-if="payR.form.way==='现金自缴'" label="缴纳日期" required><el-date-picker v-model="payR.form.date" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
+      <el-form-item v-else label="代扣月份" required><el-select v-model="payR.form.month" style="width:100%" placeholder="请选择"><el-option v-for="m in deductMonths" :key="m" :label="m" :value="m"/></el-select></el-form-item>
+    </el-form>
+    <template #footer><el-button @click="payR.visible=false">取消</el-button><el-button type="primary" @click="confirmPay">确认缴纳</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：催缴 -->
+  <el-dialog v-model="urge.visible" :title="'催缴提醒 · '+(urge.r?urge.r.person:'')" width="460px">
+    <p style="margin:0;font-size:13px;line-height:1.8">将向其所在队（<b>{{urge.r&&urge.r.team}}</b>）队长推送催缴提醒：<b>{{urge.r?urge.r.amount+' 元':''}}</b> · 记录 {{urge.r&&urge.r.id}}（{{urge.r&&urge.r.pay==='逾期'?'已逾期':'未缴，已超 '+store.rule.payDays+' 日期限'}}）。</p>
+    <template #footer><el-button @click="urge.visible=false">取消</el-button><el-button type="primary" @click="confirmUrge">推送催缴</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：作废 -->
+  <el-dialog v-model="voidD.visible" :title="'作废记录 · '+(voidD.r?voidD.r.id:'')" width="480px">
+    <el-form label-position="top"><el-form-item label="作废理由" required><el-input v-model="voidD.reason" type="textarea" :maxlength="100" show-word-limit :rows="3" placeholder="如：重复登记，与 SW-xxx 为同一事项"/></el-form-item></el-form>
+    <el-alert type="error" :closable="false" title="作废后记录保留可查但不再计入考核，操作留痕；不可恢复。"/>
+    <template #footer><el-button @click="voidD.visible=false">取消</el-button><el-button type="danger" @click="confirmVoid">确认作废</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：对账单 -->
+  <el-dialog v-model="settleVisible" title="对账单 · 2026-11（25 日 – 次月 24 日周期）" width="640px">
+    <el-descriptions :column="1" border size="small">
+      <el-descriptions-item label="周期">2026-11-25 ~ 2026-12-24（含 11 月账期）</el-descriptions-item>
+      <el-descriptions-item label="处罚单">{{payRowsP.length}} 张 · 合计 {{payAgg.amt}} 元</el-descriptions-item>
+      <el-descriptions-item label="已缴">{{payAgg.paid}} 张</el-descriptions-item>
+      <el-descriptions-item label="工资代扣">{{payAgg.hold}} 张（并入职代扣清单）</el-descriptions-item>
+      <el-descriptions-item label="未缴 / 逾期"><b class="qa-danger">{{payAgg.no}} 张 · {{payAgg.noAmt}} 元</b>（下表高亮，随单推送各队长核对）</el-descriptions-item>
+    </el-descriptions>
+    <el-table v-if="unpaidRows.length" :data="unpaidRows" size="small" style="margin-top:12px">
+      <el-table-column label="记录编号" width="150"><template #default="s"><span class="qa-danger">{{s.row.id}}</span></template></el-table-column>
+      <el-table-column prop="person" label="当事人" width="100"/>
+      <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
+      <el-table-column label="状态"><template #default="s"><el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag></template></el-table-column>
+    </el-table>
+    <div class="sw-dlg-title">签认</div>
+    <el-descriptions :column="1" border size="small">
+      <el-descriptions-item label="合计"><b>{{payAgg.amt}} 元</b></el-descriptions-item>
+      <el-descriptions-item label="矿长签字">________________________</el-descriptions-item>
+      <el-descriptions-item label="日期">______ 年 __ 月 __ 日</el-descriptions-item>
+    </el-descriptions>
+    <template #footer><el-button @click="settleVisible=false">取消</el-button><el-button type="primary" @click="confirmSettle">推送队长核对</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：创建停班学习 -->
+  <el-dialog v-model="sn.visible" title="创建停班学习任务" width="520px">
+    <el-form label-position="top">
+      <el-form-item label="严重三违记录" required><el-select v-model="sn.form.rec" style="width:100%" placeholder="请选择">
+        <el-option v-for="r in snCands" :key="r.id" :label="r.id+' · '+r.person+' · '+stdBrief(r.code)+'（'+r.date+'）'" :value="r.id"/>
+      </el-select></el-form-item>
+      <div class="sw-form-grid">
+        <el-form-item label="开始日期" required><el-date-picker v-model="sn.form.start" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
+        <el-form-item label="结束日期（默认 3 天）" required><el-date-picker v-model="sn.form.end" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
+      </div>
+      <el-form-item label="帮教人（包保技术员）" required><el-select v-model="sn.form.coach" style="width:100%"><el-option label="刘安邦（包保技术员）" value="刘安邦（包保技术员）"/><el-option label="周建峰（包保技术员）" value="周建峰（包保技术员）"/></el-select></el-form-item>
+    </el-form>
+    <template #footer><el-button @click="sn.visible=false">取消</el-button><el-button type="primary" @click="confirmStudyNew">创建任务</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：停班学习详情 / 进度登记 -->
+  <el-dialog v-model="study.visible" :title="'停班学习 · '+(study.s?study.s.id:'')+'（'+(study.s?study.s.person:'')+'）'" width="620px">
+    <template v-if="study.s">
+      <el-descriptions :column="1" border size="small">
+        <el-descriptions-item label="事由">{{study.s.reason}}</el-descriptions-item>
+        <el-descriptions-item label="时长 / 起止">{{study.s.days===3?'3 天 + 考试':'1 天帮教'}} · {{study.s.start}} ~ {{study.s.end}}</el-descriptions-item>
+        <el-descriptions-item label="帮教人">{{study.s.coach}}</el-descriptions-item>
+        <el-descriptions-item label="状态"><el-tag size="small" :type="study.s.status==='学习中'?'warning':'success'">{{study.s.status}}</el-tag></el-descriptions-item>
+      </el-descriptions>
+      <div class="sw-dlg-title">帮教进度</div>
+      <el-descriptions :column="1" border size="small">
+        <el-descriptions-item label="帮教签到">
+          <template v-if="study.s.sign">已完成</template>
+          <template v-else><el-button size="small" @click="studyAct('sign')">登记签到</el-button></template>
+        </el-descriptions-item>
+        <el-descriptions-item label="学习笔记（三问）">
+          <template v-if="study.s.note">已提交</template>
+          <template v-else><el-button size="small" @click="studyAct('note')">登记笔记提交</el-button></template>
+        </el-descriptions-item>
+        <el-descriptions-item label="帮教录像">
+          <template v-if="study.s.video">已登记</template>
+          <template v-else><el-button size="small" @click="studyAct('video')">登记录像</el-button></template>
+        </el-descriptions-item>
+        <el-descriptions-item label="考试成绩">
+          <template v-if="study.s.exam">
+            <template v-if="study.s.score===''">
+              <el-input-number v-model="study.score" :min="0" :max="100" :controls="false" placeholder="0–100" style="width:110px"/>
+              <el-button type="primary" size="small" style="margin-left:8px" @click="studyAct('score')">录入</el-button>
+            </template>
+            <template v-else>{{study.s.score}} 分{{study.s.score>=60?'（合格）':'（不合格 · 继续留班）'}}</template>
+          </template>
+          <template v-else>帮教任务，无需考试</template>
+        </el-descriptions-item>
+      </el-descriptions>
+    </template>
+    <template #footer><el-button @click="study.visible=false">关闭</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：预警确认处置 -->
+  <el-dialog v-model="wok.visible" :title="'确认处置 · '+(wok.w?wok.w.id:'')" width="520px">
+    <template v-if="wok.w">
+      <el-descriptions :column="1" border size="small">
+        <el-descriptions-item label="人员">{{wok.w.person}}（{{wok.w.team}}）</el-descriptions-item>
+        <el-descriptions-item label="同类三违">{{wok.w.type}} × {{wok.w.count}}（{{wok.w.times}}）</el-descriptions-item>
+        <el-descriptions-item label="制度依据">{{wok.w.note}}</el-descriptions-item>
+      </el-descriptions>
+      <el-form label-position="top" style="margin-top:12px"><el-form-item label="处置措施" required><el-input v-model="wok.act" type="textarea" :maxlength="100" show-word-limit :rows="3" placeholder="如：加倍考核并全队通报"/></el-form-item></el-form>
+    </template>
+    <template #footer><el-button @click="wok.visible=false">取消</el-button><el-button type="primary" @click="confirmWarnOk">确认处置</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：忽略预警 -->
+  <el-dialog v-model="wig.visible" :title="'忽略预警 · '+(wig.w?wig.w.id:'')" width="480px">
+    <el-form label-position="top"><el-form-item label="忽略理由" required><el-input v-model="wig.reason" type="textarea" :maxlength="100" show-word-limit :rows="3"/></el-form-item></el-form>
+    <el-alert type="error" :closable="false" title="忽略将留痕（操作人 / 时间 / 理由），预警不再提示。"/>
+    <template #footer><el-button @click="wig.visible=false">取消</el-button><el-button type="danger" @click="confirmWarnIgnore">确认忽略</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：级别管理 -->
+  <el-dialog v-model="lvDlg.visible" title="三违级别管理" width="620px">
+    <el-table :data="lvRows" size="small">
+      <el-table-column label="级别" width="140"><template #default="s"><el-tag size="small" :type="lvType(s.row.name)">{{s.row.name}}</el-tag></template></el-table-column>
+      <el-table-column label="条款数" width="90"><template #default="s"><span class="qa-num">{{s.row.count}}</span></template></el-table-column>
+      <el-table-column label="重命名"><template #default="s"><el-input v-model="lvDlg.edits[s.$index]" :maxlength="10" placeholder="级别名称"/></template></el-table-column>
+      <el-table-column label="操作" width="90"><template #default="s"><el-button type="primary" size="small" @click="lvSave(s.$index)">保存</el-button></template></el-table-column>
+    </el-table>
+    <div style="display:flex;gap:8px;margin-top:14px"><el-input v-model="lvDlg.newName" :maxlength="10" placeholder="新增级别名称，如：较严重三违" style="flex:1"/><el-button type="primary" @click="lvAdd">新增级别</el-button></div>
+    <p style="margin:10px 2px 0;font-size:12px;color:#909399">重命名会同步更新全部条款的级别归属；新增级别后可在新增条款时选用。</p>
+    <template #footer><el-button @click="lvDlg.visible=false">关闭</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：新增条款 -->
+  <el-dialog v-model="sa.visible" title="新增条款" width="640px">
+    <el-form label-position="top">
+      <div class="sw-form-grid">
+        <el-form-item label="级别" required><el-select v-model="sa.form.lv" style="width:100%"><el-option v-for="l in store.levels" :key="l" :label="l" :value="l"/></el-select></el-form-item>
+        <el-form-item label="处罚类别" required><el-select v-model="sa.form.cat" style="width:100%"><el-option v-for="c in store.cats" :key="c" :label="c" :value="c"/></el-select></el-form-item>
+      </div>
+      <el-form-item label="条款内容（≤ 200 字）" required><el-input v-model="sa.form.text" type="textarea" :maxlength="200" show-word-limit :rows="3"/></el-form-item>
+      <el-form-item label="默认考核金额（元）"><el-input-number v-model="sa.form.amount" :min="0" :max="50000" :step="50" :controls="false" placeholder="留空表示按文件规定执行" style="width:100%"/></el-form-item>
+    </el-form>
+    <template #footer><el-button @click="sa.visible=false">取消</el-button><el-button type="primary" @click="confirmStdAdd">保存条款</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：条款编辑 -->
+  <el-dialog v-model="se.visible" :title="'条款 · '+se.code" width="560px">
+    <el-form label-position="top">
+      <div class="sw-form-grid">
+        <el-form-item label="级别"><el-input :model-value="stdRow(se.code)&&stdRow(se.code).lv" disabled/></el-form-item>
+        <el-form-item label="条款编号（系统生成）"><el-input :model-value="se.code" disabled/></el-form-item>
+      </div>
+      <el-form-item label="条款内容（以矿发文件为准，不可修改）"><el-input :model-value="stdRow(se.code)&&stdRow(se.code).text" type="textarea" :rows="3" disabled/></el-form-item>
+      <div class="sw-form-grid">
+        <el-form-item label="默认考核金额（元）"><el-input-number v-model="se.form.amount" :min="0" :max="50000" :step="50" :controls="false" placeholder="留空表示按文件规定执行" style="width:100%"/></el-form-item>
+        <el-form-item label="处罚类别"><el-select v-model="se.form.cat" style="width:100%"><el-option v-for="c in store.cats" :key="c" :label="c" :value="c"/></el-select></el-form-item>
+      </div>
+    </el-form>
+    <template #footer><el-button @click="se.visible=false">取消</el-button><el-button type="primary" @click="confirmStdEdit">保存修改</el-button></template>
+  </el-dialog>
+</div>
+</script>
+<script>
+/* ===== PC 端 Vue 应用（Element Plus 真组件）：六页面 + 弹窗 + 动作路由；数据经 window.SWStore 与 APP 端实时同步 ===== */
+(function(){
+  var store=window.SWStore,S=window.SWH;
+  var createApp=Vue.createApp,reactive=Vue.reactive,computed=Vue.computed,watch=Vue.watch,ref=Vue.ref,nextTick=Vue.nextTick;
+  var ElMessage=ElementPlus.ElMessage;
+  function today(){return new Date().toISOString().slice(0,10)}
+  function payGroupOf(r){return r.invalid?'已作废':r.pay}
+
+  var app=createApp({
+    template:'#sw-pc-tpl',
+    setup(){
+      var page=computed(function(){return store.ui.page});
+      var fin=computed(function(){return store.ui.fin});
+      var pageTitle=computed(function(){return store.ui.page});
+      function go(p){store.ui.page=p}
+
+      /* 级联树 */
+      function groupTree(list,deptIdx,nameIdx){
+        var g={};
+        list.forEach(function(x){(g[x[deptIdx]]=g[x[deptIdx]]||[]).push({value:x[nameIdx],label:x[nameIdx]})});
+        return Object.keys(g).map(function(t){return {value:t,label:t,children:g[t]}});
+      }
+      var personOpts=groupTree(store.workers,2,0);
+      var punisherOpts=groupTree(store.pun,1,0);
+      var placeOpts=(function(){
+        var bp={};try{bp=(window.qaBasePlaces&&window.qaBasePlaces.list())||{}}catch(e){}
+        return Object.keys(bp).map(function(t){return {value:t,label:t,children:bp[t].map(function(p){return {value:p,label:p}})}});
+      })();
+      var reasonOpts=computed(function(){
+        return store.levels.map(function(lv){
+          var of=store.std.filter(function(x){return x.lv===lv});
+          var cs=[];of.forEach(function(x){if(cs.indexOf(x.cat)<0)cs.push(x.cat)});
+          return {value:lv,label:lv,children:cs.map(function(c){
+            return {value:c,label:c,children:of.filter(function(x){return x.cat===c}).map(function(x){return {value:x.code,label:x.text}})};
+          }).filter(function(c){return c.children.length})};
+        }).filter(function(l){return l.children.length});
+      });
+      var cascProps={expandTrigger:'hover',emitPath:false};
+
+      /* 标签 / 文案 */
+      function lvType(l){return {'一般三违':'primary','严重三违':'warning','特别严重三违':'danger'}[l]||'info'}
+      function payType(r){if(r.invalid)return 'info';return {'已缴':'success','未缴':'warning','工资代扣':'primary','逾期':'danger'}[r.pay]||'info'}
+      function payLabel(r){return r.invalid?'已作废':r.pay}
+      function invNote(r){return r.amount>=store.rule.cashMax?'全额从工资扣除':(r.payDate||r.deductMonth||'—')}
+      function payWay(r){return r.pay==='工资代扣'?'工资代扣（'+(r.deductMonth||S.curMonth())+' 月工资）':(r.pay==='已缴'?'现金自缴':'现金自缴（'+store.rule.payDays+' 日内）')}
+      function payDue(r){return r.pay==='工资代扣'?(r.deductMonth||S.curMonth())+' 月底代扣':(r.payDate||(r.pay==='逾期'?'已逾期':r.date+' + '+store.rule.payDays+' 日'))}
+      function payStamp(r){return ({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+store.rule.payDays+' 日内）',逾期:'已逾期，已催缴'})[r.pay]||'—'}
+      function stdText(code){var x=S.findStd(code);return x?x.text:''}
+      function stdBrief(code){return S.stdBrief(code)}
+      function stdRow(code){return S.findStd(code)}
+      function rowCls(o){return o.row.invalid?'sw-dim-row':''}
+      function canStudy(r){if(r.invalid)return false;var x=S.findStd(r.code);return !!(x&&(x.lv==='严重三违'||x.lv==='特别严重三违'))}
+
+      /* 总览聚合（与 APP 端 dashAgg 同口径） */
+      var dash=computed(function(){
+        var cur=store.records.filter(function(r){return S.monthOf(r.date)===S.curMonth()&&!r.invalid});
+        var prev=store.records.filter(function(r){return S.monthOf(r.date)==='2026-10'&&!r.invalid});
+        var money=cur.reduce(function(s,r){return s+r.amount},0);
+        var unpaid=cur.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'}).length;
+        var stops=cur.filter(function(r){var st=S.findStd(r.code);return st&&st.lv!=='一般三违'}).length;
+        var openWarns=store.warns.filter(function(w){return w.status==='待处置'}).length;
+        var bySrc={},byLv={},byTeam={};
+        cur.forEach(function(r){bySrc[r.source]=(bySrc[r.source]||0)+1;byLv[r.level]=(byLv[r.level]||0)+1;byTeam[r.team]=(byTeam[r.team]||0)+1});
+        var maxSrc=Math.max(1,Math.max.apply(null,Object.keys(bySrc).map(function(k){return bySrc[k]})));
+        var recent=store.records.filter(function(r){return !r.invalid}).slice().sort(function(x,y){return y.date.localeCompare(x.date)}).slice(0,5);
+        return {cur:cur,prev:prev,money:money,unpaid:unpaid,stops:stops,openWarns:openWarns,bySrc:bySrc,byLv:byLv,byTeam:byTeam,maxSrc:maxSrc,recent:recent};
+      });
+      function bars(by,maxBase,colors){
+        var max=Math.max(1,Math.max.apply(null,Object.keys(by).map(function(k){return by[k]})));
+        return Object.keys(by).map(function(k){return {label:k,count:by[k],w:Math.max(4,Math.round(by[k]/max*100)),cls:colors?colors(k):''}});
+      }
+      var srcBars=computed(function(){return bars(dash.value.bySrc,null,function(){return ''})});
+      var lvBars=computed(function(){
+        var d=dash.value;
+        return store.levels.slice().reverse().map(function(lv){
+          var n=d.byLv[lv]||0,max=Math.max(1,d.cur.length/2);
+          return {label:lv,count:n,w:Math.max(4,Math.round(n/max*100)),cls:lv==='特别严重三违'?'red':lv==='严重三违'?'amber':'green'};
+        });
+      });
+      var teamBars=computed(function(){
+        var d=dash.value;
+        var teams=Object.keys(d.byTeam).sort(function(a,b){return d.byTeam[b]-d.byTeam[a]}).slice(0,3);
+        var max=Math.max(1,d.byTeam[teams[0]]||1);
+        return teams.map(function(t,i){return {label:t,count:d.byTeam[t],w:Math.max(4,Math.round(d.byTeam[t]/max*100)),cls:i===0?'':'green'}});
+      });
+
+      /* 台账 */
+      var led=reactive({level:'全部',source:'全部',pay:'全部',month:'全部',kw:'',num:1});
+      var levelOpts=['全部','一般三违','严重三违','特别严重三违'];
+      var sourceOpts=['全部','矿自查','视频倒查','集团转办','监管转办','双全日现场'];
+      var sourceList=['矿自查','视频倒查','集团转办','监管转办','双全日现场'];
+      var payOpts=['全部','未缴','工资代扣','逾期','已缴','已作废'];
+      watch(function(){return [led.level,led.source,led.pay,led.month,led.kw]},function(){led.num=1});
+      var ledgerRows=computed(function(){
+        return store.records.filter(function(r){
+          if(led.level!=='全部'&&r.level!==led.level)return false;
+          if(led.source!=='全部'&&r.source!==led.source)return false;
+          if(led.pay!=='全部'&&payGroupOf(r)!==led.pay)return false;
+          if(led.month!=='全部'&&S.monthOf(r.date)!==led.month)return false;
+          if(led.kw){var k=led.kw.toLowerCase();
+            if(r.id.toLowerCase().indexOf(k)<0&&r.person.indexOf(led.kw)<0&&r.place.indexOf(led.kw)<0&&r.content.indexOf(led.kw)<0)return false}
+          return true;
+        }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});
+      });
+      var ledgerPage=computed(function(){return ledgerRows.value.slice((led.num-1)*20,led.num*20)});
+      function ledgerReset(){led.level='全部';led.source='全部';led.pay='全部';led.month='全部';led.kw='';led.num=1}
+
+      /* 标准 */
+      var stdF=reactive({lv:'全部',kw:'',num:1});
+      watch(function(){return [stdF.lv,stdF.kw]},function(){stdF.num=1});
+      var stdRows=computed(function(){
+        return store.std.filter(function(x){
+          if(stdF.lv!=='全部'&&x.lv!==stdF.lv)return false;
+          var k=stdF.kw.trim();
+          if(k&&(x.code.toLowerCase().indexOf(k.toLowerCase())<0&&x.text.indexOf(k)<0))return false;
+          return true;
+        });
+      });
+      var stdPage=computed(function(){return stdRows.value.slice((stdF.num-1)*20,stdF.num*20)});
+      function lvCount(l){return store.std.filter(function(x){return x.lv===l}).length}
+
+      /* 罚款 */
+      var payF=reactive({name:'',date:''});
+      var payRowsP=computed(function(){
+        return store.records.filter(function(r){
+          if(r.invalid||r.order!=='已开单'||S.monthOf(r.date)!==S.curMonth())return false;
+          if(payF.name&&r.person.indexOf(payF.name)<0)return false;
+          if(payF.date&&r.date!==payF.date)return false;
+          return true;
+        });
+      });
+      var payAgg=computed(function(){
+        var rows=payRowsP.value;
+        var paid=rows.filter(function(r){return r.pay==='已缴'});
+        var hold=rows.filter(function(r){return r.pay==='工资代扣'});
+        var no=rows.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'});
+        return {cnt:rows.length,amt:rows.reduce(function(s,r){return s+r.amount},0),paid:paid.length,hold:hold.length,ok:paid.length+hold.length,no:no.length,noAmt:no.reduce(function(s,r){return s+r.amount},0)};
+      });
+      var unpaidRows=computed(function(){return payRowsP.value.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'})});
+      var deductMonths=store.months.concat(['2026-12']);
+
+      /* 弹窗：登记三违 */
+      var reg=reactive({visible:false,form:{},media:[]});
+      var regFormRef=ref(null);
+      var regRules={
+        person:{required:true,message:'请选择当事人姓名',trigger:'change'},
+        punisher:{required:true,message:'请选择处罚人',trigger:'change'},
+        shift:{required:true,message:'请填写点班',trigger:'blur'},
+        date:{required:true,validator:function(_,v,cb){if(!v)cb(new Error('请选择处罚日期'));else if(v>today())cb(new Error('处罚日期不能晚于当前日期'));else cb()},trigger:'change'},
+        place:{required:true,message:'请选择发生地点',trigger:'change'},
+        code:{required:true,message:'请选择违规条款',trigger:'change'},
+        amount:{required:true,validator:function(_,v,cb){if(v==null||v==='')cb(new Error('请填写处罚金额（0 – 50000 的整数）'));else if(!(Number.isInteger(v)&&v>=0&&v<=50000))cb(new Error('处罚金额须为 0 – 50000 的整数'));else cb()},trigger:'blur'},
+        cat:{required:true,message:'请选择处罚类别',trigger:'change'},
+        source:{required:true,message:'请选择发现途径',trigger:'change'}
+      };
+      function resetForm(){return {person:'',punisher:'',shift:'',date:today(),place:'',code:'',amount:null,cat:store.cats[0],source:sourceList[0],remark:''}}
+      function openReg(){
+        reg.form=resetForm();reg.media=[];
+        reg.visible=true;
+        nextTick(function(){if(regFormRef.value)regFormRef.value.clearValidate()});
+      }
+      function onRegCode(val){
+        var s=S.findStd(val);if(!s)return;
+        if(s.amount!=null&&reg.form.amount==null)reg.form.amount=s.amount;
+        reg.form.cat=s.cat;
+      }
+      function onMedia(file){
+        var f=file.raw,isImg=f&&f.type.indexOf('image/')===0,isVid=f&&f.type.indexOf('video/')===0;
+        if(!isImg&&!isVid){reg.media.pop();ElMessage.warning('仅支持图片或视频附件。');return}
+        var imgs=reg.media.filter(function(m){return !m.video}).length,vids=reg.media.filter(function(m){return m.video}).length;
+        if(isImg&&imgs>6){reg.media.pop();ElMessage.warning('图片最多上传 6 张。');return}
+        if(isVid&&vids>3){reg.media.pop();ElMessage.warning('视频最多上传 3 段。');return}
+        file.video=!isImg;file.url=isImg?URL.createObjectURL(f):'';
+      }
+      function rmMedia(file){
+        var i=reg.media.indexOf(file);
+        if(i>=0){if(reg.media[i].url)URL.revokeObjectURL(reg.media[i].url);reg.media.splice(i,1)}
+      }
+      function saveReg(){
+        regFormRef.value.validate(function(ok){
+          if(!ok){ElMessage.warning('请完善带 * 的必填项。');return}
+          var f=reg.form;
+          var w=store.workers.filter(function(x){return x[0]===f.person})[0]||['','',f.person];
+          var s=S.findStd(f.code);
+          var dk=f.date.replace(/-/g,''),n=1;
+          while(store.records.some(function(x){return x.id==='SW-'+dk+'-'+String(n).padStart(3,'0')}))n++;
+          var rid='SW-'+dk+'-'+String(n).padStart(3,'0');
+          store.records.unshift({id:rid,date:f.date,shift:f.shift,person:f.person,duty:w[1]||'',team:w[2]||'',place:f.place,content:s.text,code:f.code,
+            level:s.lv,cat:f.cat,punisher:f.punisher,amount:f.amount,source:f.source,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:f.remark,
+            media:reg.media.map(function(m){return {type:m.video?'video':'img',name:m.name,url:m.url}})});
+          reg.visible=false;
+          ElMessage.success('已登记三违记录 '+rid+'（未开单）。');
+        });
+      }
+
+      /* 弹窗：详情 / 开单 / 缴纳 / 催缴 / 作废 / 对账 */
+      var detail=reactive({visible:false,r:null});
+      function openDetailDlg(id){var r=store.records.filter(function(x){return x.id===id})[0];if(!r)return;detail.r=r;detail.visible=true}
+      var ticket=reactive({visible:false,r:null,no:''});
+      function openTicketDlg(id){
+        var r=store.records.filter(function(x){return x.id===id})[0];
+        if(!r||r.order==='已开单')return;
+        store.seq.swp++;
+        ticket.no='SWP-'+r.date.slice(0,7).replace('-','')+'-'+String(store.seq.swp).padStart(3,'0');
+        ticket.r=r;ticket.visible=true;
+      }
+      function confirmTicket(){ticket.r.order='已开单';ticket.r.orderNo=ticket.no;ticket.visible=false;ElMessage.success('已开单 '+ticket.no+'，处罚通知单已生成打印任务（演示）。')}
+      var payR=reactive({visible:false,r:null,form:{way:'现金自缴',date:'',month:''}});
+      function openPayDlg(id){
+        if(!store.ui.fin){ElMessage.warning('缴纳登记由财务人员执行，请切换右上角角色。');return}
+        var r=store.records.filter(function(x){return x.id===id})[0];if(!r)return;
+        payR.r=r;
+        payR.form={way:r.amount<=store.rule.cashMax?'现金自缴':'工资代扣',date:today(),month:''};
+        payR.visible=true;
+      }
+      function confirmPay(){
+        var f=payR.form,r=payR.r;
+        if(f.way==='现金自缴'&&!f.date){ElMessage.warning('请选择缴纳日期。');return}
+        if(f.way==='工资代扣'&&!f.month){ElMessage.warning('请选择代扣月份。');return}
+        if(f.way==='现金自缴'){r.pay='已缴';r.payDate=f.date;r.deductMonth=''}
+        else{r.pay='工资代扣';r.deductMonth=f.month;r.payDate=''}
+        payR.visible=false;
+        ElMessage.success('已登记缴纳：'+r.person+' '+r.amount+' 元（'+f.way+'）。');
+      }
+      var urge=reactive({visible:false,r:null});
+      function openUrgeDlg(id){var r=store.records.filter(function(x){return x.id===id})[0];if(!r)return;urge.r=r;urge.visible=true}
+      function confirmUrge(){urge.visible=false;ElMessage.success('已推送催缴提醒（队长 APP 可见）。')}
+      var voidD=reactive({visible:false,r:null,reason:''});
+      function openVoidDlg(id){var r=store.records.filter(function(x){return x.id===id})[0];if(!r)return;voidD.r=r;voidD.reason='';voidD.visible=true}
+      function confirmVoid(){
+        var rs=voidD.reason.trim();
+        if(!rs){ElMessage.warning('请填写作废理由。');return}
+        voidD.r.invalid=true;voidD.r.voidReason=rs;voidD.visible=false;
+        ElMessage.success('记录 '+voidD.r.id+' 已作废（留痕）。');
+      }
+      var settleVisible=ref(false);
+      function confirmSettle(){settleVisible.value=false;ElMessage.success('对账单已推送各队长 APP 核对（演示）。')}
+
+      /* 弹窗：停班学习 */
+      var sn=reactive({visible:false,form:{rec:'',start:'',end:'',coach:'刘安邦（包保技术员）'}});
+      var snCands=computed(function(){
+        return store.records.filter(function(r){
+          if(r.invalid||store.studies.some(function(s){return s.recordId===r.id}))return false;
+          var x=S.findStd(r.code);return !!(x&&(x.lv==='严重三违'||x.lv==='特别严重三违'));
+        });
+      });
+      function openStudyNewDlg(prefRec){
+        if(!snCands.value.length){ElMessage.info('暂无未关联学习任务的严重三违记录。');return}
+        sn.form={rec:prefRec&&snCands.value.some(function(r){return r.id===prefRec})?prefRec:snCands.value[0].id,
+          start:S.curMonth()+'-12',end:S.curMonth()+'-14',coach:'刘安邦（包保技术员）'};
+        sn.visible=true;
+      }
+      function confirmStudyNew(){
+        var f=sn.form;
+        if(!f.rec){ElMessage.warning('请选择严重三违记录。');return}
+        if(!f.start){ElMessage.warning('请选择开始日期。');return}
+        if(!f.end){ElMessage.warning('请选择结束日期。');return}
+        if(f.end<f.start){ElMessage.warning('结束日期不能早于开始日期。');return}
+        if(!f.coach){ElMessage.warning('请选择帮教人。');return}
+        var r=store.records.filter(function(x){return x.id===f.rec})[0];
+        store.seq.sb++;
+        var id='SB-'+S.curMonth().replace('-','')+'-'+String(store.seq.sb).padStart(2,'0');
+        store.studies.unshift({id:id,person:r.person,team:r.team,reason:r.code+' '+S.stdBrief(r.code),recordId:r.id,days:3,exam:1,start:f.start,end:f.end,coach:f.coach,status:'学习中',sign:false,note:false,video:false,score:''});
+        r.studyId=id;
+        sn.visible=false;go('停班学习');
+        ElMessage.success('学习任务 '+id+' 已创建。');
+      }
+      var study=reactive({visible:false,s:null,score:null});
+      function openStudyDlg(id){
+        var s=store.studies.filter(function(x){return x.id===id})[0];if(!s)return;
+        study.s=s;study.score=s.score===''?null:s.score;study.visible=true;
+      }
+      function studyAct(a){
+        var s=study.s;
+        if(a==='sign'){s.sign=true;ElMessage.success('已登记帮教签到。')}
+        else if(a==='note'){s.note=true;ElMessage.success('已登记学习笔记（三问）提交。')}
+        else if(a==='video'){s.video=true;ElMessage.success('已登记帮教录像。')}
+        else if(a==='score'){
+          var v=study.score;
+          if(!(Number.isInteger(v)&&v>=0&&v<=100)){ElMessage.warning('考试成绩须为 0–100 的整数。');return}
+          s.score=v;
+          if(v>=60){s.status='已复岗';ElMessage.success('成绩 '+v+' 分（合格），已复岗。')}
+          else{ElMessage.warning('成绩 '+v+' 分（不合格），继续留班学习，任务不关闭。')}
+        }
+      }
+
+      /* 弹窗：预警处置 */
+      var wok=reactive({visible:false,w:null,act:''});
+      function openWarnOkDlg(id){var w=store.warns.filter(function(x){return x.id===id})[0];if(!w)return;wok.w=w;wok.act='';wok.visible=true}
+      function confirmWarnOk(){
+        var act=wok.act.trim();
+        if(!act){ElMessage.warning('请填写处置措施。');return}
+        wok.w.status='已确认';wok.w.dispose=S.curMonth()+'-12 · 安监办 · '+act;
+        wok.visible=false;ElMessage.success('预警 '+wok.w.id+' 已处置（留痕）。');
+      }
+      var wig=reactive({visible:false,w:null,reason:''});
+      function openWarnIgnoreDlg(id){var w=store.warns.filter(function(x){return x.id===id})[0];if(!w)return;wig.w=w;wig.reason='';wig.visible=true}
+      function confirmWarnIgnore(){
+        var rs=wig.reason.trim();
+        if(!rs){ElMessage.warning('请填写忽略理由。');return}
+        wig.w.status='已确认';wig.w.dispose=S.curMonth()+'-12 · 安监办 · 忽略：'+rs;
+        wig.visible=false;ElMessage.success('预警 '+wig.w.id+' 已忽略（留痕）。');
+      }
+
+      /* 弹窗：级别管理 / 条款 */
+      var lvDlg=reactive({visible:false,edits:[],newName:''});
+      var lvRows=computed(function(){return store.levels.map(function(l){return {name:l,count:store.std.filter(function(x){return x.lv===l}).length}})});
+      function openLevelsDlg(){lvDlg.edits=store.levels.slice();lvDlg.newName='';lvDlg.visible=true}
+      function lvSave(i){
+        var nv=(lvDlg.edits[i]||'').trim(),old=store.levels[i];
+        if(!nv){ElMessage.warning('级别名称不能为空。');return}
+        if(store.levels.indexOf(nv)>=0&&nv!==old){ElMessage.warning('级别「'+nv+'」已存在。');return}
+        store.std.forEach(function(x){if(x.lv===old)x.lv=nv});
+        store.levels[i]=nv;lvDlg.edits=store.levels.slice();
+        ElMessage.success('级别已重命名为「'+nv+'」，条款归属同步更新。');
+      }
+      function lvAdd(){
+        var nv=lvDlg.newName.trim();
+        if(!nv){ElMessage.warning('请填写新增级别名称。');return}
+        if(store.levels.indexOf(nv)>=0){ElMessage.warning('级别「'+nv+'」已存在。');return}
+        store.levels.push(nv);lvDlg.newName='';
+        ElMessage.success('级别「'+nv+'」已新增。');
+      }
+      var sa=reactive({visible:false,form:{lv:'',text:'',amount:null,cat:''}});
+      function openStdAddDlg(){sa.form={lv:store.levels[0],text:'',amount:null,cat:store.cats[1]};sa.visible=true}
+      function confirmStdAdd(){
+        var f=sa.form;
+        if(!f.text.trim()){ElMessage.warning('请填写条款内容（1 – 200 字）。');return}
+        if(!(f.amount==null||(Number.isInteger(f.amount)&&f.amount>=0&&f.amount<=50000))){ElMessage.warning('金额须为 0 – 50000 的整数，留空表示按文件规定执行。');return}
+        var pre={'一般三违':'YB','严重三违':'YZ','特别严重三违':'TB'}[f.lv]||'YB',no=1;
+        while(store.std.some(function(x){return x.code===pre+'-'+no}))no++;
+        var code=pre+'-'+no;
+        store.std.push({code:code,lv:f.lv,no:no,cat:f.cat,amount:f.amount,text:f.text.trim()});
+        sa.visible=false;
+        ElMessage.success('补充条款 '+code+' 已新增（级别内序号系统自动生成）。');
+      }
+      var se=reactive({visible:false,code:'',form:{amount:null,cat:''}});
+      function openStdEditDlg(code){
+        var x=S.findStd(code);if(!x)return;
+        se.code=code;se.form={amount:x.amount,cat:x.cat};se.visible=true;
+      }
+      function confirmStdEdit(){
+        var f=se.form;
+        if(!(f.amount==null||(Number.isInteger(f.amount)&&f.amount>=0&&f.amount<=50000))){ElMessage.warning('金额须为 0 – 50000 的整数，留空表示按文件规定执行。');return}
+        var x=S.findStd(se.code);
+        x.amount=f.amount;x.cat=f.cat;
+        se.visible=false;
+        ElMessage.success('条款 '+se.code+' 已更新（默认金额与处罚类别）。');
+      }
+
+      /* 导出 */
+      function exportCsv(){
+        var rows=ledgerRows.value;
+        if(!rows.length){ElMessage.info('当前筛选条件下无数据可导出。');return}
+        S.download('三违台账_'+S.curMonth()+'.csv',[['编号','处罚日期','点班','姓名','职务','部门','地点','处罚原因','条款编号','级别','处罚类别','处罚人','金额','来源','缴纳状态','缴纳日期','处罚单号']]
+          .concat(rows.map(function(r){return [r.id,r.date,r.shift,r.person,r.duty,r.team,r.place,r.content,r.code,r.level,r.cat,r.punisher,r.amount,r.source,r.invalid?'已作废':r.pay,r.payDate,r.orderNo]})));
+        ElMessage.success('已导出三违台账 '+rows.length+' 条。');
+      }
+
+      /* 演示引导自动填写钩子 */
+      function fillDemoRegister(){
+        var f=reg.form;
+        f.person='张卫国';f.punisher='朱孔令';f.shift='8点班';f.date=today();
+        f.place='1470 回风大巷';f.code='YB-43';
+        var s=S.findStd('YB-43');
+        f.amount=s.amount==null?200:s.amount;f.cat=s.cat;f.source='矿自查';
+        if(regFormRef.value)regFormRef.value.clearValidate();
+      }
+      function fillDemoPay(){if(payR.visible&&!payR.form.date)payR.form.date=today()}
+      function fillDemoWarn(){if(wok.visible&&!wok.act)wok.act='加倍考核并全队通报（演示处置）'}
+
+      /* 动作路由（PC 端 document 委托进入） */
+      function action(act,id,code){
+        if(act==='register')openReg();
+        else if(act==='detail')openDetailDlg(id);
+        else if(act==='ticket')openTicketDlg(id);
+        else if(act==='payreg')openPayDlg(id);
+        else if(act==='urge')openUrgeDlg(id);
+        else if(act==='void')openVoidDlg(id);
+        else if(act==='export')exportCsv();
+        else if(act==='std-add')openStdAddDlg();
+        else if(act==='std-edit')openStdEditDlg(code);
+        else if(act==='lv-mgr')openLevelsDlg();
+        else if(act==='settle')settleVisible.value=true;
+        else if(act==='study-new')openStudyNewDlg();
+        else if(act==='study'){
+          var r=id&&store.records.filter(function(x){return x.id===id})[0];
+          if(r&&r.studyId)openStudyDlg(r.studyId);
+          else openStudyNewDlg(id);
+        }
+        else if(act==='warn-ok')openWarnOkDlg(id);
+        else if(act==='warn-ignore')openWarnIgnoreDlg(id);
+      }
+
+      store.ui.fin=S.isFin();
+      var api={action:action,fillDemoRegister:fillDemoRegister,fillDemoPay:fillDemoPay,fillDemoWarn:fillDemoWarn,ready:true};
+      window.swPc=api;
+
+      return {store:store,page:page,fin:fin,pageTitle:pageTitle,go:go,
+        dash:dash,srcBars:srcBars,lvBars:lvBars,teamBars:teamBars,
+        led:led,levelOpts:levelOpts,sourceOpts:sourceOpts,sourceList:sourceList,payOpts:payOpts,
+        ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,rowCls:rowCls,canStudy:canStudy,
+        stdF:stdF,stdRows:stdRows,stdPage:stdPage,lvCount:lvCount,
+        payF:payF,payRowsP:payRowsP,payAgg:payAgg,unpaidRows:unpaidRows,payWay:payWay,payDue:payDue,
+        personOpts:personOpts,punisherOpts:punisherOpts,placeOpts:placeOpts,reasonOpts:reasonOpts,cascProps:cascProps,
+        lvType:lvType,payType:payType,payLabel:payLabel,invNote:invNote,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
+        reg:reg,regFormRef:regFormRef,regRules:regRules,onRegCode:onRegCode,onMedia:onMedia,rmMedia:rmMedia,saveReg:saveReg,
+        detail:detail,ticket:ticket,confirmTicket:confirmTicket,
+        payR:payR,deductMonths:deductMonths,confirmPay:confirmPay,
+        urge:urge,confirmUrge:confirmUrge,
+        voidD:voidD,confirmVoid:confirmVoid,
+        settleVisible:settleVisible,confirmSettle:confirmSettle,
+        sn:sn,snCands:snCands,confirmStudyNew:confirmStudyNew,
+        study:study,studyAct:studyAct,
+        wok:wok,confirmWarnOk:confirmWarnOk,
+        wig:wig,confirmWarnIgnore:confirmWarnIgnore,
+        lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvAdd:lvAdd,
+        sa:sa,confirmStdAdd:confirmStdAdd,
+        se:se,confirmStdEdit:confirmStdEdit,
+        today:today};
+    }
+  });
+  app.use(ElementPlus,{locale:(window.ElementPlusLocaleZhCn||undefined)});
+  app.mount('#main');
 })();
 </script>
