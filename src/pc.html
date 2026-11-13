@@ -152,6 +152,21 @@
 .sw-form-item input:focus,.sw-form-item select:focus,.sw-form-item textarea:focus{border-color:var(--bd-primary)}
 .sw-form-item input[readonly]{background:#fff;color:#303133;border-color:#dcdfe6;cursor:default}
 .sw-chip{display:inline-flex;align-items:center;height:22px;padding:0 9px;border-radius:var(--bd-r-xs);font-size:12px;border:1px solid transparent;line-height:1;white-space:nowrap}
+.sw-chip.lc-blue{background:rgba(22,104,250,.08);border-color:rgba(22,104,250,.3);color:#1668fa}
+.sw-chip.lc-orange{background:rgba(230,162,60,.12);border-color:rgba(230,162,60,.35);color:#d47806}
+.sw-chip.lc-red{background:rgba(245,108,108,.1);border-color:rgba(245,108,108,.32);color:#e34d59;font-weight:600}
+.lv-swatches{display:flex;gap:6px}
+.lv-swatch{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:1px solid #dcdfe6;border-radius:6px;background:#fff;font-size:12px;color:#4e5969;cursor:pointer}
+.lv-swatch i{width:10px;height:10px;border-radius:50%}
+.lv-swatch.on{border-color:#1668fa;background:rgba(22,104,250,.06);color:#1668fa;font-weight:600}
+.lv-cname{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4e5969}
+.lv-cname i{width:10px;height:10px;border-radius:50%}
+.swapp-fab.lift{bottom:136px}
+.swapp-draft{position:fixed;right:14px;bottom:86px;z-index:20;height:36px;padding:0 14px;border:1px solid #d7e1f5;border-radius:18px;background:#fff;color:#1f2328;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(9,20,48,.12);display:flex;align-items:center;gap:6px;cursor:pointer}
+.swapp-draft em{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.modal-foot.sw-dual-foot{justify-content:stretch}
+.modal-foot.sw-dual-foot .btn{flex:1}
+body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sw-chip.lvA{background:rgba(22,104,250,.08);border-color:rgba(22,104,250,.3);color:#0d54d6}
 .sw-chip.lvB{background:rgba(15,138,95,.08);border-color:rgba(15,138,95,.3);color:#0f8a5f}
 .sw-chip.lvC{background:rgba(212,136,6,.1);border-color:rgba(212,136,6,.32);color:#b45e05}
@@ -417,11 +432,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   ];
   var SEQS={sw:0,swp:0,sb:0};
   var LEVELS=['一般三违','严重三违','特别严重三违','红线三违'];
+  var DRAFTS=[];
+  var LEVEL_META={'一般三违':'blue','严重三违':'orange','特别严重三违':'red','红线三违':'red'};
   var MONTHS=['2026-11','2026-10','2026-09','2026-08'];
 
   /* 响应式导出：此后 PC / APP 两端经同一 reactive 代理读写，弹窗保存即两端同步 */
   window.SWStore=Vue.reactive({std:STD,doc:DOC,records:RECORDS,studies:STUDIES,warns:WARNS,
-    levels:LEVELS,seq:SEQS,rule:RULE,cats:CATS,months:MONTHS,workers:WORKERS,pun:PUN,amt:AMT_BY_LV,
+    levels:LEVELS,seq:SEQS,rule:RULE,cats:CATS,months:MONTHS,workers:WORKERS,pun:PUN,amt:AMT_BY_LV,drafts:DRAFTS,lmeta:LEVEL_META,
     ui:{page:'三违总览',fin:false}});
   window.SWH=(function(){
     function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]})}
@@ -469,7 +486,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 /* ===== 业务层：侧栏 / 路由 / APP 端共用弹窗（Vant 风格原生实现）/ 演示引导；PC 页面渲染已移交下方 Vue 应用 ===== */
 (function(){
   var store=window.SWStore,S=window.SWH;
-  var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,WARNS=store.warns,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun,AMT_BY_LV=store.amt;
+  var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,WARNS=store.warns,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun,AMT_BY_LV=store.amt,DRAFTS=store.drafts,LMETA=store.lmeta;
   var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['罚款管理','#i-banknote'],['停班学习','#i-cap'],['重复违规','#i-bell']];
   function esc(v){return S.esc(v)}
   function fmtMoney(n){return S.fmtMoney(n)}
@@ -478,14 +495,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function findStd(code){return S.findStd(code)}
   function stdBrief(code){return S.stdBrief(code)}
   function isFin(){var f=S.isFin();store.ui.fin=f;return f}
-  function levelChip(lv){var m={'一般三违':'lvA','严重三违':'lvC','特别严重三违':'lvS','红线三违':'lvR'};return '<span class="sw-chip '+(m[lv]||'lvA')+'">'+esc(lv)+'</span>'}
+  function levelChip(lv){var c=(LMETA&&LMETA[lv])||'blue';return '<span class="sw-chip lc-'+c+'">'+esc(lv)+'</span>'}
   function payChip(r){if(r.invalid)return '<span class="sw-chip payVoid">已作废</span>';
     var m={'已缴':['payOk','已缴'],'未缴':['payNo','未缴'],'工资代扣':['payHold','工资代扣'],'逾期':['payLate','逾期未缴']};
     var c=m[r.pay]||['payVoid',r.pay];return '<span class="sw-chip '+c[0]+'">'+c[1]+'</span>'}
   function srcChip(s){return /转办/.test(s)?'<span class="sw-chip srcOut">'+esc(s)+'</span>':'<span style="color:var(--bd-text-2);font-size:12.5px">'+esc(s)+'</span>'}
 
   /* ---------- 侧栏 / 路由（页面渲染移交 Vue 应用；此处维护侧栏与页签状态） ---------- */
-  var swSideEl=null;
+  var swSideEl=null,draftSeq=0;
   function setPage(p){store.ui.page=p;renderSide()}
   function renderSide(){
     var sb=document.querySelector('.sidebar');if(!sb)return;
@@ -778,7 +795,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +fItem({key:'media',label:'附件（图片 ≤ 6 张，视频 ≤ 3 段）',full:true,control:'<div class="sw-upload" data-sw-media><input type="file" accept="image/*,video/*" multiple data-sw-file hidden><div class="sw-up-add" data-sw-up-add title="点击上传附件"><svg class="icon"><use href="#i-plus"/></svg></div></div>'})
       +fItem({key:'remark',label:'备注（选填，≤ 200 字）',full:true,counter:true,max:200,control:'<textarea data-sw-f="remark" maxlength="200" aria-label="备注"></textarea>'})
       +'</div>',
-      '保存登记',
+      '确认提交',
       function(){
         var root=document.querySelector('.modal-body');clearErrs(root);
         var cv=function(k){var f=root.querySelector('[data-sw-cascade="'+k+'"]');return f?(f.dataset.value||''):''};
@@ -807,6 +824,29 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       });
     var dsel=document.querySelector('.modal-body [data-sw-f="date"]');
     if(dsel&&!dsel.value)dsel.value=new Date().toISOString().slice(0,10);
+    /* 底部双按钮：保存草稿 + 确认提交（各占一半，取消移除） */
+    function saveDraft(){
+      var root=document.querySelector('.modal-body');
+      var cv=function(k){var f=root.querySelector('[data-sw-cascade="'+k+'"]');return f?(f.dataset.value||''):''};
+      var v=function(k){var el=root.querySelector('[data-sw-f="'+k+'"]');return el?el.value:''};
+      var person=cv('person'),code=cv('code');
+      if(!person&&!code){showToast('请先填写当事人或处罚原因，再保存草稿。');return}
+      draftSeq++;
+      DRAFTS.unshift({id:'SG-'+String(draftSeq).padStart(3,'0'),savedAt:curMonth()+'-13',
+        person:person,punisher:cv('punisher'),shift:v('shift').trim(),date:v('date'),place:cv('place'),
+        source:v('source'),code:code,amount:v('swamt'),cat:v('swcat'),remark:v('remark'),media:MEDIA.slice()});
+      MEDIA=[];
+      closeModal();refreshView();
+      showToast('草稿已保存（未在线提交），可在「草稿箱」查看。');
+    }
+    var foot=document.querySelector('#modalMask .modal-foot');
+    if(foot){
+      foot.classList.add('sw-dual-foot');
+      var plainBtn=foot.querySelector('.btn.plain');if(plainBtn)plainBtn.style.display='none';
+      var dBtn=document.createElement('button');dBtn.type='button';dBtn.className='btn plain';dBtn.textContent='保存草稿';
+      dBtn.addEventListener('click',saveDraft);
+      foot.insertBefore(dBtn,foot.querySelector('#modalConfirm'));
+    }
     /* 级联初始化（处罚原因选条款后联动金额与处罚类别） */
     attachCascader('person',personTree());
     attachCascader('punisher',punisherTree());
@@ -1163,19 +1203,21 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* ---------- APP 端三违管理（工作台 →「三违管理」二级页；移动版式：卡片列表 / 2 列指标 / 底部子 tab / FAB。
      数据、级联、登记与处置弹窗全部复用 PC 闭包，弹窗在 APP 模式下由外壳 CSS 抽屉化） ---------- */
   var SWAPP={active:false,tab:'overview',pay:{name:'',date:''},led:{kw:'',lv:'全部',pay:'全部'},warn:{status:'全部',kw:''}};
-  var SWAPP_TITLES={overview:'三违总览',ledger:'三违台账',pay:'罚款管理',study:'停班学习',warn:'重复违规'};
+  var SWAPP_TITLES={overview:'三违总览',ledger:'三违台账',pay:'罚款管理',study:'停班学习',warn:'重复违规',drafts:'草稿箱'};
   var swElCached=null;
   function swEl(){return swElCached||(swElCached=document.getElementById('appPage'))}
   function swRender(){
     if(!SWAPP.active)return;
-    var fn={overview:swOverview,ledger:swLedger,pay:swPay,study:swStudy,warn:swWarn}[SWAPP.tab]||swOverview;
+    var fn={overview:swOverview,ledger:swLedger,pay:swPay,study:swStudy,warn:swWarn,drafts:swDrafts}[SWAPP.tab]||swOverview;
     var el=swEl();
     el.scrollTop=0;
     el.innerHTML='<div class="swapp">'+swHeadBar()+'<div class="swapp-body">'+fn()+'</div></div>';
     if(window.renderAppBottom)window.renderAppBottom('sanwei');
   }
   function swHeadBar(){
-    return '<div class="swapp-head"><button class="swapp-back" data-swapp="exit" aria-label="返回工作台"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
+    /* 草稿箱自总览进入：返回键回总览；其余子页返回键退出到工作台 */
+    var backAct=SWAPP.tab==='drafts'?'back':'exit',label=SWAPP.tab==='drafts'?'返回总览':'返回工作台';
+    return '<div class="swapp-head"><button class="swapp-back" data-swapp="'+backAct+'" aria-label="'+label+'"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
   }
 
   function swOverview(){
@@ -1193,7 +1235,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="swapp-sec"><div class="swapp-sec-t">最近登记</div>'
       +(a.recent.length?a.recent.map(swRecentCard).join(''):'<div class="swapp-empty">暂无登记记录</div>')
       +'</div>'
-      +'<button class="swapp-fab" data-sw="register" aria-label="三违登记"><svg class="icon"><use href="#i-plus"/></svg>三违登记</button>'
+      +'<button class="swapp-fab'+(DRAFTS.length?' lift':'')+'" data-sw="register" aria-label="三违登记"><svg class="icon"><use href="#i-plus"/></svg>三违登记</button>'
+      +(DRAFTS.length?'<button class="swapp-draft" data-swapp="drafts">草稿箱<em>'+DRAFTS.length+'</em></button>':'')
       +'<div style="height:52px"></div>';
   }
   function swRecentCard(r){
@@ -1307,6 +1350,41 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(t)t.textContent='三违台账（'+swLedgerRows().length+' 条）';
   }
 
+  /* ---------- APP：草稿箱（离线保存、未在线提交的三违记录） ---------- */
+  function swDrafts(){
+    return '<div class="swapp-sec"><div class="swapp-sec-t">离线草稿（'+DRAFTS.length+'）</div>'
+      +(DRAFTS.length?DRAFTS.map(swDraftCard).join(''):'<div class="swapp-empty">暂无草稿</div>')+'</div>'
+      +'<p class="swapp-note">草稿为离线保存、未在线提交的三违记录；提交后进入三违台账（未开单）。</p>';
+  }
+  function swDraftCard(d){
+    var s=d.code?findStd(d.code):null;
+    return '<div class="swapp-item">'
+      +'<div class="row1"><span class="who">'+esc(d.person||'未填当事人')+'<small>'+(d.date||'日期未填')+(d.shift?' · '+esc(d.shift):'')+'</small></span><span class="sw-chip payHold">草稿</span></div>'
+      +(s?'<div class="reason">'+esc(stdBrief(d.code))+'</div>':'<div class="reason" style="color:#8e95a2">未选择条款</div>')
+      +'<div class="meta"><span>'+(d.amount?esc(d.amount)+' 元':'金额未填')+'</span><span>保存于 '+esc(d.savedAt)+'</span></div>'
+      +'<div class="ops"><button class="mini-btn primary" data-swapp="draft-submit" data-id="'+d.id+'">提交</button><button class="mini-btn" data-swapp="draft-del" data-id="'+d.id+'">删除</button></div>'
+      +'</div>';
+  }
+  function draftSubmit(id){
+    var d=DRAFTS.filter(function(x){return x.id===id})[0];if(!d)return;
+    var s=d.code?findStd(d.code):null,w=WORKERS.filter(function(x){return x[0]===d.person})[0]||['',d.person,''];
+    if(!d.date)d.date=curMonth()+'-13';
+    var dk=d.date.replace(/-/g,''),n=1;
+    while(RECORDS.some(function(x){return x.id==='SW-'+dk+'-'+String(n).padStart(3,'0')}))n++;
+    var rid='SW-'+dk+'-'+String(n).padStart(3,'0');
+    RECORDS.unshift({id:rid,date:d.date,shift:d.shift||'8点班',person:d.person,duty:w[1]||'',team:w[2]||'',place:d.place||'—',
+      content:s?s.text:(d.remark||'离线草稿提交'),code:d.code||'',level:s?s.lv:'一般三违',cat:d.cat||CATS[0],
+      punisher:d.punisher||'—',amount:Number(d.amount)||0,source:d.source||'矿自查',pay:'未缴',order:'未开单',
+      archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:d.remark||'',media:d.media||[]});
+    DRAFTS.splice(DRAFTS.indexOf(d),1);
+    swRender();showToast('草稿已提交：'+rid+'（未开单，已进入台账）。');
+  }
+  function draftDel(id){
+    var d=DRAFTS.filter(function(x){return x.id===id})[0];if(!d)return;
+    DRAFTS.splice(DRAFTS.indexOf(d),1);
+    swRender();showToast('草稿已删除。');
+  }
+
   /* ---------- APP：重复违规（看板 + 筛选 + 规范卡片） ---------- */
   function warnIgnored(w){return w.status!=='待处置'&&/忽略：/.test(w.dispose)}
   function swWarn(){
@@ -1389,6 +1467,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(!b)return;
     var act=b.getAttribute('data-swapp');
     if(act==='exit')swAppExit();
+    else if(act==='back'){SWAPP.tab='overview';swRender()}
+    else if(act==='drafts'){SWAPP.tab='drafts';swRender()}
+    else if(act==='draft-submit'){draftSubmit(b.getAttribute('data-id'))}
+    else if(act==='draft-del'){draftDel(b.getAttribute('data-id'))}
     else if(act==='pay-clear'){SWAPP.pay.name='';SWAPP.pay.date='';swRender()}
   });
   swAppPage.addEventListener('input',function(e){
@@ -1844,15 +1926,26 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   </el-dialog>
 
   <!-- 弹窗：级别管理 -->
-  <el-dialog v-model="lvDlg.visible" title="三违级别管理" width="620px">
+  <el-dialog v-model="lvDlg.visible" title="三违级别管理" width="760px">
     <el-table :data="lvRows" size="small">
-      <el-table-column label="级别" width="140"><template #default="s"><el-tag size="small" :type="lvType(s.row.name)">{{s.row.name}}</el-tag></template></el-table-column>
-      <el-table-column label="条款数" width="90"><template #default="s"><span class="qa-num">{{s.row.count}}</span></template></el-table-column>
+      <el-table-column label="级别" width="130"><template #default="s"><el-tag size="small" :type="lvType(s.row.name)">{{s.row.name}}</el-tag></template></el-table-column>
+      <el-table-column label="条款数" width="80"><template #default="s"><span class="qa-num">{{s.row.count}}</span></template></el-table-column>
       <el-table-column label="重命名"><template #default="s"><el-input v-model="lvDlg.edits[s.$index]" :maxlength="10" placeholder="级别名称"/></template></el-table-column>
-      <el-table-column label="操作" width="90"><template #default="s"><el-button type="primary" size="small" @click="lvSave(s.$index)">保存</el-button></template></el-table-column>
+      <el-table-column label="文字颜色" width="180"><template #default="s">
+        <template v-if="lvDlg.editIdx===s.$index">
+          <div class="lv-swatches">
+            <button v-for="c in colorOpts" :key="c.k" type="button" class="lv-swatch" :class="{on:(store.lmeta[s.row.name]||'blue')===c.k}" @click="lvColorSet(s.row.name,c.k)"><i :style="{background:c.hex}"></i>{{c.label}}</button>
+          </div>
+        </template>
+        <template v-else><span class="lv-cname"><i :style="{background:colorHex(store.lmeta[s.row.name]||'blue')}"></i>{{colorLabel(store.lmeta[s.row.name]||'blue')}}</span></template>
+      </template></el-table-column>
+      <el-table-column label="操作" width="160"><template #default="s">
+        <el-button type="primary" size="small" @click="lvSave(s.$index)">保存</el-button>
+        <el-button size="small" @click="lvDlg.editIdx=(lvDlg.editIdx===s.$index?-1:s.$index)">{{lvDlg.editIdx===s.$index?'收起':'编辑'}}</el-button>
+      </template></el-table-column>
     </el-table>
     <div style="display:flex;gap:8px;margin-top:14px"><el-input v-model="lvDlg.newName" :maxlength="10" placeholder="新增级别名称，如：较严重三违" style="flex:1"/><el-button type="primary" @click="lvAdd">新增级别</el-button></div>
-    <p style="margin:10px 2px 0;font-size:12px;color:#909399">重命名会同步更新全部条款的级别归属；新增级别后可在新增条款时选用。</p>
+    <p style="margin:10px 2px 0;font-size:12px;color:#909399">重命名会同步更新全部条款的级别归属；「编辑」配置级别文字颜色（蓝 / 橙 / 红），全端生效；新增级别后可在新增条款时选用。</p>
     <template #footer><el-button @click="lvDlg.visible=false">关闭</el-button></template>
   </el-dialog>
 
@@ -1935,7 +2028,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var cascProps={expandTrigger:'hover',emitPath:false};
 
       /* 标签 / 文案 */
-      function lvType(l){return {'一般三违':'primary','严重三违':'warning','特别严重三违':'danger','红线三违':'danger'}[l]||'info'}
+      function lvType(l){var c=store.lmeta[l]||'blue';return {blue:'primary',orange:'warning',red:'danger'}[c]||'info'}
       function payType(r){if(r.invalid)return 'info';return {'已缴':'success','未缴':'warning','工资代扣':'primary','逾期':'danger'}[r.pay]||'info'}
       function payLabel(r){return r.invalid?'已作废':r.pay}
       function payTime(r){return r.pay==='已缴'?(r.payDate||'—'):(r.pay==='工资代扣'?((r.deductMonth||'—')+' 月工资'):'—')}
@@ -2220,22 +2313,30 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
 
       /* 弹窗：级别管理 / 条款 */
-      var lvDlg=reactive({visible:false,edits:[],newName:''});
+      var lvDlg=reactive({visible:false,edits:[],newName:'',editIdx:-1});
+      var colorOpts=[{k:'blue',label:'蓝',hex:'#409eff'},{k:'orange',label:'橙',hex:'#e6a23c'},{k:'red',label:'红',hex:'#f56c6c'}];
+      function colorHex(k){return ({blue:'#409eff',orange:'#e6a23c',red:'#f56c6c'})[k]||'#409eff'}
+      function colorLabel(k){return ({blue:'蓝',orange:'橙',red:'红'})[k]||'蓝'}
       var lvRows=computed(function(){return store.levels.map(function(l){return {name:l,count:store.std.filter(function(x){return x.lv===l}).length}})});
-      function openLevelsDlg(){lvDlg.edits=store.levels.slice();lvDlg.newName='';lvDlg.visible=true}
+      function openLevelsDlg(){lvDlg.edits=store.levels.slice();lvDlg.newName='';lvDlg.editIdx=-1;lvDlg.visible=true}
+      function lvColorSet(name,c){
+        store.lmeta[name]=c;lvDlg.editIdx=-1;
+        ElMessage.success('「'+name+'」文字颜色已设为'+colorLabel(c)+'，全端生效。');
+      }
       function lvSave(i){
         var nv=(lvDlg.edits[i]||'').trim(),old=store.levels[i];
         if(!nv){ElMessage.warning('级别名称不能为空。');return}
         if(store.levels.indexOf(nv)>=0&&nv!==old){ElMessage.warning('级别「'+nv+'」已存在。');return}
         store.std.forEach(function(x){if(x.lv===old)x.lv=nv});
         store.levels[i]=nv;lvDlg.edits=store.levels.slice();
+        if(store.lmeta[old]!=null){store.lmeta[nv]=store.lmeta[old];delete store.lmeta[old]}
         ElMessage.success('级别已重命名为「'+nv+'」，条款归属同步更新。');
       }
       function lvAdd(){
         var nv=lvDlg.newName.trim();
         if(!nv){ElMessage.warning('请填写新增级别名称。');return}
         if(store.levels.indexOf(nv)>=0){ElMessage.warning('级别「'+nv+'」已存在。');return}
-        store.levels.push(nv);lvDlg.newName='';
+        store.levels.push(nv);store.lmeta[nv]='blue';lvDlg.newName='';
         ElMessage.success('级别「'+nv+'」已新增。');
       }
       var sa=reactive({visible:false,form:{lv:'',scope:'',text:'',amount:null,cat:''}});
@@ -2332,7 +2433,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         study:study,studyAct:studyAct,
         wok:wok,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
-        lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvAdd:lvAdd,
+        lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvAdd:lvAdd,colorOpts:colorOpts,colorHex:colorHex,colorLabel:colorLabel,lvColorSet:lvColorSet,
         sa:sa,confirmStdAdd:confirmStdAdd,
         se:se,confirmStdEdit:confirmStdEdit,
         today:today};
