@@ -14,7 +14,7 @@
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
-    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';}
+    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';}
     /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
     if(window.appModalInit)window.appModalInit();
     modalMask.classList.add('open');
@@ -237,6 +237,13 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sw-ds-opt.sel{background:rgba(22,104,250,.08);color:#1668fa;font-weight:600}
 .sw-ds-foot{display:flex;gap:10px;padding:12px 16px 16px;border-top:1px solid #f0f2f6;margin-top:12px}
 .sw-ds-foot .mini-btn{flex:1;height:38px;font-size:14px}
+/* PC 弹窗：高度不超屏、内容区滚动、footer 吸底常显 */
+.sw-pc .el-dialog{max-height:86vh;margin-top:7vh;display:flex;flex-direction:column}
+.sw-pc .el-dialog__header{flex:none}
+.sw-pc .el-dialog__body{flex:1 1 auto;overflow:auto}
+.sw-pc .el-dialog__footer{flex:none;padding-top:12px;border-top:1px solid #f0f2f6}
+.modal-foot .sw-void-btn{margin-right:auto;height:36px;padding:0 16px;border-radius:18px;border:1px solid #f56c6c;color:#f56c6c;background:#fff;font-size:13px}
+body.app-on .modal-foot .sw-void-btn{height:38px}
 .swapp-chips .swapp-chip{flex:none}
 .swapp-chip{border:0;background:#eff5ff;color:#52657f;border-radius:15px;padding:7px 14px;font-size:12px;cursor:pointer}
 .swapp-chip.active{background:#e5f6ef;color:#00885f;font-weight:700}
@@ -579,6 +586,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       else if(act==='study')openStudy(id);
       else if(act==='warn-ok')openWarnOk(id);
       else if(act==='warn-ignore')openWarnIgnore(id);
+      else if(act==='void')openVoid(id);
       return;
     }
     if(window.swPc)window.swPc.action(act,id,a.getAttribute('data-sw-code'));
@@ -1136,7 +1144,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<p class="done"><b>登记</b> · '+r.date+' '+r.shift+' · 安监办</p>'
       +'<p class="'+(r.order==='已开单'?'done':'')+'"><b>开单</b> · '+(r.orderNo?r.orderNo:'待安监确认开单')+'</p>'
       +'<p class="'+(r.pay==='已缴'||r.pay==='工资代扣'?'done':'')+'"><b>缴纳</b> · '+({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+RULE.payDays+' 日内）',逾期:'已逾期，已催缴'}[r.pay]||'—')+'</p>'
-      +'<p><b>归档</b> · 三违记录'+(r.archive?'已':'未')+'推送个人档案</p></div>';
+      +'</div>';
     var mediaIcon=function(m){return '<svg class="icon" style="width:12px;height:12px;vertical-align:-2px"><use href="'+(m.type==='video'?'#i-play':'#i-image')+'"/></svg>'};
     var media=r.media&&r.media.length?'<dd>'+r.media.map(function(m){return '<span class="sw-chip payHold">'+mediaIcon(m)+' '+esc((m.name||'').slice(-16))+'</span>'}).join(' ')+'</dd>':'<dd>—</dd>';
     openModal('三违记录详情 · '+r.id,
@@ -1165,8 +1173,15 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'</dl>'
       +'<div class="sw-dlg-title">处置进度</div>'
       +tl
-      +(r.invalid?'<div class="sw-alert-warn" style="margin-top:10px">该记录已作废，仅留档查询。</div>':'<div style="margin-top:14px;text-align:right"><button class="mini-btn danger" data-sw="void" data-sw-id="'+r.id+'">作废记录</button></div>'),
+      +(r.invalid?'<div class="sw-alert-warn" style="margin-top:10px">该记录已作废，仅留档查询。</div>':''),
       '关闭',function(){closeModal()},{single:true});
+    /* 作废操作吸底：footer 左侧 danger 按钮，走 data-sw 委托（APP 分支 openVoid） */
+    var dfoot=document.querySelector('#modalMask .modal-foot');
+    if(dfoot&&!r.invalid){
+      var vb=document.createElement('button');vb.type='button';vb.className='sw-void-btn';
+      vb.setAttribute('data-sw','void');vb.setAttribute('data-sw-id',r.id);vb.textContent='作废记录';
+      dfoot.insertBefore(vb,dfoot.firstChild);
+    }
   }
 
   /* 开单弹窗已移交 PC Vue 应用（el-dialog + el-descriptions） */
@@ -1266,6 +1281,23 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(SWAPP.active){if(SWAPP.tab==='study')openStudy(s.id)}
       else if(store.ui.page==='停班学习')openStudy(s.id);
     };
+  }
+
+  /* ---------- 弹窗：作废记录（APP；作废后保留可查不计考核，留痕不可恢复） ---------- */
+  function openVoid(id){
+    var r=RECORDS.filter(function(x){return x.id===id})[0];if(!r)return;
+    openModal('作废记录 · '+r.id,
+      fItem({key:'reason',label:'作废理由',required:true,err:'请填写作废理由（≤ 100 字）',full:true,counter:true,max:100,control:'<textarea data-sw-f="reason" maxlength="100" placeholder="如：重复登记，与 SW-xxx 为同一事项" aria-label="作废理由"></textarea>'})
+      +'<p style="margin:8px 2px 0;font-size:12px;color:#f56c6c">作废后记录保留可查但不再计入考核，操作留痕；不可恢复。</p>',
+      '确认作废',
+      function(){
+        var root=document.querySelector('.modal-body');clearErrs(root);
+        var rs=root.querySelector('[data-sw-f="reason"]').value.trim();
+        if(!rs){markErr(root,'reason');showToast('请填写作废理由。');return}
+        r.invalid=true;r.voidReason=rs;
+        closeModal();refreshView();showToast('记录 '+r.id+' 已作废（留痕）。');
+      });
+    bindCounters(document.querySelector('.modal-body'));
   }
 
   /* ---------- 弹窗：预警处置 ---------- */
@@ -2010,7 +2042,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-form-item label="备注（选填，≤ 200 字）" class="full"><el-input v-model="reg.form.remark" type="textarea" :maxlength="200" show-word-limit :rows="3"/></el-form-item>
       </div>
     </el-form>
-    <template #footer><el-button @click="reg.visible=false">取消</el-button><el-button type="primary" @click="saveReg">保存登记</el-button></template>
+    <template #footer><el-button @click="reg.visible=false">取消</el-button><el-button type="primary" @click="saveReg">确认提交</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：记录详情 -->
@@ -2049,12 +2081,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-timeline-item type="primary" :timestamp="detail.r.date+' '+detail.r.shift+' · 安监办'">登记</el-timeline-item>
         <el-timeline-item :type="detail.r.order==='已开单'?'primary':''" :timestamp="detail.r.orderNo||'待安监确认开单'">开单</el-timeline-item>
         <el-timeline-item :type="(detail.r.pay==='已缴'||detail.r.pay==='工资代扣')?'primary':''" :timestamp="payStamp(detail.r)">缴纳</el-timeline-item>
-        <el-timeline-item :timestamp="'三违记录'+(detail.r.archive?'已':'未')+'推送个人档案'">归档</el-timeline-item>
       </el-timeline>
       <el-alert v-if="detail.r.invalid" type="warning" :closable="false" title="该记录已作废，仅留档查询。" style="margin-top:8px"/>
-      <div v-else style="margin-top:12px;text-align:right"><el-button type="danger" plain size="small" data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button></div>
     </template>
-    <template #footer><el-button @click="detail.visible=false">关闭</el-button></template>
+    <template #footer><el-button v-if="detail.r&&!detail.r.invalid" type="danger" plain data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button><el-button @click="detail.visible=false">关闭</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：处罚通知单（开单） -->
