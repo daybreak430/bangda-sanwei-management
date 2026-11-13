@@ -432,7 +432,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   ];
   var SEQS={sw:0,swp:0,sb:0};
   var LEVELS=['一般三违','严重三违','特别严重三违','红线三违'];
-  var DRAFTS=[];
+  var DRAFTS=[
+    {id:'SG-001',savedAt:'2026-11-12',person:'肖志远',punisher:'朱孔令',shift:'0点班',date:'2026-11-12',place:'地面机修房',source:'矿自查',code:'YB-05',amount:'500',cat:'人的不安全行为',remark:'进入工业广场未规范佩戴安全帽，视频抓拍存证。',media:[]},
+    {id:'SG-002',savedAt:'2026-11-12',person:'冯建军',punisher:'',shift:'',date:'',place:'',source:'视频倒查',code:'',amount:'',cat:'',remark:'井下皮带机尾堆放材料待核实，条款与金额待补充。',media:[]}
+  ];
   var LEVEL_META={'一般三违':'blue','严重三违':'orange','特别严重三违':'red','红线三违':'red'};
   var MONTHS=['2026-11','2026-10','2026-09','2026-08'];
 
@@ -779,8 +782,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }).filter(function(sc){return sc.children.length})};
     }).filter(function(l){return l.children.length});
   }
-  function openRegister(){
-    F={};MEDIA=[];
+  function openRegister(draft){
+    F={};MEDIA=(draft&&draft.media?draft.media.slice():[]);
     openModal('登记三违',
       '<div class="sw-form-grid">'
       +swCascadeField('person','当事人姓名',true,'请选择当事人姓名',false,'点击选择（按部门级联）')
@@ -820,10 +823,29 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var rec={id:rid,date:date,shift:shift,person:person,duty:w[1]||'',team:w[2]||'',place:place,content:s.text,code:code,
           level:s.lv,cat:swCat,punisher:punisher,amount:swAmt,source:source,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:v('remark'),media:MEDIA.slice()};
         RECORDS.unshift(rec);
+        if(draft){var di=DRAFTS.indexOf(draft);if(di>=0)DRAFTS.splice(di,1)}
         closeModal();refreshView();showToast('已登记三违记录 '+rid+'（未开单）。');
       });
     var dsel=document.querySelector('.modal-body [data-sw-f="date"]');
     if(dsel&&!dsel.value)dsel.value=new Date().toISOString().slice(0,10);
+    /* 草稿继续编辑：回填已保存内容 */
+    if(draft){
+      var r2=document.querySelector('.modal-body');
+      var setc=function(k,val,label){var f=r2.querySelector('[data-sw-cascade="'+k+'"]');if(f&&val){f.querySelector('[data-sw-cv]').value=label;f.dataset.value=val;f.dataset.label=label}};
+      var sd=draft.code?findStd(draft.code):null;
+      setc('person',draft.person,draft.person);
+      setc('punisher',draft.punisher,draft.punisher);
+      setc('place',draft.place,draft.place);
+      setc('code',draft.code,sd?sd.text:'');
+      var g2=function(k){return r2.querySelector('[data-sw-f="'+k+'"]')};
+      if(draft.shift)g2('shift').value=draft.shift;
+      if(draft.date)g2('date').value=draft.date;
+      if(draft.source)g2('source').value=draft.source;
+      if(draft.amount)g2('swamt').value=draft.amount;
+      if(draft.cat)g2('swcat').value=draft.cat;
+      if(draft.remark)g2('remark').value=draft.remark;
+      clearErrs(r2);
+    }
     /* 底部双按钮：保存草稿 + 确认提交（各占一半，取消移除） */
     function saveDraft(){
       var root=document.querySelector('.modal-body');
@@ -831,11 +853,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var v=function(k){var el=root.querySelector('[data-sw-f="'+k+'"]');return el?el.value:''};
       var person=cv('person'),code=cv('code');
       if(!person&&!code){showToast('请先填写当事人或处罚原因，再保存草稿。');return}
-      draftSeq++;
-      DRAFTS.unshift({id:'SG-'+String(draftSeq).padStart(3,'0'),savedAt:curMonth()+'-13',
-        person:person,punisher:cv('punisher'),shift:v('shift').trim(),date:v('date'),place:cv('place'),
-        source:v('source'),code:code,amount:v('swamt'),cat:v('swcat'),remark:v('remark'),media:MEDIA.slice()});
+      var fields={person:person,punisher:cv('punisher'),shift:v('shift').trim(),date:v('date'),place:cv('place'),
+        source:v('source'),code:code,amount:v('swamt'),cat:v('swcat'),remark:v('remark'),media:MEDIA.slice()};
       MEDIA=[];
+      if(draft){
+        var di=DRAFTS.indexOf(draft);if(di<0)DRAFTS.push(draft);
+        Object.keys(fields).forEach(function(k){draft[k]=fields[k]});
+        draft.savedAt=curMonth()+'-13';
+        closeModal();refreshView();
+        showToast('草稿已更新（未在线提交）。');
+        return;
+      }
+      draftSeq++;
+      fields.id='SG-'+String(draftSeq).padStart(3,'0');fields.savedAt=curMonth()+'-13';
+      DRAFTS.unshift(fields);
       closeModal();refreshView();
       showToast('草稿已保存（未在线提交），可在「草稿箱」查看。');
     }
@@ -1358,17 +1389,36 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +(DRAFTS.length?DRAFTS.map(swDraftCard).join(''):'<div class="swapp-empty">暂无草稿</div>')+'</div>'
       +'<p class="swapp-note">草稿为离线保存、未在线提交的三违记录；提交后进入三违台账（未开单）。</p>';
   }
+  function draftMiss(d){
+    var miss=[];
+    if(!d.person)miss.push('当事人');
+    if(!d.punisher)miss.push('处罚人');
+    if(!d.shift)miss.push('点班');
+    if(!d.date)miss.push('处罚日期');
+    if(!d.place)miss.push('发生地点');
+    if(!d.code)miss.push('处罚原因');
+    if(d.amount===''||d.amount==null||!(Number.isInteger(Number(d.amount))&&Number(d.amount)>=0&&Number(d.amount)<=50000))miss.push('处罚金额');
+    if(!d.cat)miss.push('行为类别');
+    return miss;
+  }
   function swDraftCard(d){
-    var s=d.code?findStd(d.code):null;
-    return '<div class="swapp-item">'
+    var s=d.code?findStd(d.code):null,miss=draftMiss(d);
+    return '<div class="swapp-item" data-swapp="draft-edit" data-id="'+d.id+'" role="button">'
       +'<div class="row1"><span class="who">'+esc(d.person||'未填当事人')+'<small>'+(d.date||'日期未填')+(d.shift?' · '+esc(d.shift):'')+'</small></span><span class="sw-chip payHold">草稿</span></div>'
       +(s?'<div class="reason">'+esc(stdBrief(d.code))+'</div>':'<div class="reason" style="color:#8e95a2">未选择条款</div>')
       +'<div class="meta"><span>'+(d.amount?esc(d.amount)+' 元':'金额未填')+'</span><span>保存于 '+esc(d.savedAt)+'</span></div>'
+      +(miss.length?'<div class="meta" style="color:#d47806"><span>待补充：'+esc(miss.join('、'))+'，点卡片继续编辑</span></div>':'')
       +'<div class="ops"><button class="mini-btn primary" data-swapp="draft-submit" data-id="'+d.id+'">提交</button><button class="mini-btn" data-swapp="draft-del" data-id="'+d.id+'">删除</button></div>'
       +'</div>';
   }
   function draftSubmit(id){
     var d=DRAFTS.filter(function(x){return x.id===id})[0];if(!d)return;
+    var miss=draftMiss(d);
+    if(miss.length){
+      openRegister(d);
+      showToast('草稿不完整，请补充必填项：'+miss.join('、')+'。');
+      return;
+    }
     var s=d.code?findStd(d.code):null,w=WORKERS.filter(function(x){return x[0]===d.person})[0]||['',d.person,''];
     if(!d.date)d.date=curMonth()+'-13';
     var dk=d.date.replace(/-/g,''),n=1;
@@ -1473,6 +1523,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     else if(act==='drafts'){SWAPP.tab='drafts';swRender()}
     else if(act==='draft-submit'){draftSubmit(b.getAttribute('data-id'))}
     else if(act==='draft-del'){draftDel(b.getAttribute('data-id'))}
+    else if(act==='draft-edit'){openRegister(DRAFTS.filter(function(x){return x.id===b.getAttribute('data-id')})[0])}
     else if(act==='pay-clear'){SWAPP.pay.name='';SWAPP.pay.date='';swRender()}
   });
   swAppPage.addEventListener('input',function(e){
