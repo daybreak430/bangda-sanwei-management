@@ -63,7 +63,7 @@ step((await page.locator('.app-bottom button').count()) === 4, 'APP 底部四页
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.swapp-head').isVisible(), '三违管理二级页打开');
-step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 4, '二级页底部四子 tab');
+step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 5, '二级页底部五子 tab（总览/三违台账/罚款/停班学习/重复违规）');
 step((await page.locator('.swapp-metrics article').count()) === 5, 'APP 总览指标 5 项');
 step(await page.locator('.swapp-fab').isVisible(), '右下角三违登记悬浮按钮');
 await page.locator('.swapp-fab').click(); await sleep(700);

@@ -125,8 +125,9 @@
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
-  var SW_TABS=[['overview','#i-dash','总览'],['pay','#i-banknote','罚款管理'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
+  var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['pay','#i-banknote','罚款管理'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
   window.renderAppBottom=function(mode){
+    appBottom.classList.toggle('sw-five',mode==='sanwei');
     if(mode==='sanwei'){
       var cur=(window.swApp&&window.swApp.tab)||'overview';
       appBottom.innerHTML=SW_TABS.map(function(x){
@@ -162,16 +163,11 @@
   }
   function swMyUnread(){return swMyTickets().filter(function(r){return !SW_MSG_READ[r.id]}).length}
   function renderMy(){
-    var me=swMe(),n=0,unpaid=0;
-    try{
-      var st=window.SWStore;
-      if(st){var mine=st.records.filter(function(r){return r.person===me.name&&!r.invalid});n=mine.length;unpaid=mine.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'}).length}
-    }catch(e){}
+    var me=swMe();
     var unread=swMyUnread(),badge=unread?'<em class="qa-msg-badge">'+unread+'</em>':'';
     appPage.innerHTML='<div class="app-head">我的</div><div class="qa-profile"><div class="qa-profile-top"><span class="qa-profile-avatar">'+me.name.slice(0,1)+'</span><div><h2>'+esc(me.name)+'</h2><p>红果煤矿 · '+esc(me.team)+' · '+esc(me.duty)+'</p></div></div></div>'
       +'<section class="qa-card qa-profile-section">'
       +'<button class="crud-mobile-link" data-app-msgs type="button"><b>消息中心 <em>›</em>'+badge+'</b><span>三违处罚单推送与催缴提醒</span></button>'
-      +'<button class="crud-mobile-link" data-app-records type="button"><b>我的三违记录 <em>›</em></b><span>被处罚 '+n+' 条'+(unpaid?' · 待缴 '+unpaid+' 条':'')+'</span></button>'
       +'</section>'
       +'<section class="qa-card qa-link-rows" style="margin:0 16px 16px">'
       +'<div class="qa-link-row"><div><b>修改密码</b></div><span class="qa-dim">›</span></div>'
@@ -218,16 +214,6 @@
       +'</section></div>';
     renderBottom();
   };
-  window.swAppOpenMyRecords=function(){
-    var me=swMe(),st=window.SWStore,list=st?st.records.filter(function(r){return r.person===me.name&&!r.invalid}):[];
-    appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-my type="button" aria-label="返回">‹</button>我的三违记录</div><div class="app-content qa-msg-wrap">'
-      +(list.length?list.map(function(r){
-        var st=payState(r);
-        return '<article class="qa-msg-item" data-app-msg="'+r.id+'"><h3>'+esc(r.content)+'</h3>'
-          +'<p>'+r.date+' · '+esc(r.shift)+' · '+r.amount+' 元<span class="qa-msg-state'+(st[1]?' ok':'')+'">'+st[0]+'</span></p></article>';
-      }).join(''):'<div class="qa-msg-empty">暂无记录</div>')+'</div>';
-    renderBottom();
-  };
   appBottom.addEventListener('click',function(e){
     var b=e.target.closest('[data-tab]');
     if(b){renderApp(b.getAttribute('data-tab'));return}
@@ -240,7 +226,6 @@
     if((b=e.target.closest('[data-app-back-msgs]'))){window.swAppOpenMessages();return}
     if((b=e.target.closest('[data-app-msg]'))){window.swAppOpenMsgDetail(b.getAttribute('data-app-msg'));return}
     if(e.target.closest('[data-app-msgs]')){window.swAppOpenMessages();return}
-    if(e.target.closest('[data-app-records]')){window.swAppOpenMyRecords();return}
     if(e.target.closest('[data-swapp-open]')&&window.swApp){window.swApp.enter()}
   });
 
