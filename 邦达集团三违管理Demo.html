@@ -190,6 +190,7 @@ body.app-on #toast.show{transform:translate(-50%,0)}
   <symbol id="i-plus" viewBox="0 0 24 24"><path d="M5 12h14"/><path d="M12 5v14"/></symbol>
   <symbol id="i-chev-left" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></symbol>
   <symbol id="i-chev-right" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></symbol>
+  <symbol id="i-chev-down" viewBox="0 0 24 24"><path d="m6 9 6 6 6-6"/></symbol>
   <symbol id="i-check" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></symbol>
   <symbol id="i-x" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></symbol>
   <symbol id="i-play" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></symbol>
@@ -528,6 +529,11 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .swapp-metrics article.warn b{color:#e34d59}
 .swapp-metrics .full{grid-column:1/-1}
 .swapp-filter-label{margin:10px 2px 0;font-size:12px;color:#8a97a8}
+.swapp-ddrow{display:flex;gap:8px;margin:10px 0 0}
+.swapp-dd{flex:1;height:36px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;border:1px solid #dcdfe6;border-radius:8px;background:#fff;color:#4e5969;font-size:13px;cursor:pointer}
+.swapp-dd .icon{width:14px;height:14px;color:#8e95a2;flex:none}
+.swapp-dd.on{border-color:rgba(22,104,250,.45);color:#1668fa;background:rgba(22,104,250,.05);font-weight:600}
+.swapp-dd.on .icon{color:#1668fa}
 .swapp-chips{display:flex;gap:8px;margin:8px 0 0;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
 .sw-rec-months{flex:none;margin:10px 16px 0}
 .sw-rec-row .sw-rec-main{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -1370,7 +1376,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       });
     });
   }
-  function openPickSheet(cur,opts,onpick){
+  function openPickSheet(cur,opts,onpick,title){
     var host=window.bdLayerHost?window.bdLayerHost():document.body;
     var mask=document.createElement('div');mask.className='sw-cascade-mask';
     var sheet=document.createElement('div');sheet.className='sw-cascade-sheet';
@@ -1378,7 +1384,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
     document.addEventListener('keydown',onKey,true);
     mask.addEventListener('click',close);
-    sheet.innerHTML='<div class="sw-casc-head"><b>请选择</b><button class="sw-casc-x" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="sw-casc-list">'
+    sheet.innerHTML='<div class="sw-casc-head"><b>'+esc(title||'请选择')+'</b><button class="sw-casc-x" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="sw-casc-list">'
       +opts.map(function(o){return '<div class="sw-casc-row sw-rec-row'+(o===cur?' sel':'')+'" data-t="'+esc(o)+'"><span class="sw-rec-main"><span class="who">'+esc(o)+'</span></span><span class="sw-rec-ok">✓</span></div>'}).join('')
       +'</div>';
     sheet.querySelectorAll('.sw-rec-row').forEach(function(r0){
@@ -1880,15 +1886,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   /* ---------- APP：三违台账 ---------- */
   function swLedger(){
-    var lv=SWAPP.led.lv,pay=SWAPP.led.pay;
-    function chips(list,attr,cur){
-      return '<div class="swapp-chips">'+list.map(function(x){
-        return '<button class="swapp-chip'+(cur===x?' active':'')+'" data-swapp-led-'+attr+'="'+x+'">'+x+'</button>';
-      }).join('')+'</div>';
+    /* 级别 / 缴纳筛选收纳为下拉单选触发器，点开底部弹层选择 */
+    function ddBtn(label,kind,cur){
+      var on=cur!=='全部';
+      return '<button class="swapp-dd'+(on?' on':'')+'" data-sw-dd="'+kind+'">'+label+'：'+esc(cur)+'<svg class="icon"><use href="#i-chev-down"/></svg></button>';
     }
     return '<div class="swapp-filter"><input data-swapp-led-kw value="'+esc(SWAPP.led.kw)+'" placeholder="编号 / 姓名 / 地点 / 内容搜索" aria-label="台账搜索"></div>'
-      +'<div class="swapp-filter-label">级别</div>'+chips(LEVELS.slice().reverse().concat(['全部']).reverse(),'lv',lv)
-      +'<div class="swapp-filter-label">缴纳</div>'+chips(['全部','未缴','已缴','代扣','逾期'],'pay',pay)
+      +'<div class="swapp-ddrow">'
+      +ddBtn('级别','lv',SWAPP.led.lv)
+      +ddBtn('缴纳','pay',SWAPP.led.pay)
+      +'</div>'
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t" id="swLedgerCount">三违台账（'+swLedgerRows().length+' 条）</div>'
       +'<div class="swapp-led-list">'+swLedgerListHtml()+'</div></div>'
       +'<button class="swapp-fab'+(DRAFTS.length?' lift':'')+'" data-sw="register" aria-label="三违登记"><svg class="icon"><use href="#i-plus"/></svg>三违登记</button>'
@@ -2048,10 +2055,17 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     /* chips 类委托（无 data-swapp 属性）须在 data-swapp 短路之前判断 */
     var ws=e.target.closest('[data-swapp-warn-status]');
     if(ws){SWAPP.warn.status=ws.getAttribute('data-swapp-warn-status');swRender();return}
-    var lv=e.target.closest('[data-swapp-led-lv]');
-    if(lv){SWAPP.led.lv=lv.getAttribute('data-swapp-led-lv');swRender();return}
-    var lp=e.target.closest('[data-swapp-led-pay]');
-    if(lp){SWAPP.led.pay=lp.getAttribute('data-swapp-led-pay');swRender();return}
+    var dd=e.target.closest('[data-sw-dd]');
+    if(dd){
+      var kind=dd.getAttribute('data-sw-dd');
+      var cur=kind==='lv'?SWAPP.led.lv:SWAPP.led.pay;
+      var opts=kind==='lv'?['全部'].concat(LEVELS):['全部','未缴','已缴','代扣','逾期'];
+      openPickSheet(cur,opts,function(t){
+        if(kind==='lv')SWAPP.led.lv=t;else SWAPP.led.pay=t;
+        swRender();
+      },kind==='lv'?'选择级别':'选择缴纳状态');
+      return;
+    }
     var b=e.target.closest('[data-swapp]');
     if(!b)return;
     var act=b.getAttribute('data-swapp');
