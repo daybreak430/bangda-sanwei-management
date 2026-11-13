@@ -193,7 +193,7 @@
       +(list.length?list.map(function(r){
         var un=!SW_MSG_READ[r.id],st=payState(r);
         return '<article class="qa-msg-item'+(un?' unread':'')+'" data-app-msg="'+r.id+'">'
-          +'<span class="qa-msg-dot"></span><h3>三违处罚通知单推送 · '+esc(r.orderNo||r.id)+'</h3>'
+          +'<span class="qa-msg-dot"></span><h3>三违处罚通知单推送</h3>'
           +'<p>'+esc(r.content)+'</p><p>'+r.date+'<span class="qa-msg-state'+(st[1]?' ok':'')+'">'+st[0]+'</span></p></article>';
       }).join(''):'<div class="qa-msg-empty">暂无消息</div>')+'</div>';
     renderBottom();
@@ -205,7 +205,7 @@
     var text='';try{var x=st.std.filter(function(t){return t.code===r.code})[0];text=x?x.text:''}catch(e){}
     var stt=payState(r);
     appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-msgs type="button" aria-label="返回">‹</button>消息详情</div><div class="app-content qa-msg-wrap">'
-      +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>处罚通知单 '+esc(r.orderNo||r.id)+'</h3>'
+      +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>三违处罚通知单</h3>'
       +'<dl><dt>当事人</dt><dd>'+esc(r.person)+'（'+esc(r.duty)+' · '+esc(r.team)+'）</dd>'
       +'<dt>处罚时间</dt><dd>'+r.date+' · '+esc(r.shift)+'</dd>'
       +'<dt>条款编号</dt><dd>'+esc(r.code)+'</dd>'
