@@ -26,16 +26,18 @@ step(await page.locator(dropSel+' .el-cascader-node.in-active-path').first().isV
 await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
 step((await cas.nth(0).locator('input').inputValue()).length>0,'选中人员回填');
 
-/* 处罚原因：级别 → 类别 → 条款（hover 逐级） */
+/* 处罚原因：级别 → 范围 → 行为类别 → 条款（hover 逐级四级，末列点叶子） */
 await cas.nth(3).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-node').first().hover(); await sleep(350);
-step(await page.locator(dropSel+' .el-cascader-node:visible').nth(3).isVisible(),'第二列：处罚类别');
-await page.locator(dropSel+' .el-cascader-node:visible').last().hover(); await sleep(350);
-await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(400);
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(350);
+step(await page.locator(dropSel+' .el-cascader-node:visible').nth(4).isVisible(),'第二列：范围');
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(350);
+step(await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).isVisible(),'第三列：行为类别');
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(350);
+await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
 const amt=await dlg.locator('.el-input-number input').inputValue();
 step(amt.length>0,'金额联动回填: '+amt);
 const catSel=await dlg.locator('.el-select').first().textContent();
-step(catSel.length>0,'处罚类别联动: '+catSel.trim());
+step(catSel.length>0,'行为类别联动: '+catSel.trim());
 
 /* 搜索平铺（filterable：触发器输入 → 建议面板）：无编号 + 路径 */
 await cas.nth(3).click(); await sleep(400);
@@ -66,10 +68,11 @@ await cas.nth(2).click(); await sleep(400);
 await page.locator(dropSel+' .el-cascader-node').nth(2).hover(); await sleep(300);
 await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
 await cas.nth(3).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-node').first().hover(); await sleep(300);
-await page.locator(dropSel+' .el-cascader-node:visible').last().hover(); await sleep(300);
-await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(400);
-await dlg.getByRole('button',{name:'保存登记'}).click(); await sleep(900);
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(300);
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(300);
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(300);
+await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
+await dlg.getByRole('button',{name:'确认提交'}).click(); await sleep(900);
 step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySelectorAll('.el-message')].map(m=>m.textContent).join('|'))),'登记保存成功');
 
 /* ---------- APP：Vant 底部弹层 ---------- */
