@@ -317,6 +317,9 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
       modalBody=document.getElementById('modalBody'),modalConfirm=document.getElementById('modalConfirm'),modalHandler=null;
   window.openModal=function(title,html,confirmText,handler){
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
+    /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
+    var mf=document.querySelector('#modalMask .modal-foot');
+    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display='';}
     modalMask.classList.add('open');
     setTimeout(function(){var f=modalBody.querySelector('input,select,textarea,button');if(f)f.focus()},30);
   };
@@ -524,6 +527,19 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .swapp-metrics .full{grid-column:1/-1}
 .swapp-filter-label{margin:10px 2px 0;font-size:12px;color:#8a97a8}
 .swapp-chips{display:flex;gap:8px;margin:8px 0 0;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+.sw-rec-months{flex:none;margin:10px 16px 0}
+.sw-rec-row .sw-rec-main{display:flex;flex-direction:column;gap:2px;min-width:0}
+.sw-rec-row .sw-rec-main .who{font-size:13px;font-weight:600;color:#1f2328}
+.sw-rec-row .sw-rec-main .lb{font-size:12px;color:#4e5969;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-rec-row .sw-rec-main .pp{font-size:11px;color:#8e95a2}
+.sw-rec-ok{color:#1668fa;font-weight:700;visibility:hidden;flex:none}
+.sw-rec-row.sel .sw-rec-ok{visibility:visible}
+.sw-ds-cols{display:flex;gap:8px;padding:12px 16px 0}
+.sw-ds-col{flex:1;max-height:236px;overflow:auto;border:1px solid #eef2f7;border-radius:8px;padding:6px}
+.sw-ds-opt{padding:8px 4px;text-align:center;font-size:14px;color:#4e5969;border-radius:6px;cursor:pointer}
+.sw-ds-opt.sel{background:rgba(22,104,250,.08);color:#1668fa;font-weight:600}
+.sw-ds-foot{display:flex;gap:10px;padding:12px 16px 16px;border-top:1px solid #f0f2f6;margin-top:12px}
+.sw-ds-foot .mini-btn{flex:1;height:38px;font-size:14px}
 .swapp-chips .swapp-chip{flex:none}
 .swapp-chip{border:0;background:#eff5ff;color:#52657f;border-radius:15px;padding:7px 14px;font-size:12px;cursor:pointer}
 .swapp-chip.active{background:#e5f6ef;color:#00885f;font-weight:700}
@@ -1094,7 +1110,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +swCascadeField('person','当事人姓名',true,'请选择当事人姓名',false,'点击选择（按部门级联）')
       +swCascadeField('punisher','处罚人',true,'请选择处罚人',false,'点击选择（按部门级联）')
       +fItem({key:'shift',label:'点班',required:true,err:'请填写点班（≤ 6 字）',control:'<input data-sw-f="shift" maxlength="6" placeholder="如：8点班" aria-label="点班">'})
-      +fItem({key:'time',label:'处罚日期',required:true,err:'请选择处罚日期（不能晚于当前日期）',control:'<input data-sw-f="date" type="date" aria-label="处罚日期">'})
+      +fItem({key:'time',label:'处罚日期',required:true,err:'请选择处罚日期（不能晚于当前日期）',control:'<input data-sw-f="date" type="text" readonly placeholder="请选择日期" aria-label="处罚日期">'})
       +swCascadeField('place','发生地点',true,'请选择发生地点',false,'点击选择（地点类型 → 地点）')
       +fItem({key:'source',label:'发现途径',required:true,err:'请选择发现途径',control:'<select data-sw-f="source" aria-label="发现途径">'+['矿自查','视频倒查','集团转办','监管转办','双全日现场'].map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
       +swCascadeField('code','处罚原因（级别 → 范围 → 行为类别 → 条款）',true,'请选择违规条款',true,'点击选择（逐级下钻，可搜索）')
@@ -1185,6 +1201,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       dBtn.addEventListener('click',saveDraft);
       foot.insertBefore(dBtn,foot.querySelector('#modalConfirm'));
     }
+    makeDatePickable();
     /* 级联初始化（处罚原因选条款后联动金额与处罚类别） */
     attachCascader('person',personTree());
     attachCascader('punisher',punisherTree());
@@ -1242,6 +1259,134 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     };
     bindCounters(document.querySelector('.modal-body'));
   }
+  /* ---------- APP：三违记录选择底部弹层（人员搜索 + 月份筛选 + 单选回填） ---------- */
+  function recCands(){
+    /* 昌兴口径：仅一般（3 天）/严重（7 天）进停岗培训 */
+    return RECORDS.filter(function(r){
+      if(r.invalid||STUDIES.some(function(x){return x.recordId===r.id}))return false;
+      var x=findStd(r.code);return !!(x&&(x.lv==='一般三违'||x.lv==='严重三违'));
+    });
+  }
+  function attachRecPicker(){
+    var f=document.querySelector('.modal-body [data-sw-cascade="rec"]');
+    if(!f)return;
+    var inp=f.querySelector('[data-sw-cv]');
+    inp.addEventListener('click',function(){
+      openRecSheet(f.dataset.value||'',function(val,lb){inp.value=lb;f.dataset.value=val;f.dataset.label=lb;f.classList.remove('invalid')});
+    });
+  }
+  function openRecSheet(curVal,pick){
+    var cands=recCands(),st={kw:'',month:'全部'};
+    var host=window.bdLayerHost?window.bdLayerHost():document.body;
+    var mask=document.createElement('div');mask.className='sw-cascade-mask';
+    var sheet=document.createElement('div');sheet.className='sw-cascade-sheet';
+    function close(){mask.remove();sheet.remove();document.removeEventListener('keydown',onKey,true)}
+    function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
+    document.addEventListener('keydown',onKey,true);
+    mask.addEventListener('click',close);
+    function rowsHtml(){
+      var rows=cands.filter(function(r){
+        if(st.kw&&(r.person+' '+r.id).indexOf(st.kw)<0)return false;
+        if(st.month!=='全部'&&r.date.slice(0,7)!==st.month)return false;
+        return true;
+      });
+      return rows.length?rows.map(function(r){
+        var x=findStd(r.code);
+        return '<div class="sw-casc-row sw-rec-row'+(r.id===curVal?' sel':'')+'" data-val="'+r.id+'">'
+          +'<span class="sw-rec-main"><span class="who">'+esc(r.person)+' · '+esc(x?x.lv.replace('三违',''):'')+'</span>'
+          +'<span class="lb">'+esc(stdBrief(r.code))+'</span>'
+          +'<span class="pp">'+r.id+' · '+r.date+'</span></span>'
+          +'<span class="sw-rec-ok">✓</span></div>';
+      }).join(''):'<div class="swapp-empty" style="padding:30px 16px;text-align:center;color:#8e95a2;font-size:13px">无匹配记录</div>';
+    }
+    sheet.innerHTML='<div class="sw-casc-head"><b>选择三违记录（一般 3 天 / 严重 7 天）</b><button class="sw-casc-x" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div>'
+      +'<div class="sw-cs-wrap"><svg class="icon"><use href="#i-search"/></svg><input class="sw-cascade-search" placeholder="搜索人员 / 编号" aria-label="搜索人员"></div>'
+      +'<div class="swapp-chips sw-rec-months">'+['全部'].concat(MONTHS).map(function(m){return '<button class="swapp-chip'+(st.month===m?' active':'')+'" data-m="'+m+'">'+(m==='全部'?'全部时间':m.replace('2026-','')+' 月')+'</button>'}).join('')+'</div>'
+      +'<div class="sw-casc-list"></div>';
+    var listEl=sheet.querySelector('.sw-casc-list'),si=sheet.querySelector('.sw-cascade-search');
+    function renderList(){listEl.innerHTML=rowsHtml();bindRows()}
+    function bindRows(){
+      listEl.querySelectorAll('.sw-rec-row').forEach(function(r0){
+        r0.addEventListener('click',function(){
+          var v=r0.getAttribute('data-val'),r=cands.filter(function(x){return x.id===v})[0];
+          close();pick(v,r?r.person+' · '+stdBrief(r.code)+'（'+r.date+'）':'');
+        });
+      });
+    }
+    si.addEventListener('input',function(){st.kw=si.value.trim();renderList()});
+    sheet.querySelectorAll('.swapp-chip').forEach(function(c){
+      c.addEventListener('click',function(){
+        st.month=c.getAttribute('data-m');
+        sheet.querySelectorAll('.swapp-chip').forEach(function(x){x.classList.toggle('active',x===c)});
+        renderList();
+      });
+    });
+    sheet.querySelector('.sw-casc-x').addEventListener('click',close);
+    renderList();
+    host.appendChild(mask);host.appendChild(sheet);
+  }
+
+  /* ---------- APP：移动端日期选择器（年 / 月 / 日 三列底部弹层） ---------- */
+  function daysIn(y,m){return new Date(y,m,0).getDate()}
+  function makeDatePickable(){
+    document.querySelectorAll('.modal-body [data-sw-f="date"],.modal-body [data-sw-f="start"],.modal-body [data-sw-f="end"]').forEach(function(i){
+      if(i.getAttribute('data-sw-date-ok'))return;
+      i.setAttribute('data-sw-date-ok','1');
+      i.type='text';i.readOnly=true;
+      if(!i.placeholder)i.placeholder='请选择日期';
+      i.addEventListener('click',function(){swPickDate(i)});
+    });
+  }
+  function swPickDate(input){
+    var m0=/^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value||'');
+    var today=new Date();
+    var sel={y:m0?+m0[1]:today.getFullYear(),m:m0?+m0[2]:today.getMonth()+1,d:m0?+m0[3]:today.getDate()};
+    var host=window.bdLayerHost?window.bdLayerHost():document.body;
+    var mask=document.createElement('div');mask.className='sw-cascade-mask';
+    var sheet=document.createElement('div');sheet.className='sw-cascade-sheet sw-datesheet';
+    function close(){mask.remove();sheet.remove();document.removeEventListener('keydown',onKey,true)}
+    function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
+    document.addEventListener('keydown',onKey,true);
+    mask.addEventListener('click',close);
+    function col(vals,cur,attr){
+      var h='<div class="sw-ds-col">';
+      vals.forEach(function(v){
+        var t=attr==='y'?v+' 年':(attr==='m'?v+' 月':v+' 日');
+        h+='<div class="sw-ds-opt'+(v===cur?' sel':'')+'" data-'+attr+'="'+v+'">'+t+'</div>';
+      });
+      return h+'</div>';
+    }
+    function render(){
+      var dim=daysIn(sel.y,sel.m);if(sel.d>dim)sel.d=dim;
+      var ys=[],ms=[],ds=[],i,y0=sel.y-2;
+      for(i=0;i<5;i++)ys.push(y0+i);
+      for(i=1;i<=12;i++)ms.push(i);
+      for(i=1;i<=dim;i++)ds.push(i);
+      sheet.innerHTML='<div class="sw-casc-head"><b>选择日期</b><button class="sw-casc-x" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div>'
+        +'<div class="sw-ds-cols">'+col(ys,sel.y,'y')+col(ms,sel.m,'m')+col(ds,sel.d,'d')+'</div>'
+        +'<div class="sw-ds-foot"><button class="mini-btn" data-a="cancel">取消</button><button class="mini-btn primary" data-a="ok">确定</button></div>';
+      sheet.querySelectorAll('.sw-ds-opt').forEach(function(o){
+        o.addEventListener('click',function(){
+          var a=o.hasAttribute('data-y')?'y':(o.hasAttribute('data-m')?'m':'d');
+          sel[a]=Number(o.getAttribute('data-'+a));render();
+        });
+      });
+      sheet.querySelector('.sw-casc-x').addEventListener('click',close);
+      sheet.querySelector('[data-a="cancel"]').addEventListener('click',close);
+      sheet.querySelector('[data-a="ok"]').addEventListener('click',function(){
+        var p2=function(n){return String(n).padStart(2,'0')};
+        input.value=sel.y+'-'+p2(sel.m)+'-'+p2(sel.d);
+        input.dispatchEvent(new Event('input',{bubbles:true}));
+        input.dispatchEvent(new Event('change',{bubbles:true}));
+        close();
+      });
+      sheet.querySelectorAll('.sw-ds-col').forEach(function(c){var sc=c.querySelector('.sel');if(sc)c.scrollTop=Math.max(0,sc.offsetTop-c.clientHeight/2)});
+      if(!mask.parentNode)host.appendChild(mask);
+      if(!sheet.parentNode)host.appendChild(sheet);
+    }
+    render();
+  }
+
   /* ---------- 弹窗：详情 ---------- */
   function openDetail(id){
     var r=RECORDS.filter(function(x){return x.id===id})[0];if(!r)return;
@@ -1326,15 +1471,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(!cands.length){showToast('暂无未关联培训任务的一般 / 严重三违记录。');return}
     openModal('创建停岗培训任务',
       '<div class="sw-form-grid">'
-      +fItem({key:'rec',label:'三违记录（一般 3 天 / 严重 7 天）',required:true,err:'请选择三违记录',full:true,control:'<select data-sw-f="rec" aria-label="三违记录">'+cands.map(function(r){return '<option value="'+r.id+'">'+r.id+' · '+esc(r.person)+' · '+esc(stdBrief(r.code))+'（'+r.date+'）</option>'}).join('')+'</select>'})
-      +fItem({key:'start',label:'开始日期',required:true,err:'请选择开始日期',control:'<input data-sw-f="start" type="date" aria-label="开始日期">'})
-      +fItem({key:'end',label:'结束日期（一般 3 天 / 严重 7 天）',required:true,err:'请选择结束日期',control:'<input data-sw-f="end" type="date" aria-label="结束日期">'})
+      +swCascadeField('rec','三违记录（一般 3 天 / 严重 7 天）',true,'请选择三违记录',true,'点击选择')
+      +fItem({key:'start',label:'开始日期',required:true,err:'请选择开始日期',control:'<input data-sw-f="start" type="text" readonly placeholder="请选择日期" aria-label="开始日期">'})
+      +fItem({key:'end',label:'结束日期（一般 3 天 / 严重 7 天）',required:true,err:'请选择结束日期',control:'<input data-sw-f="end" type="text" readonly placeholder="请选择日期" aria-label="结束日期">'})
       +fItem({key:'coach',label:'帮教人（包保技术员）',required:true,err:'请选择帮教人',control:'<select data-sw-f="coach" aria-label="帮教人"><option>刘安邦（包保技术员）</option><option>周建峰（包保技术员）</option></select>'})
       +'</div>',
       '创建任务',
       function(){
         var root=document.querySelector('.modal-body');clearErrs(root);
-        var rid=root.querySelector('[data-sw-f="rec"]').value,st=root.querySelector('[data-sw-f="start"]').value,ed=root.querySelector('[data-sw-f="end"]').value,coach=root.querySelector('[data-sw-f="coach"]').value;
+        var recF=root.querySelector('[data-sw-cascade="rec"]');var rid=recF?recF.dataset.value:'';
+        var st=root.querySelector('[data-sw-f="start"]').value,ed=root.querySelector('[data-sw-f="end"]').value,coach=root.querySelector('[data-sw-f="coach"]').value;
         var bad=false;if(!rid){markErr(root,'rec');bad=true}if(!st){markErr(root,'start');bad=true}
         if(!ed){markErr(root,'end');bad=true}else if(ed<st){markErr(root,'end','结束日期不能早于开始日期');bad=true}
         if(!coach){markErr(root,'coach');bad=true}
@@ -1349,6 +1495,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         else{setPage('停班学习')}
         showToast('停岗培训任务 '+id+' 已创建（'+days+' 天，考试合格后返岗）。');
       });
+    attachRecPicker();makeDatePickable();
   }
   function openStudy(id){
     var s=STUDIES.filter(function(x){return x.id===id})[0];if(!s)return;
@@ -1588,7 +1735,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   function swPay(){
     return '<div class="swapp-filter"><input data-swapp-pay-kw value="'+esc(SWAPP.pay.name)+'" placeholder="姓名搜索，输入即筛" aria-label="姓名搜索"></div>'
-      +'<div class="swapp-daterow"><span style="font-size:13px;color:#5b6472">日期</span><input type="date" data-swapp-pay-date value="'+esc(SWAPP.pay.date)+'" aria-label="处罚日期筛选"><button class="swapp-reset" data-swapp="pay-clear">重置</button></div>'
+      +'<div class="swapp-daterow"><span style="font-size:13px;color:#5b6472">日期</span><input type="text" readonly placeholder="请选择日期" data-swapp-pay-date data-sw-date-pick value="'+esc(SWAPP.pay.date)+'" aria-label="处罚日期筛选"><button class="swapp-reset" data-swapp="pay-clear">重置</button></div>'
       +'<div class="swapp-metrics" id="swPayMetrics">'+swPayMetricsHtml()+'</div>'
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">处罚单列表</div>'
       +'<div class="swapp-pay-list">'+swPayListHtml()+'</div></div>'
@@ -1813,6 +1960,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     get active(){return SWAPP.active},get tab(){return SWAPP.tab}};
   var swAppPage=swEl();
   swAppPage.addEventListener('click',function(e){
+    /* 移动端日期选择器（委托：重渲染后自动生效） */
+    var dp=e.target.closest('[data-sw-date-pick]');
+    if(dp){swPickDate(dp);return}
     /* chips 类委托（无 data-swapp 属性）须在 data-swapp 短路之前判断 */
     var ws=e.target.closest('[data-swapp-warn-status]');
     if(ws){SWAPP.warn.status=ws.getAttribute('data-swapp-warn-status');swRender();return}
