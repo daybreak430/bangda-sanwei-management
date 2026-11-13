@@ -843,7 +843,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(foot){
       foot.classList.add('sw-dual-foot');
       var plainBtn=foot.querySelector('.btn.plain');if(plainBtn)plainBtn.style.display='none';
-      var dBtn=document.createElement('button');dBtn.type='button';dBtn.className='btn plain';dBtn.textContent='保存草稿';
+      /* 重复打开登记表单时先清掉上一次插入的草稿按钮，避免累积 */
+      var prevBtn=foot.querySelector('.sw-draft-btn');if(prevBtn)prevBtn.remove();
+      var dBtn=document.createElement('button');dBtn.type='button';dBtn.className='btn plain sw-draft-btn';dBtn.textContent='保存草稿';
       dBtn.addEventListener('click',saveDraft);
       foot.insertBefore(dBtn,foot.querySelector('#modalConfirm'));
     }
