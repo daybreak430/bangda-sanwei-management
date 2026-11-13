@@ -10,11 +10,13 @@
   };
   var modalMask=document.getElementById('modalMask'),modalTitle=document.getElementById('modalTitle'),
       modalBody=document.getElementById('modalBody'),modalConfirm=document.getElementById('modalConfirm'),modalHandler=null;
-  window.openModal=function(title,html,confirmText,handler){
+  window.openModal=function(title,html,confirmText,handler,opts){
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
-    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display='';}
+    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';}
+    /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
+    if(window.appModalInit)window.appModalInit();
     modalMask.classList.add('open');
     setTimeout(function(){var f=modalBody.querySelector('input,select,textarea,button');if(f)f.focus()},30);
   };
@@ -256,7 +258,6 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .swapp-item .reason{margin-top:6px;font-size:13px;color:#4a5160;line-height:1.6}
 .swapp-item .meta{margin-top:6px;font-size:12px;color:#8e95a2;display:flex;flex-wrap:wrap;gap:3px 10px}
 .swapp-item .ops{display:flex;gap:8px;justify-content:flex-end;margin-top:10px;padding-top:10px;border-top:1px solid #f0f2f6}
-.swapp-item .ops .mini-btn{height:30px;padding:0 13px;font-size:12.5px;border-radius:15px}
 .swapp-item .amt{font-size:16px;font-weight:600;color:#20242b;font-variant-numeric:tabular-nums;white-space:nowrap}
 .swapp-item .amt small{font-size:11px;font-weight:400;color:#8e95a2}
 .swapp-prog{display:flex;gap:12px;margin-top:8px;font-size:12px}
@@ -284,7 +285,13 @@ body.app-on .sw-form-item textarea{font-size:14px}
 body.app-on .sw-kv{grid-template-columns:auto minmax(0,1fr);font-size:12.5px}
 body.app-on .sw-kv dt{white-space:nowrap}
 body.app-on .sw-kv dt,body.app-on .sw-kv dd{padding:7px 10px}
-body.app-on .mini-btn{height:32px;padding:0 14px}
+body.app-on .mini-btn{height:36px;padding:0 16px;font-size:13px;border-radius:18px}
+body.app-on .phone *{scrollbar-width:none;-ms-overflow-style:none}
+body.app-on .phone ::-webkit-scrollbar{width:0;height:0;display:none}
+.swapp-item .ops .mini-btn{height:34px;padding:0 15px;font-size:12.5px;border-radius:17px}
+.swapp-close{margin-left:auto;display:grid;place-items:center;width:38px;height:38px;border:0;border-radius:50%;background:transparent;color:#5b6472;cursor:pointer}
+.sw-draft-head{padding:0 12px 0 16px}
+.sw-sel-mirror{cursor:pointer}
 body.app-on .sw-cascade-sheet .sw-cs-wrap input{height:36px;border-radius:10px;border-color:#e2e6ee}
 body.app-on .qa-pc-table-wrap{border:0}
 body.app-on .qa-pc-table-wrap table{font-size:12px}
@@ -1032,6 +1039,45 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       i.addEventListener('click',function(){swPickDate(i)});
     });
   }
+  /* ---------- APP：原生 select → 底部弹层单列选择（镜像只读输入框，值同步回 select） ---------- */
+  function appPickSelect(sel){
+    if(sel.getAttribute('data-sw-sel-ok'))return;
+    sel.setAttribute('data-sw-sel-ok','1');
+    sel.style.display='none';
+    var mirror=document.createElement('input');
+    mirror.type='text';mirror.readOnly=true;mirror.className='sw-sel-mirror';
+    mirror.value=sel.value;mirror.placeholder='请选择';
+    mirror.setAttribute('aria-label',sel.getAttribute('aria-label')||'请选择');
+    sel.parentNode.insertBefore(mirror,sel);
+    mirror.addEventListener('click',function(){
+      var opts=[].map.call(sel.options,function(o){return o.textContent});
+      openPickSheet(sel.value?sel.selectedOptions[0].textContent:'',opts,function(t){
+        sel.value=t;mirror.value=t;
+        sel.dispatchEvent(new Event('change',{bubbles:true}));
+      });
+    });
+  }
+  function openPickSheet(cur,opts,onpick){
+    var host=window.bdLayerHost?window.bdLayerHost():document.body;
+    var mask=document.createElement('div');mask.className='sw-cascade-mask';
+    var sheet=document.createElement('div');sheet.className='sw-cascade-sheet';
+    function close(){mask.remove();sheet.remove();document.removeEventListener('keydown',onKey,true)}
+    function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
+    document.addEventListener('keydown',onKey,true);
+    mask.addEventListener('click',close);
+    sheet.innerHTML='<div class="sw-casc-head"><b>请选择</b><button class="sw-casc-x" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="sw-casc-list">'
+      +opts.map(function(o){return '<div class="sw-casc-row sw-rec-row'+(o===cur?' sel':'')+'" data-t="'+esc(o)+'"><span class="sw-rec-main"><span class="who">'+esc(o)+'</span></span><span class="sw-rec-ok">✓</span></div>'}).join('')
+      +'</div>';
+    sheet.querySelectorAll('.sw-rec-row').forEach(function(r0){
+      r0.addEventListener('click',function(){close();onpick(r0.getAttribute('data-t'))});
+    });
+    sheet.querySelector('.sw-casc-x').addEventListener('click',close);
+    host.appendChild(mask);host.appendChild(sheet);
+  }
+  window.appModalInit=function(){
+    makeDatePickable();
+    document.querySelectorAll('#modalBody select').forEach(appPickSelect);
+  };
   function swPickDate(input){
     var m0=/^(\d{4})-(\d{2})-(\d{2})$/.exec(input.value||'');
     var today=new Date();
@@ -1120,7 +1166,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="sw-dlg-title">处置进度</div>'
       +tl
       +(r.invalid?'<div class="sw-alert-warn" style="margin-top:10px">该记录已作废，仅留档查询。</div>':'<div style="margin-top:14px;text-align:right"><button class="mini-btn danger" data-sw="void" data-sw-id="'+r.id+'">作废记录</button></div>'),
-      '关闭',function(){closeModal()});
+      '关闭',function(){closeModal()},{single:true});
   }
 
   /* 开单弹窗已移交 PC Vue 应用（el-dialog + el-descriptions） */
@@ -1202,7 +1248,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     openModal('停岗培训 · '+s.id+'（'+esc(s.person)+'）',
       '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===7?'7 天培训（家属帮教 · 返岗承诺）':'3 天培训')+' · '+s.start+' ~ '+s.end+'</dd><dt>停岗期间</dt><dd>无工资</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
       +'<div class="sw-dlg-title">培训与帮教进度</div>'+prog,
-      '关闭',function(){closeModal()});
+      '关闭',function(){closeModal()},{single:true});
     document.querySelector('.modal-body').onclick=function(e){
       var b=e.target.closest('[data-sw-studyact]');if(!b)return;
       var act=b.getAttribute('data-sw-studyact');
@@ -1395,9 +1441,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(window.renderAppBottom)window.renderAppBottom('sanwei');
   }
   function swHeadBar(){
-    /* 草稿箱自总览进入：返回键回总览；其余子页返回键退出到工作台 */
-    var backAct=SWAPP.tab==='drafts'?'back':'exit',label=SWAPP.tab==='drafts'?'返回总览':'返回工作台';
-    return '<div class="swapp-head"><button class="swapp-back" data-swapp="'+backAct+'" aria-label="'+label+'"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
+    /* 草稿箱：右上角 × 关闭（与弹层交互一致），回总览；其余子页：左侧返回键退出到工作台 */
+    if(SWAPP.tab==='drafts'){
+      return '<div class="swapp-head sw-draft-head"><b>草稿箱</b><button class="swapp-close" data-swapp="back" aria-label="关闭草稿箱"><svg class="icon"><use href="#i-x"/></svg></button></div>';
+    }
+    return '<div class="swapp-head"><button class="swapp-back" data-swapp="exit" aria-label="返回工作台"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
   }
 
   function swOverview(){
@@ -1506,6 +1554,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="swapp-filter-label">缴纳</div>'+chips(['全部','未缴','已缴','代扣','逾期'],'pay',pay)
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t" id="swLedgerCount">三违台账（'+swLedgerRows().length+' 条）</div>'
       +'<div class="swapp-led-list">'+swLedgerListHtml()+'</div></div>'
+      +'<button class="swapp-fab'+(DRAFTS.length?' lift':'')+'" data-sw="register" aria-label="三违登记"><svg class="icon"><use href="#i-plus"/></svg>三违登记</button>'
+      +(DRAFTS.length?'<button class="swapp-draft" data-swapp="drafts">草稿箱<em>'+DRAFTS.length+'</em></button>':'')
       +'<div style="height:52px"></div>';
   }
   function swLedgerRows(){
