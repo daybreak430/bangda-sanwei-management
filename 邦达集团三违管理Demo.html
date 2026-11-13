@@ -507,7 +507,9 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
 .swapp-metrics article span{display:block;margin-top:4px;font-size:12px;color:#8e95a2}
 .swapp-metrics article.warn b{color:#e34d59}
 .swapp-metrics .full{grid-column:1/-1}
-.swapp-chips{display:flex;gap:8px;margin:10px 0 0}
+.swapp-filter-label{margin:10px 2px 0;font-size:12px;color:#8a97a8}
+.swapp-chips{display:flex;gap:8px;margin:8px 0 0;overflow-x:auto;flex-wrap:nowrap;-webkit-overflow-scrolling:touch}
+.swapp-chips .swapp-chip{flex:none}
 .swapp-chip{border:0;background:#eff5ff;color:#52657f;border-radius:15px;padding:7px 14px;font-size:12px;cursor:pointer}
 .swapp-chip.active{background:#e5f6ef;color:#00885f;font-weight:700}
 .swapp-dates{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding:8px 10px;border-radius:8px;background:#f7f9fb;font-size:12px;color:#4e5969}
@@ -1465,7 +1467,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   /* ---------- APP 端三违管理（工作台 →「三违管理」二级页；移动版式：卡片列表 / 2 列指标 / 底部子 tab / FAB。
      数据、级联、登记与处置弹窗全部复用 PC 闭包，弹窗在 APP 模式下由外壳 CSS 抽屉化） ---------- */
-  var SWAPP={active:false,tab:'overview',pay:{name:'',date:''},led:{kw:''},warn:{status:'全部',kw:''}};
+  var SWAPP={active:false,tab:'overview',pay:{name:'',date:''},led:{kw:'',lv:'全部',pay:'全部'},warn:{status:'全部',kw:''}};
   var SWAPP_TITLES={overview:'三违总览',ledger:'三违台账',pay:'罚款管理',study:'停班学习',warn:'重复违规'};
   var swElCached=null;
   function swEl(){return swElCached||(swElCached=document.getElementById('appPage'))}
@@ -1575,21 +1577,34 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   /* ---------- APP：三违台账 ---------- */
   function swLedger(){
+    var lv=SWAPP.led.lv,pay=SWAPP.led.pay;
+    function chips(list,attr,cur){
+      return '<div class="swapp-chips">'+list.map(function(x){
+        return '<button class="swapp-chip'+(cur===x?' active':'')+'" data-swapp-led-'+attr+'="'+x+'">'+x+'</button>';
+      }).join('')+'</div>';
+    }
     return '<div class="swapp-filter"><input data-swapp-led-kw value="'+esc(SWAPP.led.kw)+'" placeholder="编号 / 姓名 / 地点 / 内容搜索" aria-label="台账搜索"></div>'
+      +'<div class="swapp-filter-label">级别</div>'+chips(LEVELS.slice().reverse().concat(['全部']).reverse(),'lv',lv)
+      +'<div class="swapp-filter-label">缴纳</div>'+chips(['全部','未缴','已缴','代扣','逾期'],'pay',pay)
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t" id="swLedgerCount">三违台账（'+swLedgerRows().length+' 条）</div>'
       +'<div class="swapp-led-list">'+swLedgerListHtml()+'</div></div>'
       +'<div style="height:52px"></div>';
   }
   function swLedgerRows(){
-    var k=SWAPP.led.kw;
+    var k=SWAPP.led.kw,lv=SWAPP.led.lv,pay=SWAPP.led.pay;
     return RECORDS.filter(function(r){
       if(k&&(r.id+' '+r.person+' '+r.place+' '+r.content).indexOf(k)<0)return false;
+      if(lv!=='全部'){var x=findStd(r.code);if(!x||x.lv!==lv)return false}
+      if(pay==='未缴'&&r.pay!=='未缴')return false;
+      if(pay==='已缴'&&r.pay!=='已缴')return false;
+      if(pay==='代扣'&&r.pay!=='工资代扣')return false;
+      if(pay==='逾期'&&r.pay!=='逾期')return false;
       return true;
     }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});
   }
   function swLedgerListHtml(){
     var rows=swLedgerRows();
-    return rows.length?rows.map(swRecentCard).join(''):'<div class="swapp-empty">当前搜索条件下暂无记录</div>';
+    return rows.length?rows.map(swRecentCard).join(''):'<div class="swapp-empty">当前筛选条件下暂无记录</div>';
   }
   function swLedgerLive(){
     var l=document.querySelector('#appPage .swapp-led-list'),t=document.getElementById('swLedgerCount');
@@ -1664,17 +1679,22 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(!SWAPP.active)return;
     SWAPP.tab=tab;swRender();
   }
-  window.swApp={enter:swAppEnter,go:swAppGo,exit:swAppExit,render:swRender,
+  window.swApp={enter:swAppEnter,go:swAppGo,exit:swAppExit,render:swRender,reset:function(){SWAPP.active=false;SWAPP.tab='overview'},
     get active(){return SWAPP.active},get tab(){return SWAPP.tab}};
   var swAppPage=swEl();
   swAppPage.addEventListener('click',function(e){
+    /* chips 类委托（无 data-swapp 属性）须在 data-swapp 短路之前判断 */
+    var ws=e.target.closest('[data-swapp-warn-status]');
+    if(ws){SWAPP.warn.status=ws.getAttribute('data-swapp-warn-status');swRender();return}
+    var lv=e.target.closest('[data-swapp-led-lv]');
+    if(lv){SWAPP.led.lv=lv.getAttribute('data-swapp-led-lv');swRender();return}
+    var lp=e.target.closest('[data-swapp-led-pay]');
+    if(lp){SWAPP.led.pay=lp.getAttribute('data-swapp-led-pay');swRender();return}
     var b=e.target.closest('[data-swapp]');
     if(!b)return;
     var act=b.getAttribute('data-swapp');
     if(act==='exit')swAppExit();
     else if(act==='pay-clear'){SWAPP.pay.name='';SWAPP.pay.date='';swRender()}
-    var ws=e.target.closest('[data-swapp-warn-status]');
-    if(ws){SWAPP.warn.status=ws.getAttribute('data-swapp-warn-status');swRender();return}
   });
   swAppPage.addEventListener('input',function(e){
     var i=e.target;
@@ -2743,6 +2763,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       /* PC 模拟演示引导属于 PC 端：进入 APP 前停止并隐藏其悬浮按钮，避免遮挡手机壳底部 */
       if(window.qaSwGuideStop)window.qaSwGuideStop();
       var gf=document.querySelector('.qa-sw-fab');if(gf)gf.style.display='none';
+      /* PC↔APP 反复切换：重置三违二级页状态，避免 SWAPP.active 残留导致「三违管理」图标点不动 */
+      if(window.swApp&&window.swApp.reset)window.swApp.reset();
       renderApp('workbench');
     }
   }
@@ -2752,6 +2774,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* ===== APP 外壳（工作台 → 三违管理二级页：底部子 tab 由三违模块接管） ===== */
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
   function renderBottom(){
+    appBottom.classList.remove('sw-five');
     appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }

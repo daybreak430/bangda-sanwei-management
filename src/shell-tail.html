@@ -112,6 +112,8 @@
       /* PC 模拟演示引导属于 PC 端：进入 APP 前停止并隐藏其悬浮按钮，避免遮挡手机壳底部 */
       if(window.qaSwGuideStop)window.qaSwGuideStop();
       var gf=document.querySelector('.qa-sw-fab');if(gf)gf.style.display='none';
+      /* PC↔APP 反复切换：重置三违二级页状态，避免 SWAPP.active 残留导致「三违管理」图标点不动 */
+      if(window.swApp&&window.swApp.reset)window.swApp.reset();
       renderApp('workbench');
     }
   }
@@ -121,6 +123,7 @@
   /* ===== APP 外壳（工作台 → 三违管理二级页：底部子 tab 由三违模块接管） ===== */
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
   function renderBottom(){
+    appBottom.classList.remove('sw-five');
     appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
