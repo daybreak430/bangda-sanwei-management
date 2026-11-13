@@ -1753,7 +1753,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&s.row.pay==='未缴'&&fin" link size="small" data-sw="payreg" :data-sw-id="s.row.id">缴纳登记</el-button>
           <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&s.row.pay==='逾期'&&fin" link type="danger" size="small" data-sw="payreg" :data-sw-id="s.row.id">补缴登记</el-button>
           <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&(s.row.pay==='未缴'||s.row.pay==='逾期')" link size="small" data-sw="urge" :data-sw-id="s.row.id">催缴</el-button>
-          <el-button v-if="!s.row.invalid&&s.row.order==='已开单'&&s.row.pay!=='未缴'&&s.row.pay!=='逾期'" link size="small" data-sw="detail" :data-sw-id="s.row.id">收据</el-button>
           <el-button v-if="canStudy(s.row)" link size="small" data-sw="study" :data-sw-id="s.row.id">学习</el-button>
         </template></el-table-column>
       </el-table>
