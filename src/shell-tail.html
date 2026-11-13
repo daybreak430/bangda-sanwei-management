@@ -1,5 +1,46 @@
+<style>
+/* ===== APP「我的」页（复用质量标准化个人中心版式）与消息中心 ===== */
+.app-head .back{border:0;background:none;font-size:24px;color:#1f2328;cursor:pointer;margin-right:10px;line-height:1;padding:0 4px}
+.qa-profile{padding:20px 16px 18px;background:#fff}
+.qa-profile-top{display:flex;align-items:center;gap:13px}
+.qa-profile-avatar{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:#eaf8f1;color:#078052;font-size:28px;font-weight:700}
+.qa-profile h2{font-size:19px;margin:0;color:#1f2328}
+.qa-profile p{margin:5px 0 0;color:#8a97a8;font-size:13px}
+.qa-card{background:#fff;border:1px solid #edf0f4;border-radius:12px;box-shadow:0 3px 12px rgba(18,42,76,.045)}
+.qa-profile-section{padding:4px 14px;margin:14px 16px}
+.qa-link-rows{padding:0 14px;margin:0 16px 16px}
+.qa-link-row{display:flex;align-items:center;gap:12px;padding:15px 0;border-bottom:1px solid #eef2f7}
+.qa-link-row:last-child{border:0}
+.qa-link-row b{font-size:15px;color:#1f2328}
+.qa-link-row .qa-dim{color:#8a97a8;font-size:13px;margin-left:auto}
+.qa-chevron{color:#99a3b1;font-size:22px;margin-left:auto;line-height:1}
+.crud-mobile-link{display:block;width:100%;text-align:left;border:0;background:transparent;padding:13px 0;border-bottom:1px solid #edf1f5;color:#1f2328;cursor:pointer;font:inherit}
+.crud-mobile-link:last-child{border-bottom:0}
+.crud-mobile-link b{display:block;font-size:14px}
+.crud-mobile-link b em{float:right;color:#1668fa;font-style:normal;font-weight:400}
+.crud-mobile-link span{display:block;margin-top:4px;color:#8a97a8;font-size:12px}
+.qa-msg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:8px;padding:0 6px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:1;vertical-align:middle;box-sizing:border-box}
+.qa-msg-wrap{padding:16px}
+.qa-msg-item{position:relative;padding:15px;margin-bottom:12px;background:#fff;border:1px solid #edf0f4;border-radius:12px;box-shadow:0 3px 12px rgba(18,42,76,.045);cursor:pointer}
+.qa-msg-item h3{margin:0 0 6px;font-size:15px;color:#1f2328}
+.qa-msg-item p{margin:4px 0 0;color:#8a97a8;font-size:12px}
+.qa-msg-item.unread{border-left:4px solid #e5484d}
+.qa-msg-item .qa-msg-dot{display:none}
+.qa-msg-item.unread .qa-msg-dot{display:block;position:absolute;top:18px;right:15px;width:8px;height:8px;border-radius:50%;background:#e5484d}
+.qa-msg-state{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:10px;background:#f3f6fa;color:#8a97a8;font-size:11px}
+.qa-msg-state.ok{background:#eaf8f1;color:#078052}
+.qa-msg-detail{padding:16px;background:#fff;border:1px solid #edf0f4;border-radius:12px}
+.qa-msg-detail .tag{display:inline-block;padding:3px 8px;border-radius:12px;background:#eaf2ff;color:#2469da;font-size:11px;font-weight:700}
+.qa-msg-detail h3{margin:10px 0 12px;font-size:17px;color:#1f2328}
+.qa-msg-detail dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 12px;font-size:13px}
+.qa-msg-detail dt{color:#8a97a8}
+.qa-msg-detail dd{margin:0;color:#1f2328}
+.qa-msg-body{padding:12px;border-radius:8px;background:#f7f9fb;color:#3d4b5c;font-size:13px;line-height:1.7}
+.qa-msg-confirmed{margin:14px 0 0;color:#078052;font-size:13px;font-weight:700}
+.qa-msg-empty{padding:40px 16px;text-align:center;color:#8a97a8;font-size:13px}
+</style>
 <script>
-/* ===== 启动与路由：导航渲染 / 角色胶囊 / PC↔APP 切换 / APP 占位 ===== */
+/* ===== 启动与路由：导航渲染 / 角色胶囊 / PC↔APP 切换 / APP「我的」页与消息中心 ===== */
 (function(){
   var TABS=[
     {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
@@ -105,11 +146,88 @@
       appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';
     }else if(appTab==='contacts'){
       appPage.innerHTML='<div class="app-head">通讯录</div><div class="app-content"><section class="app-section"><h2>通讯录</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">演示占位，后续随 APP 版接入组织主数据。</p></section></div>';
-    }else{
-      appPage.innerHTML='<div class="app-head">我的</div><div class="app-content"><section class="app-section"><h2>我的</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">演示占位：本人三违记录与处罚单将在 APP 版提供。</p></section></div>';
-    }
+    }else renderMy();
     renderBottom();
   }
+
+  /* ===== APP「我的」页（复用质量标准化个人中心版式）+ 消息中心（三违开单推送） ===== */
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var SW_MSG_READ={};
+  function swMe(){return {name:'张卫国',duty:'掘进工',team:'掘进一队'}}
+  function swMyTickets(){
+    try{
+      var st=window.SWStore;if(!st)return [];
+      return st.records.filter(function(r){return r.person===swMe().name&&r.order==='已开单'});
+    }catch(e){return []}
+  }
+  function swMyUnread(){return swMyTickets().filter(function(r){return !SW_MSG_READ[r.id]}).length}
+  function renderMy(){
+    var me=swMe(),n=0,unpaid=0;
+    try{
+      var st=window.SWStore;
+      if(st){var mine=st.records.filter(function(r){return r.person===me.name&&!r.invalid});n=mine.length;unpaid=mine.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'}).length}
+    }catch(e){}
+    var unread=swMyUnread(),badge=unread?'<em class="qa-msg-badge">'+unread+'</em>':'';
+    appPage.innerHTML='<div class="app-head">我的</div><div class="qa-profile"><div class="qa-profile-top"><span class="qa-profile-avatar">'+me.name.slice(0,1)+'</span><div><h2>'+esc(me.name)+'</h2><p>红果煤矿 · '+esc(me.team)+' · '+esc(me.duty)+'</p></div></div></div>'
+      +'<section class="qa-card qa-profile-section">'
+      +'<button class="crud-mobile-link" data-app-msgs type="button"><b>消息中心 <em>›</em>'+badge+'</b><span>三违处罚单推送与催缴提醒</span></button>'
+      +'<button class="crud-mobile-link" data-app-records type="button"><b>我的三违记录 <em>›</em></b><span>被处罚 '+n+' 条'+(unpaid?' · 待缴 '+unpaid+' 条':'')+'</span></button>'
+      +'</section>'
+      +'<section class="qa-card qa-link-rows" style="margin:0 16px 16px">'
+      +'<div class="qa-link-row"><div><b>修改密码</b></div><span class="qa-dim">›</span></div>'
+      +'<div class="qa-link-row"><div><b>清除缓存</b></div><span class="qa-dim">68.91K</span></div>'
+      +'<div class="qa-link-row"><div><b>关于</b></div><span class="qa-dim">版本号：1.8.39</span></div>'
+      +'</section>';
+  }
+  function payState(r){
+    if(r.order==='未开单')return ['待开单',''];
+    if(r.pay==='已缴')return ['已缴纳 · '+esc(r.payDate||''),'ok'];
+    if(r.pay==='工资代扣')return ['已入职代扣清单','ok'];
+    if(r.pay==='逾期')return ['已逾期',''];
+    return ['待缴纳',''];
+  }
+  function payDays(){try{return (window.SWStore&&window.SWStore.rule.payDays)||3}catch(e){return 3}}
+  window.swAppOpenMessages=function(){
+    var list=swMyTickets();
+    appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-my type="button" aria-label="返回">‹</button>消息中心</div><div class="app-content qa-msg-wrap">'
+      +(list.length?list.map(function(r){
+        var un=!SW_MSG_READ[r.id],st=payState(r);
+        return '<article class="qa-msg-item'+(un?' unread':'')+'" data-app-msg="'+r.id+'">'
+          +'<span class="qa-msg-dot"></span><h3>三违处罚通知单推送 · '+esc(r.orderNo||r.id)+'</h3>'
+          +'<p>'+esc(r.content)+'</p><p>'+r.date+'<span class="qa-msg-state'+(st[1]?' ok':'')+'">'+st[0]+'</span></p></article>';
+      }).join(''):'<div class="qa-msg-empty">暂无消息</div>')+'</div>';
+    renderBottom();
+  };
+  window.swAppOpenMsgDetail=function(id){
+    var st=window.SWStore,r=st?st.records.filter(function(x){return x.id===id})[0]:null;
+    if(!r){window.swAppOpenMessages();return}
+    SW_MSG_READ[id]=true;
+    var text='';try{var x=st.std.filter(function(t){return t.code===r.code})[0];text=x?x.text:''}catch(e){}
+    var stt=payState(r);
+    appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-msgs type="button" aria-label="返回">‹</button>消息详情</div><div class="app-content qa-msg-wrap">'
+      +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>处罚通知单 '+esc(r.orderNo||r.id)+'</h3>'
+      +'<dl><dt>当事人</dt><dd>'+esc(r.person)+'（'+esc(r.duty)+' · '+esc(r.team)+'）</dd>'
+      +'<dt>处罚时间</dt><dd>'+r.date+' · '+esc(r.shift)+'</dd>'
+      +'<dt>条款编号</dt><dd>'+esc(r.code)+'</dd>'
+      +'<dt>级别</dt><dd>'+esc(r.level)+'</dd>'
+      +'<dt>处罚金额</dt><dd><b>'+r.amount+' 元</b></dd>'
+      +'<dt>推送方</dt><dd>安监科 · 开单即推送</dd></dl>'
+      +'<div class="qa-msg-body">'+esc(text||r.content)+'</div>'
+      +'<div class="qa-msg-body" style="margin-top:10px">请于告知后 '+payDays()+' 日内到财务缴纳罚款并返回收据；逾期不缴纳的停止工作，按罚款金额两倍移交财务。一联存安监科（白）· 二联送被处罚人（红）· 三联送财务（黄）。</div>'
+      +'<p class="qa-msg-confirmed">'+(stt[1]?'✓ ':'')+stt[0]+'</p>'
+      +'</section></div>';
+    renderBottom();
+  };
+  window.swAppOpenMyRecords=function(){
+    var me=swMe(),st=window.SWStore,list=st?st.records.filter(function(r){return r.person===me.name&&!r.invalid}):[];
+    appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-my type="button" aria-label="返回">‹</button>我的三违记录</div><div class="app-content qa-msg-wrap">'
+      +(list.length?list.map(function(r){
+        var st=payState(r);
+        return '<article class="qa-msg-item" data-app-msg="'+r.id+'"><h3>'+esc(r.content)+'</h3>'
+          +'<p>'+r.date+' · '+esc(r.shift)+' · '+r.amount+' 元<span class="qa-msg-state'+(st[1]?' ok':'')+'">'+st[0]+'</span></p></article>';
+      }).join(''):'<div class="qa-msg-empty">暂无记录</div>')+'</div>';
+    renderBottom();
+  };
   appBottom.addEventListener('click',function(e){
     var b=e.target.closest('[data-tab]');
     if(b){renderApp(b.getAttribute('data-tab'));return}
@@ -117,6 +235,12 @@
     if(s&&window.swApp&&window.swApp.active){window.swApp.go(s.getAttribute('data-swapp-tab'));return}
   });
   appPage.addEventListener('click',function(e){
+    var b;
+    if((b=e.target.closest('[data-app-back-my]'))){renderApp('my');return}
+    if((b=e.target.closest('[data-app-back-msgs]'))){window.swAppOpenMessages();return}
+    if((b=e.target.closest('[data-app-msg]'))){window.swAppOpenMsgDetail(b.getAttribute('data-app-msg'));return}
+    if(e.target.closest('[data-app-msgs]')){window.swAppOpenMessages();return}
+    if(e.target.closest('[data-app-records]')){window.swAppOpenMyRecords();return}
     if(e.target.closest('[data-swapp-open]')&&window.swApp){window.swApp.enter()}
   });
 

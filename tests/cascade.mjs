@@ -11,6 +11,9 @@ await page.goto('http://127.0.0.1:4181/',{timeout:20000});
 await page.waitForSelector('.sw-pc',{timeout:15000});
 await sleep(500);
 
+/* 登记三违入口在台账页（总览页已按口径移除该按钮） */
+await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
+
 /* ---------- PC：el-cascader hover 多列 ---------- */
 await page.locator('[data-sw="register"]').first().click(); await sleep(700);
 const dlg=page.locator('.el-dialog:visible');

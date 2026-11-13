@@ -37,6 +37,15 @@
 .sw-metrics article span{display:block;margin-top:6px;color:#909399;font-size:13px}
 .sw-metrics article.warn b{color:#f56c6c}
 .sw-cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+.sw-pie-wrap{display:flex;align-items:center;gap:16px}
+.sw-legend{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}
+.sw-lg-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#4e5969;line-height:1.3}
+.sw-lg-row i{width:10px;height:10px;border-radius:3px;flex:none}
+.sw-lg-row .lb{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-lg-row b{margin-left:auto;color:#1f2328;font-weight:600}
+.sw-lg-row em{font-style:normal;color:#86909c;width:40px;text-align:right;font-size:12px}
+.swapp-card .sw-pie-wrap{gap:12px}
+.swapp-card .sw-lg-row{font-size:12px}
 .sw-card{border:1px solid var(--bd-border);border-radius:var(--bd-r-sm);background:#fff;padding:14px 16px}
 .sw-card>h4{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--bd-text)}
 .sw-bar-row{display:grid;grid-template-columns:110px 1fr 46px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}
@@ -380,12 +389,38 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     function curMonth(){return '2026-11'}
     function findStd(code){return window.SWStore.std.filter(function(x){return x.code===code})[0]}
     function stdBrief(code){var x=findStd(code);if(!x)return code||'—';var t=x.text;return x.code+' '+(t.length>18?t.slice(0,18)+'…':t)}
+    /* 饼图（SVG 环形，无图表库）：kind='src' 发现途径配色 / 'lv' 级别配色 */
+    var PIE_COLORS={
+      src:{'矿自查':'#409eff','视频倒查':'#e6a23c','集团转办':'#909399','监管转办':'#f56c6c','双全日现场':'#67c23a'},
+      lv:{'一般三违':'#409eff','严重三违':'#e6a23c','特别严重三违':'#f56c6c'}
+    };
+    function pieItems(map,kind,order){
+      var pal=PIE_COLORS[kind]||{},keys=order||Object.keys(map);
+      return keys.map(function(k){return {label:k,value:map[k]||0,color:pal[k]||'#909399'}}).filter(function(x){return x.value>0});
+    }
+    function donutSvg(items,total){
+      total=total||0;
+      var segs='',legend='',off=25;
+      items.forEach(function(x){
+        var pct=total?x.value/total*100:0,p1=Math.round(pct*10)/10;
+        if(p1<=0)return;
+        segs+='<circle cx="60" cy="60" r="46" fill="none" stroke="'+x.color+'" stroke-width="16" pathLength="100" stroke-dasharray="'+p1+' '+(100-p1)+'" stroke-dashoffset="'+off+'"/>';
+        off-=p1;
+        legend+='<span class="sw-lg-row"><i style="background:'+x.color+'"></i><span class="lb">'+x.label+'</span><b>'+x.value+'</b><em>'+Math.round(pct)+'%</em></span>';
+      });
+      if(!segs)segs='<circle cx="60" cy="60" r="46" fill="none" stroke="#f2f4f8" stroke-width="16"/>';
+      return '<div class="sw-pie-wrap"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="占比">'
+        +'<circle cx="60" cy="60" r="46" fill="none" stroke="#f2f4f8" stroke-width="16"/>'+segs
+        +'<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2328">'+total+'</text>'
+        +'<text x="60" y="75" text-anchor="middle" font-size="11" fill="#86909c">本月合计</text></svg>'
+        +'<div class="sw-legend">'+legend+'</div></div>';
+    }
     function isFin(){try{return (JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole)==='fin'}catch(e){return false}}
     function download(name,rows){
       var csv='﻿'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]+/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
     }
-    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,isFin:isFin,download:download};
+    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,isFin:isFin,download:download,pieItems:pieItems,donutSvg:donutSvg};
   })();
 })();
 </script>
@@ -487,7 +522,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var recent=RECORDS.filter(function(r){return !r.invalid}).slice().sort(function(a,b){return b.date.localeCompare(a.date)}).slice(0,5);
     return {cur:cur,prev:prev,money:money,unpaid:unpaid,stops:stops,openWarns:openWarns,bySrc:bySrc,byLv:byLv,byTeam:byTeam,maxSrc:maxSrc,lvOrder:lvOrder,teams:teams,recent:recent};
   }
-  function barRow(label,count,max,cls){
+  function barRow_UNUSED(label,count,max,cls){
     var w=Math.round(count/max*100);
     return '<div class="sw-bar-row"><span class="lb">'+esc(label)+'</span><span class="tk"><i class="'+cls+'" style="width:'+Math.max(4,w)+'%"></i></span><span class="ct">'+count+'</span></div>';
   }
@@ -797,9 +832,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     openModal('三违记录详情 · '+r.id,
       '<div class="sw-dlg-title">基本信息</div>'
       +'<dl class="sw-kv">'
-      +'<dt>被处罚人</dt><dd>'+esc(r.person)+'（'+esc(r.duty)+'）</dd>'
-      +'<dt>被处罚单位</dt><dd>'+esc(r.team)+'</dd>'
-      +'<dt>处罚时间 · 点班</dt><dd>'+r.date+' · '+esc(r.shift)+'</dd>'
+      +'<dt>姓名</dt><dd>'+esc(r.person)+'</dd>'
+      +'<dt>部门</dt><dd>'+esc(r.team)+'</dd>'
+      +'<dt>职务</dt><dd>'+esc(r.duty)+'</dd>'
+      +'<dt>处罚时间</dt><dd>'+r.date+'</dd>'
+      +'<dt>点班</dt><dd>'+esc(r.shift)+'</dd>'
       +'<dt>地点</dt><dd>'+esc(r.place)+'</dd>'
       +'<dt>处罚人</dt><dd>'+esc(r.punisher)+'（安监科）</dd>'
       +'<dt>处罚类别</dt><dd>'+esc(r.cat||'—')+'</dd>'
@@ -809,8 +846,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'</dl>'
       +'<div class="sw-dlg-title">处罚内容</div>'
       +'<dl class="sw-kv">'
-      +'<dt>违规条款</dt><dd>'+esc(r.code)+'（'+esc(r.level)+'）</dd>'
+      +'<dt>条款编号</dt><dd>'+esc(r.code)+'</dd>'
       +'<dt>条款内容</dt><dd>'+esc(s.text)+'</dd>'
+      +'<dt>级别</dt><dd>'+levelChip(r.level)+'</dd>'
       +'<dt>本次考核金额</dt><dd><b>'+fmtMoney(r.amount)+'</b></dd>'
       +'<dt>处罚原因</dt><dd>'+esc(r.content)+'</dd>'
       +'</dl>'
@@ -978,7 +1016,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     {page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写（级联选择与金额均已带出），核对后点「保存登记」。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="register"]')},
       done:function(){return !inModal()&&RECORDS.length>G.mark}},
-    {page:'三违台账',title:'电子开单',desc:'点击该记录的「开单」，核对《处罚通知单》信息后点「确认开单并生成打印」。',
+    {page:'三违台账',title:'电子开单',desc:'点击该记录的「开单」，核对《处罚通知单》信息后点「确认开单并推送被处罚人」。',
       target:function(){return inModal()?modalPrimary():document.querySelector('.el-table__row [data-sw="ticket"]')},
       done:function(){var r=RECORDS.filter(function(x){return x.id===G.markId})[0];return !!r&&r.order==='已开单'}},
     {page:'三违台账',title:'缴纳登记（财务）',desc:'缴纳登记由财务执行：先在右上角切换角色为「财务人员」，再点击「缴纳登记」并确认。',
@@ -1115,10 +1153,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<article><b>'+a.stops+'</b><span>停班学习人次</span></article>'
       +'<article class="warn"><b>'+a.openWarns+'</b><span>待处置预警</span></article>'
       +'</div>'
-      +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>发现途径占比（本月）</h4>'+Object.keys(a.bySrc).map(function(k){return barRow(k,a.bySrc[k],a.maxSrc,'')}).join('')+'</div></div>'
-      +'<div class="swapp-sec"><div class="swapp-card"><h4>级别分布（本月）</h4>'+a.lvOrder.map(function(lv){var n=a.byLv[lv]||0;return barRow(lv,n,Math.max(1,a.cur.length/2),lv==='特别严重三违'?'red':lv==='严重三违'?'amber':'green')}).join('')+'</div></div>'
-      +'<div class="swapp-sec"><div class="swapp-card"><h4>班组排名（本月）</h4>'+a.teams.map(function(t,i2){return barRow(t,a.byTeam[t],Math.max(1,a.byTeam[a.teams[0]]),i2===0?'':'green')}).join('')+'</div></div>'
-      +'<div class="swapp-sec"><div class="swapp-card"><h4>重复违规预警榜</h4>'+WARNS.map(function(w){return '<div class="swapp-rank"><span class="n">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="c">'+esc(w.type.split(' ')[0])+' × '+w.count+'（'+esc(w.status)+'）</span></div>'}).join('')+'</div></div>'
+      +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>发现途径占比（本月）</h4>'+SWH.donutSvg(SWH.pieItems(a.bySrc,'src'),a.cur.length)+'</div></div>'
+      +'<div class="swapp-sec"><div class="swapp-card"><h4>级别分布（本月）</h4>'+SWH.donutSvg(SWH.pieItems(a.byLv,'lv',a.lvOrder),a.cur.length)+'</div></div>'
+      +'<div class="swapp-sec"><div class="swapp-card"><h4>重复违规预警榜</h4>'+WARNS.map(function(w){return '<div class="swapp-rank"><span class="n">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="c">触犯'+esc(w.type)+' '+w.count+' 次</span></div>'}).join('')+'</div></div>'
       +'<div class="swapp-sec"><div class="swapp-sec-t">最近登记</div>'
       +(a.recent.length?a.recent.map(swRecentCard).join(''):'<div class="swapp-empty">暂无登记记录</div>')
       +'</div>'
@@ -1263,8 +1300,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <div class="page-title">
     <div><h1>{{pageTitle}}</h1></div>
     <div style="display:flex;gap:10px">
-      <template v-if="page==='三违总览'"><el-button type="primary" data-sw="register">登记三违</el-button></template>
-      <template v-else-if="page==='三违台账'">
+      <template v-if="page==='三违台账'">
         <el-button data-sw="export">导出台账</el-button>
         <el-button type="primary" data-sw="register">登记三违</el-button>
       </template>
@@ -1287,31 +1323,30 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <article class="warn"><b>{{dash.openWarns}}</b><span>待处置预警</span></article>
     </div>
     <div class="sw-cards2">
-      <div class="sw-card"><h4>发现途径占比（本月）</h4>
-        <div v-for="b in srcBars" :key="b.label" class="sw-bar-row"><span class="lb">{{b.label}}</span><span class="tk"><i :class="b.cls" :style="{width:b.w+'%'}"></i></span><span class="ct">{{b.count}}</span></div>
-      </div>
-      <div class="sw-card"><h4>级别分布（本月）</h4>
-        <div v-for="b in lvBars" :key="b.label" class="sw-bar-row"><span class="lb">{{b.label}}</span><span class="tk"><i :class="b.cls" :style="{width:b.w+'%'}"></i></span><span class="ct">{{b.count}}</span></div>
-      </div>
-      <div class="sw-card"><h4>班组排名（本月）</h4>
-        <div v-for="b in teamBars" :key="b.label" class="sw-bar-row"><span class="lb">{{b.label}}</span><span class="tk"><i :class="b.cls" :style="{width:b.w+'%'}"></i></span><span class="ct">{{b.count}}</span></div>
-      </div>
+      <div class="sw-card"><h4>发现途径占比（本月）</h4><div v-html="srcPieHtml"></div></div>
+      <div class="sw-card"><h4>级别分布（本月）</h4><div v-html="lvPieHtml"></div></div>
       <div class="sw-card"><h4>重复违规预警榜</h4>
-        <div v-for="w in store.warns" :key="w.id" class="sw-rank-row"><span class="n">{{w.person}} · {{w.team}}</span><span class="c">{{w.type.split(' ')[0]}} × {{w.count}}（{{w.status}}）</span></div>
+        <div v-for="w in store.warns" :key="w.id" class="sw-rank-row"><span class="n">{{w.person}} · {{w.team}}</span><span class="c">触犯{{w.type}} {{w.count}} 次</span></div>
       </div>
     </div>
     <section class="page-card" style="margin-top:16px">
       <div class="sw-sub" style="margin:0 0 10px"><b>最近登记</b><el-button link type="primary" data-sw="page" data-sw-page="三违台账">进入三违台账 →</el-button></div>
       <el-table :data="dash.recent" style="width:100%">
         <el-table-column prop="id" label="编号" width="150"/>
-        <el-table-column label="处罚时间 · 点班" width="150"><template #default="s">{{s.row.date}} · {{s.row.shift}}</template></el-table-column>
-        <el-table-column prop="person" label="被处罚人" width="100"/>
+        <el-table-column label="处罚时间" width="110"><template #default="s">{{s.row.date}}</template></el-table-column>
+        <el-table-column label="点班" width="86"><template #default="s">{{s.row.shift}}</template></el-table-column>
+        <el-table-column prop="person" label="姓名" width="90"/>
         <el-table-column label="处罚原因" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
         <el-table-column label="级别" width="120"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
         <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
-        <el-table-column label="开票 · 缴纳" width="140"><template #default="s">
+        <el-table-column label="开票情况" width="100"><template #default="s">
           <template v-if="s.row.invalid"><el-tag size="small" type="info">已作废</el-tag></template>
-          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开票</el-tag></template>
+          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开单</el-tag></template>
+          <template v-else><el-tag size="small">已开票</el-tag></template>
+        </template></el-table-column>
+        <el-table-column label="缴纳状态" width="120"><template #default="s">
+          <template v-if="s.row.invalid">—</template>
+          <template v-else-if="s.row.order==='未开单'">—</template>
           <template v-else>
             <div class="qa-inv-note">{{invNote(s.row)}}</div>
             <el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag>
@@ -1328,22 +1363,31 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <div class="sw-fitem"><span class="sw-flabel">级别</span><el-select v-model="led.level" style="width:130px"><el-option v-for="o in levelOpts" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">来源</span><el-select v-model="led.source" style="width:130px"><el-option v-for="o in sourceOpts" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">缴纳</span><el-select v-model="led.pay" style="width:120px"><el-option v-for="o in payOpts" :key="o" :label="o" :value="o"/></el-select></div>
-        <div class="sw-fitem"><span class="sw-flabel">月份</span><el-select v-model="led.month" style="width:110px"><el-option label="全部" value="全部"/><el-option v-for="m in store.months" :key="m" :label="m.replace('2026-','')+' 月'" :value="m"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">日期</span><el-date-picker v-model="led.dateRange" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:250px"/></div>
         <div class="sw-fitem" style="flex:1;min-width:220px"><el-input v-model="led.kw" clearable placeholder="编号 / 姓名 / 地点 / 内容"/></div>
         <el-button @click="ledgerReset">重置</el-button>
       </div>
       <el-table :data="ledgerPage" style="width:100%" :row-class-name="rowCls">
         <el-table-column prop="id" label="编号" width="142"/>
-        <el-table-column label="处罚时间 · 点班" width="148"><template #default="s"><span style="white-space:nowrap">{{s.row.date}} · {{s.row.shift}}</span></template></el-table-column>
-        <el-table-column label="姓名（部门 · 职务）" width="140"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}} · {{s.row.duty}}</div></template></el-table-column>
+        <el-table-column label="处罚时间" width="110"><template #default="s">{{s.row.date}}</template></el-table-column>
+        <el-table-column label="点班" width="86"><template #default="s">{{s.row.shift}}</template></el-table-column>
+        <el-table-column prop="person" label="姓名" width="90"/>
+        <el-table-column prop="team" label="部门" width="95"/>
+        <el-table-column prop="duty" label="职务" width="90"/>
         <el-table-column prop="punisher" label="处罚人" width="82"/>
-        <el-table-column prop="place" label="地点" width="128" show-overflow-tooltip/>
+        <el-table-column prop="place" label="地点" width="110" show-overflow-tooltip/>
         <el-table-column label="处罚原因" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
-        <el-table-column label="条款 · 级别" width="158"><template #default="s"><span class="qa-code">{{s.row.code}}</span> <el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
+        <el-table-column label="条款编号" width="100"><template #default="s"><span class="qa-code">{{s.row.code}}</span></template></el-table-column>
+        <el-table-column label="级别" width="118"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
         <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
-        <el-table-column label="开票 · 缴纳" width="140"><template #default="s">
+        <el-table-column label="开票情况" width="100"><template #default="s">
           <template v-if="s.row.invalid"><el-tag size="small" type="info">已作废</el-tag></template>
-          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开票</el-tag></template>
+          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开单</el-tag></template>
+          <template v-else><el-tag size="small">已开票</el-tag></template>
+        </template></el-table-column>
+        <el-table-column label="缴纳状态" width="120"><template #default="s">
+          <template v-if="s.row.invalid">—</template>
+          <template v-else-if="s.row.order==='未开单'">—</template>
           <template v-else>
             <div class="qa-inv-note">{{invNote(s.row)}}</div>
             <el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag>
@@ -1407,7 +1451,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-table :data="payRowsP" style="width:100%">
         <el-table-column prop="id" label="记录编号" width="150"/>
         <el-table-column prop="person" label="当事人" width="90"/>
-        <el-table-column label="条款 · 级别" show-overflow-tooltip><template #default="s">{{stdBrief(s.row.code)}}</template></el-table-column>
+        <el-table-column label="条款编号" width="100"><template #default="s"><span class="qa-code">{{s.row.code}}</span></template></el-table-column>
+        <el-table-column label="级别" width="105"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
+        <el-table-column label="条款内容" show-overflow-tooltip><template #default="s">{{stdText(s.row.code)}}</template></el-table-column>
         <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
         <el-table-column label="缴纳方式" width="180"><template #default="s">{{payWay(s.row)}}</template></el-table-column>
         <el-table-column label="缴纳 / 计划日期" width="150"><template #default="s">{{payDue(s.row)}}</template></el-table-column>
@@ -1561,7 +1607,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-descriptions-item label="被处罚人姓名">{{ticket.r.person}}</el-descriptions-item>
         <el-descriptions-item label="职务">{{ticket.r.duty}}</el-descriptions-item>
         <el-descriptions-item label="处罚原因">{{ticket.r.content}}</el-descriptions-item>
-        <el-descriptions-item label="违规条款">{{stdBrief(ticket.r.code)}}（{{ticket.r.level}}）</el-descriptions-item>
+        <el-descriptions-item label="条款编号">{{ticket.r.code}}</el-descriptions-item>
+        <el-descriptions-item label="条款内容">{{stdText(ticket.r.code)}}</el-descriptions-item>
+        <el-descriptions-item label="级别"><el-tag size="small" :type="lvType(ticket.r.level)">{{ticket.r.level}}</el-tag></el-descriptions-item>
         <el-descriptions-item label="处罚金额"><b>{{ticket.r.amount}} 元</b></el-descriptions-item>
         <el-descriptions-item label="处罚人">{{ticket.r.punisher}}（安监科）</el-descriptions-item>
         <el-descriptions-item label="罚款时间">告知后 {{store.rule.payDays}} 日内</el-descriptions-item>
@@ -1572,7 +1620,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         请持通知单在告知时间后{{store.rule.payDays}}日内到财务缴纳罚款，并返回收据；逾期不缴纳罚款的停止工作，按该罚款金额的两倍数额移交财务。一联存安监科（白）、二联送被处罚人（红）、三联送财务作为扣款凭证（黄）。
       </el-alert>
     </template>
-    <template #footer><el-button @click="ticket.visible=false">取消</el-button><el-button type="primary" @click="confirmTicket">确认开单并生成打印</el-button></template>
+    <template #footer><el-button @click="ticket.visible=false">取消</el-button><el-button @click="printTicket">打印通知单</el-button><el-button type="primary" @click="confirmTicket">确认开单并推送被处罚人</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：缴纳登记（财务） -->
@@ -1806,27 +1854,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var recent=store.records.filter(function(r){return !r.invalid}).slice().sort(function(x,y){return y.date.localeCompare(x.date)}).slice(0,5);
         return {cur:cur,prev:prev,money:money,unpaid:unpaid,stops:stops,openWarns:openWarns,bySrc:bySrc,byLv:byLv,byTeam:byTeam,maxSrc:maxSrc,recent:recent};
       });
-      function bars(by,maxBase,colors){
-        var max=Math.max(1,Math.max.apply(null,Object.keys(by).map(function(k){return by[k]})));
-        return Object.keys(by).map(function(k){return {label:k,count:by[k],w:Math.max(4,Math.round(by[k]/max*100)),cls:colors?colors(k):''}});
-      }
-      var srcBars=computed(function(){return bars(dash.value.bySrc,null,function(){return ''})});
-      var lvBars=computed(function(){
-        var d=dash.value;
-        return store.levels.slice().reverse().map(function(lv){
-          var n=d.byLv[lv]||0,max=Math.max(1,d.cur.length/2);
-          return {label:lv,count:n,w:Math.max(4,Math.round(n/max*100)),cls:lv==='特别严重三违'?'red':lv==='严重三违'?'amber':'green'};
-        });
-      });
-      var teamBars=computed(function(){
-        var d=dash.value;
-        var teams=Object.keys(d.byTeam).sort(function(a,b){return d.byTeam[b]-d.byTeam[a]}).slice(0,3);
-        var max=Math.max(1,d.byTeam[teams[0]]||1);
-        return teams.map(function(t,i){return {label:t,count:d.byTeam[t],w:Math.max(4,Math.round(d.byTeam[t]/max*100)),cls:i===0?'':'green'}});
-      });
+      var srcPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.bySrc,'src'),dash.value.cur.length)});
+      var lvPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byLv,'lv',store.levels.slice().reverse()),dash.value.cur.length)});
 
       /* 台账 */
-      var led=reactive({level:'全部',source:'全部',pay:'全部',month:'全部',kw:'',num:1});
+      var led=reactive({level:'全部',source:'全部',pay:'全部',dateRange:null,kw:'',num:1});
       var levelOpts=['全部','一般三违','严重三违','特别严重三违'];
       var sourceOpts=['全部','矿自查','视频倒查','集团转办','监管转办','双全日现场'];
       var sourceList=['矿自查','视频倒查','集团转办','监管转办','双全日现场'];
@@ -1837,14 +1869,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           if(led.level!=='全部'&&r.level!==led.level)return false;
           if(led.source!=='全部'&&r.source!==led.source)return false;
           if(led.pay!=='全部'&&payGroupOf(r)!==led.pay)return false;
-          if(led.month!=='全部'&&S.monthOf(r.date)!==led.month)return false;
+          if(led.dateRange&&led.dateRange.length===2&&(r.date<led.dateRange[0]||r.date>led.dateRange[1]))return false;
           if(led.kw){var k=led.kw.toLowerCase();
             if(r.id.toLowerCase().indexOf(k)<0&&r.person.indexOf(led.kw)<0&&r.place.indexOf(led.kw)<0&&r.content.indexOf(led.kw)<0)return false}
           return true;
         }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});
       });
       var ledgerPage=computed(function(){return ledgerRows.value.slice((led.num-1)*20,led.num*20)});
-      function ledgerReset(){led.level='全部';led.source='全部';led.pay='全部';led.month='全部';led.kw='';led.num=1}
+      function ledgerReset(){led.level='全部';led.source='全部';led.pay='全部';led.dateRange=null;led.kw='';led.num=1}
 
       /* 标准 */
       var stdF=reactive({lv:'全部',kw:'',num:1});
@@ -1902,7 +1934,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
       function onRegCode(val){
         var s=S.findStd(val);if(!s)return;
-        if(s.amount!=null&&reg.form.amount==null)reg.form.amount=s.amount;
+        reg.form.amount=(s.amount==null?null:s.amount);
         reg.form.cat=s.cat;
       }
       function onMedia(file){
@@ -1945,7 +1977,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         ticket.no='SWP-'+r.date.slice(0,7).replace('-','')+'-'+String(store.seq.swp).padStart(3,'0');
         ticket.r=r;ticket.visible=true;
       }
-      function confirmTicket(){ticket.r.order='已开单';ticket.r.orderNo=ticket.no;ticket.visible=false;ElMessage.success('已开单 '+ticket.no+'，处罚通知单已生成打印任务（演示）。')}
+      function confirmTicket(){ticket.r.order='已开单';ticket.r.orderNo=ticket.no;ticket.visible=false;ElMessage.success('已开单 '+ticket.no+'，处罚通知单已推送被处罚人（演示）。')}
+      function printTicket(){ElMessage.success('已生成《处罚通知单》打印任务：一联安监科（白）· 二联被处罚人（红）· 三联财务（黄）（演示）。')}
       var payR=reactive({visible:false,r:null,form:{way:'现金自缴',date:'',month:''}});
       function openPayDlg(id){
         if(!store.ui.fin){ElMessage.warning('缴纳登记由财务人员执行，请切换右上角角色。');return}
@@ -2138,7 +2171,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       window.swPc=api;
 
       return {store:store,page:page,fin:fin,pageTitle:pageTitle,go:go,
-        dash:dash,srcBars:srcBars,lvBars:lvBars,teamBars:teamBars,
+        dash:dash,srcPieHtml:srcPieHtml,lvPieHtml:lvPieHtml,
         led:led,levelOpts:levelOpts,sourceOpts:sourceOpts,sourceList:sourceList,payOpts:payOpts,
         ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,rowCls:rowCls,canStudy:canStudy,
         stdF:stdF,stdRows:stdRows,stdPage:stdPage,lvCount:lvCount,
