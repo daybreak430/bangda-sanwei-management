@@ -43,8 +43,8 @@ step((await page.locator('.el-dialog:visible').count()) === 0, 'Escape 关闭登
 
 // 标准库 19 条
 await page.locator('.qa-sw-side-nav button', { hasText: '三违标准' }).click(); await sleep(600);
-step(/共 19 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 19 条');
-step((await page.locator('.el-table__row').count()) === 19, '标准库 19 行全显');
+step(/共 29 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 29 条');
+step((await page.locator('.el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
 
 // 角色切换（财务）后罚款页出现缴纳按钮
 await page.locator('#pcUser').click(); await sleep(300);

@@ -13,11 +13,15 @@ scripts.forEach((code, i) => {
 });
 const markers = [
   ['三违管理', '顶部导航'],
-  ["code:'TB-29'", '节选条款 TB-29'],
-  ['红矿发〔2025〕222号', '版本口径'],
+  ["code:'HX-05'", '节选条款 HX-05（红线）'],
+  ["code:'YZ-01'", '节选条款 YZ-01'],
+  ["code:'YB-03'", '节选条款 YB-03'],
+  ["AMT_BY_LV=", '级别档位金额表'],
+  ["昌矿发〔2026〕39号", '昌兴制度文号'],
+  ['昌矿发〔2026〕39号', '版本口径'],
 ];
 markers.forEach(([m, label]) => { if (!html.includes(m)) { fail++; console.error(`缺少标记: ${label}（${m}）`); } });
-const stdCount = (html.match(/lv:'(?:一般|严重|特别严重)三违'/g) || []).length;
-if (stdCount !== 19) { fail++; console.error(`节选条款数应为 19，实得 ${stdCount}`); }
-console.log(fail ? `检查失败（${fail} 项）` : `检查通过：脚本 ${scripts.length} 段，节选条款 19 条`);
+const stdCount = (html.match(/lv:'(?:一般|严重|特别严重|红线)三违'/g) || []).length;
+if (stdCount !== 29) { fail++; console.error(`节选条款数应为 29，实得 ${stdCount}`); }
+console.log(fail ? `检查失败（${fail} 项）` : `检查通过：脚本 ${scripts.length} 段，节选条款 29 条`);
 process.exit(fail ? 1 : 0);

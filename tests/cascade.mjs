@@ -39,9 +39,9 @@ step(catSel.length>0,'处罚类别联动: '+catSel.trim());
 
 /* 搜索平铺（filterable：触发器输入 → 建议面板）：无编号 + 路径 */
 await cas.nth(3).click(); await sleep(400);
-await cas.nth(3).locator('input.el-input__inner').fill('睡觉'); await sleep(500);
+await cas.nth(3).locator('input.el-input__inner').fill('睡岗'); await sleep(500);
 const searchTxt=await page.locator('.el-cascader__suggestion-panel .el-cascader__suggestion-item').first().textContent();
-step(searchTxt.indexOf('睡觉')>=0,'搜索命中: '+searchTxt.trim().slice(0,28));
+step(searchTxt.indexOf('睡岗')>=0,'搜索命中: '+searchTxt.trim().slice(0,28));
 step(searchTxt.indexOf('YB-')<0,'搜索结果无编号前缀');
 step(searchTxt.indexOf('三违')>=0,'搜索结果含级别路径前缀');
 await page.keyboard.press('Escape'); await sleep(300);
@@ -93,7 +93,7 @@ await page.locator('.sw-casc-x').click(); await sleep(300);
 step((await page.locator('.sw-cascade-sheet').count())===0,'× 关闭弹层');
 /* 搜索平铺 */
 await page.locator('.modal-body [data-sw-cascade="code"] [data-sw-cv]').click(); await sleep(450);
-await page.locator('.sw-cascade-sheet .sw-cascade-search').fill('睡觉'); await sleep(450);
+await page.locator('.sw-cascade-sheet .sw-cascade-search').fill('睡岗'); await sleep(450);
 step(await page.locator('.sw-casc-row[data-leaf]').first().isVisible(),'弹层搜索平铺');
 await page.locator('.sw-cascade-mask').click({position:{x:10,y:10}}); await sleep(300);
 step((await page.locator('.sw-cascade-sheet').count())===0,'遮罩点击关闭');
