@@ -21,12 +21,12 @@ step(await page.locator('.pc-tab.active').textContent() === '三违管理', '三
 step((await page.locator('.pc-tab.disabled').count()) === 5, '其余 5 项禁用占位');
 step((await page.locator('.qa-sw-side-nav button').count()) === 6, '侧栏 6 菜单');
 step((await page.locator('[data-user-name]').textContent()) === '安监台账员', '默认角色：安监台账员');
-step((await page.locator('.sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
+step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
 
 // 台账（el-table + el-pagination）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step(/共 46 条/.test(await page.locator('.el-pagination__total').textContent()), '台账 46 条分页');
-step((await page.locator('.el-table__row').count()) === 20, '台账每页 20 行');
+step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页 20 行');
 
 // 登记表单（Element Plus：el-dialog + el-form + el-cascader）
 await page.locator('[data-sw="register"]').first().click(); await sleep(700);
@@ -44,7 +44,7 @@ step((await page.locator('.el-dialog:visible').count()) === 0, 'Escape 关闭登
 // 标准库 19 条
 await page.locator('.qa-sw-side-nav button', { hasText: '三违标准' }).click(); await sleep(600);
 step(/共 29 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 29 条');
-step((await page.locator('.el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
+step((await page.locator('.sw-pc .el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
 
 // 角色切换（财务）后罚款页出现缴纳按钮
 await page.locator('#pcUser').click(); await sleep(300);

@@ -244,10 +244,10 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sw-ds-foot{display:flex;gap:10px;padding:12px 16px 16px;border-top:1px solid #f0f2f6;margin-top:12px}
 .sw-ds-foot .mini-btn{flex:1;height:38px;font-size:14px}
 /* PC 弹窗：高度不超屏、内容区滚动、footer 吸底常显 */
-.sw-pc .el-dialog{max-height:86vh;margin-top:7vh;display:flex;flex-direction:column}
-.sw-pc .el-dialog__header{flex:none}
-.sw-pc .el-dialog__body{flex:1 1 auto;overflow:auto}
-.sw-pc .el-dialog__footer{flex:none;padding-top:12px;border-top:1px solid #f0f2f6}
+.sw-pc .el-dialog,.sq-pc .el-dialog{max-height:86vh;margin-top:7vh;display:flex;flex-direction:column}
+.sw-pc .el-dialog__header,.sq-pc .el-dialog__header{flex:none}
+.sw-pc .el-dialog__body,.sq-pc .el-dialog__body{flex:1 1 auto;overflow:auto}
+.sw-pc .el-dialog__footer,.sq-pc .el-dialog__footer{flex:none;padding-top:12px;border-top:1px solid #f0f2f6}
 .sw-pc .el-dialog__footer .el-button--danger.is-plain{float:left;margin-right:0}
 .sw-pc .el-dialog__footer::after{content:"";display:block;clear:both}
 .sw-pc .el-dialog__footer .el-button+.el-button{margin-left:12px}
@@ -2929,7 +2929,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-issue-rows .el-select{width:100%}
 </style>
 <script type="text/x-template" id="sq-tpl">
-<div class="sw-pc">
+<div class="sq-pc">
   <div class="crumb">双全日 / <strong>{{pageTitle}}</strong></div>
   <div class="page-title">
     <div><h1>{{pageTitle}}</h1></div>
