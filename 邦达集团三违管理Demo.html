@@ -320,7 +320,7 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
-    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc)mc.style.display=(opts&&opts.hideConfirm)?'none':'';mf.style.display='';}
+    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc)mc.style.display=(opts&&opts.hideConfirm)?'none':'';mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
     /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
     if(window.appModalInit)window.appModalInit();
     modalMask.classList.add('open');
@@ -554,6 +554,9 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sw-pc .el-dialog__header{flex:none}
 .sw-pc .el-dialog__body{flex:1 1 auto;overflow:auto}
 .sw-pc .el-dialog__footer{flex:none;padding-top:12px;border-top:1px solid #f0f2f6}
+.sw-pc .el-dialog__footer .el-button--danger.is-plain{float:left;margin-right:0}
+.sw-pc .el-dialog__footer::after{content:"";display:block;clear:both}
+.sw-pc .el-dialog__footer .el-button+.el-button{margin-left:12px}
 .modal-foot .sw-void-btn{margin-right:auto;height:36px;padding:0 16px;border-radius:18px;border:1px solid #f56c6c;color:#f56c6c;background:#fff;font-size:13px}
 body.app-on .modal-foot .sw-void-btn{height:38px}
 .sw-media-view{position:fixed;inset:0;z-index:130;background:rgba(9,15,26,.88);display:flex;align-items:center;justify-content:center;padding:16px}
@@ -621,7 +624,10 @@ body.app-on .sw-form-item input:focus,body.app-on .sw-form-item select:focus,bod
 body.app-on input[type=number]{-moz-appearance:textfield;appearance:textfield}
 body.app-on input[type=number]::-webkit-outer-spin-button,body.app-on input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 body.app-on .modal-foot .btn{height:44px;font-size:15px;border-radius:10px}
-body.app-on .modal-foot .sw-void-btn{flex:1;margin:0;height:44px;border:0;border-radius:10px;background:#fef0f0;color:#f56c6c;font-size:15px;font-weight:600}
+body.app-on .modal-foot{flex-wrap:wrap;gap:10px}
+body.app-on .modal-foot .sw-op-btn{flex:1;height:40px;margin:0;border:1px solid #dcdfe6;border-radius:10px;background:#fff;color:#1f2328;font-size:14px;font-weight:600}
+body.app-on .modal-foot .sw-op-btn.primary{border:0;background:var(--bd-primary);color:#fff}
+body.app-on .modal-foot .sw-void-btn{flex:1 0 100%;margin:0;height:44px;border:0;border-radius:10px;background:#fef0f0;color:#f56c6c;font-size:15px;font-weight:600}
 .sw-score-input{width:96px;height:36px;text-align:center;border:1px solid #e2e6ee;border-radius:8px;background:#fff;font-size:15px}
 .sw-media-grid{display:flex;flex-wrap:wrap;gap:8px}
 .sw-media-thumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:#f2f4f8;cursor:pointer;display:grid;place-items:center}
@@ -1534,12 +1540,17 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +tl
       +(r.invalid?'<div class="sw-alert-warn" style="margin-top:10px">该记录已作废，仅留档查询。</div>':''),
       '',function(){closeModal()},{single:true,hideConfirm:true});
-    /* 详情页关闭仅右上角 ×；底部仅保留破坏性操作「作废记录」（全宽），无则整个 footer 隐藏 */
+    /* 详情页关闭仅右上角 ×；底部=处理操作（开单/缴纳登记/学习，与列表一致）+ 作废（全宽），均无则隐藏 footer */
     var dfoot=document.querySelector('#modalMask .modal-foot');
     if(dfoot&&!r.invalid){
+      recOps(r).forEach(function(o){
+        var ob=document.createElement('button');ob.type='button';ob.className='sw-op-btn'+(o.primary?' primary':'');
+        ob.setAttribute('data-sw',o.act);ob.setAttribute('data-sw-id',r.id);ob.textContent=o.label;
+        dfoot.appendChild(ob);
+      });
       var vb=document.createElement('button');vb.type='button';vb.className='sw-void-btn';
       vb.setAttribute('data-sw','void');vb.setAttribute('data-sw-id',r.id);vb.textContent='作废记录';
-      dfoot.insertBefore(vb,dfoot.firstChild);
+      dfoot.appendChild(vb);
     }else if(dfoot){dfoot.style.display='none'}
     /* 附件：点缩略图预览大图 / 播放占位 */
     if(r.media&&r.media.length){
@@ -1920,17 +1931,23 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +(DRAFTS.length?'<button class="swapp-draft" data-swapp="drafts">草稿箱<em>'+DRAFTS.length+'</em></button>':'')
       +'<div style="height:52px"></div>';
   }
+  /* 处理操作（列表卡片与详情共用口径）：开单 / 缴纳登记（财务）/ 学习（创建停岗培训） */
+  function recOps(r){
+    var ops=[];
+    if(!r||r.invalid)return ops;
+    if(r.order==='未开单'){
+      ops.push({act:'ticket',label:'开单',primary:true});
+    }else if(r.order==='已开单'){
+      if(isFin()&&(r.pay==='未缴'||r.pay==='逾期'))ops.push({act:'payreg',label:r.pay==='逾期'?'补缴登记':'缴纳登记'});
+      var x=findStd(r.code);
+      if(x&&(x.lv==='一般三违'||x.lv==='严重三违'))ops.push({act:'study',label:'学习'});
+    }
+    return ops;
+  }
   function swRecentCard(r,withOps){
-    /* 处理操作（三违台账卡片）：开单 / 缴纳登记（财务）/ 学习（创建停岗培训） */
     var ops='';
-    if(withOps&&!r.invalid){
-      if(r.order==='未开单'){
-        ops='<button class="mini-btn primary" data-sw="ticket" data-sw-id="'+r.id+'">开单</button>';
-      }else if(r.order==='已开单'){
-        if(isFin()&&(r.pay==='未缴'||r.pay==='逾期'))ops+='<button class="mini-btn" data-sw="payreg" data-sw-id="'+r.id+'">缴纳登记</button>';
-        var xs=findStd(r.code);
-        if(xs&&(xs.lv==='一般三违'||xs.lv==='严重三违'))ops+='<button class="mini-btn" data-sw="study" data-sw-id="'+r.id+'">学习</button>';
-      }
+    if(withOps){
+      ops=recOps(r).map(function(o){return '<button class="mini-btn'+(o.primary?' primary':'')+'" data-sw="'+o.act+'" data-sw-id="'+r.id+'">'+o.label+'</button>'}).join('');
     }
     return '<div class="swapp-item" data-sw="detail" data-sw-id="'+r.id+'" role="button">'
       +'<div class="row1"><span class="who">'+esc(r.person)+'<small>'+esc(r.team)+' · '+esc(r.duty)+'</small></span>'+levelChip(r.level)+'</div>'
@@ -2514,7 +2531,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </el-timeline>
       <el-alert v-if="detail.r.invalid" type="warning" :closable="false" title="该记录已作废，仅留档查询。" style="margin-top:8px"/>
     </template>
-    <template #footer><el-button v-if="detail.r&&!detail.r.invalid" type="danger" plain data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button><el-button @click="detail.visible=false">关闭</el-button></template>
+    <template #footer>
+      <el-button v-for="o in detailOps" :key="o.act" :type="o.primary?'primary':''" data-sw="o.act" :data-sw-id="detail.r.id">{{o.label}}</el-button>
+      <el-button v-if="detail.r&&!detail.r.invalid" type="danger" plain data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button>
+      <el-button @click="detail.visible=false">关闭</el-button>
+    </template>
   </el-dialog>
 
   <!-- 弹窗：处罚通知单（开单） -->
@@ -2931,6 +2952,17 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       /* 弹窗：详情 / 开单 / 缴纳 / 催缴 / 作废 / 对账 */
       var detail=reactive({visible:false,r:null});
       function openDetailDlg(id){var r=store.records.filter(function(x){return x.id===id})[0];if(!r)return;detail.r=r;detail.visible=true}
+      var detailOps=computed(function(){
+        var r=detail.r,ops=[];
+        if(!r||r.invalid)return ops;
+        if(r.order==='未开单')ops.push({act:'ticket',label:'开单',primary:true});
+        else if(r.order==='已开单'){
+          if(fin&&(r.pay==='未缴'||r.pay==='逾期'))ops.push({act:'payreg',label:r.pay==='逾期'?'补缴登记':'缴纳登记'});
+          var x=S.findStd(r.code);
+          if(x&&(x.lv==='一般三违'||x.lv==='严重三违'))ops.push({act:'study',label:'学习'});
+        }
+        return ops;
+      });
       function viewMedia(m){window.swMediaView(m)}
       function exportMedia(r){
         S.download('附件清单.csv',[['文件名','类型','关联记录编号']].concat((r.media||[]).map(function(m){return [m.name,m.type==='img'?'图片':'视频',r.id]})));
@@ -3182,7 +3214,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         voidD:voidD,confirmVoid:confirmVoid,
         sn:sn,snCands:snCands,confirmStudyNew:confirmStudyNew,
         study:study,studyAct:studyAct,studySubmit:studySubmit,
-        wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,
+        wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
         lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvDel:lvDel,lvAddDlg:lvAddDlg,lvAddOpen:lvAddOpen,lvAddConfirm:lvAddConfirm,colorOpts:colorOpts,colorHex:colorHex,colorLabel:colorLabel,lvColorSet:lvColorSet,
         stF:stF,studyRows:studyRows,studyQuery:studyQuery,studyReset:studyReset,wnQuery:wnQuery,
