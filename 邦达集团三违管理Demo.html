@@ -3276,6 +3276,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <dl class="sw-kv" style="font-size:13.5px">
         <dt>计划名称</dt><dd>{{monthPlan?monthPlan.name:'—'}}</dd>
         <dt>检查日期</dt><dd>{{monthPlan?monthPlan.dCheck:'—'}}</dd>
+        <dt>总结会日期</dt><dd>{{monthPlan?monthPlan.dSum:'—'}}</dd>
         <dt>状态</dt><dd>{{monthPlan?monthPlan.status:'—'}}</dd>
         <dt>检查组</dt><dd>{{monthPlan?monthPlan.groups.length+' 组':'—'}}</dd>
       </dl>
@@ -3308,6 +3309,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-table :data="store.plans" style="width:100%">
         <el-table-column prop="name" label="计划名称" show-overflow-tooltip/>
         <el-table-column prop="dCheck" label="检查日期" width="110"/>
+        <el-table-column prop="dSum" label="总结会" width="110"/>
         <el-table-column label="检查组" width="90"><template #default="s">{{s.row.groups.length}} 组</template></el-table-column>
         <el-table-column label="状态" width="100"><template #default="s"><el-tag size="small" :type="s.row.status==='进行中'?'primary':(s.row.status==='已总结'?'success':'info')">{{s.row.status}}</el-tag></template></el-table-column>
         <el-table-column label="操作" width="180" fixed="right"><template #default="s">
@@ -3424,18 +3426,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <div class="sw-form-grid">
         <el-form-item label="计划名称" class="full" required><el-input v-model="planDlg.form.name" :maxlength="60" placeholder="如：11月双全日检查计划"/></el-form-item>
         <el-form-item label="检查日期" required><el-date-picker v-model="planDlg.form.dCheck" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
+        <el-form-item label="总结会日期" required><el-date-picker v-model="planDlg.form.dSum" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
       </div>
       <div class="sw-sub" style="margin:6px 0 0;display:flex;justify-content:space-between;align-items:center"><b>检查组配置</b><el-button type="primary" plain size="small" @click="addGroup">+ 新增检查组</el-button></div>
       <el-tabs v-model="planDlg.gIdx" type="card" closable @tab-remove="removeGroup" style="margin-top:2px">
-        <el-tab-pane v-for="(g,gi) in planDlg.form.groups" :key="gi" :name="'g'+gi" :label="g.name||('第'+(gi+1)+'组')">
-          <div class="sw-form-grid">
-            <el-form-item label="组名" required><el-input v-model="g.name" :maxlength="12" placeholder="如：井下一组"/></el-form-item>
-            <el-form-item label="类型" required><el-select v-model="g.type"><el-option label="井下" value="井下"/><el-option label="地面" value="地面"/></el-select></el-form-item>
-          </div>
-          <div class="sw-form-grid">
-            <el-form-item label="组长" required><el-select v-model="g.leader" placeholder="请选择"><el-option v-for="p in sqPeople" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
-            <el-form-item label="记录人（可多选）"><el-select v-model="g.recorders" multiple collapse-tags placeholder="选择记录人（可多选）"><el-option v-for="p in sqPeople" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
-          </div>
+        <el-tab-pane v-for="(g,gi) in planDlg.form.groups" :key="gi" :name="'g'+gi" :label="'第'+(gi+1)+'组'">
+          <el-form-item label="组长" required><el-select v-model="g.leader" placeholder="请选择组长"><el-option v-for="p in sqPeople" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
           <el-form-item label="组员（可多选）" required><el-select v-model="g.members" multiple :multiple-limit="12" :placeholder="'已选 '+g.members.length+' 人（可继续多选）'"><el-option v-for="p in sqPeople" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
           <el-form-item label="检查地点（按地点类型多选）" required>
             <div class="sq-place-types">
@@ -3448,7 +3444,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
               <span class="sq-place-tag" v-for="(p,pi) in g.places" :key="pi">{{p.type}} · {{p.place}}<i class="sq-tag-x" @click="removePlace(g,pi)">×</i></span>
             </div>
           </el-form-item>
-          <el-form-item label="主要检查路线"><el-input v-model="g.route" :maxlength="40" placeholder="检查路线 / 覆盖区域"/></el-form-item>
         </el-tab-pane>
       </el-tabs>
     </el-form>
@@ -3559,8 +3554,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   window.SQStore=Vue.reactive({
     ui:{page:'双全日总览'},
     plans:[
-      {id:'SQ-202610',month:'2026-10',name:'10月双全日检查计划',dCheck:'2026-10-20',status:'已总结',groups:sqG8()},
-      {id:'SQ-202611',month:'2026-11',name:'11月双全日检查计划',dCheck:'2026-11-19',status:'进行中',groups:sqG8()}
+      {id:'SQ-202610',month:'2026-10',name:'10月双全日检查计划',dCheck:'2026-10-20',dSum:'2026-10-24',status:'已总结',groups:sqG8()},
+      {id:'SQ-202611',month:'2026-11',name:'11月双全日检查计划',dCheck:'2026-11-19',dSum:'2026-11-24',status:'进行中',groups:sqG8()}
     ],
     records:[
       {id:'JC-202611-01',month:'2026-11',group:'井下一组',date:'2026-11-20',shift:'8点班',place:'1470 回风大巷',item:'局部通风机运行状态与风筒吊挂实测',result:'符合',remark:''},
@@ -3640,19 +3635,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   window.SQ_PEOPLE=SQ_PEOPLE;
   window.SQ_PLACES=SQ_PLACES;
   function sqG8(){
-    function g(name,type,leader,recorders,members,places,route){
-      return {name:name,type:type,leader:leader,recorders:recorders,members:members,
-        places:places.map(function(p){return {type:p[0],place:p[1]}}),route:route};
+    function g(leader,members,places){
+      return {leader:leader,members:members,places:places.map(function(p){return {type:p[0],place:p[1]}})};
     }
     return [
-      g('井下一组','井下','张大军',['周建峰'],['朱孔令','侯开海','翟正飞'],[['其他巷道','1470 回风大巷']],'1470 回风大巷沿线'),
-      g('井下二组','井下','李振华',['田润'],['郑安平','吴天佑','余吉理'],[['采面','1301 采煤工作面']],'1301 采面及两巷'),
-      g('井下三组','井下','王守业',['周建峰'],['杨宏斌','吴天佑'],[['掘进面','2330 掘进工作面']],'2330 掘进工作面'),
-      g('井下四组','井下','赵国强',['田润'],['朱孔令','侯开海'],[['其他巷道','主斜井井底车场']],'主斜井 · 井底车场'),
-      g('井下五组','井下','刘长贵',['周建峰'],['冯建军','肖志远'],[['其他巷道','辅助运输大巷']],'辅助运输大巷沿线'),
-      g('井下六组','井下','陈志明',['田润'],['吴天佑','赵国强'],[['其他巷道','中央变电所'],['其他巷道','机电硐室群']],'机电硐室群 · 中央变电所'),
-      g('井下七组','井下','杨宏斌',['周建峰'],['肖志远','冯建军'],[['其他巷道','采区上部车场']],'采区上部车场 · 联络巷'),
-      g('地面组','地面','孙福全',['田润','周建峰'],['李长顺','赵铁柱'],[['地面区域','洗煤厂'],['地面区域','地面变电所'],['地面区域','瓦斯泵房'],['地面区域','炸药库']],'洗煤厂 · 工业广场 · 地面机房 · 变电所 · 瓦斯泵房 · 炸药库')
+      g('张大军',['朱孔令','侯开海','翟正飞'],[['其他巷道','1470 回风大巷']]),
+      g('李振华',['郑安平','吴天佑','余吉理'],[['采面','1301 采煤工作面']]),
+      g('王守业',['杨宏斌','吴天佑'],[['掘进面','2330 掘进工作面']]),
+      g('赵国强',['朱孔令','侯开海'],[['其他巷道','主斜井井底车场']]),
+      g('刘长贵',['冯建军','肖志远'],[['其他巷道','辅助运输大巷']]),
+      g('陈志明',['吴天佑','赵国强'],[['其他巷道','中央变电所'],['其他巷道','机电硐室群']]),
+      g('杨宏斌',['肖志远','冯建军'],[['其他巷道','采区上部车场']]),
+      g('孙福全',['李长顺','赵铁柱'],[['地面区域','洗煤厂'],['地面区域','地面变电所'],['地面区域','瓦斯泵房'],['地面区域','炸药库']])
     ];
   }
   var CL_TABNAME={system:'系统清单',equipment:'设施设备清单',rule:'制度清单'};
@@ -3745,13 +3739,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       /* ---- 月度计划 ---- */
       planAdd:function(){
         this.planDlg.mode='add';
-        this.planDlg.form={name:curMonth()+'月双全日检查计划',dCheck:today(),status:'进行中',groups:[{name:'',type:'井下',leader:'',recorders:[],members:[],places:[],route:''}]};
+        this.planDlg.form={name:curMonth()+'月双全日检查计划',dCheck:today(),dSum:today(),status:'进行中',groups:[{leader:'',members:[],places:[]}]};
         this.planDlg.gIdx='g0';this.planDlg.pType='采面';
         this.planDlg.visible=true;
       },
       planEdit:function(p){this.planDlg.mode='edit';this.planDlg.form=JSON.parse(JSON.stringify(p));this.planDlg.visible=true},
       addGroup:function(){
-        this.planDlg.form.groups.push({name:'第'+(this.planDlg.form.groups.length+1)+'组',type:'井下',leader:'',recorders:[],members:[],places:[],route:''});
+        this.planDlg.form.groups.push({leader:'',members:[],places:[]});
         this.planDlg.gIdx='g'+(this.planDlg.form.groups.length-1);
       },
       removeGroup:function(idx){
@@ -3777,11 +3771,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var f=this.planDlg.form;
         if(!f.name.trim()){ElMessage.warning('请填写计划名称。');return}
         if(!f.dCheck){ElMessage.warning('请选择检查日期。');return}
+        if(!f.dSum){ElMessage.warning('请选择总结会日期。');return}
         var month=f.dCheck.slice(0,7);
         if(this.store.plans.some(function(p){return p.month===month&&(!f.id||p.id!==f.id)})){ElMessage.warning('该月份已存在计划，请直接编辑或复制后修改检查日期。');return}
         var badGroups=[];
         f.groups.forEach(function(g){
-          if(!g.name.trim()||!g.leader||!g.members.length||!g.places.length)badGroups.push(g.name||'未命名组');
+          if(!g.leader||!g.members.length||!g.places.length)badGroups.push('第'+(f.groups.indexOf(g)+1)+'组');
         });
         if(badGroups.length){ElMessage.warning('请完善检查组（组长 / 组员 / 检查地点）：'+badGroups.join('、'));return}
         f.month=month;
@@ -3789,7 +3784,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           var p=this.store.plans.filter(function(x){return x.id===f.id})[0];
           Object.assign(p,f);
         }else{
-          this.store.plans.unshift({id:'SQ-'+month.replace('-',''),month:month,name:f.name.trim(),dCheck:f.dCheck,status:'进行中',groups:f.groups});
+          this.store.plans.unshift({id:'SQ-'+month.replace('-',''),month:month,name:f.name.trim(),dCheck:f.dCheck,dSum:f.dSum,status:'进行中',groups:f.groups});
         }
         this.planDlg.visible=false;
         ElMessage.success('月度计划已保存。');
@@ -3807,7 +3802,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         if(this.store.plans.some(function(p){return p.month===self.copyDlg.to})){ElMessage.warning('目标月份已存在计划。');return}
         var c=JSON.parse(JSON.stringify(src));
         c.id='SQ-'+self.copyDlg.to.replace(/-/g,'');c.month=self.copyDlg.to.slice(0,7);
-        c.dCheck=self.copyDlg.to;
+        c.dCheck=self.copyDlg.to;c.dSum=self.copyDlg.to;
         c.name=self.copyDlg.to.slice(5)+'月双全日检查计划';
         c.status='编制中';
         this.store.plans.unshift(c);
