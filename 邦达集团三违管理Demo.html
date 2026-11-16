@@ -3433,7 +3433,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-form-item label="预备会日期" required><el-date-picker v-model="planDlg.form.dMeet" type="date" value-format="YYYY-MM-DD" placeholder="默认每月 23 号" style="width:100%"/></el-form-item>
         <el-form-item label="总结会日期" required><el-date-picker v-model="planDlg.form.dSum" type="date" value-format="YYYY-MM-DD" placeholder="默认每月 24 号" style="width:100%"/></el-form-item>
       </div>
-      <div class="sw-sub" style="margin:6px 0 0;display:flex;justify-content:space-between;align-items:center"><b>检查组配置（煤矿自主：井下 7 组 + 地面 1 组）</b><el-button type="primary" plain size="small" @click="addGroup">+ 新增检查组</el-button></div>
+      <div class="sw-sub" style="margin:6px 0 0;display:flex;justify-content:space-between;align-items:center"><b>检查组配置</b><el-button type="primary" plain size="small" @click="addGroup">+ 新增检查组</el-button></div>
       <el-tabs v-model="planDlg.gIdx" type="card" closable @tab-remove="removeGroup" style="margin-top:2px">
         <el-tab-pane v-for="(g,gi) in planDlg.form.groups" :key="gi" :name="'g'+gi" :label="g.name||('第'+(gi+1)+'组')">
           <div class="sw-form-grid">
@@ -3753,7 +3753,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       /* ---- 月度计划 ---- */
       planAdd:function(){
         this.planDlg.mode='add';
-        this.planDlg.form={month:curMonth(),name:curMonth()+'月双全日工作实施方案',dStart:curMonth()+'-19',dMeet:curMonth()+'-23',dSum:curMonth()+'-24',status:'编制中',groups:sqG8()};
+        this.planDlg.form={month:curMonth(),name:curMonth()+'月双全日工作实施方案',dStart:curMonth()+'-19',dMeet:curMonth()+'-23',dSum:curMonth()+'-24',status:'编制中',groups:[{name:'',type:'井下',leader:'',recorders:[],members:[],places:[],route:''}]};
         this.planDlg.gIdx='0';this.planDlg.pType='采面';
         this.planDlg.visible=true;
       },
@@ -3801,19 +3801,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         this.planDlg.visible=false;
         ElMessage.success('月度计划已保存。');
       },
-      copyOpen:function(p){this.copyDlg.from=p?p.id:(this.store.plans[0]?this.store.plans[0].id:'');this.copyDlg.to='';this.copyDlg.visible=true},
+      copyOpen:function(p){
+        /* p 可能是行对象，也可能是顶部按钮传入的 event——按有无 id 区分 */
+        var pid=(p&&p.id&&!p.type)?p.id:(this.store.plans[0]?this.store.plans[0].id:'');
+        this.copyDlg.from=pid;this.copyDlg.to='';this.copyDlg.visible=true;
+      },
       copySave:function(){
+        var self=this;
         if(!this.copyDlg.to){ElMessage.warning('请选择目标月份。');return}
-        var src=this.store.plans.filter(function(p){return p.id===this.copyDlg.from}[0],this);
+        var src=this.store.plans.filter(function(p){return p.id===self.copyDlg.from})[0];
         if(!src){ElMessage.warning('请选择来源计划。');return}
-        if(this.store.plans.some(function(p){return p.month===this.copyDlg.to},this)){ElMessage.warning('目标月份已存在计划。');return}
+        if(this.store.plans.some(function(p){return p.month===self.copyDlg.to})){ElMessage.warning('目标月份已存在计划。');return}
         var c=JSON.parse(JSON.stringify(src));
-        c.id='SQ-'+this.copyDlg.to.replace('-','');c.month=this.copyDlg.to;
-        c.name=this.copyDlg.to.slice(5)+'月双全日工作实施方案';
+        c.id='SQ-'+this.copyDlg.to.replace('-','');c.month=self.copyDlg.to;
+        c.name=self.copyDlg.to.slice(5)+'月双全日工作实施方案';
         c.status='编制中';
         this.store.plans.unshift(c);
         this.copyDlg.visible=false;
-        ElMessage.success('已复制为 '+this.copyDlg.to+' 月度计划（检查组与路线同步）。');
+        ElMessage.success('已复制为 '+self.copyDlg.to+' 月度计划（检查组与路线同步）。');
       },
       planDel:function(p){
         var used=this.store.records.some(function(r){return r.month===p.month})||this.store.issues.some(function(x){return x.month===p.month});
