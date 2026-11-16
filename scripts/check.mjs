@@ -21,7 +21,7 @@ const markers = [
   ['昌矿发〔2026〕39号', '版本口径'],
 ];
 markers.forEach(([m, label]) => { if (!html.includes(m)) { fail++; console.error(`缺少标记: ${label}（${m}）`); } });
-const stdCount = (html.match(/\{code:'[A-Z]+-\d+'/g) || []).length; // 按条款编号字面量统计，避免业务代码里的级别字面量误计
+const stdCount = (html.match(/\{code:'[A-Z]+-\d+',lv:'/g) || []).length; // 按「编号+级别」连写统计（三违标准条目特有形态）
 if (stdCount !== 29) { fail++; console.error(`节选条款数应为 29，实得 ${stdCount}`); }
 console.log(fail ? `检查失败（${fail} 项）` : `检查通过：脚本 ${scripts.length} 段，节选条款 29 条`);
 process.exit(fail ? 1 : 0);

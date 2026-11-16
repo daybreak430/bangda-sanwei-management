@@ -68,7 +68,9 @@
       if(window.qaExitSanwei)window.qaExitSanwei();
       main.style.display='none';
       if(sq)sq.hidden=false;
+      renderSqSide();
     }else{
+      removeSqSide();
       if(sq)sq.hidden=true;
       main.style.display='';
       if(t==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
@@ -78,6 +80,32 @@
     var b=e.target.closest('.pc-tab');
     if(!b||b.classList.contains('disabled'))return;
     switchTab(b.getAttribute('data-tab'));
+  });
+
+  /* 双全日侧栏（与三违侧栏同位互斥） */
+  var SQ_MENU=[['双全日总览','#i-dash'],['月度计划','#i-list'],['检查执行','#i-check'],['问题记录','#i-alert'],['预备会记录','#i-cap'],['三大清单','#i-book']];
+  var sqSideEl=null;
+  function removeSqSide(){
+    if(!sqSideEl)return;
+    if(sqSideEl.parentNode)sqSideEl.parentNode.removeChild(sqSideEl);
+    sqSideEl=null;
+    var sb=document.querySelector('.sidebar');if(sb)sb.classList.remove('sw-mode');
+  }
+  function renderSqSide(){
+    removeSqSide();
+    var sb=document.querySelector('.sidebar');if(!sb)return;
+    if(!window.SQStore)return;
+    sqSideEl=document.createElement('div');sqSideEl.className='qa-sw-side';
+    sqSideEl.innerHTML='<div class="qa-sw-side-title">双全日</div><ul class="qa-sw-side-nav">'
+      +SQ_MENU.map(function(m){
+        return '<li><button'+(m[0]===window.SQStore.ui.page?' class="active"':'')+' data-sq-menu="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>';
+      }).join('')+'</ul>';
+    sb.appendChild(sqSideEl);
+    sb.classList.add('sw-mode');
+  }
+  document.addEventListener('click',function(e){
+    var mb=e.target.closest('[data-sq-menu]');
+    if(mb&&window.SQStore){window.SQStore.ui.page=mb.getAttribute('data-sq-menu');renderSqSide()}
   });
 
   var userEl=document.getElementById('pcUser');
