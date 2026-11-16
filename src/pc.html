@@ -250,11 +250,11 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sw-pc .el-dialog__footer{flex:none;padding-top:12px;border-top:1px solid #f0f2f6}
 .modal-foot .sw-void-btn{margin-right:auto;height:36px;padding:0 16px;border-radius:18px;border:1px solid #f56c6c;color:#f56c6c;background:#fff;font-size:13px}
 body.app-on .modal-foot .sw-void-btn{height:38px}
-.sw-media-view{position:fixed;inset:0;z-index:120;background:rgba(9,15,26,.86);display:flex;align-items:center;justify-content:center;padding:24px}
-.sw-media-box{max-width:92vw;max-height:92vh;display:flex;flex-direction:column;gap:10px}
-.sw-media-img{max-width:88vw;max-height:80vh;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.5)}
+.sw-media-view{position:fixed;inset:0;z-index:130;background:rgba(9,15,26,.88);display:flex;align-items:center;justify-content:center;padding:16px}
+.sw-media-box{width:min(920px,calc(100% - 32px));max-height:92%;display:flex;flex-direction:column;gap:10px}
+.sw-media-img{max-width:100%;max-height:66vh;border-radius:8px;box-shadow:0 18px 60px rgba(0,0,0,.5);display:block;margin:0 auto}
 .sw-media-poster{position:relative}
-.sw-media-poster img{max-width:88vw;max-height:72vh;border-radius:8px;display:block}
+.sw-media-poster img{max-width:100%;max-height:60vh;border-radius:8px;display:block}
 .sw-media-play{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:72px;height:72px;border:0;border-radius:50%;background:rgba(22,104,250,.92);display:grid;place-items:center;cursor:pointer;box-shadow:0 10px 30px rgba(0,0,0,.45)}
 .sw-media-play .icon{width:30px;height:30px;color:#fff}
 .sw-media-cap{display:flex;align-items:center;justify-content:space-between;gap:12px;color:#e8eef7;font-size:13px}
@@ -305,8 +305,8 @@ body.app-on .modal-foot .sw-void-btn{height:38px}
 body.app-on .sw-form-grid{grid-template-columns:1fr;gap:14px 0}
 body.app-on .sw-form-item input,body.app-on .sw-form-item select{height:38px;font-size:14px}
 body.app-on .sw-form-item textarea{font-size:14px}
-body.app-on .sw-kv{grid-template-columns:92px minmax(0,1fr);border:0;border-radius:0;background:transparent;font-size:14px}
-body.app-on .sw-kv dt{white-space:nowrap;background:transparent;border:0;padding:11px 0;color:#8a97a8;font-size:13px}
+body.app-on .sw-kv{grid-template-columns:auto minmax(0,1fr);border:0;border-radius:0;background:transparent;font-size:14px}
+body.app-on .sw-kv dt{white-space:nowrap;background:transparent;border:0;padding:11px 16px 11px 0;color:#8a97a8;font-size:13px}
 body.app-on .sw-kv dd{padding:11px 0;color:#1f2328;font-weight:500}
 body.app-on .sw-kv dt:nth-of-type(n+2),body.app-on .sw-kv dd:nth-of-type(n+2){border-top:1px solid #f0f2f6}
 body.app-on .sw-dlg-title{margin:16px 0 2px;font-size:13px;color:#8a97a8;font-weight:600}
@@ -1311,24 +1311,27 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function openStudy(id){
     var s=STUDIES.filter(function(x){return x.id===id})[0];if(!s)return;
     var prog='<dl class="sw-kv"><dt>培训签到</dt><dd>'+(s.sign?'已完成':'<button class="mini-btn" data-sw-studyact="sign" data-sw-id="'+s.id+'">登记签到</button>')+'</dd>'
-      +'<dt>考试（考核）成绩</dt><dd>'+(s.exam?(s.score===''?'<input data-sw-score type="text" inputmode="numeric" placeholder="0–100" class="sw-score-input" aria-label="考试成绩"> <button class="mini-btn primary" data-sw-studyact="score" data-sw-id="'+s.id+'">录入</button>':s.score+' 分'+(s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）')):'无需考试')+'</dd></dl>';
+      +'<dt>考试（考核）成绩</dt><dd>'+(s.exam?(s.score===''?'<input data-sw-score type="text" inputmode="numeric" placeholder="0–100" class="sw-score-input" aria-label="考试成绩">':s.score+' 分'+(s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）')):'无需考试')+'</dd></dl>';
     openModal('停岗培训 · '+esc(s.person),
       '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===7?'7 天培训':'3 天培训')+' · '+s.start+' ~ '+s.end+'</dd><dt>停岗期间</dt><dd>无工资</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
       +'<div class="sw-dlg-title">培训进度</div>'+prog,
-      '',function(){closeModal()},{single:true,hideConfirm:true});
-    var sfoot=document.querySelector('#modalMask .modal-foot');
-    if(sfoot)sfoot.style.display='none';
-    document.querySelector('.modal-body').onclick=function(e){
-      var b=e.target.closest('[data-sw-studyact]');if(!b)return;
-      var act=b.getAttribute('data-sw-studyact');
-      if(act==='sign'){s.sign=true;showToast('已登记培训签到。')}
-      else if(act==='score'){
-        var v=Number(b.closest('dd').querySelector('[data-sw-score]').value);
-        if(!(Number.isInteger(v)&&v>=0&&v<=100)){showToast('考试（考核）成绩须为 0–100 的整数。');return}
+      '确认录入',function(){submitScore()},{single:true});
+    function submitScore(){
+      if(s.exam&&s.score===''){
+        var el=document.querySelector('.modal-body [data-sw-score]');
+        var raw=el?el.value.trim():'';
+        var v=Number(raw);
+        if(raw===''||!Number.isInteger(v)||v<0||v>100){showToast('考试（考核）成绩须为 0–100 的整数。');return}
         s.score=v;
         if(v>=60){s.status='已复岗';showToast('成绩 '+v+' 分（合格），已返岗。')}
         else{showToast('成绩 '+v+' 分（不合格），重新培训直至合格后方可返岗。')}
       }
+      closeModal();refreshView();
+    }
+    document.querySelector('.modal-body').onclick=function(e){
+      var b=e.target.closest('[data-sw-studyact]');if(!b)return;
+      var act=b.getAttribute('data-sw-studyact');
+      if(act==='sign'){s.sign=true;showToast('已登记培训签到。')}
       closeModal();refreshView();
       if(SWAPP.active){if(SWAPP.tab==='study')openStudy(s.id)}
       else if(store.ui.page==='停班学习')openStudy(s.id);
@@ -1354,6 +1357,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   /* ---------- 附件查看器：图片大图 / 视频占位播放（双端共用） ---------- */
   window.swMediaView=function(item){
+    var host=window.bdLayerHost?window.bdLayerHost():document.body;
     var mask=document.createElement('div');mask.className='sw-media-view';
     function close(){mask.remove();document.removeEventListener('keydown',onKey,true)}
     function onKey(e){if(e.key==='Escape')close()}
@@ -1368,7 +1372,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     mask.querySelector('.sw-media-x').addEventListener('click',close);
     var pl=mask.querySelector('.sw-media-play');
     if(pl)pl.addEventListener('click',function(){showToast('演示环境：视频以占位素材呈现，正式环境接入矿方视频平台后可直接播放。')});
-    document.body.appendChild(mask);
+    host.appendChild(mask);
   };
 
   /* ---------- 弹窗：预警处置 ---------- */
@@ -2249,7 +2253,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <template v-if="study.s.exam">
             <template v-if="study.s.score===''">
               <el-input-number v-model="study.score" :min="0" :max="100" :controls="false" placeholder="0–100" style="width:110px"/>
-              <el-button type="primary" size="small" style="margin-left:8px" @click="studyAct('score')">录入</el-button>
             </template>
             <template v-else>{{study.s.score}} 分{{study.s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）'}}</template>
           </template>
@@ -2257,7 +2260,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </el-descriptions-item>
       </el-descriptions>
     </template>
-    <template #footer><el-button @click="study.visible=false">关闭</el-button></template>
+    <template #footer><el-button type="primary" @click="studySubmit">{{study.s&&study.s.exam&&study.s.score===''?'确认录入':'关闭'}}</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：预警确认处置 -->
@@ -2678,13 +2681,17 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function studyAct(a){
         var s=study.s;
         if(a==='sign'){s.sign=true;ElMessage.success('已登记培训签到。')}
-        else if(a==='score'){
+      }
+      function studySubmit(){
+        var s=study.s;if(!s)return;
+        if(s.exam&&s.score===''){
           var v=study.score;
           if(!(Number.isInteger(v)&&v>=0&&v<=100)){ElMessage.warning('考试（考核）成绩须为 0–100 的整数。');return}
           s.score=v;
           if(v>=60){s.status='已复岗';ElMessage.success('成绩 '+v+' 分（合格），已返岗。')}
           else{ElMessage.warning('成绩 '+v+' 分（不合格），重新培训直至合格后方可返岗。')}
         }
+        study.visible=false;
       }
 
       /* 弹窗：预警处置 */
@@ -2840,7 +2847,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         urge:urge,confirmUrge:confirmUrge,
         voidD:voidD,confirmVoid:confirmVoid,
         sn:sn,snCands:snCands,confirmStudyNew:confirmStudyNew,
-        study:study,studyAct:studyAct,
+        study:study,studyAct:studyAct,studySubmit:studySubmit,
         wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
         lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvDel:lvDel,lvAddDlg:lvAddDlg,lvAddOpen:lvAddOpen,lvAddConfirm:lvAddConfirm,colorOpts:colorOpts,colorHex:colorHex,colorLabel:colorLabel,lvColorSet:lvColorSet,
