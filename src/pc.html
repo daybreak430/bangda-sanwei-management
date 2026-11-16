@@ -494,10 +494,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     add('2026-08-12','早班',7,'YB-09','视频倒查','已缴','已开单','2026-08-14');
     add('2026-08-10','夜班',0,'YB-01','矿自查','已缴','已开单','2026-08-12');
   })();
-  /* 昌兴口径：一般三违停岗培训 3 天；严重三违停岗培训 7 天 + 家属帮教 + 返岗承诺；考试合格返岗 */
+  /* 昌兴口径：一般三违停岗培训 3 天；严重三违停岗培训 7 天；考试（考核）合格返岗 */
   var STUDIES=[
-    {id:'SB-202611-01',person:'郑安平',team:'通防队',reason:'酒后入井、班中饮酒（严重三违）',recordId:'SW-20261113-002',days:7,exam:1,family:false,promise:false,start:'2026-11-08',end:'2026-11-14',coach:'刘安邦（包保技术员）',status:'学习中',sign:true,score:''},
-    {id:'SB-202610-02',person:'张卫国',team:'掘进一队',reason:'擅自离岗、串岗、睡岗（一般三违）',recordId:'SW-20261010-001',days:3,exam:1,family:true,promise:true,start:'2026-10-11',end:'2026-10-13',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:82}
+    {id:'SB-202611-01',person:'郑安平',team:'通防队',reason:'酒后入井、班中饮酒（严重三违）',recordId:'SW-20261113-002',days:7,exam:1,start:'2026-11-08',end:'2026-11-14',coach:'刘安邦（包保技术员）',status:'学习中',sign:true,score:''},
+    {id:'SB-202610-02',person:'张卫国',team:'掘进一队',reason:'擅自离岗、串岗、睡岗（一般三违）',recordId:'SW-20261010-001',days:3,exam:1,start:'2026-10-11',end:'2026-10-13',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:82}
   ];
   var WARNS=[
     {id:'YJ-202611-01',person:'张卫国',team:'掘进一队',type:'擅自离岗、串岗、睡岗',count:2,times:'2026-10-10 · 2026-11-09',status:'待处置',dispose:'',note:'依据：《昌兴煤矿全员查"三违"反"三违"管理制度》 · 邦达能源〔2025〕171号（重复违章）'},
@@ -1299,7 +1299,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var r=RECORDS.filter(function(x){return x.id===rid})[0];
         var days=studyDaysOf(r.code);
         SEQS.sb++;var id='SB-'+curMonth().replace('-','')+'-'+String(SEQS.sb).padStart(2,'0');
-        STUDIES.unshift({id:id,person:r.person,team:r.team,reason:stdBrief(r.code),recordId:r.id,days:days,exam:1,start:st,end:ed,coach:coach,status:'学习中',sign:false,family:false,promise:false,score:''});
+        STUDIES.unshift({id:id,person:r.person,team:r.team,reason:stdBrief(r.code),recordId:r.id,days:days,exam:1,start:st,end:ed,coach:coach,status:'学习中',sign:false,score:''});
         r.studyId=id;
         closeModal();
         if(SWAPP.active){SWAPP.tab='study';swRender()}
@@ -1310,14 +1310,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   function openStudy(id){
     var s=STUDIES.filter(function(x){return x.id===id})[0];if(!s)return;
-    var isSevere=s.days===7;
     var prog='<dl class="sw-kv"><dt>培训签到</dt><dd>'+(s.sign?'已完成':'<button class="mini-btn" data-sw-studyact="sign" data-sw-id="'+s.id+'">登记签到</button>')+'</dd>'
-      +(isSevere?'<dt>家属帮教（安全保证书签字）</dt><dd>'+(s.family?'已完成':'<button class="mini-btn" data-sw-studyact="family" data-sw-id="'+s.id+'">登记家属帮教</button>')+'</dd>'
-      +'<dt>返岗承诺书</dt><dd>'+(s.promise?'已签署':'<button class="mini-btn" data-sw-studyact="promise" data-sw-id="'+s.id+'">登记返岗承诺</button>')+'</dd>':'')
       +'<dt>考试（考核）成绩</dt><dd>'+(s.exam?(s.score===''?'<input data-sw-score type="text" inputmode="numeric" placeholder="0–100" class="sw-score-input" aria-label="考试成绩"> <button class="mini-btn primary" data-sw-studyact="score" data-sw-id="'+s.id+'">录入</button>':s.score+' 分'+(s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）')):'无需考试')+'</dd></dl>';
     openModal('停岗培训 · '+esc(s.person),
-      '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===7?'7 天培训（家属帮教 · 返岗承诺）':'3 天培训')+' · '+s.start+' ~ '+s.end+'</dd><dt>停岗期间</dt><dd>无工资</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
-      +'<div class="sw-dlg-title">培训与帮教进度</div>'+prog,
+      '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===7?'7 天培训':'3 天培训')+' · '+s.start+' ~ '+s.end+'</dd><dt>停岗期间</dt><dd>无工资</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
+      +'<div class="sw-dlg-title">培训进度</div>'+prog,
       '',function(){closeModal()},{single:true,hideConfirm:true});
     var sfoot=document.querySelector('#modalMask .modal-foot');
     if(sfoot)sfoot.style.display='none';
@@ -1325,8 +1322,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var b=e.target.closest('[data-sw-studyact]');if(!b)return;
       var act=b.getAttribute('data-sw-studyact');
       if(act==='sign'){s.sign=true;showToast('已登记培训签到。')}
-      else if(act==='family'){s.family=true;showToast('已登记家属帮教（安全保证书家属签字）。')}
-      else if(act==='promise'){s.promise=true;showToast('已登记返岗承诺书签署。')}
       else if(act==='score'){
         var v=Number(b.closest('dd').querySelector('[data-sw-score]').value);
         if(!(Number.isInteger(v)&&v>=0&&v<=100)){showToast('考试（考核）成绩须为 0–100 的整数。');return}
@@ -1635,18 +1630,15 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +(STUDIES.length?STUDIES.map(swStudyCard).join(''):'<div class="swapp-empty">暂无停班学习任务</div>')
       +'</div>'
       +'<button class="swapp-block-btn" data-sw="study-new">创建停岗培训任务</button>'
-      +'<p class="swapp-note">昌兴口径：一般三违停岗培训 3 天，严重三违停岗培训 7 天（家属帮教 · 返岗承诺），停岗期间无工资；考试（考核）合格方可返岗，不合格重新培训。特别严重三违调离岗位，红线三违解除劳动合同。</p>';
+      +'<p class="swapp-note">昌兴口径：一般三违停岗培训 3 天，严重三违停岗培训 7 天，停岗期间无工资；考试（考核）合格方可返岗，不合格重新培训。特别严重三违调离岗位，红线三违解除劳动合同。</p>';
   }
   function swStudyCard(s){
     return '<div class="swapp-item" data-sw="study" data-sw-id="'+s.id+'" role="button">'
       +'<div class="row1"><span class="who">'+esc(s.person)+'<small>'+esc(s.team)+'</small></span>'+statusChip(s.status)+'</div>'
       +'<div class="reason">'+esc(s.reason)+'</div>'
-      +'<div class="meta"><span>'+(s.days===7?'7 天培训（家属帮教）':'3 天培训')+'</span><span>'+s.start+' ~ '+s.end+'</span></div>'
+      +'<div class="meta"><span>'+(s.days===7?'7 天培训':'3 天培训')+'</span><span>'+s.start+' ~ '+s.end+'</span></div>'
       +'<div class="meta"><span>帮教人：'+esc(s.coach)+'</span>'+(s.exam?(s.score===''?'<span>待考试</span>':'<span>成绩 '+s.score+' 分'+(s.score>=60?'':'（不合格）')+'</span>'):'<span>帮教任务，无需考试</span>')+'</div>'
-      +'<div class="swapp-prog">'
-      +'<span class="'+(s.sign?'ok':'')+'">签到'+(s.sign?'✓':'…')+'</span>'
-      +(s.days===7?'<span class="'+(s.family?'ok':'')+'">家属帮教'+(s.family?'✓':'…')+'</span><span class="'+(s.promise?'ok':'')+'">返岗承诺'+(s.promise?'✓':'…')+'</span>':'')
-      +'</div></div>';
+      +'<div class="swapp-prog"><span class="'+(s.sign?'ok':'')+'">签到'+(s.sign?'✓':'…')+'</span></div></div>';
   }
 
   /* ---------- APP：三违台账 ---------- */
@@ -2045,15 +2037,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-table :data="studyRows" style="width:100%">
         <el-table-column label="当事人" width="110"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}}</div></template></el-table-column>
         <el-table-column label="事由" show-overflow-tooltip><template #default="s">{{s.row.reason}}</template></el-table-column>
-        <el-table-column label="时长" width="150"><template #default="s">{{s.row.days===7?'7 天培训（家属帮教）':'3 天培训'}}</template></el-table-column>
+        <el-table-column label="时长" width="110"><template #default="s">{{s.row.days===7?'7 天培训':'3 天培训'}}</template></el-table-column>
         <el-table-column label="起止" width="190"><template #default="s">{{s.row.start}} ~ {{s.row.end}}</template></el-table-column>
         <el-table-column prop="coach" label="帮教人" width="170"/>
-        <el-table-column label="进度（签到 / 家属帮教 / 返岗承诺）" width="240"><template #default="s">
-          <span :class="s.row.sign?'qa-ok':'qa-dim'">签到{{s.row.sign?'✓':'…'}}</span>
-          <template v-if="s.row.days===7"> ·
-            <span :class="s.row.family?'qa-ok':'qa-dim'">家属帮教{{s.row.family?'✓':'…'}}</span> ·
-            <span :class="s.row.promise?'qa-ok':'qa-dim'">返岗承诺{{s.row.promise?'✓':'…'}}</span>
-          </template>
+        <el-table-column label="培训签到" width="100"><template #default="s">
+          <span :class="s.row.sign?'qa-ok':'qa-dim'">{{s.row.sign?'✓ 已完成':'未完成'}}</span>
         </template></el-table-column>
         <el-table-column label="考试成绩" width="140"><template #default="s">
           <template v-if="s.row.exam">
@@ -2246,24 +2234,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <template v-if="study.s">
       <el-descriptions :column="1" border size="small">
         <el-descriptions-item label="事由">{{study.s.reason}}</el-descriptions-item>
-        <el-descriptions-item label="时长 / 起止">{{study.s.days===7?'7 天培训（家属帮教 · 返岗承诺）':'3 天培训'}} · {{study.s.start}} ~ {{study.s.end}}</el-descriptions-item>
+        <el-descriptions-item label="时长 / 起止">{{study.s.days===7?'7 天培训':'3 天培训'}} · {{study.s.start}} ~ {{study.s.end}}</el-descriptions-item>
         <el-descriptions-item label="停岗期间">无工资</el-descriptions-item>
         <el-descriptions-item label="帮教人">{{study.s.coach}}</el-descriptions-item>
         <el-descriptions-item label="状态"><el-tag size="small" :type="study.s.status==='学习中'?'warning':'success'">{{study.s.status}}</el-tag></el-descriptions-item>
       </el-descriptions>
-      <div class="sw-dlg-title">培训与帮教进度</div>
+      <div class="sw-dlg-title">培训进度</div>
       <el-descriptions :column="1" border size="small">
         <el-descriptions-item label="培训签到">
           <template v-if="study.s.sign">已完成</template>
           <template v-else><el-button size="small" @click="studyAct('sign')">登记签到</el-button></template>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="study.s.days===7" label="家属帮教（安全保证书签字）">
-          <template v-if="study.s.family">已完成</template>
-          <template v-else><el-button size="small" @click="studyAct('family')">登记家属帮教</el-button></template>
-        </el-descriptions-item>
-        <el-descriptions-item v-if="study.s.days===7" label="返岗承诺书">
-          <template v-if="study.s.promise">已签署</template>
-          <template v-else><el-button size="small" @click="studyAct('promise')">登记返岗承诺</el-button></template>
         </el-descriptions-item>
         <el-descriptions-item label="考试（考核）成绩">
           <template v-if="study.s.exam">
@@ -2685,7 +2665,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         store.seq.sb++;
         var id='SB-'+S.curMonth().replace('-','')+'-'+String(store.seq.sb).padStart(2,'0');
         var days=(function(){var x=S.findStd(r.code);return x&&x.lv==='严重三违'?7:3})();
-        store.studies.unshift({id:id,person:r.person,team:r.team,reason:S.stdBrief(r.code),recordId:r.id,days:days,exam:1,start:f.start,end:f.end,coach:f.coach,status:'学习中',sign:false,family:false,promise:false,score:''});
+        store.studies.unshift({id:id,person:r.person,team:r.team,reason:S.stdBrief(r.code),recordId:r.id,days:days,exam:1,start:f.start,end:f.end,coach:f.coach,status:'学习中',sign:false,score:''});
         r.studyId=id;
         sn.visible=false;go('停班学习');
         ElMessage.success('学习任务 '+id+' 已创建。');
@@ -2698,8 +2678,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function studyAct(a){
         var s=study.s;
         if(a==='sign'){s.sign=true;ElMessage.success('已登记培训签到。')}
-        else if(a==='family'){s.family=true;ElMessage.success('已登记家属帮教（安全保证书家属签字）。')}
-        else if(a==='promise'){s.promise=true;ElMessage.success('已登记返岗承诺书签署。')}
         else if(a==='score'){
           var v=study.score;
           if(!(Number.isInteger(v)&&v>=0&&v<=100)){ElMessage.warning('考试（考核）成绩须为 0–100 的整数。');return}
