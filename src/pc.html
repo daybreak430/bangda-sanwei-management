@@ -635,7 +635,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(!a)return;
     var act=a.getAttribute('data-sw'),id=a.getAttribute('data-sw-id');
     if(act==='page'){setPage(a.getAttribute('data-sw-page'));return}
-    if(SWAPP.active){
+    if(SWAPP.active||(window.SQAPP&&window.SQAPP.active)){
       if(act==='register')openRegister();
       else if(act==='detail')openDetail(id);
       else if(act==='ticket')openTicket(id);
@@ -3248,7 +3248,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     ui:{page:'双全日总览'},
     plans:[
       {id:'SQ-202610',month:'2026-10',name:'10月双全日检查计划',dCheck:'2026-10-20',dSum:'2026-10-24',status:'已总结',groups:sqG8()},
-      {id:'SQ-202611',month:'2026-11',name:'11月双全日检查计划',dCheck:'2026-11-19',dSum:'2026-11-24',status:'进行中',groups:sqG8()}
+      {id:'SQ-202611',month:'2026-11',name:'11月双全日检查计划',dCheck:'2026-11-19',dSum:'2026-11-24',status:'进行中',groups:sqG8()},
+      {id:'SQ-202612',month:'2026-12',name:'12月双全日检查计划',dCheck:'2026-12-19',dSum:'2026-12-24',status:'编制中',groups:sqG8()}
     ],
     records:[
       {id:'JC-202611-01',month:'2026-11',group:'井下一组',date:'2026-11-20',shift:'8点班',place:'1470 回风大巷',item:'局部通风机运行状态与风筒吊挂实测',result:'符合',remark:''},
@@ -3332,7 +3333,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       return {leader:leader,members:members,places:places.map(function(p){return {type:p[0],place:p[1]}})};
     }
     return [
-      g('张大军',['朱孔令','侯开海','翟正飞'],[['其他巷道','1470 回风大巷']]),
+      g('张大军',['朱孔令','侯开海','翟正飞'],[['其他巷道','1470 回风大巷'],['其他巷道','3 号联络巷'],['其他巷道','主斜井井底车场']]),
       g('李振华',['郑安平','吴天佑','余吉理'],[['采面','1301 采煤工作面']]),
       g('王守业',['杨宏斌','吴天佑'],[['掘进面','2330 掘进工作面']]),
       g('赵国强',['朱孔令','侯开海'],[['其他巷道','主斜井井底车场']]),
@@ -3668,6 +3669,316 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   });
   app.use(ElementPlus,{locale:ElementPlusLocaleZhCn});
   app.mount('#sqApp');
+})();
+</script>
+
+<!-- ================= 双全日 APP 端（复用三违外壳/弹窗/离线交互模式） ================= -->
+<style id="sq-app-style">
+.app-bottom.sw-three{grid-template-columns:repeat(3,1fr)}
+.sq-offline{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:#eef1f6;color:#5b6472;font-size:12.5px;margin-bottom:12px}
+.sq-offline .dot{width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none}
+.sq-offline.online .dot{background:#0f8a5f}
+.sq-offline .sq-off-toggle{margin-left:auto;border:0;background:transparent;color:#1668fa;font-size:12px;cursor:pointer;padding:2px 4px}
+.sq-taskcard{padding:16px;background:#fff;border:1px solid #eef0f4;border-radius:12px;box-shadow:0 3px 12px rgba(18,42,76,.045)}
+.sq-taskcard .nm{font-size:16px;font-weight:700;color:#1f2328;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sq-taskcard .sub{margin-top:8px;color:#8a97a8;font-size:12.5px}
+.sq-adjust{width:100%;height:44px;margin:12px 0 14px;border:1px solid #d7e1f5;border-radius:10px;background:#fff;color:#1668fa;font-size:14px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.sq-sec-t{margin:0 0 10px;font-size:15px;font-weight:700;color:#1f2328}
+.sq-place{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#fff;border:1px solid #eef0f4;border-radius:12px;margin-bottom:10px;box-shadow:0 3px 12px rgba(18,42,76,.04)}
+.sq-place .ic{flex:none;width:44px;height:44px;border-radius:10px;background:#eaf2ff;color:#1668fa;display:grid;place-items:center}
+.sq-place .ic .icon{width:20px;height:20px}
+.sq-place .bd{flex:1;min-width:0}
+.sq-place .nm{font-size:15px;font-weight:600;color:#1f2328}
+.sq-place .tp{margin-top:4px}
+.sq-place .mini-btn.primary{flex:none;height:36px;padding:0 16px;border-radius:18px}
+.sq-place .done{flex:none;color:#0f8a5f;font-size:13px;font-weight:600;display:flex;align-items:center;gap:2px;cursor:pointer}
+.sq-issue-act{display:flex;gap:8px;margin:0 0 12px}
+.sq-issue-act .mini-btn{flex:1;height:38px;font-size:13px;border-radius:10px}
+.sq-issue-act .mini-btn.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
+.sq-iss-card{background:#fff;border:1px solid #eef0f4;border-radius:12px;padding:13px 14px;margin-bottom:10px;box-shadow:0 3px 12px rgba(18,42,76,.04)}
+.sq-iss-card .r1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.sq-iss-card .who{font-size:14px;font-weight:700;color:#1f2328}
+.sq-iss-card .who small{font-weight:400;color:#8a97a8;margin-left:6px;font-size:12px}
+.sq-iss-card .ds{margin-top:6px;font-size:13px;color:#4e5969;line-height:1.6}
+.sq-iss-card .mt{margin-top:6px;font-size:11.5px;color:#8e95a2;display:flex;gap:8px;flex-wrap:wrap}
+.sq-iss-card .lv{margin-top:6px;font-size:12px;color:#4e5969}
+.qa-sq-fab{position:fixed;right:16px;bottom:24px;z-index:80;display:none;height:40px;padding:0 18px;border:0;border-radius:20px;background:#1668fa;color:#fff;font-size:13px;font-weight:600;box-shadow:0 8px 22px rgba(22,104,250,.4);cursor:pointer}
+.sq-gbox{position:fixed;z-index:220;border:2px solid #1668fa;border-radius:8px;box-shadow:0 0 0 4px rgba(22,104,250,.16);pointer-events:none;transition:all .15s}
+.sq-gtip{position:fixed;z-index:221;max-width:330px;background:#fff;border-radius:12px;box-shadow:0 14px 44px rgba(9,20,48,.3);padding:14px 16px;font-size:13px;color:#1f2328}
+.sq-gtip .t{font-weight:700;margin-bottom:6px}
+.sq-gtip .t em{font-style:normal;color:#1668fa;margin-right:6px}
+.sq-gtip .d{color:#4e5969;line-height:1.7}
+.sq-gtip .ops{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+.sq-gtip .mini-btn{height:32px;padding:0 14px}
+</style>
+<script>
+/* ===== 双全日 APP：二级页（任务 / 问题清单 / 看板）+ 排查与问题表单（复用 openModal 底部弹窗）+ 模拟演示引导 ===== */
+(function(){
+  var sqToast=window.showToast;
+  var sqEl=null;
+  function el(){return sqEl||(sqEl=document.getElementById('appPage'))}
+  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  function todayS(){var d=new Date(),p=function(n){return String(n).padStart(2,'0')};return d.getFullYear()+'-'+p(d.getMonth()+1)+'-'+p(d.getDate())}
+  function curMonthS(){return todayS().slice(0,7)}
+  var CL_TABNAME={system:'系统',equipment:'设备',rule:'制度'};
+  var CL_PREFIX={XT:'system',SS:'equipment',ZD:'rule'};
+
+  var SQAPP={active:false,tab:'task',offline:true};
+  window.SQAPP=SQAPP;
+
+  function curPlan(){
+    var st=window.SQStore;
+    var c=curMonthS();
+    return st.plans.filter(function(p){return p.month===c})[0]||st.plans[0];
+  }
+  function placeDone(plan,g,p){
+    return st().records.some(function(r){return r.month===plan.month&&r.group===g.name&&r.place===p.place});
+  }
+  function st(){return window.SQStore}
+
+  /* ---------- 渲染 ---------- */
+  function sqRender(){
+    if(!SQAPP.active)return;
+    var plan=curPlan(),g=plan?plan.groups[0]:null;
+    var head='<div class="swapp-head"><button class="swapp-back" data-sqapp="exit" aria-label="返回工作台"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>双全日</b></div>';
+    var body='';
+    if(SQAPP.tab==='task')body=tabTask(plan,g);
+    else if(SQAPP.tab==='issue')body=tabIssue(plan,g);
+    else body=tabDash(plan,g);
+    el().innerHTML=head+'<div class="app-content" style="padding:12px 14px 60px">'+body+'</div>';
+    if(window.renderAppBottom)window.renderAppBottom('sq');
+  }
+
+  function tabTask(plan,g){
+    if(!plan||!g)return '<div class="swapp-empty">本月暂无双全日计划</div>';
+    var off=SQAPP.offline;
+    var html='<div class="sq-offline'+(off?'':' online')+'"><i class="dot"></i>'+(off?'离线中 · 检查可正常进行，数据保存在本地':'在线 · 数据实时同步')+'<button class="sq-off-toggle" data-sqapp="offline">'+(off?'切换在线':'切换离线')+'</button></div>';
+    html+='<div class="sq-taskcard"><div class="nm">'+esc(plan.name)+'<span class="sw-chip '+(plan.status==='进行中'?'payNo':'payOk')+'">'+esc(plan.status)+'</span></div>'
+      +'<div class="sub">红果煤矿 · '+esc(plan.dCheck)+' · '+esc(g.leader)+'组（组长 '+esc(g.leader)+'）</div></div>';
+    html+='<button class="sq-adjust" data-sqapp="adjust"><svg class="icon"><use href="#i-list"/></svg>调整本组检查计划</button>';
+    html+='<div class="sq-sec-t">检查地点</div>';
+    html+=g.places.map(function(p){
+      var done=st().records.some(function(r){return r.month===plan.month&&r.group===g.name&&r.place===p.place});
+      return '<div class="sq-place"><span class="ic"><svg class="icon"><use href="#i-list"/></svg></span>'
+        +'<span class="bd"><div class="nm">'+esc(p.place)+'</div><div class="tp"><span class="sw-chip payHold">'+esc(p.type)+'</span></div></span>'
+        +(done?'<span class="done" data-sqapp-place="'+esc(p.type)+'|'+esc(p.place)+'">已离线保存 ›</span>'
+              :'<button class="mini-btn primary" data-sqapp-place="'+esc(p.type)+'|'+esc(p.place)+'">开始检查</button>')
+        +'</div>';
+    }).join('');
+    html+='<p class="swapp-note">实测排查支持离线进行：拍照取证、逐项登记；发现三违直接转入三违登记，隐患线索登记后由预备会评定。</p>';
+    return html;
+  }
+
+  function tabIssue(plan,g){
+    var html='<div class="sq-issue-act">'
+      +'<button class="mini-btn primary" data-sqapp="add-issue">登记问题</button>'
+      +'<button class="mini-btn" data-sw="register">登记三违</button>'
+      +'<button class="mini-btn" data-sqapp="hz">登记隐患</button>'
+      +'</div>';
+    var rows=st().issues.slice().sort(function(a,b){return b.date.localeCompare(a.date)});
+    html+=rows.length?rows.map(function(x){
+      return '<div class="sq-iss-card">'
+        +'<div class="r1"><span class="who">'+esc(x.group)+'<small>'+esc(x.date)+' · '+esc(x.place)+'</small></span>'
+        +'<span class="sw-chip '+(x.status==='已评定'?'payOk':'payNo')+'">'+esc(x.status)+'</span></div>'
+        +'<div class="ds">'+esc(x.desc)+'</div>'
+        +'<div class="mt"><span>'+esc(CL_TABNAME[x.clType]||'')+' · '+esc(x.clName||'')+'</span></div>'
+        +(x.level?'<div class="lv">评定：'+esc(x.level)+' · '+esc(x.dispose)+'</div>':'')
+        +'</div>';
+    }).join(''):'<div class="swapp-empty">暂无问题记录</div>';
+    html+='<p class="swapp-note">问题由预备会逐条定级并给出处置意见后闭环；三违走三违管理台账与开单流程；隐患复用已开发的隐患登记。</p>';
+    return html;
+  }
+
+  function tabDash(plan,g){
+    var m=plan?plan.month:curMonthS();
+    var recs=st().records.filter(function(r){return r.month===m});
+    var pend=st().issues.filter(function(x){return x.status==='待评定'});
+    var html='<div class="swapp-metrics">'
+      +'<article class="full"><b>'+esc(plan?plan.name:'—')+'</b><span>本月计划（'+esc(plan?plan.status:'未建')+'）</span></article>'
+      +'<article><b>'+(plan?plan.groups.length:0)+'</b><span>检查组</span></article>'
+      +'<article><b>'+recs.length+'</b><span>本月排查记录</span></article>'
+      +'<article class="warn"><b>'+pend.length+'</b><span>问题待评定</span></article>'
+      +'<article><b>'+st().meetings.length+'</b><span>预备会记录</span></article>'
+      +'</div>';
+    html+='<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">本月计划</div><div class="swapp-card">'
+      +'<dl class="sw-kv" style="font-size:12.5px">'
+      +'<dt>计划名称</dt><dd>'+esc(plan?plan.name:'—')+'</dd>'
+      +'<dt>检查日期</dt><dd>'+esc(plan?plan.dCheck:'—')+'</dd>'
+      +'<dt>总结会日期</dt><dd>'+esc(plan?plan.dSum:'—')+'</dd>'
+      +'<dt>检查组</dt><dd>'+(plan?plan.groups.length+' 组':'—')+'</dd>'
+      +'</dl></div></div>';
+    return html;
+  }
+
+  /* ---------- 表单（复用 openModal 底部弹窗 + appModalInit 移动端组件） ---------- */
+  function sqOpenRecord(typePlace){
+    var plan=curPlan(),g=plan?plan.groups[0]:null;
+    if(!plan||!g){sqToast('本月暂无双全日计划。');return}
+    var parts=typePlace.split('|'),ptype=parts[0],place=parts[1]||'';
+    window.openModal('新建排查记录',
+      '<div class="sw-form-grid">'
+      +'<div class="sw-form-item"><label>检查组</label><input readonly value="'+esc(g.name)+'（组长 '+esc(g.leader)+'）"></div>'
+      +'<div class="sw-form-item"><label>班次</label><select data-sq-f="shift" aria-label="班次"><option>8点班</option><option>0点班</option><option>4点班</option></select></div>'
+      +'<div class="sw-form-item"><label>排查日期</label><input data-sw-f="date" data-sq-f="date" type="text" readonly placeholder="请选择日期" aria-label="排查日期"></div>'
+      +'<div class="sw-form-item"><label>地点</label><input data-sq-f="place" readonly value="'+esc(place)+'"></div>'
+      +'<div class="sw-form-item full"><label>检查内容（实测 / 检查项）<span class="req">*</span></label><input data-sq-f="item" maxlength="60" placeholder="实测 / 检查项内容"></div>'
+      +'<div class="sw-form-item"><label>结果</label><select data-sq-f="result" aria-label="检查结果"><option>符合</option><option>不符合</option></select></div>'
+      +'<div class="sw-form-item"><label>备注</label><input data-sq-f="remark" maxlength="60" placeholder="选填"></div>'
+      +'</div>',
+      '保存记录',
+      function(){
+        var root=document.querySelector('#modalBody');
+        var v=function(k){var e=root.querySelector('[data-sq-f="'+k+'"]');return e?e.value:''};
+        if(!v('item').trim()){sqToast('请填写检查内容。');return}
+        var date=v('date')||todayS();
+        st().seq.rec++;
+        st().records.unshift({id:'JC-'+date.replace(/-/g,'')+'-'+String(st().seq.rec).padStart(2,'0'),
+          month:date.slice(0,7),group:g.name,date:date,shift:v('shift'),place:v('place'),
+          item:v('item').trim(),result:v('result'),remark:v('remark')});
+        window.closeModal();sqRender();
+        sqToast('排查记录已保存'+(SQAPP.offline?'（离线，待同步）':'')+'。');
+      });
+  }
+
+  function sqOpenIssue(){
+    var plan=curPlan(),g=plan?plan.groups[0]:null;
+    if(!plan||!g){sqToast('本月暂无双全日计划。');return}
+    var opts=[];
+    ['system','equipment','rule'].forEach(function(t){
+      st().lists[t].forEach(function(c){opts.push({code:c.code,label:CL_TABNAME[t]+' · '+c.name,type:t})});
+    });
+    window.openModal('登记问题',
+      '<div class="sw-form-grid">'
+      +'<div class="sw-form-item"><label>检查组</label><select data-sq-f="group" aria-label="检查组">'+st().plans.filter(function(p){return p.month===plan.month}).length&&plan.groups.map(function(x){return '<option>'+esc(x.name)+'</option>'}).join('')+'</select></div>'
+      +'<div class="sw-form-item"><label>排查日期</label><input data-sw-f="date" data-sq-f="date" type="text" readonly placeholder="请选择日期" aria-label="排查日期"></div>'
+      +'<div class="sw-form-item"><label>地点</label><input data-sq-f="place" maxlength="30" placeholder="如：1470 回风大巷"></div>'
+      +'<div class="sw-form-item full"><label>关联清单条目</label><select data-sq-f="cl" aria-label="关联清单条目">'+opts.map(function(o){return '<option value="'+o.code+'">'+esc(o.label)+'</option>'}).join('')+'</select></div>'
+      +'</div>'
+      +'<div class="sw-form-item full" style="margin-top:12px"><label>问题描述<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="120" rows="2" placeholder="问题描述"></textarea></div>'
+      +'<div class="sw-form-item full" style="margin-top:10px"><label>整改建议</label><textarea data-sq-f="suggest" maxlength="120" rows="2" placeholder="选填"></textarea></div>',
+      '保存问题',
+      function(){
+        var root=document.querySelector('#modalBody');
+        var v=function(k){var e=root.querySelector('[data-sq-f="'+k+'"]');return e?e.value:''};
+        if(!v('place').trim()){sqToast('请填写地点。');return}
+        if(!v('desc').trim()){sqToast('请填写问题描述。');return}
+        var code=v('cl');
+        var clType=CL_PREFIX[code.split('-')[0]]||'system';
+        var clName='';
+        ['system','equipment','rule'].forEach(function(t){
+          var c=st().lists[t].filter(function(x){return x.code===code})[0];
+          if(c)clName=c.name;
+        });
+        var date=v('date')||todayS();
+        st().seq.iss++;
+        st().issues.unshift({id:'WT-'+date.replace(/-/g,'')+'-'+String(st().seq.iss).padStart(2,'0'),
+          month:date.slice(0,7),group:v('group')||g.name,date:date,place:v('place').trim(),
+          clType:clType,clCode:code,clName:clName,desc:v('desc').trim(),suggest:v('suggest'),
+          status:'待评定',level:'',dispose:''});
+        window.closeModal();sqRender();
+        sqToast('问题已登记，待预备会评定。');
+      });
+  }
+
+  /* ---------- 控制流 ---------- */
+  function sqAppEnter(){
+    if(SQAPP.active)return;
+    SQAPP.active=true;SQAPP.tab='task';
+    sqRender();
+  }
+  function sqAppExit(){
+    SQAPP.active=false;
+    if(window.appGoHome)window.appGoHome();
+  }
+  function sqAppGo(t){SQAPP.tab=t;sqRender()}
+  window.sqApp={enter:sqAppEnter,go:sqAppGo,exit:sqAppExit,reset:function(){SQAPP.active=false;SQAPP.tab='task'},
+    render:sqRender,get active(){return SQAPP.active},get tab(){return SQAPP.tab}};
+
+  /* 事件委托（data-sqapp* 独立命名空间，不与三违 data-swapp 冲突；挂 document 级——底部 tab 在 #appBottom） */
+  document.addEventListener('click',function(e){
+    var tb=e.target.closest('[data-sqapp-tab]');
+    if(tb){sqAppGo(tb.getAttribute('data-sqapp-tab'));return}
+    if(e.target.closest('[data-sqapp-open]')){sqAppEnter();return}
+    var pb=e.target.closest('[data-sqapp-place]');
+    if(pb){sqOpenRecord(pb.getAttribute('data-sqapp-place'));return}
+    var b=e.target.closest('[data-sqapp]');
+    if(!b)return;
+    var act=b.getAttribute('data-sqapp');
+    if(act==='exit')sqAppExit();
+    else if(act==='offline'){SQAPP.offline=!SQAPP.offline;sqRender()}
+    else if(act==='adjust'){sqToast('复用质量标准化「调整本组检查计划」交互（演示）：支持增减检查地点与调整组员。')}
+    else if(act==='hz'){sqToast('隐患登记复用已开发的隐患登记功能，此处提供流程入口（演示）。')}
+    else if(act==='add-issue'){sqOpenIssue()}
+  });
+
+  /* ---------- 模拟演示引导（全手动：每步用户自行操作，点「下一步」推进） ---------- */
+  var SQ_STEPS=[
+    {pc:1,target:'.sq-pc .sw-metrics',title:'双全日总览',desc:'本月计划、检查组、排查记录、待评定问题与预备会次数一目了然。'},
+    {pc:1,target:'[data-sq-menu="月度计划"]',title:'月度计划',desc:'煤矿自主建计划：配置检查组（组长 / 组员 / 检查地点）与检查、总结会日期，支持复制上月。点击左侧「月度计划」查看。'},
+    {pc:1,target:'[data-sq-menu="问题记录"]',title:'问题记录',desc:'检查期登记的问题在此汇总，关联三大清单条目，状态为待评定。'},
+    {pc:1,target:'[data-sq-menu="预备会记录"]',title:'预备会记录',desc:'新增预备会时自动带出待评定问题，逐条定级并填写处置意见，保存后问题闭环。'},
+    {pc:0,target:'#toApp',title:'切换 APP 端',desc:'检查执行在 APP 端完成：点击顶部「APP」切换。'},
+    {pc:0,target:'[data-sqapp-open]',title:'工作台 · 双全日',desc:'点击工作台「双全日」功能组进入。'},
+    {pc:0,target:'.sq-place .mini-btn.primary',title:'任务页 · 开始检查',desc:'离线提示、本组任务卡与检查地点；点「开始检查」登记排查记录（离线可进行）。'},
+    {pc:0,target:'[data-sqapp-tab="issue"]',title:'问题清单',desc:'底部切「问题」：支持登记问题 / 登记三违（复用三违表单）/ 登记隐患（复用隐患登记入口）。'},
+    {pc:1,target:'[data-sq-menu="预备会记录"]',title:'回到 PC 闭环',desc:'预备会评定后问题闭环，总览与看板数据自动更新。演示完成。',end:true}
+  ];
+  var SQG={on:false,i:-1,tip:null,box:null};
+  function sqGuideClear(){
+    if(SQG.tip){SQG.tip.remove();SQG.tip=null}
+    if(SQG.box){SQG.box.remove();SQG.box=null}
+  }
+  function sqGuideStop(){
+    SQG.on=false;SQG.i=-1;sqGuideClear();
+  }
+  function sqGuideNext(){
+    SQG.i++;
+    sqGuideShowStep();
+  }
+  function sqGuideShowStep(){
+    sqGuideClear();
+    if(!SQG.on)return;
+    if(SQG.i>=SQ_STEPS.length){sqGuideStop();sqToast('双全日演示引导已结束。');return}
+    var stp=SQ_STEPS[SQG.i];
+    var target=stp.pc?document.querySelector(stp.target):document.querySelector('.phone '+stp.target)||document.querySelector(stp.target);
+    var pct=String(SQG.i+1)+' / '+SQ_STEPS.length;
+    var tip=document.createElement('div');tip.className='sq-gtip';
+    tip.innerHTML='<div class="t"><em>第'+pct+'步</em>'+esc(stp.title)+'</div><div class="d">'+esc(stp.desc)+'</div>'
+      +'<div class="ops"><button class="mini-btn" data-sqg="stop">结束演示</button><button class="mini-btn primary" data-sqg="next">'+(stp.end?'完成':'下一步')+'</button></div>';
+    document.body.appendChild(tip);
+    SQG.tip=tip;
+    if(target&&target.getBoundingClientRect().height){
+      var r=target.getBoundingClientRect();
+      target.scrollIntoView({block:'center',behavior:'smooth'});
+      var box=document.createElement('div');box.className='sq-gbox';
+      box.style.left=(r.left-4)+'px';box.style.top=(r.top-4)+'px';
+      box.style.width=(r.width+8)+'px';box.style.height=(r.height+8)+'px';
+      document.body.appendChild(box);SQG.box=box;
+      var tw=tip.getBoundingClientRect();
+      var ty=r.bottom+12;
+      if(ty+tw.height>innerHeight-12)ty=Math.max(12,r.top-tw.height-12);
+      var tx=Math.min(Math.max(12,r.left+r.width/2-tw.width/2),innerWidth-tw.width-12);
+      tip.style.left=tx+'px';tip.style.top=ty+'px';
+    }else{
+      tip.style.left=(innerWidth/2-165)+'px';tip.style.top=(innerHeight/2-60)+'px';
+    }
+    tip.addEventListener('click',function(e){
+      var b=e.target.closest('[data-sqg]');if(!b)return;
+      if(b.getAttribute('data-sqg')==='stop')sqGuideStop();
+      else sqGuideNext()
+    });
+  }
+  var fab=document.createElement('button');
+  fab.className='qa-sq-fab';fab.type='button';fab.textContent='▶ 双全日演示';
+  fab.addEventListener('click',function(){
+    if(SQG.on){sqGuideStop()}
+    else{SQG.on=true;SQG.i=-1;sqGuideNext()}
+  });
+  document.body.appendChild(fab);
+  window.sqGuideShow=function(on){
+    fab.style.display=on?'block':'none';
+    if(!on&&SQG.on)sqGuideStop();
+  };
 })();
 </script>
 

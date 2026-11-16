@@ -69,7 +69,9 @@
       main.style.display='none';
       if(sq)sq.hidden=false;
       renderSqSide();
+      if(window.sqGuideShow)window.sqGuideShow(true);
     }else{
+      if(window.sqGuideShow)window.sqGuideShow(false);
       removeSqSide();
       if(sq)sq.hidden=true;
       main.style.display='';
@@ -164,6 +166,8 @@
       var gf=document.querySelector('.qa-sw-fab');if(gf)gf.style.display='none';
       /* PC↔APP 反复切换：重置三违二级页状态，避免 SWAPP.active 残留导致「三违管理」图标点不动 */
       if(window.swApp&&window.swApp.reset)window.swApp.reset();
+      if(window.sqApp&&window.sqApp.reset)window.sqApp.reset();
+      var sf=document.querySelector('.qa-sq-fab');if(sf)sf.style.display='none';
       renderApp('workbench');
     }
   }
@@ -174,13 +178,23 @@
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
   function renderBottom(){
     appBottom.classList.remove('sw-five');
+    appBottom.classList.remove('sw-three');
     appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
   var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['pay','#i-banknote','罚款管理'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
+  var SQ_TABS=[['task','#i-list','任务'],['issue','#i-alert','问题'],['dash','#i-dash','看板']];
   window.renderAppBottom=function(mode){
     appBottom.classList.toggle('sw-five',mode==='sanwei');
+    appBottom.classList.toggle('sw-three',mode==='sq');
+    if(mode==='sq'){
+      var cur=(window.sqApp&&window.sqApp.tab)||'task';
+      appBottom.innerHTML=SQ_TABS.map(function(x){
+        return '<button class="'+(cur===x[0]?'active':'')+'" data-sqapp-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>';
+      }).join('');
+      return;
+    }
     if(mode==='sanwei'){
       var t0=(window.swApp&&window.swApp.tab)||'overview';
       var cur=t0==='drafts'?'overview':t0;
@@ -196,6 +210,9 @@
       appPage.innerHTML='<div class="app-head">工作台</div><div class="app-content">'
         +'<section class="app-section"><h2>三违管理</h2><div class="icon-grid">'
         +'<button class="app-icon" data-swapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span>三违管理</button>'
+        +'</div></section>'
+        +'<section class="app-section"><h2>双全日</h2><div class="icon-grid">'
+        +'<button class="app-icon" data-sqapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-dash"/></svg></span>双全日</button>'
         +'</div></section></div>';
     }else if(appTab==='stats'){
       appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';
@@ -281,6 +298,7 @@
     if((b=e.target.closest('[data-app-msg]'))){window.swAppOpenMsgDetail(b.getAttribute('data-app-msg'));return}
     if(e.target.closest('[data-app-msgs]')){window.swAppOpenMessages();return}
     if(e.target.closest('[data-swapp-open]')&&window.swApp){window.swApp.enter()}
+    if(e.target.closest('[data-sqapp-open]')&&window.sqApp){window.sqApp.enter()}
   });
 
   /* ===== 启动 ===== */
