@@ -1795,8 +1795,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* ---------- APP：重复违规（看板 + 筛选 + 规范卡片） ---------- */
   function warnIgnored(w){return w.status!=='待处置'&&/忽略：/.test(w.dispose)}
   function swWarn(){
-    return '<div class="swapp-metrics" id="swWarnMetrics">'+swWarnMetricsHtml()+'</div>'
-      +'<div class="swapp-filter"><input data-swapp-warn-kw value="'+esc(SWAPP.warn.kw)+'" placeholder="姓名 / 条款搜索" aria-label="搜索预警"><button class="swapp-reset" data-swapp="warn-clear">重置</button></div>'
+    return '<div class="swapp-filter"><input data-swapp-warn-kw value="'+esc(SWAPP.warn.kw)+'" placeholder="姓名 / 条款搜索" aria-label="搜索预警"><button class="swapp-reset" data-swapp="warn-clear">重置</button></div>'
       +'<div class="swapp-chips">'
       +['全部','待处置','已确认'].map(function(x){return '<button class="swapp-chip'+(SWAPP.warn.status===x?' active':'')+'" data-swapp-warn-status="'+x+'">'+x+'</button>'}).join('')
       +'</div>'
@@ -1812,15 +1811,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(st.kw&&(w.person+' '+w.type+' '+w.id).indexOf(st.kw)<0)return false;
       return true;
     });
-  }
-  function swWarnMetricsHtml(){
-    var open=WARNS.filter(function(w){return w.status==='待处置'}).length;
-    var ign=WARNS.filter(warnIgnored).length,people={};
-    WARNS.forEach(function(w){people[w.person]=1});
-    return '<article class="warn"><b>'+open+'</b><span>待处置</span></article>'
-      +'<article><b>'+(WARNS.length-open-ign)+'</b><span>已确认处置</span></article>'
-      +'<article><b>'+ign+'</b><span>已忽略</span></article>'
-      +'<article><b>'+Object.keys(people).length+'</b><span>涉及人员</span></article>';
   }
   function swWarnListHtml(){
     var rows=swWarnRows();
@@ -1840,8 +1830,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'</div>';
   }
   function swWarnLive(){
-    var m=document.getElementById('swWarnMetrics'),l=document.querySelector('#appPage .swapp-warn-list');
-    if(m)m.innerHTML=swWarnMetricsHtml();
+    var l=document.querySelector('#appPage .swapp-warn-list');
     if(l)l.innerHTML=swWarnListHtml();
   }
 
