@@ -320,7 +320,7 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
-    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';}
+    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc)mc.style.display=(opts&&opts.hideConfirm)?'none':'';mf.style.display='';}
     /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
     if(window.appModalInit)window.appModalInit();
     modalMask.classList.add('open');
@@ -611,9 +611,25 @@ body.app-on .modal-foot .sw-void-btn{height:38px}
 body.app-on .sw-form-grid{grid-template-columns:1fr;gap:14px 0}
 body.app-on .sw-form-item input,body.app-on .sw-form-item select{height:38px;font-size:14px}
 body.app-on .sw-form-item textarea{font-size:14px}
-body.app-on .sw-kv{grid-template-columns:auto minmax(0,1fr);font-size:12.5px}
-body.app-on .sw-kv dt{white-space:nowrap}
-body.app-on .sw-kv dt,body.app-on .sw-kv dd{padding:7px 10px}
+body.app-on .sw-kv{grid-template-columns:92px minmax(0,1fr);border:0;border-radius:0;background:transparent;font-size:14px}
+body.app-on .sw-kv dt{white-space:nowrap;background:transparent;border:0;padding:11px 0;color:#8a97a8;font-size:13px}
+body.app-on .sw-kv dd{padding:11px 0;color:#1f2328;font-weight:500}
+body.app-on .sw-kv dt:nth-of-type(n+2),body.app-on .sw-kv dd:nth-of-type(n+2){border-top:1px solid #f0f2f6}
+body.app-on .sw-dlg-title{margin:16px 0 2px;font-size:13px;color:#8a97a8;font-weight:600}
+body.app-on .sw-form-item input,body.app-on .sw-form-item select,body.app-on .sw-form-item textarea{background:#f7f8fa;border-color:transparent;border-radius:8px}
+body.app-on .sw-form-item input:focus,body.app-on .sw-form-item select:focus,body.app-on .sw-form-item textarea:focus{background:#fff;border-color:var(--bd-primary)}
+body.app-on input[type=number]{-moz-appearance:textfield;appearance:textfield}
+body.app-on input[type=number]::-webkit-outer-spin-button,body.app-on input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
+body.app-on .modal-foot .btn{height:44px;font-size:15px;border-radius:10px}
+body.app-on .modal-foot .sw-void-btn{flex:1;margin:0;height:44px;border:0;border-radius:10px;background:#fef0f0;color:#f56c6c;font-size:15px;font-weight:600}
+.sw-score-input{width:96px;height:36px;text-align:center;border:1px solid #e2e6ee;border-radius:8px;background:#fff;font-size:15px}
+.sw-media-grid{display:flex;flex-wrap:wrap;gap:8px}
+.sw-media-thumb{position:relative;width:64px;height:64px;border-radius:8px;overflow:hidden;background:#f2f4f8;cursor:pointer;display:grid;place-items:center}
+.sw-media-thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.sw-thumb-fallback{color:#8e95a2}
+.sw-thumb-fallback .icon{width:22px;height:22px}
+.sw-thumb-play{position:absolute;right:4px;bottom:4px;width:18px;height:18px;border-radius:50%;background:rgba(22,104,250,.92);display:grid;place-items:center}
+.sw-thumb-play .icon{width:10px;height:10px;color:#fff}
 body.app-on .mini-btn{height:36px;padding:0 16px;font-size:13px;border-radius:18px}
 body.app-on .phone *{scrollbar-width:none;-ms-overflow-style:none}
 body.app-on .phone ::-webkit-scrollbar{width:0;height:0;display:none}
@@ -725,7 +741,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var sm={'早班':'8点班','中班':'0点班','夜班':'4点班'};
       var s=STD.filter(function(x){return x.code===code})[0],w=WORKERS[wi];
       var r={id:key(date),date:date,shift:sm[shift]||shift,person:w[0],duty:w[1],team:w[2],
-        place:PLACES[(i+=3)%PLACES.length],content:CONTENT[code],code:code,level:s.lv,cat:s.cat,
+        place:PLACES[(i+=3)%PLACES.length],content:CONTENT[code],code:code,level:s.lv,cat:s.grp,
         punisher:PUN[(i+=1)%PUN.length][0],amount:s.amount!=null?s.amount:AMT_BY_LV[s.lv],
         source:source,pay:pay,order:order,archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',media:media||[]};
       if(order==='已开单')r.orderNo='SWP-'+date.slice(0,7).replace('-','')+'-'+String((i%9)+1).padStart(3,'0');
@@ -1482,7 +1498,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<p class="'+(r.pay==='已缴'||r.pay==='工资代扣'?'done':'')+'"><b>缴纳</b> · '+({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+RULE.payDays+' 日内）',逾期:'已逾期，已催缴'}[r.pay]||'—')+'</p>'
       +'</div>';
     var mediaIcon=function(m){return '<svg class="icon" style="width:12px;height:12px;vertical-align:-2px"><use href="'+(m.type==='video'?'#i-play':'#i-image')+'"/></svg>'};
-    var media=r.media&&r.media.length?'<dd>'+r.media.map(function(m,i){return '<span class="sw-chip payHold sw-media-chip" data-sw-mv="'+i+'">'+mediaIcon(m)+' '+esc((m.name||'').slice(-16))+'</span>'}).join(' ')+'</dd><div style="margin:6px 0 0"><button class="mini-btn" data-sw-media-export>导出附件清单</button></div>':'<dd>—</dd>';
+    var media=r.media&&r.media.length?'<dd><div class="sw-media-grid">'+r.media.map(function(m,i){
+      var thumb=m.url?'<img src="'+m.url+'" alt="">':'<span class="sw-thumb-fallback"><svg class="icon"><use href="'+(m.type==='video'?'#i-play':'#i-image')+'"/></svg></span>';
+      return '<span class="sw-media-thumb" data-sw-mv="'+i+'" role="button" aria-label="查看附件">'+thumb+(m.type==='video'?'<i class="sw-thumb-play"><svg class="icon"><use href="#i-play"/></svg></i>':'')+'</span>';
+    }).join('')+'</div></dd>':'<dd>—</dd>';
     openModal('三违记录详情',
       '<div class="sw-dlg-title">基本信息</div>'
       +'<dl class="sw-kv">'
@@ -1510,23 +1529,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="sw-dlg-title">处置进度</div>'
       +tl
       +(r.invalid?'<div class="sw-alert-warn" style="margin-top:10px">该记录已作废，仅留档查询。</div>':''),
-      '关闭',function(){closeModal()},{single:true});
-    /* 作废操作吸底：footer 左侧 danger 按钮，走 data-sw 委托（APP 分支 openVoid） */
+      '',function(){closeModal()},{single:true,hideConfirm:true});
+    /* 详情页关闭仅右上角 ×；底部仅保留破坏性操作「作废记录」（全宽），无则整个 footer 隐藏 */
     var dfoot=document.querySelector('#modalMask .modal-foot');
     if(dfoot&&!r.invalid){
       var vb=document.createElement('button');vb.type='button';vb.className='sw-void-btn';
       vb.setAttribute('data-sw','void');vb.setAttribute('data-sw-id',r.id);vb.textContent='作废记录';
       dfoot.insertBefore(vb,dfoot.firstChild);
-    }
-    /* 附件：点缩略名预览大图 / 播放占位；导出附件清单 CSV */
+    }else if(dfoot){dfoot.style.display='none'}
+    /* 附件：点缩略图预览大图 / 播放占位 */
     if(r.media&&r.media.length){
       document.querySelectorAll('#modalBody [data-sw-mv]').forEach(function(c){
         c.addEventListener('click',function(){window.swMediaView(r.media[Number(c.getAttribute('data-sw-mv'))])});
-      });
-      var exb=document.querySelector('#modalBody [data-sw-media-export]');
-      if(exb)exb.addEventListener('click',function(){
-        S.download('附件清单.csv',[['文件名','类型','关联记录编号']].concat(r.media.map(function(m){return [m.name,m.type==='img'?'图片':'视频',r.id]})));
-        showToast('附件清单已导出。');
       });
     }
   }
@@ -1606,11 +1620,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var prog='<dl class="sw-kv"><dt>培训签到</dt><dd>'+(s.sign?'已完成':'<button class="mini-btn" data-sw-studyact="sign" data-sw-id="'+s.id+'">登记签到</button>')+'</dd>'
       +(isSevere?'<dt>家属帮教（安全保证书签字）</dt><dd>'+(s.family?'已完成':'<button class="mini-btn" data-sw-studyact="family" data-sw-id="'+s.id+'">登记家属帮教</button>')+'</dd>'
       +'<dt>返岗承诺书</dt><dd>'+(s.promise?'已签署':'<button class="mini-btn" data-sw-studyact="promise" data-sw-id="'+s.id+'">登记返岗承诺</button>')+'</dd>':'')
-      +'<dt>考试（考核）成绩</dt><dd>'+(s.exam?(s.score===''?'<input data-sw-score type="number" min="0" max="100" placeholder="0–100" style="width:90px;height:28px" aria-label="考试成绩"> <button class="mini-btn primary" data-sw-studyact="score" data-sw-id="'+s.id+'">录入</button>':s.score+' 分'+(s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）')):'无需考试')+'</dd></dl>';
+      +'<dt>考试（考核）成绩</dt><dd>'+(s.exam?(s.score===''?'<input data-sw-score type="text" inputmode="numeric" placeholder="0–100" class="sw-score-input" aria-label="考试成绩"> <button class="mini-btn primary" data-sw-studyact="score" data-sw-id="'+s.id+'">录入</button>':s.score+' 分'+(s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）')):'无需考试')+'</dd></dl>';
     openModal('停岗培训 · '+esc(s.person),
       '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===7?'7 天培训（家属帮教 · 返岗承诺）':'3 天培训')+' · '+s.start+' ~ '+s.end+'</dd><dt>停岗期间</dt><dd>无工资</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
       +'<div class="sw-dlg-title">培训与帮教进度</div>'+prog,
-      '关闭',function(){closeModal()},{single:true});
+      '',function(){closeModal()},{single:true,hideConfirm:true});
+    var sfoot=document.querySelector('#modalMask .modal-foot');
+    if(sfoot)sfoot.style.display='none';
     document.querySelector('.modal-body').onclick=function(e){
       var b=e.target.closest('[data-sw-studyact]');if(!b)return;
       var act=b.getAttribute('data-sw-studyact');
