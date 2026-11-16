@@ -16,7 +16,7 @@ await page.waitForSelector('.sw-pc', { timeout: 15000 });
 await sleep(400);
 
 // 外壳与导航
-step((await page.locator('.pc-tab').count()) === 6, '顶部导航 6 项');
+step((await page.locator('.pc-tab').count()) === 7, '顶部导航 7 项（含双全日）');
 step(await page.locator('.pc-tab.active').textContent() === '三违管理', '三违管理为当前模块');
 step((await page.locator('.pc-tab.disabled').count()) === 5, '其余 5 项禁用占位');
 step((await page.locator('.qa-sw-side-nav button').count()) === 6, '侧栏 6 菜单');

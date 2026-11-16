@@ -156,6 +156,14 @@ body.app-on #toast.show{transform:translate(-50%,0)}
     <div class="pc-body">
       <aside class="sidebar" id="sideBar"></aside>
       <main class="main" id="main"></main>
+      <div id="sqPage" class="main" hidden>
+        <div class="page-title"><div><h1>双全日</h1></div></div>
+        <section class="page-card" style="padding:56px 24px;text-align:center">
+          <svg class="icon" style="width:44px;height:44px;color:#c0c8d4"><use href="#i-list"/></svg>
+          <h2 style="margin:14px 0 8px;font-size:18px;color:#1f2328">双全日功能即将开发</h2>
+          <p style="margin:0;color:#8a97a8;font-size:13px;line-height:1.9">全员查"三违"反"三违"专项日管理：<br>方案编审 → 全员检查 → 预备会 → 总结会，将在此页面下构建。</p>
+        </section>
+      </div>
     </div>
   </section>
   <section id="appMode" class="mode">
@@ -925,6 +933,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     }
   });
   window.qaEnterSanwei=function(){swEnter()};
+  window.qaExitSanwei=function(){swExit()};
 
   /* 动作路由：APP 模式走 Vant 风格原生弹窗；PC 模式交由下方 Vue 应用（window.swPc.action） */
   document.addEventListener('click',function(e){
@@ -3274,7 +3283,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 /* ===== 启动与路由：导航渲染 / 角色胶囊 / PC↔APP 切换 / APP「我的」页与消息中心 ===== */
 (function(){
   var TABS=[
-    {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
+    {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'双全日'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
   ];
   var ROLES=[
     {id:'mine',name:'安监台账员',sub:'红果煤矿 · 三违台账与开单'},
@@ -3283,11 +3292,33 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   ];
 
   var nav=document.getElementById('pcNav');
+  var curTab='三违管理';
   function renderPcNav(){
     nav.innerHTML=TABS.map(function(x){
-      return '<button class="pc-tab '+((x.t==='三违管理')?'active':'')+(x.off?' disabled':'')+'"'+(x.off?' disabled':'')+' type="button">'+x.t+'</button>';
+      var act=(x.t===curTab&&!x.off);
+      return '<button class="pc-tab '+(act?'active':'')+(x.off?' disabled':'')+'"'+(x.off?' disabled':'')+' data-tab="'+x.t+'" type="button">'+x.t+'</button>';
     }).join('');
   }
+  /* 顶部标签切换：三违管理 = 三违模块；双全日 = 功能占位页（后续在此开发）；其余禁用 */
+  function switchTab(t){
+    if(t===curTab)return;
+    curTab=t;renderPcNav();
+    var sq=document.getElementById('sqPage'),main=document.getElementById('main');
+    if(t==='双全日'){
+      if(window.qaExitSanwei)window.qaExitSanwei();
+      main.style.display='none';
+      if(sq)sq.hidden=false;
+    }else{
+      if(sq)sq.hidden=true;
+      main.style.display='';
+      if(t==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
+    }
+  }
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('.pc-tab');
+    if(!b||b.classList.contains('disabled'))return;
+    switchTab(b.getAttribute('data-tab'));
+  });
 
   var userEl=document.getElementById('pcUser');
   function flow(){

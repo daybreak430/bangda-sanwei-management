@@ -43,7 +43,7 @@
 /* ===== 启动与路由：导航渲染 / 角色胶囊 / PC↔APP 切换 / APP「我的」页与消息中心 ===== */
 (function(){
   var TABS=[
-    {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
+    {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'双全日'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
   ];
   var ROLES=[
     {id:'mine',name:'安监台账员',sub:'红果煤矿 · 三违台账与开单'},
@@ -52,11 +52,33 @@
   ];
 
   var nav=document.getElementById('pcNav');
+  var curTab='三违管理';
   function renderPcNav(){
     nav.innerHTML=TABS.map(function(x){
-      return '<button class="pc-tab '+((x.t==='三违管理')?'active':'')+(x.off?' disabled':'')+'"'+(x.off?' disabled':'')+' type="button">'+x.t+'</button>';
+      var act=(x.t===curTab&&!x.off);
+      return '<button class="pc-tab '+(act?'active':'')+(x.off?' disabled':'')+'"'+(x.off?' disabled':'')+' data-tab="'+x.t+'" type="button">'+x.t+'</button>';
     }).join('');
   }
+  /* 顶部标签切换：三违管理 = 三违模块；双全日 = 功能占位页（后续在此开发）；其余禁用 */
+  function switchTab(t){
+    if(t===curTab)return;
+    curTab=t;renderPcNav();
+    var sq=document.getElementById('sqPage'),main=document.getElementById('main');
+    if(t==='双全日'){
+      if(window.qaExitSanwei)window.qaExitSanwei();
+      main.style.display='none';
+      if(sq)sq.hidden=false;
+    }else{
+      if(sq)sq.hidden=true;
+      main.style.display='';
+      if(t==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
+    }
+  }
+  nav.addEventListener('click',function(e){
+    var b=e.target.closest('.pc-tab');
+    if(!b||b.classList.contains('disabled'))return;
+    switchTab(b.getAttribute('data-tab'));
+  });
 
   var userEl=document.getElementById('pcUser');
   function flow(){
