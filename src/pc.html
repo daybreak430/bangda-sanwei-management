@@ -596,7 +596,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function setPage(p){store.ui.page=p;renderSide()}
   function renderSide(){
     var sb=document.querySelector('.sidebar');if(!sb)return;
-    if(!swSideEl){swSideEl=document.createElement('div');swSideEl.className='qa-sw-side';sb.appendChild(swSideEl)}
+    if(swSideEl&&swSideEl.parentNode)swSideEl.parentNode.removeChild(swSideEl);
+    swSideEl=document.createElement('div');swSideEl.className='qa-sw-side';sb.appendChild(swSideEl);
     swSideEl.innerHTML='<div class="qa-sw-side-title">三违管理</div><ul class="qa-sw-side-nav">'
       +MENU.map(function(m){return '<li><button'+(m[0]===store.ui.page?' class="active"':'')+' data-qa-top-module="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>'}).join('')
       +'</ul>';

@@ -159,7 +159,11 @@
       if(mask.parentNode!==host)host.appendChild(mask);
       if(toast.parentNode!==host)host.appendChild(toast);
     }
-    if(m==='pc'){if(window.qaEnterSanwei)window.qaEnterSanwei()}
+    if(m==='pc'){
+      /* 按当前顶部标签恢复侧栏：双全日=双全日侧栏，三违管理=三违侧栏 */
+      if(curTab==='双全日'){renderSqSide()}
+      else if(curTab==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
+    }
     else{
       /* PC 模拟演示引导属于 PC 端：进入 APP 前停止并隐藏其悬浮按钮，避免遮挡手机壳底部 */
       if(window.qaSwGuideStop)window.qaSwGuideStop();
