@@ -20,12 +20,12 @@ step((await page.locator('.pc-tab').count()) === 7, '顶部导航 7 项（含双
 step(await page.locator('.pc-tab.active').textContent() === '三违管理', '三违管理为当前模块');
 step((await page.locator('.pc-tab.disabled').count()) === 5, '其余 5 项禁用占位');
 step((await page.locator('.qa-sw-side-nav button').count()) === 6, '侧栏 6 菜单');
-step((await page.locator('[data-user-name]').textContent()) === '安监台账员', '默认角色：安监台账员');
+step((await page.locator('[data-user-name]').textContent()) === '安监部', '默认角色：安监部');
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
 
 // 台账（el-table + el-pagination）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
-step(/共 46 条/.test(await page.locator('.el-pagination__total').textContent()), '台账 46 条分页');
+step(/共 47 条/.test(await page.locator('.el-pagination__total').textContent()), '台账 47 条分页');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页 20 行');
 
 // 登记表单（Element Plus：el-dialog + el-form + el-cascader）
@@ -46,12 +46,18 @@ await page.locator('.qa-sw-side-nav button', { hasText: '三违标准' }).click(
 step(/共 29 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 29 条');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
 
-// 角色切换（财务）后罚款页出现缴纳按钮
-await page.locator('#pcUser').click(); await sleep(300);
-await page.locator('.pc-user-item[data-role="fin"]').click(); await sleep(600);
-step((await page.locator('[data-user-name]').textContent()) === '财务人员', '切换财务角色');
+// 罚款管理（默认角色安监部承担缴纳登记）：操作按钮 / 导出 / 区间筛选 / 分页
 await page.locator('.qa-sw-side-nav button', { hasText: '罚款管理' }).click(); await sleep(600);
-step((await page.locator('[data-sw="payreg"]').count()) > 0, '财务角色可见缴纳登记');
+step((await page.locator('[data-sw="payreg"]').count()) > 0, '默认角色（安监部）可见缴纳登记');
+step(await page.locator('[data-sw="export-pay"]').isVisible(), '罚款管理导出按钮');
+step((await page.locator('.sw-pc .el-range-editor').count()) >= 1, '日期筛选为区间组件');
+step(/共 43 条/.test(await page.locator('.el-pagination__total').textContent()), '罚款管理 43 条分页');
+
+// 停班学习 / 重复违规分页
+await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
+step(/共 12 条/.test(await page.locator('.el-pagination__total').textContent()), '停班学习 12 条分页');
+await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
+step(/共 11 条/.test(await page.locator('.el-pagination__total').textContent()), '重复违规 11 条分页');
 
 // 引导按钮
 step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');

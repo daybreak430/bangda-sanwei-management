@@ -49,6 +49,13 @@ step(searchTxt.indexOf('三违')>=0,'搜索结果含级别路径前缀');
 await page.keyboard.press('Escape'); await sleep(300);
 await page.locator('.el-dialog:visible .el-dialog__header').click(); await sleep(300);
 
+/* 发生地点级联搜索（filterable：触发器输入 → 建议面板含路径） */
+await cas.nth(2).click(); await sleep(400);
+await cas.nth(2).locator('input.el-input__inner').fill('车场'); await sleep(500);
+const placeTxt=await page.locator('.el-cascader__suggestion-panel .el-cascader__suggestion-item').first().textContent();
+step(placeTxt.indexOf('井底车场')>=0,'地点搜索命中: '+placeTxt.trim().slice(0,30));
+await page.keyboard.press('Escape'); await sleep(300);
+
 /* 附件上传（图片 2 张） */
 await page.locator('.el-dialog:visible input[type="file"]').setInputFiles([
   {name:'photo1.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64')},
@@ -76,7 +83,6 @@ await dlg.getByRole('button',{name:'确认提交'}).click(); await sleep(900);
 step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySelectorAll('.el-message')].map(m=>m.textContent).join('|'))),'登记保存成功');
 
 /* ---------- APP：Vant 底部弹层 ---------- */
-await page.evaluate(()=>localStorage.setItem('bonda-qa-flow',JSON.stringify({pcRole:'fin'})));
 await page.click('#toApp'); await sleep(700);
 await page.click('.app-icon[data-swapp-open]'); await sleep(500);
 await page.click('.swapp-fab'); await sleep(600);
