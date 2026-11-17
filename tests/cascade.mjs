@@ -35,7 +35,11 @@ step(await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安�
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(350);
 await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
 const amt=await dlg.locator('.el-input-number input').inputValue();
-step(amt.length>0,'金额联动回填: '+amt);
+step(amt==='','金额不自动回填（按考核标准手填）');
+let stdHint='';
+try{stdHint=await dlg.locator('.sw-reg-std').textContent({timeout:5000})}catch(e){}
+step(stdHint.indexOf('考核≥500')>=0,'考核标准参考回显: '+stdHint.trim().slice(0,30));
+step(stdHint.indexOf('考核≥500')>=0,'考核标准参考回显: '+stdHint.trim().slice(0,30));
 const catSel=await dlg.locator('.el-select').first().textContent();
 step(catSel.length>0,'行为类别联动: '+catSel.trim());
 
@@ -79,6 +83,7 @@ await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).lo
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(300);
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(300);
 await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
+await dlg.locator('.el-input-number input').fill('500');
 await dlg.getByRole('button',{name:'确认提交'}).click(); await sleep(900);
 step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySelectorAll('.el-message')].map(m=>m.textContent).join('|'))),'登记保存成功');
 

@@ -36,6 +36,7 @@
 </script>
 <style id="qa-sanwei-style">
 /* 三违管理 PC 端（浅色，复用 bd 令牌） */
+.sw-reg-std{margin-top:4px;font-size:12px;line-height:1.5;color:#86909c}
 .sw-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
 .sw-metrics article{min-height:96px;padding:16px 18px;border:1px solid #e4e7ed;border-radius:4px;background:#fff}
 .sw-metrics article b{display:block;color:#303133;font-size:24px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
@@ -349,11 +350,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 </style>
 <script>
 /* ===== 共享数据层（Vue reactive 代理）：PC 端（Element Plus Vue 应用）与 APP 端（Vant 风格原生）共用同一事实源。
-   演示 Mock 口径见《红果煤矿三违考核办法》与现场台账截图；标准库条文为文件原文，不得杜撰 ===== */
+   演示 Mock 口径见《昌兴煤矿全员查"三违"反"三违"管理制度》（昌矿发〔2026〕39号）；标准库条文与考核标准为文件原文，不得杜撰 ===== */
 (function(){
   var RULE={cashMax:500,payDays:3,warnLine:2};
   var CATS=['人的不安全行为','物的不安全状态','环境上的不安全因素','管理上的缺陷'];
   var AMT_BY_LV={'一般三违':500,'严重三违':1000,'特别严重三违':5000,'红线三违':20000};
+  /* 考核标准（制度第九条原文，按级别定标准）：条款只给区间 / 最小考核额与处置，不规定具体罚款金额 */
+  var ASSESS_BY_LV={
+    '一般三违':'停岗培训3天，考核≥500元；停岗期间无工资。',
+    '严重三违':'停岗培训7天，考核≥1000元；停岗期间无工资，家属帮教、返岗承诺。',
+    '特别严重三违':'考核3000–20000元，调离岗位；造成事故依法追责。',
+    '红线三违':'除按顶格考核外，解除劳动合同，解除劳动合同后公司部门及单位不得再录用。'
+  };
   var STD=[
     /* 红线三违（昌矿发〔2026〕39号 附件·第一部分 一） */
     {code:'HX-01',lv:'红线三违',scope:'井下',grp:'人的不安全行为',text:'连续旷工 15 天及以上或一年内累计旷工 30 天及以上的。'},
@@ -390,6 +398,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     {code:'YB-09',lv:'一般三违',scope:'地面',grp:'环境上的不安全因素',text:'作业现场未设置畅通消防通道的；'}
   ];
   var DOC={no:'昌矿发〔2026〕39号',date:'2026-05-01',name:'《昌兴煤矿全员查"三违"反"三违"管理制度》· 演示节选 29 条，条文为文件原文'};
+  /* 每条条款挂对应级别的考核标准原文（制度第九条按级别定标准；级别重命名后随行保留文本） */
+  STD.forEach(function(x){x.std=ASSESS_BY_LV[x.lv]});
 
   /* ---------- 演示数据 ---------- */
   var WORKERS=[['张卫国','掘进工','掘进一队'],['李长顺','运输工','运输队'],['赵铁柱','瓦检工','通风队'],['杨明礼','采煤工','采煤一队'],['吴天佑','机电工','机电队'],['郑安平','放炮员','通防队'],['冯建军','皮带工','运输队'],['肖志远','支护工','掘进二队']];
@@ -447,7 +457,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var s=STD.filter(function(x){return x.code===code})[0],w=WORKERS[wi];
       var r={id:key(date),date:date,shift:sm[shift]||shift,person:w[0],duty:w[1],team:w[2],
         place:PLACES[(i+=3)%PLACES.length],content:CONTENT[code],code:code,level:s.lv,cat:s.grp,
-        punisher:PUN[(i+=1)%PUN.length][0],amount:s.amount!=null?s.amount:AMT_BY_LV[s.lv],
+        punisher:PUN[(i+=1)%PUN.length][0],amount:AMT_BY_LV[s.lv],
         source:source,pay:pay,order:order,archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',media:media||[]};
       if(order==='已开单'){
         r.orderNo='SWP-'+date.slice(0,7).replace('-','')+'-'+String((i%9)+1).padStart(3,'0');
@@ -559,7 +569,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   /* 响应式导出：此后 PC / APP 两端经同一 reactive 代理读写，弹窗保存即两端同步 */
   window.SWStore=Vue.reactive({std:STD,doc:DOC,records:RECORDS,studies:STUDIES,warns:WARNS,
-    levels:LEVELS,seq:SEQS,rule:RULE,cats:CATS,months:MONTHS,workers:WORKERS,pun:PUN,amt:AMT_BY_LV,drafts:DRAFTS,lmeta:LEVEL_META,
+    levels:LEVELS,seq:SEQS,rule:RULE,cats:CATS,months:MONTHS,workers:WORKERS,pun:PUN,amt:AMT_BY_LV,assess:ASSESS_BY_LV,drafts:DRAFTS,lmeta:LEVEL_META,
     ui:{page:'三违总览'}});
   window.SWH=(function(){
     function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(s){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[s]})}
@@ -598,7 +608,61 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var csv='﻿'+rows.map(function(r){return r.map(function(c){c=String(c==null?'':c);return /[",\n]+/.test(c)?'"'+c.replace(/"/g,'""')+'"':c}).join(',')}).join('\n');
       var a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download=name;document.body.appendChild(a);a.click();a.remove();
     }
-    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,download:download,pieItems:pieItems,donutSvg:donutSvg};
+    /* —— 最小 .xlsx 生成器（zip store 无压缩 + CRC32 + inlineStr 单元格，零依赖保单文件自包含）——
+       支持标题行合并居中 / 表头加粗边框 / 全表细边框居中换行 / 列宽 / 自动筛选，导出「处罚台账」严格对齐矿方 Excel 模板 */
+    var CRC_T=(function(){var t=[],c,n,k;for(n=0;n<256;n++){c=n;for(k=0;k<8;k++)c=(c&1)?(0xEDB88320^(c>>>1)):(c>>>1);t[n]=c>>>0}return t})();
+    function crc32(u8){var c=0xFFFFFFFF,i;for(i=0;i<u8.length;i++)c=CRC_T[(c^u8[i])&0xFF]^(c>>>8);return (c^0xFFFFFFFF)>>>0}
+    function xmlEsc(v){return String(v==null?'':v).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+    function zipFiles(files){
+      var te=new TextEncoder(),local=[],central=[],off=0;
+      function u16(v){return [v&255,(v>>>8)&255]}
+      function u32(v){return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]}
+      files.forEach(function(f){
+        var nb=te.encode(f.name),db=te.encode(f.data),crc=crc32(db);
+        var lh=new Uint8Array([80,75,3,4].concat(u16(20),u16(0),u16(0),u16(24576),u16(23921),u32(crc),u32(db.length),u32(db.length),u16(nb.length),u16(0)));
+        local.push(lh,nb,db);
+        var ch=new Uint8Array([80,75,1,2].concat(u16(20),u16(20),u16(0),u16(0),u16(24576),u16(23921),u32(crc),u32(db.length),u32(db.length),u16(nb.length),u16(0),u16(0),u16(0),u16(0),u32(0),u32(off)));
+        central.push(ch,nb);
+        off+=lh.length+nb.length+db.length;
+      });
+      var cdLen=central.reduce(function(s,b){return s+b.length},0);
+      var tail=new Uint8Array([80,75,5,6].concat(u16(0),u16(0),u16(files.length),u16(files.length),u32(cdLen),u32(off),u16(0)));
+      var out=new Uint8Array(off+cdLen+tail.length),p=0;
+      local.concat(central,[tail]).forEach(function(b){out.set(b,p);p+=b.length});
+      return out;
+    }
+    /* header/rows 值：数字→数值单元格，其余→inlineStr；widths 为各列宽（字符数） */
+    function downloadXlsx(name,title,header,rows,widths){
+      var L=function(i){return String.fromCharCode(65+i)},lastL=L(header.length-1);
+      var xml='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>'
+        +'<worksheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main">'
+        +'<cols>'+widths.map(function(w,i){return '<col min="'+(i+1)+'" max="'+(i+1)+'" width="'+w+'" customWidth="1"/>'}).join('')+'</cols>'
+        +'<sheetData>'
+        +'<row r="1" ht="32" customHeight="1"><c r="A1" s="3" t="inlineStr"><is><t>'+xmlEsc(title)+'</t></is></c></row>'
+        +'<row r="2" ht="24" customHeight="1">'+header.map(function(h,i){return '<c r="'+L(i)+'2" s="2" t="inlineStr"><is><t>'+xmlEsc(h)+'</t></is></c>'}).join('')+'</row>';
+      rows.forEach(function(r,ri){
+        var rn=ri+3;
+        xml+='<row r="'+rn+'">'+r.map(function(v,ci){
+          var ref=L(ci)+rn;
+          return (typeof v==='number')?'<c r="'+ref+'" s="1"><v>'+v+'</v></c>':'<c r="'+ref+'" s="1" t="inlineStr"><is><t>'+xmlEsc(v)+'</t></is></c>';
+        }).join('')+'</row>';
+      });
+      xml+='</sheetData>'
+        +'<autoFilter ref="A2:'+lastL+(rows.length+2)+'"/>'
+        +'<mergeCells count="1"><mergeCell ref="A1:'+lastL+'1"/></mergeCells>'
+        +'</worksheet>';
+      var files=[
+        {name:'[Content_Types].xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/xl/workbook.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet.main+xml"/><Override PartName="/xl/worksheets/sheet1.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.worksheet+xml"/><Override PartName="/xl/styles.xml" ContentType="application/vnd.openxmlformats-officedocument.spreadsheetml.styles+xml"/></Types>'},
+        {name:'_rels/.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="xl/workbook.xml"/></Relationships>'},
+        {name:'xl/workbook.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><workbook xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main" xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="处罚台账" sheetId="1" r:id="rId1"/></sheets></workbook>'},
+        {name:'xl/_rels/workbook.xml.rels',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/worksheet" Target="worksheets/sheet1.xml"/><Relationship Id="rId2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/styles" Target="styles.xml"/></Relationships>'},
+        {name:'xl/styles.xml',data:'<?xml version="1.0" encoding="UTF-8" standalone="yes"?><styleSheet xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"><fonts count="3"><font><sz val="11"/><name val="等线"/></font><font><b/><sz val="11"/><name val="等线"/></font><font><b/><sz val="16"/><name val="等线"/></font></fonts><fills count="2"><fill><patternFill patternType="none"/></fill><fill><patternFill patternType="gray125"/></fill></fills><borders count="2"><border><left/><right/><top/><bottom/><diagonal/></border><border><left style="thin"><color auto="1"/></left><right style="thin"><color auto="1"/></right><top style="thin"><color auto="1"/></top><bottom style="thin"><color auto="1"/></bottom><diagonal/></border></borders><cellStyleXfs count="1"><xf numFmtId="0" fontId="0" fillId="0" borderId="0"/></cellStyleXfs><cellXfs count="4"><xf numFmtId="0" fontId="0" fillId="0" borderId="0" xfId="0"/><xf numFmtId="0" fontId="0" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="1" fillId="0" borderId="1" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center" wrapText="1"/></xf><xf numFmtId="0" fontId="2" fillId="0" borderId="0" xfId="0" applyAlignment="1"><alignment horizontal="center" vertical="center"/></xf></cellXfs><cellStyles count="1"><cellStyle name="常规" xfId="0" builtinId="0"/></cellStyles></styleSheet>'},
+        {name:'xl/worksheets/sheet1.xml',data:xml}
+      ];
+      var blob=new Blob([zipFiles(files)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
+    }
+    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,download:download,downloadXlsx:downloadXlsx,pieItems:pieItems,donutSvg:donutSvg};
   })();
 })();
 </script>
@@ -911,7 +975,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +swCascadeField('place','发生地点',true,'请选择发生地点',false,'点击选择（地点类型 → 地点）')
       +fItem({key:'source',label:'发现途径',required:true,err:'请选择发现途径',control:'<select data-sw-f="source" aria-label="发现途径">'+['矿自查','视频倒查','集团转办','监管转办','双全日现场'].map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
       +swCascadeField('code','处罚原因（级别 → 范围 → 行为类别 → 条款）',true,'请选择违规条款',true,'点击选择（逐级下钻，可搜索）')
-      +fItem({key:'swAmt',label:'处罚金额（元）',required:true,err:'请填写处罚金额（0 – 50000 的整数）',control:'<input data-sw-f="swamt" type="number" min="0" max="50000" step="50" aria-label="处罚金额">'})
+      +fItem({key:'swAmt',label:'处罚金额（元）',required:true,err:'请填写处罚金额（0 – 50000 的整数）',control:'<input data-sw-f="swamt" type="number" min="0" max="50000" step="50" aria-label="处罚金额"><div class="sw-reg-std" data-sw-std style="margin-top:4px;font-size:12px;color:#86909c;line-height:1.5"></div>'})
       +fItem({key:'swCat',label:'处罚类别',required:true,err:'请选择处罚类别',control:'<select data-sw-f="swcat" aria-label="处罚类别">'+CATS.map(function(c){return '<option>'+c+'</option>'}).join('')+'</select>'})
       +fItem({key:'media',label:'附件（图片 ≤ 6 张，视频 ≤ 3 段）',full:true,control:'<div class="sw-upload" data-sw-media><input type="file" accept="image/*,video/*" multiple data-sw-file hidden><div class="sw-up-add" data-sw-up-add title="点击上传附件"><svg class="icon"><use href="#i-plus"/></svg></div></div>'})
       +fItem({key:'remark',label:'备注（选填，≤ 200 字）',full:true,counter:true,max:200,control:'<textarea data-sw-f="remark" maxlength="200" aria-label="备注"></textarea>'})
@@ -955,6 +1019,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       setc('punisher',draft.punisher,draft.punisher);
       setc('place',draft.place,draft.place);
       setc('code',draft.code,sd?sd.text:'');
+      if(draft.code){var hint2=r2.querySelector('[data-sw-std]');if(hint2)hint2.textContent=sd?('考核标准：'+(sd.std||'')):''}
       var g2=function(k){return r2.querySelector('[data-sw-f="'+k+'"]')};
       if(draft.shift)g2('shift').value=draft.shift;
       if(draft.date)g2('date').value=draft.date;
@@ -1004,9 +1069,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     attachCascader('punisher',punisherTree());
     attachCascader('place',placeTree());
     attachCascader('code',reasonTree(),function(codeVal){
+      /* 考核标准仅作参考回显（制度第九条按级别定标准），处罚金额由用户按标准手填 */
       var s2=findStd(codeVal),root=document.querySelector('.modal-body');
-      var amt=root.querySelector('[data-sw-f="swamt"]');
-      if(s2&&amt)amt.value=(s2.amount!=null?s2.amount:AMT_BY_LV[s2.lv]);
+      var hint=root.querySelector('[data-sw-std]');
+      if(hint)hint.textContent=s2?('考核标准：'+(s2.std||'')):'';
       var catSel=root.querySelector('[data-sw-f="swcat"]');
       if(s2&&catSel)catSel.value=s2.grp;
     });
@@ -1050,7 +1116,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       set('place','1470 回风大巷','1470 回风大巷');
       set('code','班中睡岗，被带班领导巡查时当场发现。','YB-03');
       var s2=findStd('YB-03');
-      document.querySelector('.modal-body [data-sw-f="swamt"]').value=(s2.amount!=null?s2.amount:AMT_BY_LV[s2.lv]);
+      document.querySelector('.modal-body [data-sw-f="swamt"]').value=AMT_BY_LV[s2.lv];
       document.querySelector('.modal-body [data-sw-f="swcat"]').value=s2.grp;
       clearErrs(document.querySelector('.modal-body'));
     };
@@ -2074,7 +2140,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column prop="scope" label="范围" width="80"/>
         <el-table-column label="条款内容（条文为矿发文件原文）" show-overflow-tooltip><template #default="s">{{s.row.text}}</template></el-table-column>
         <el-table-column prop="grp" label="行为类别" width="150"/>
-        <el-table-column label="考核金额" width="150"><template #default="s"><span class="qa-num">{{s.row.amount!=null?s.row.amount+' 元':AMT_BY_LV[s.row.lv]+' 元（档位默认）'}}</span></template></el-table-column>
+        <el-table-column label="考核标准" width="250" show-overflow-tooltip><template #default="s">{{s.row.std||'—'}}</template></el-table-column>
         <el-table-column label="操作" width="90" fixed="right"><template #default="s"><el-button link type="primary" size="small" data-sw="std-edit" :data-sw-code="s.row.code">编辑</el-button></template></el-table-column>
       </el-table>
       <el-pagination v-model:current-page="stdF.num" :page-size="20" :total="stdRows.length" layout="total, prev, pager, next" background style="margin-top:12px"/>
@@ -2195,7 +2261,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-form-item label="发生地点" prop="place"><el-cascader v-model="reg.form.place" :options="placeOpts" :props="cascProps" placeholder="点击选择（地点类型 → 地点），可搜索" style="width:100%" filterable clearable/></el-form-item>
         <el-form-item label="发现途径" prop="source"><el-select v-model="reg.form.source" style="width:100%"><el-option v-for="s in sourceList" :key="s" :label="s" :value="s"/></el-select></el-form-item>
         <el-form-item label="处罚原因（级别 → 范围 → 行为类别 → 条款）" prop="code" class="full"><el-cascader v-model="reg.form.code" :options="reasonOpts" :props="cascProps" placeholder="悬停逐级展开，可搜索" style="width:100%" filterable clearable @change="onRegCode"/></el-form-item>
-        <el-form-item label="处罚金额（元）" prop="amount"><el-input-number v-model="reg.form.amount" :min="0" :max="50000" :step="50" :controls="false" placeholder="0 – 50000 的整数" style="width:100%"/></el-form-item>
+        <el-form-item label="处罚金额（元）" prop="amount">
+          <el-input-number v-model="reg.form.amount" :min="0" :max="50000" :step="50" :controls="false" placeholder="按考核标准手填，如 500" style="width:100%"/>
+          <div v-if="regStd" class="sw-reg-std">考核标准：{{regStd}}</div>
+        </el-form-item>
         <el-form-item label="行为类别" prop="cat"><el-select v-model="reg.form.cat" style="width:100%"><el-option v-for="c in store.cats" :key="c" :label="c" :value="c"/></el-select></el-form-item>
         <el-form-item label="附件（图片 ≤ 6 张，视频 ≤ 3 段）" class="full">
           <el-upload v-model:file-list="reg.media" list-type="picture-card" :auto-upload="false" accept="image/*,video/*" multiple :on-change="onMedia">
@@ -2411,12 +2480,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <el-dialog v-model="sa.visible" title="新增条款" width="640px">
     <el-form label-position="top">
       <div class="sw-form-grid">
-        <el-form-item label="级别" required><el-select v-model="sa.form.lv" style="width:100%"><el-option v-for="l in store.levels" :key="l" :label="l" :value="l"/></el-select></el-form-item>
+        <el-form-item label="级别" required><el-select v-model="sa.form.lv" style="width:100%" @change="onSaLv"><el-option v-for="l in store.levels" :key="l" :label="l" :value="l"/></el-select></el-form-item>
         <el-form-item label="范围" required><el-select v-model="sa.form.scope" style="width:100%"><el-option label="井下" value="井下"/><el-option label="地面" value="地面"/></el-select></el-form-item>
         <el-form-item label="行为类别" required><el-select v-model="sa.form.cat" style="width:100%"><el-option v-for="c in store.cats" :key="c" :label="c" :value="c"/></el-select></el-form-item>
       </div>
       <el-form-item label="条款内容（≤ 200 字）" required><el-input v-model="sa.form.text" type="textarea" :maxlength="200" show-word-limit :rows="3"/></el-form-item>
-      <el-form-item label="考核金额（元）"><el-input-number v-model="sa.form.amount" :min="0" :max="50000" :step="50" :controls="false" placeholder="留空按级别档位：一般 500 / 严重 1000 / 特别严重 5000 / 红线 20000" style="width:100%"/></el-form-item>
+      <el-form-item label="考核标准（制度第九条按级别定标准）"><el-input v-model="sa.form.std" type="textarea" :rows="2" :maxlength="120" placeholder="如：停岗培训3天，考核≥500元；停岗期间无工资。"/></el-form-item>
     </el-form>
     <template #footer><el-button @click="sa.visible=false">取消</el-button><el-button type="primary" @click="confirmStdAdd">保存条款</el-button></template>
   </el-dialog>
@@ -2430,7 +2499,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </div>
       <el-form-item label="条款内容（以矿发文件为准，不可修改）"><el-input :model-value="stdRow(se.code)&&stdRow(se.code).text" type="textarea" :rows="3" disabled/></el-form-item>
       <div class="sw-form-grid">
-        <el-form-item label="考核金额（元）"><el-input-number v-model="se.form.amount" :min="0" :max="50000" :step="50" :controls="false" placeholder="留空按级别档位：一般 500 / 严重 1000 / 特别严重 5000 / 红线 20000" style="width:100%"/></el-form-item>
+        <el-form-item label="考核标准（制度第九条按级别定标准）"><el-input v-model="se.form.std" type="textarea" :rows="2" :maxlength="120" placeholder="如：停岗培训3天，考核≥500元；停岗期间无工资。"/></el-form-item>
         <el-form-item label="行为类别"><el-select v-model="se.form.cat" style="width:100%"><el-option v-for="c in store.cats" :key="c" :label="c" :value="c"/></el-select></el-form-item>
       </div>
     </el-form>
@@ -2646,11 +2715,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         reg.visible=true;
         nextTick(function(){if(regFormRef.value)regFormRef.value.clearValidate()});
       }
+      /* 选条款联动：不再自动回填金额（制度只给考核区间 / 处置，金额由用户按考核标准手填），仅带出行为类别 */
       function onRegCode(val){
         var s=S.findStd(val);if(!s)return;
-        reg.form.amount=(s.amount!=null?s.amount:AMT_BY_LV[s.lv]);
         reg.form.cat=s.grp;
       }
+      var regStd=computed(function(){var s=S.findStd(reg.form.code);return s?(s.std||''):''});
       function onMedia(file){
         var f=file.raw,isImg=f&&f.type.indexOf('image/')===0,isVid=f&&f.type.indexOf('video/')===0;
         if(!isImg&&!isVid){reg.media.pop();ElMessage.warning('仅支持图片或视频附件。');return}
@@ -2853,31 +2923,33 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           ElMessage.success('级别「'+name+'」已删除。');
         }).catch(function(){});
       }
-      var sa=reactive({visible:false,form:{lv:'',scope:'',text:'',amount:null,cat:''}});
-      function openStdAddDlg(){sa.form={lv:store.levels[0],scope:'井下',text:'',amount:null,cat:store.cats[0]};sa.visible=true}
+      var sa=reactive({visible:false,form:{lv:'',scope:'',text:'',std:'',cat:''}});
+      function openStdAddDlg(){sa.form={lv:store.levels[0],scope:'井下',text:'',std:store.assess[store.levels[0]]||'',cat:store.cats[0]};sa.visible=true}
+      /* 级别切换时按制度第九条预填该级别的考核标准原文（可再手动调整） */
+      function onSaLv(lv){sa.form.std=store.assess[lv]||''}
       function confirmStdAdd(){
         var f=sa.form;
         if(!f.text.trim()){ElMessage.warning('请填写条款内容（1 – 200 字）。');return}
-        if(!(f.amount==null||(Number.isInteger(f.amount)&&f.amount>=0&&f.amount<=50000))){ElMessage.warning('金额须为 0 – 50000 的整数，留空表示按文件规定执行。');return}
+        if(!f.std.trim()){ElMessage.warning('请填写考核标准（制度第九条按级别定标准）。');return}
         var pre={'一般三违':'YB','严重三违':'YZ','特别严重三违':'TB','红线三违':'HX'}[f.lv]||'YB',no=1;
         while(store.std.some(function(x){return x.code===pre+'-'+no}))no++;
         var code=pre+'-'+no;
-        store.std.push({code:code,lv:f.lv,scope:f.scope,grp:f.cat,amount:f.amount,text:f.text.trim()});
+        store.std.push({code:code,lv:f.lv,scope:f.scope,grp:f.cat,std:f.std.trim(),text:f.text.trim()});
         sa.visible=false;
         ElMessage.success('补充条款 '+code+' 已新增（级别内序号系统自动生成）。');
       }
       var se=reactive({visible:false,code:'',form:{amount:null,cat:''}});
       function openStdEditDlg(code){
         var x=S.findStd(code);if(!x)return;
-        se.code=code;se.form={amount:x.amount,cat:x.grp||x.cat};se.visible=true;
+        se.code=code;se.form={std:x.std||'',cat:x.grp||x.cat};se.visible=true;
       }
       function confirmStdEdit(){
         var f=se.form;
-        if(!(f.amount==null||(Number.isInteger(f.amount)&&f.amount>=0&&f.amount<=50000))){ElMessage.warning('金额须为 0 – 50000 的整数，留空表示按文件规定执行。');return}
+        if(!f.std.trim()){ElMessage.warning('请填写考核标准（制度第九条按级别定标准）。');return}
         var x=S.findStd(se.code);
-        x.amount=f.amount;x.grp=f.cat;
+        x.std=f.std.trim();x.grp=f.cat;
         se.visible=false;
-        ElMessage.success('条款 '+se.code+' 已更新（考核金额与行为类别）。');
+        ElMessage.success('条款 '+se.code+' 已更新（考核标准与行为类别）。');
       }
 
       /* 导出 */
@@ -2888,13 +2960,21 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           .concat(rows.map(function(r){return [r.id,r.date,r.shift,r.person,r.duty,r.team,r.place,r.content,r.code,r.level,r.cat,r.punisher,r.amount,r.source,r.invalid?'已作废':r.pay,r.payDate,r.orderNo]})));
         ElMessage.success('已导出三违台账 '+rows.length+' 条。');
       }
-      /* 罚款管理导出：当前筛选结果按台账列 + 缴纳口径（方式 / 缴纳日期或代扣月份）输出 */
-      function exportPayCsv(){
+      /* 罚款管理导出：严格对齐矿方「处罚台账」Excel 模板——标题合并居中（昌兴煤矿YYYY年M月处罚台账），
+         列=序号/姓名/部门职务/点班/处罚时间(M月D日)/处罚人/处罚类别/地点/处罚原因/处罚金额/开票情况/备注（缺省带查处渠道） */
+      function mdDate(d){return Number(d.slice(5,7))+'月'+Number(d.slice(8,10))+'日'}
+      function invLabel(r){return r.invalid?'已作废':(r.order==='已开单'?'已开票':'待开单')}
+      function exportPayXlsx(){
         var rows=payRowsP.value;
         if(!rows.length){ElMessage.info('当前筛选条件下无数据可导出。');return}
-        S.download('三违罚款管理_'+S.curMonth()+'.csv',[['序号','处罚日期','点班','姓名','部门','职务','处罚原因','条款编号','级别','处罚金额（元）','缴纳方式','缴纳','缴纳状态','处罚人']]
-          .concat(rows.map(function(r,idx){return [idx+1,r.date,r.shift,r.person,r.team,r.duty,r.content,r.code,r.level,r.amount,payWay(r),payDue(r),payLabel(r),r.punisher]})));
-        ElMessage.success('已导出罚款管理 '+rows.length+' 条。');
+        var m=(payA.dateRange&&payA.dateRange.length===2&&payA.dateRange[0].slice(0,7)===payA.dateRange[1].slice(0,7))?payA.dateRange[0]:S.curMonth()+'-01';
+        var title='昌兴煤矿'+Number(m.slice(0,4))+'年'+Number(m.slice(5,7))+'月处罚台账';
+        var header=['序号','姓名','部门/职务','点班','处罚时间','处罚人','处罚类别','地点','处罚原因','处罚金额','开票情况','备注'];
+        var widths=[6,10,16,8,12,10,16,18,42,10,18,14];
+        S.downloadXlsx(title+'.xlsx',title,header,rows.map(function(r,i){
+          return [i+1,r.person,(r.team||'—')+' / '+(r.duty||'—'),r.shift,mdDate(r.date),r.punisher,r.cat||'—',r.place,r.content,r.amount,invLabel(r),r.remark||(r.source==='视频倒查'?'视频查处':'')];
+        }),widths);
+        ElMessage.success('已导出'+title+' '+rows.length+' 条。');
       }
 
       /* 演示引导自动填写钩子 */
@@ -2903,7 +2983,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         f.person='张卫国';f.punisher='朱孔令';f.shift='8点班';f.date=today();
         f.place='1470 回风大巷';f.code='YB-03';
         var s=S.findStd('YB-03');
-        f.amount=(s.amount!=null?s.amount:AMT_BY_LV[s.lv]);f.cat=s.grp;f.source='矿自查';
+        f.amount=AMT_BY_LV[s.lv];f.cat=s.grp;f.source='矿自查';
         if(regFormRef.value)regFormRef.value.clearValidate();
       }
       function fillDemoPay(){if(payR.visible&&!payR.form.date)payR.form.date=today()}
@@ -2917,7 +2997,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         else if(act==='payreg')openPayDlg(id);
         else if(act==='void')openVoidDlg(id);
         else if(act==='export')exportCsv();
-        else if(act==='export-pay')exportPayCsv();
+        else if(act==='export-pay')exportPayXlsx();
         else if(act==='std-add')openStdAddDlg();
         else if(act==='std-edit')openStdEditDlg(code);
         else if(act==='lv-mgr')openLevelsDlg();
@@ -2945,7 +3025,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         payF:payF,payRowsP:payRowsP,payPage:payPage,payShortcuts:payShortcuts,payAgg:payAgg,payWay:payWay,payDue:payDue,payQuery:payQuery,payReset:payReset,
         personOpts:personOpts,punisherOpts:punisherOpts,placeOpts:placeOpts,reasonOpts:reasonOpts,cascProps:cascProps,
         lvType:lvType,payType:payType,payLabel:payLabel,payTime:payTime,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
-        reg:reg,regFormRef:regFormRef,regRules:regRules,onRegCode:onRegCode,onMedia:onMedia,rmMedia:rmMedia,saveReg:saveReg,
+        reg:reg,regFormRef:regFormRef,regRules:regRules,regStd:regStd,onRegCode:onRegCode,onMedia:onMedia,rmMedia:rmMedia,saveReg:saveReg,
         detail:detail,ticket:ticket,confirmTicket:confirmTicket,
         payR:payR,deductMonths:deductMonths,confirmPay:confirmPay,
         voidD:voidD,confirmVoid:confirmVoid,
