@@ -56,8 +56,20 @@ step(/共 43 条/.test(await page.locator('.el-pagination__total').textContent()
 // 停班学习 / 重复违规分页
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
 step(/共 12 条/.test(await page.locator('.el-pagination__total').textContent()), '停班学习 12 条分页');
+step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('培训签到'), '停班学习无「培训签到」列（最新考试成绩列）');
+// 批量创建表单：筛选 + 人员分页（5/页）+ 勾选 + 列名
+await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
+step((await page.locator('.el-dialog:visible .el-table__row').count()) === 5, '创建任务人员列表每页 5 行');
+step(!(await page.locator('.el-dialog:visible .el-table__header').textContent()).includes('待培训记录'), '人员列表无「待培训记录」列（违反条款/登记日期）');
+await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
+// 详情：历史考试成绩时间轴 + 确认复岗
+await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).locator('[data-sw="study"]').click(); await sleep(500);
+step((await page.locator('.el-dialog:visible .el-descriptions__label', { hasText: '最新考试成绩' }).count()) === 1, '详情「最新考试成绩」字段');
+step((await page.locator('.el-dialog:visible .el-timeline-item').count()) === 2, '历史考试成绩时间轴 2 条');
+step((await page.locator('.el-dialog:visible .el-dialog__footer button').textContent()).includes('关闭'), '已复岗态无确认按钮');
+await page.locator('.el-dialog:visible .el-dialog__footer button').click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
-step(/共 11 条/.test(await page.locator('.el-pagination__total').textContent()), '重复违规 11 条分页');
+step(/共 11 条/.test(await page.locator('.el-pagination__total:visible').textContent()), '重复违规 11 条分页');
 
 // 引导按钮
 step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');

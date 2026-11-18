@@ -835,21 +835,21 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     add('2026-08-12','早班',7,'YB-09','视频倒查','已缴','已开单','2026-08-14');
     add('2026-08-10','夜班',0,'YB-01','矿自查','已缴','已开单','2026-08-12');
   })();
-  /* 昌兴口径：一般三违停岗培训 3 天；严重三违停岗培训 7 天；考试（考核）合格返岗。
-     mock 排布：学习中（未签到 / 已签到待考试 / 不合格留班）在前，已复岗批量在后。 */
+  /* 昌兴口径：一般三违停岗培训 3 天；严重三违停岗培训 7 天；考试（考核）合格复岗。
+     mock 排布：学习中（待考试 / 不合格留班）在前，已复岗批量在后；scoreHistory=历次考试成绩（详情时间轴）。 */
   var STUDIES=[
-    {id:'SB-202611-01',person:'冯建军',team:'运输队',reason:'未发出启动信号即开启刮板输送机（严重三违）',recordId:'SW-20261106-002',days:7,exam:1,start:'2026-11-07',end:'2026-11-13',coach:'周建峰（包保技术员）',status:'学习中',sign:false,score:''},
-    {id:'SB-202611-02',person:'吴天佑',team:'机电队',reason:'班中饮酒（严重三违）',recordId:'SW-20261104-001',days:7,exam:1,start:'2026-11-05',end:'2026-11-11',coach:'刘安邦（包保技术员）',status:'学习中',sign:true,score:''},
-    {id:'SB-202611-03',person:'杨明礼',team:'采煤一队',reason:'班中违规使用个人手机（一般三违）',recordId:'SW-20261101-001',days:3,exam:1,start:'2026-11-02',end:'2026-11-04',coach:'刘安邦（包保技术员）',status:'学习中',sign:true,score:45},
-    {id:'SB-202611-04',person:'赵铁柱',team:'通风队',reason:'进入工业广场未佩戴安全帽（一般三违）',recordId:'SW-20261105-001',days:3,exam:1,start:'2026-11-06',end:'2026-11-08',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:82},
-    {id:'SB-202610-02',person:'张卫国',team:'掘进一队',reason:'擅自离岗、串岗、睡岗（一般三违）',recordId:'SW-20261010-001',days:3,exam:1,start:'2026-10-11',end:'2026-10-13',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:82},
-    {id:'SB-202610-03',person:'李长顺',team:'运输队',reason:'高处作业未系安全带（严重三违）',recordId:'SW-20261023-001',days:7,exam:1,start:'2026-10-24',end:'2026-10-30',coach:'周建峰（包保技术员）',status:'已复岗',sign:true,score:71},
-    {id:'SB-202610-04',person:'肖志远',team:'掘进二队',reason:'未组织班前会即安排上岗（一般三违）',recordId:'SW-20261015-001',days:3,exam:1,start:'2026-10-16',end:'2026-10-18',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:68},
-    {id:'SB-202610-05',person:'郑安平',team:'通防队',reason:'班中睡岗（一般三违）',recordId:'SW-20261020-001',days:3,exam:1,start:'2026-10-21',end:'2026-10-23',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:90},
-    {id:'SB-202609-01',person:'冯建军',team:'运输队',reason:'班中睡岗（一般三违）',recordId:'SW-20260922-001',days:3,exam:1,start:'2026-09-23',end:'2026-09-25',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:74},
-    {id:'SB-202609-02',person:'杨明礼',team:'采煤一队',reason:'未发出启动信号即开启刮板输送机（严重三违）',recordId:'SW-20260928-001',days:7,exam:1,start:'2026-09-29',end:'2026-10-05',coach:'周建峰（包保技术员）',status:'已复岗',sign:true,score:66},
-    {id:'SB-202609-03',person:'吴天佑',team:'机电队',reason:'高处作业未系安全带（严重三违）',recordId:'SW-20260920-001',days:7,exam:1,start:'2026-09-21',end:'2026-09-27',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:63},
-    {id:'SB-202609-04',person:'肖志远',team:'掘进二队',reason:'班中睡岗（一般三违）',recordId:'SW-20260915-001',days:3,exam:1,start:'2026-09-16',end:'2026-09-18',coach:'刘安邦（包保技术员）',status:'已复岗',sign:true,score:88}
+    {id:'SB-202611-01',person:'冯建军',team:'运输队',reason:'未发出启动信号即开启刮板输送机（严重三违）',recordId:'SW-20261106-002',days:7,exam:1,start:'2026-11-07',end:'2026-11-13',coach:'周建峰（包保技术员）',status:'学习中',score:'',scoreHistory:[]},
+    {id:'SB-202611-02',person:'吴天佑',team:'机电队',reason:'班中饮酒（严重三违）',recordId:'SW-20261104-001',days:7,exam:1,start:'2026-11-05',end:'2026-11-11',coach:'刘安邦（包保技术员）',status:'学习中',score:'',scoreHistory:[]},
+    {id:'SB-202611-03',person:'杨明礼',team:'采煤一队',reason:'班中违规使用个人手机（一般三违）',recordId:'SW-20261101-001',days:3,exam:1,start:'2026-11-02',end:'2026-11-04',coach:'刘安邦（包保技术员）',status:'学习中',score:45,scoreHistory:[{date:'2026-11-04',score:45}]},
+    {id:'SB-202611-04',person:'赵铁柱',team:'通风队',reason:'进入工业广场未佩戴安全帽（一般三违）',recordId:'SW-20261105-001',days:3,exam:1,start:'2026-11-06',end:'2026-11-08',coach:'刘安邦（包保技术员）',status:'已复岗',score:82,scoreHistory:[{date:'2026-11-08',score:82}]},
+    {id:'SB-202610-02',person:'张卫国',team:'掘进一队',reason:'擅自离岗、串岗、睡岗（一般三违）',recordId:'SW-20261010-001',days:3,exam:1,start:'2026-10-11',end:'2026-10-13',coach:'刘安邦（包保技术员）',status:'已复岗',score:82,scoreHistory:[{date:'2026-10-12',score:55},{date:'2026-10-13',score:82}]},
+    {id:'SB-202610-03',person:'李长顺',team:'运输队',reason:'高处作业未系安全带（严重三违）',recordId:'SW-20261023-001',days:7,exam:1,start:'2026-10-24',end:'2026-10-30',coach:'周建峰（包保技术员）',status:'已复岗',score:71,scoreHistory:[{date:'2026-10-30',score:71}]},
+    {id:'SB-202610-04',person:'肖志远',team:'掘进二队',reason:'未组织班前会即安排上岗（一般三违）',recordId:'SW-20261015-001',days:3,exam:1,start:'2026-10-16',end:'2026-10-18',coach:'刘安邦（包保技术员）',status:'已复岗',score:68,scoreHistory:[{date:'2026-10-18',score:68}]},
+    {id:'SB-202610-05',person:'郑安平',team:'通防队',reason:'班中睡岗（一般三违）',recordId:'SW-20261020-001',days:3,exam:1,start:'2026-10-21',end:'2026-10-23',coach:'刘安邦（包保技术员）',status:'已复岗',score:90,scoreHistory:[{date:'2026-10-23',score:90}]},
+    {id:'SB-202609-01',person:'冯建军',team:'运输队',reason:'班中睡岗（一般三违）',recordId:'SW-20260922-001',days:3,exam:1,start:'2026-09-23',end:'2026-09-25',coach:'刘安邦（包保技术员）',status:'已复岗',score:74,scoreHistory:[{date:'2026-09-25',score:74}]},
+    {id:'SB-202609-02',person:'杨明礼',team:'采煤一队',reason:'未发出启动信号即开启刮板输送机（严重三违）',recordId:'SW-20260928-001',days:7,exam:1,start:'2026-09-29',end:'2026-10-05',coach:'周建峰（包保技术员）',status:'已复岗',score:66,scoreHistory:[{date:'2026-10-05',score:66}]},
+    {id:'SB-202609-03',person:'吴天佑',team:'机电队',reason:'高处作业未系安全带（严重三违）',recordId:'SW-20260920-001',days:7,exam:1,start:'2026-09-21',end:'2026-09-27',coach:'刘安邦（包保技术员）',status:'已复岗',score:63,scoreHistory:[{date:'2026-09-27',score:63}]},
+    {id:'SB-202609-04',person:'肖志远',team:'掘进二队',reason:'班中睡岗（一般三违）',recordId:'SW-20260915-001',days:3,exam:1,start:'2026-09-16',end:'2026-09-18',coach:'刘安邦（包保技术员）',status:'已复岗',score:88,scoreHistory:[{date:'2026-09-18',score:88}]}
   ];
   /* 重复违规预警：待处置在前（含依据），已确认 / 已忽略历史在后 */
   var WARNS=[
@@ -1743,34 +1743,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var body='<div class="sw-form-item"><label>搜索人员</label><input data-sqf="kw" placeholder="人员姓名关键词" aria-label="搜索人员"></div>'
       +'<div class="sw-form-item"><label>三违级别</label><select data-sqf="lv" aria-label="三违级别"><option value="全部">全部</option><option value="一般三违">一般三违</option><option value="严重三违">严重三违</option></select></div>'
       +'<div class="sw-form-grid">'
-      +fItem({key:'start',label:'开始日期',required:true,err:'请选择开始日期',control:'<input data-sw-f="start" type="text" readonly placeholder="请选择日期" aria-label="开始日期">'})
-      +fItem({key:'end',label:'结束日期（一般 3 天 / 严重 7 天）',required:true,err:'请选择结束日期',control:'<input data-sw-f="end" type="text" readonly placeholder="请选择日期" aria-label="结束日期">'})
+      +fItem({key:'start',label:'开始日期',required:true,err:'请选择开始日期',control:'<input data-sw-f="start" type="text" readonly value="'+curMonth()+'-12" placeholder="请选择日期" aria-label="开始日期">'})
+      +fItem({key:'end',label:'结束日期（一般 3 天 / 严重 7 天）',required:true,err:'请选择结束日期',control:'<input data-sw-f="end" type="text" readonly value="'+curMonth()+'-14" placeholder="请选择日期" aria-label="结束日期">'})
       +'</div>'
       +fItem({key:'coach',label:'帮教人（包保技术员）',required:true,err:'请选择帮教人',full:true,control:'<select data-sw-f="coach" aria-label="帮教人"><option>刘安邦（包保技术员）</option><option>周建峰（包保技术员）</option></select>'})
       +'<div class="sw-sub" style="margin:10px 0 0"><b>待培训人员（勾选后批量创建）</b></div>'
       +'<div class="sq-pick-list" id="sqPickList"></div>';
-    var rootRef=null;
-    function renderList(){
-      var list=document.querySelector('#modalBody #sqPickList');if(!list)return;
-      var rows=personRows();
-      list.innerHTML=rows.length?rows.map(function(o){
-        var checked=picked[o.person]?' checked':'';
-        return '<label class="sq-pick-row'+checked+'"><input type="checkbox" data-sqp="'+esc(o.person)+'"'+checked+'><span class="who">'+esc(o.person)+'<small>'+esc(o.team)+' · '+o.cnt+' 条待培训</small></span><span class="lv">'+esc(stdBrief(o.last.code))+'</span></label>';
-      }).join(''):'<div class="swapp-empty">无匹配人员</div>';
-      list.querySelectorAll('input[data-sqp]').forEach(function(cb){
-        cb.addEventListener('change',function(){
-          if(cb.checked)picked[cb.getAttribute('data-sqp')]=true;
-          else delete picked[cb.getAttribute('data-sqp')];
-        });
-      });
-    }
-    function applyFilter(){
-      var k=document.querySelector('#modalBody [data-sqf="kw"]');
-      var l=document.querySelector('#modalBody [data-sqf="lv"]');
-      if(k)kw=k.value.trim();
-      if(l)lv=l.value;
-      renderList();
-    }
+    /* 人员列表分页：每页 5 人，「加载更多」追加（勾选状态按人名跨页保留） */
+    var showCnt=5;
     openModal('创建停岗培训任务',
       '<div class="sw-form-grid">'
       +'<div class="sw-form-item full" style="margin-bottom:2px">'+body+'</div>'
@@ -1791,65 +1771,64 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           var r=cands.filter(function(x){return x.person===pid}).sort(function(a,b){return b.date.localeCompare(a.date)})[0];
           if(!r)return;
           SEQS.sb++;var id='SB-'+curMonth().replace('-','')+'-'+String(SEQS.sb).padStart(2,'0');
-          STUDIES.unshift({id:id,person:r.person,team:r.team,reason:stdBrief(r.code),recordId:r.id,days:days,exam:1,start:st,end:ed,coach:coach,status:'学习中',sign:false,score:''});
+          STUDIES.unshift({id:id,person:r.person,team:r.team,reason:stdBrief(r.code),recordId:r.id,days:days,exam:1,start:st,end:ed,coach:coach,status:'学习中',score:'',scoreHistory:[]});
           r.studyId=id;
           created++;
         });
         closeModal();
         if(SWAPP.active){SWAPP.tab='study';swRender()}
         else{setPage('停班学习')}
-        showToast('已为 '+created+' 名人员创建停岗培训任务（'+days+' 天，考试合格后返岗）。');
+        showToast('已为 '+created+' 名人员创建停岗培训任务（'+days+' 天，考试合格后复岗）。');
       });
-    /* 日期选择器 + 筛选绑定 */
+    /* 日期选择器 + 筛选绑定（筛选变化回到第一页） */
     makeDatePickable();
-    document.querySelector('#modalBody [data-sqf="kw"]').addEventListener('input',function(){kw=this.value.trim();refreshPick()});
-    document.querySelector('#modalBody [data-sqf="lv"]').addEventListener('change',function(){lv=this.value;refreshPick()});
-    var sqSelWrap=document.createElement('div');
+    document.querySelector('#modalBody [data-sqf="kw"]').addEventListener('input',function(){kw=this.value.trim();showCnt=5;refreshPick()});
+    document.querySelector('#modalBody [data-sqf="lv"]').addEventListener('change',function(){lv=this.value;showCnt=5;refreshPick()});
     function refreshPick(){
       var list=document.querySelector('#modalBody .sq-pick-list');if(!list)return;
-      var rows=personRows();
-      list.innerHTML=rows.length?rows.map(function(o){
+      var rows=personRows(),shown=rows.slice(0,showCnt);
+      list.innerHTML=shown.length?shown.map(function(o){
         var checked=picked[o.person]?' checked':'';
-        return '<label class="sq-pick-row'+checked+'"><input type="checkbox" data-sqp="'+esc(o.person)+'"'+checked+'><span class="who">'+esc(o.person)+'<small>'+esc(o.team)+' · '+o.cnt+' 条待培训</small></span><span class="lv">'+esc(stdBrief(o.last.code))+'</span></label>';
-      }).join(''):'<div class="swapp-empty">无匹配人员</div>';
+        return '<label class="sq-pick-row'+checked+'"><input type="checkbox" data-sqp="'+esc(o.person)+'"'+checked+'><span class="who">'+esc(o.person)+'<small>'+esc(o.team)+' · 登记日期 '+o.last.date+'</small></span><span class="lv">'+esc(stdBrief(o.last.code))+'</span></label>';
+      }).join(''):'<div class="swapp-empty">无匹配人员</div>'
+        +(rows.length>showCnt?'<button class="swapp-block-btn" data-sqp-more="1">加载更多（还有 '+(rows.length-showCnt)+' 人）</button>':'');
       list.querySelectorAll('input[data-sqp]').forEach(function(cb){
         cb.addEventListener('change',function(){
           if(cb.checked)picked[cb.getAttribute('data-sqp')]=true;
           else delete picked[cb.getAttribute('data-sqp')];
         });
       });
+      var more=list.querySelector('[data-sqp-more]');
+      if(more)more.addEventListener('click',function(){showCnt+=5;refreshPick()});
     }
     refreshPick();
     makeDatePickable();
   }
   function openStudy(id){
     var s=STUDIES.filter(function(x){return x.id===id})[0];if(!s)return;
-    var prog='<dl class="sw-kv"><dt>培训签到</dt><dd>'+(s.sign?'已完成':'<button class="mini-btn" data-sw-studyact="sign" data-sw-id="'+s.id+'">登记签到</button>')+'</dd>'
-      +'<dt>考试（考核）成绩</dt><dd>'+(s.exam?(s.score===''?'<input data-sw-score type="text" inputmode="numeric" placeholder="0–100" class="sw-score-input" aria-label="考试成绩">':s.score+' 分'+(s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）')):'无需考试')+'</dd></dl>';
+    /* 培训进度：最新考试成绩（学习中可录入/补录）+ 历史考试成绩时间轴；签到环节已按矿方口径取消 */
+    var editing=s.exam&&s.status==='学习中';
+    var prog='<dl class="sw-kv"><dt>最新考试成绩</dt><dd>'+(s.exam?(editing?'<input data-sw-score type="text" inputmode="numeric" placeholder="0–100" value="'+(s.score===''?'':s.score)+'" class="sw-score-input" aria-label="最新考试成绩">':s.score+' 分'+(s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）')):'无需考试')+'</dd></dl>'
+      +((s.scoreHistory&&s.scoreHistory.length)?'<div class="sw-dlg-title">历史考试成绩</div><div style="border-left:2px solid #dcdfe6;margin:4px 0 2px 6px;padding-left:14px">'+s.scoreHistory.map(function(h){
+        return '<div style="position:relative;padding:3px 0;font-size:13px;color:#303133"><span style="position:absolute;left:-18.5px;top:10px;width:7px;height:7px;border-radius:50%;background:'+(h.score>=60?'#67c23a':'#f56c6c')+'"></span>'+h.date+' · <b>'+h.score+' 分</b> '+(h.score>=60?'（合格）':'（不合格）')+'</div>';
+      }).join('')+'</div>':'');
     openModal('停岗培训 · '+esc(s.person),
       '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===7?'7 天培训':'3 天培训')+' · '+s.start+' ~ '+s.end+'</dd><dt>停岗期间</dt><dd>无工资</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
       +'<div class="sw-dlg-title">培训进度</div>'+prog,
-      '确认录入',function(){submitScore()},{single:true});
+      editing?'确认复岗':'关闭',function(){submitScore()},{single:true});
     function submitScore(){
-      if(s.exam&&s.score===''){
+      if(editing){
         var el=document.querySelector('.modal-body [data-sw-score]');
         var raw=el?el.value.trim():'';
         var v=Number(raw);
-        if(raw===''||!Number.isInteger(v)||v<0||v>100){showToast('考试（考核）成绩须为 0–100 的整数。');return}
+        if(raw===''||!Number.isInteger(v)||v<0||v>100){showToast('最新考试成绩须为 0–100 的整数。');return}
+        if(s.score!==v)(s.scoreHistory||(s.scoreHistory=[])).push({date:s.end,score:v});
         s.score=v;
-        if(v>=60){s.status='已复岗';showToast('成绩 '+v+' 分（合格），已返岗。')}
-        else{showToast('成绩 '+v+' 分（不合格），重新培训直至合格后方可返岗。')}
+        if(v>=60){s.status='已复岗';showToast('成绩 '+v+' 分（合格），已复岗。')}
+        else{showToast('成绩 '+v+' 分（不合格），继续停岗培训，补考合格后方可复岗。')}
       }
       closeModal();refreshView();
     }
-    document.querySelector('.modal-body').onclick=function(e){
-      var b=e.target.closest('[data-sw-studyact]');if(!b)return;
-      var act=b.getAttribute('data-sw-studyact');
-      if(act==='sign'){s.sign=true;showToast('已登记培训签到。')}
-      closeModal();refreshView();
-      if(SWAPP.active){if(SWAPP.tab==='study')openStudy(s.id)}
-      else if(store.ui.page==='停班学习')openStudy(s.id);
-    };
   }
 
   /* ---------- 弹窗：作废记录（APP；作废后保留可查不计考核，留痕不可恢复） ---------- */
@@ -2173,8 +2152,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'<div class="row1"><span class="who">'+esc(s.person)+'<small>'+esc(s.team)+'</small></span>'+statusChip(s.status)+'</div>'
       +'<div class="reason">'+esc(s.reason)+'</div>'
       +'<div class="meta"><span>'+(s.days===7?'7 天培训':'3 天培训')+'</span><span>'+s.start+' ~ '+s.end+'</span></div>'
-      +'<div class="meta"><span>帮教人：'+esc(s.coach)+'</span>'+(s.exam?(s.score===''?'<span>待考试</span>':'<span>成绩 '+s.score+' 分'+(s.score>=60?'':'（不合格）')+'</span>'):'<span>帮教任务，无需考试</span>')+'</div>'
-      +'<div class="swapp-prog"><span class="'+(s.sign?'ok':'')+'">签到'+(s.sign?'✓':'…')+'</span></div></div>';
+      +'<div class="meta"><span>帮教人：'+esc(s.coach)+'</span>'+(s.exam?(s.score===''?'<span>待考试</span>':'<span>最新成绩 '+s.score+' 分'+(s.score>=60?'':'（不合格）')+'</span>'):'<span>帮教任务，无需考试</span>')+'</div></div>';
   }
 
   /* ---------- APP：三违台账 ---------- */
@@ -2565,10 +2543,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="时长" width="110"><template #default="s">{{s.row.days===7?'7 天培训':'3 天培训'}}</template></el-table-column>
         <el-table-column label="起止" width="190"><template #default="s">{{s.row.start}} ~ {{s.row.end}}</template></el-table-column>
         <el-table-column prop="coach" label="帮教人" width="170"/>
-        <el-table-column label="培训签到" width="100"><template #default="s">
-          <span :class="s.row.sign?'qa-ok':'qa-dim'">{{s.row.sign?'✓ 已完成':'未完成'}}</span>
-        </template></el-table-column>
-        <el-table-column label="考试成绩" width="140"><template #default="s">
+        <el-table-column label="最新考试成绩" width="150"><template #default="s">
           <template v-if="s.row.exam">
             <span v-if="s.row.score===''" class="qa-dim">待考试</span>
             <span v-else>{{s.row.score}} 分{{s.row.score>=60?'（合格）':'（不合格 · 留班）'}}</span>
@@ -2748,14 +2723,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="sn.dept" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="d in snDepts" :key="d" :label="d" :value="d"/></el-select></div>
       <div class="sw-fitem" style="flex:1;min-width:160px"><el-input v-model="sn.kw" clearable placeholder="人员姓名关键词"/></div>
     </div>
-    <el-table :data="snPersonRows" size="small" max-height="280" @selection-change="snSel=$event" style="width:100%;margin-top:8px">
-      <el-table-column type="selection" width="44"/>
+    <el-table v-if="sn.visible" :data="snPersonRowsPage" row-key="person" size="small" max-height="280" @selection-change="snSel=$event" style="width:100%;margin-top:8px">
+      <el-table-column type="selection" width="44" reserve-selection/>
       <el-table-column prop="person" label="姓名" width="100"/>
       <el-table-column prop="team" label="部门" width="110"/>
-      <el-table-column label="待培训记录" width="110"><template #default="s">{{s.row.cnt}} 条</template></el-table-column>
-      <el-table-column label="最近条款" show-overflow-tooltip><template #default="s">{{stdBrief(s.row.last.code)}}</template></el-table-column>
-      <el-table-column label="最近日期" width="110"><template #default="s">{{s.row.last.date}}</template></el-table-column>
+      <el-table-column label="违反条款" show-overflow-tooltip><template #default="s">{{stdBrief(s.row.last.code)}}</template></el-table-column>
+      <el-table-column label="登记日期" width="110"><template #default="s">{{s.row.last.date}}</template></el-table-column>
     </el-table>
+    <el-pagination v-if="snPersonRows.length>5" v-model:current-page="snPage" :page-size="5" :total="snPersonRows.length" layout="total, prev, pager, next" background small style="margin-top:8px"/>
     <div class="sw-form-grid" style="margin-top:12px">
       <el-form-item label="停班开始日期" required><el-date-picker v-model="sn.form.start" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
       <el-form-item label="停班结束日期" required><el-date-picker v-model="sn.form.end" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
@@ -2781,22 +2756,25 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </el-descriptions>
       <div class="sw-dlg-title">培训进度</div>
       <el-descriptions :column="1" border size="small">
-        <el-descriptions-item label="培训签到">
-          <template v-if="study.s.sign">已完成</template>
-          <template v-else><el-button size="small" @click="studyAct('sign')">登记签到</el-button></template>
-        </el-descriptions-item>
-        <el-descriptions-item label="考试（考核）成绩">
+        <el-descriptions-item label="最新考试成绩">
           <template v-if="study.s.exam">
-            <template v-if="study.s.score===''">
+            <template v-if="study.s.status==='学习中'">
               <el-input-number v-model="study.score" :min="0" :max="100" :controls="false" placeholder="0–100" style="width:110px"/>
+              <span v-if="study.s.score!==''" class="qa-dim" style="margin-left:8px">上次 {{study.s.score}} 分（不合格 · 留班）</span>
             </template>
             <template v-else>{{study.s.score}} 分{{study.s.score>=60?'（合格 · 返岗）':'（不合格 · 重新培训）'}}</template>
           </template>
           <template v-else>无需考试</template>
         </el-descriptions-item>
       </el-descriptions>
+      <template v-if="study.s.scoreHistory&&study.s.scoreHistory.length">
+        <div class="sw-dlg-title">历史考试成绩</div>
+        <el-timeline style="padding-left:2px;margin-top:4px">
+          <el-timeline-item v-for="(h,hi) in study.s.scoreHistory" :key="hi" :timestamp="h.date" :type="h.score>=60?'success':'danger'">{{h.score}} 分{{h.score>=60?'（合格）':'（不合格）'}}</el-timeline-item>
+        </el-timeline>
+      </template>
     </template>
-    <template #footer><el-button type="primary" @click="studySubmit">{{study.s&&study.s.exam&&study.s.score===''?'确认录入':'关闭'}}</el-button></template>
+    <template #footer><el-button type="primary" @click="studySubmit">{{study.s&&study.s.exam&&study.s.status==='学习中'?'确认复岗':'关闭'}}</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：预警确认处置 -->
@@ -3191,8 +3169,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         ElMessage.success('记录 '+voidD.r.id+' 已作废（留痕）。');
       }
 
-      /* 弹窗：停班学习 */
-      var sn=reactive({visible:false,form:{rec:'',start:'',end:'',coach:'刘安邦（包保技术员）'}});
+      /* 弹窗：停班学习（按人员批量创建；人员列表分页 5/页，勾选跨页保留） */
+      var sn=reactive({visible:false,lv:'全部',dept:'全部',kw:'',form:{start:'',end:'',coach:'刘安邦（包保技术员）'}});
       var snCands=computed(function(){
         return store.records.filter(function(r){
           if(r.invalid||store.studies.some(function(s){return s.recordId===r.id}))return false;
@@ -3200,6 +3178,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         });
       });
       var snSel=ref([]);
+      var snPage=ref(1);
       var snDepts=computed(function(){
         var m={};snCands.value.forEach(function(r){m[r.team]=1});
         return Object.keys(m);
@@ -3210,16 +3189,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           if(sn.lv!=='全部'&&S.findStd(r.code).lv!==sn.lv)return;
           if(sn.dept!=='全部'&&r.team!==sn.dept)return;
           if(sn.kw&&r.person.indexOf(sn.kw)<0)return;
-          var o=m[r.person]||(m[r.person]={person:r.person,team:r.team,cnt:0,last:null});
-          o.cnt++;
+          var o=m[r.person]||(m[r.person]={person:r.person,team:r.team,cnt:0,records:[],last:null});
+          o.cnt++;o.records.push(r);
           if(!o.last||r.date>o.last.date)o.last=r;
         });
         return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.last.date.localeCompare(a.last.date)});
       });
+      var snPersonRowsPage=computed(function(){
+        var total=snPersonRows.value.length,max=Math.max(1,Math.ceil(total/5)),p=Math.min(snPage.value,max);
+        return snPersonRows.value.slice((p-1)*5,p*5);
+      });
       function openStudyNewDlg(prefRec){
         if(!snCands.value.length){ElMessage.info('暂无未关联培训任务的一般 / 严重三违记录。');return}
         sn.form={start:S.curMonth()+'-12',end:S.curMonth()+'-14',coach:'刘安邦（包保技术员）'};
-        sn.lv='全部';sn.dept='全部';sn.kw='';sn.sel=[];
+        sn.lv='全部';sn.dept='全部';sn.kw='';snPage.value=1;snSel.value=[];
         sn.visible=true;
         if(prefRec){nextTick(function(){
           var rows=snPersonRows.value.filter(function(x){return x.records.some(function(r){return r.id===prefRec})});
@@ -3240,10 +3223,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           if(!rec)return;
           store.seq.sb++;
           var id='SB-'+S.curMonth().replace('-','')+'-'+String(store.seq.sb).padStart(2,'0');
-          store.studies.unshift({id:id,person:rec.person,team:rec.team,reason:S.stdBrief(rec.code),recordId:rec.id,days:days,exam:1,start:f.start,end:f.end,coach:f.coach,status:'学习中',sign:false,score:''});
+          store.studies.unshift({id:id,person:rec.person,team:rec.team,reason:S.stdBrief(rec.code),recordId:rec.id,days:days,exam:1,start:f.start,end:f.end,coach:f.coach,status:'学习中',score:'',scoreHistory:[]});
           rec.studyId=id;
           created++;
         });
+        snSel.value=[];
         sn.visible=false;go('停班学习');
         ElMessage.success('已为 '+created+' 名人员创建停岗培训任务（'+days+' 天）。');
       }
@@ -3252,18 +3236,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var s=store.studies.filter(function(x){return x.id===id})[0];if(!s)return;
         study.s=s;study.score=s.score===''?null:s.score;study.visible=true;
       }
-      function studyAct(a){
-        var s=study.s;
-        if(a==='sign'){s.sign=true;ElMessage.success('已登记培训签到。')}
-      }
+      /* 确认复岗：录入/补录最新考试成绩（记入历史时间轴），合格即复岗；不合格继续留班培训 */
       function studySubmit(){
         var s=study.s;if(!s)return;
-        if(s.exam&&s.score===''){
+        if(s.exam&&s.status==='学习中'){
           var v=study.score;
-          if(!(Number.isInteger(v)&&v>=0&&v<=100)){ElMessage.warning('考试（考核）成绩须为 0–100 的整数。');return}
+          if(!(Number.isInteger(v)&&v>=0&&v<=100)){ElMessage.warning('最新考试成绩须为 0–100 的整数。');return}
+          if(s.score!==v)(s.scoreHistory||(s.scoreHistory=[])).push({date:s.end,score:v});
           s.score=v;
-          if(v>=60){s.status='已复岗';ElMessage.success('成绩 '+v+' 分（合格），已返岗。')}
-          else{ElMessage.warning('成绩 '+v+' 分（不合格），重新培训直至合格后方可返岗。')}
+          if(v>=60){s.status='已复岗';ElMessage.success('成绩 '+v+' 分（合格），已复岗。')}
+          else{ElMessage.warning('成绩 '+v+' 分（不合格），继续停岗培训，补考合格后方可复岗。')}
         }
         study.visible=false;
       }
@@ -3436,8 +3418,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         detail:detail,ticket:ticket,confirmTicket:confirmTicket,
         payR:payR,deductMonths:deductMonths,confirmPay:confirmPay,
         voidD:voidD,confirmVoid:confirmVoid,
-        sn:sn,snSel:snSel,snDepts:snDepts,snPersonRows:snPersonRows,snCands:snCands,confirmStudyNew:confirmStudyNew,
-        study:study,studyAct:studyAct,studySubmit:studySubmit,
+        sn:sn,snSel:snSel,snPage:snPage,snDepts:snDepts,snPersonRows:snPersonRows,snPersonRowsPage:snPersonRowsPage,snCands:snCands,confirmStudyNew:confirmStudyNew,
+        study:study,studySubmit:studySubmit,
         wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
         lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvDel:lvDel,lvAddDlg:lvAddDlg,lvAddOpen:lvAddOpen,lvAddConfirm:lvAddConfirm,colorOpts:colorOpts,colorHex:colorHex,colorLabel:colorLabel,lvColorSet:lvColorSet,
