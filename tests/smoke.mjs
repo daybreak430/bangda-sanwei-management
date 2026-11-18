@@ -66,17 +66,25 @@ step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回安监部恢
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
 step(/共 12 条/.test(await page.locator('.el-pagination__total').textContent()), '停班学习 12 条分页');
 step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('培训签到'), '停班学习无「培训签到」列（最新考试成绩列）');
-// 批量创建表单：筛选 + 人员分页（5/页）+ 勾选 + 列名
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(5).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(5).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
+// 批量创建表单：违规逐条分行（同人合并单元格 + 级别列）+ 分页
 await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
-step((await page.locator('.el-dialog:visible .el-table__row').count()) === 5, '创建任务人员列表每页 5 行');
-step(!(await page.locator('.el-dialog:visible .el-table__header').textContent()).includes('待培训记录'), '人员列表无「待培训记录」列（违反条款/登记日期）');
+step(/共 30 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训违规 30 条逐条分行');
+step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(1).getAttribute('rowspan')) === '4', '冯建军 4 条违规姓名合并单元格');
+step((await page.locator('.el-dialog:visible .el-table__row').nth(2).locator('td').count()) === 4, '被合并行少 2 列（姓名/部门）');
+step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('.el-tag').getAttribute('class')).includes('el-tag--danger'), '三违级别列（严重红 tag）');
+step(!(await page.locator('.el-dialog:visible .el-table__header').textContent()).includes('待培训记录'), '人员列表无「待培训记录」列');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
-// 详情：历史考试成绩时间轴 + 确认复岗
+// 详情：历史考试成绩时间轴 + 学习中双按钮（继续学习/确认复岗）
 await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).locator('[data-sw="study"]').click(); await sleep(500);
 step((await page.locator('.el-dialog:visible .el-descriptions__label', { hasText: '最新考试成绩' }).count()) === 1, '详情「最新考试成绩」字段');
 step((await page.locator('.el-dialog:visible .el-timeline-item').count()) === 2, '历史考试成绩时间轴 2 条');
 step((await page.locator('.el-dialog:visible .el-dialog__footer button').textContent()).includes('关闭'), '已复岗态无确认按钮');
 await page.locator('.el-dialog:visible .el-dialog__footer button').click(); await sleep(300);
+await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('[data-sw="study"]').click(); await sleep(500);
+step((await page.locator('.el-dialog:visible .el-dialog__footer button').allTextContents()).join('|') === '继续学习|确认复岗', '学习中双按钮（继续学习=不合格/确认复岗=合格）');
+await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
 step(/共 11 条/.test(await page.locator('.el-pagination__total:visible').textContent()), '重复违规 11 条分页');
 
