@@ -97,6 +97,9 @@
 /* APP：Vant Cascader 底部弹层（遮罩 + 标题 + 已选 tabs 回退 + 选中勾 + 搜索平铺） */
 .sw-cascade-mask{position:fixed;inset:0;z-index:96;background:rgba(15,23,42,.32)}
 .sw-cascade-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#fff;border-radius:16px 16px 0 0;max-height:76%;display:flex;flex-direction:column;animation:bdSheetUp .22s var(--bd-ease)}
+.sw-draft-sheet{position:fixed;left:0;right:0;bottom:0;z-index:97;background:#fff;border-radius:16px 16px 0 0;height:76%;display:flex;flex-direction:column;animation:bdSheetUp .22s var(--bd-ease)}
+.sw-draft-list{flex:1;overflow-y:auto;padding:2px 12px 6px}
+.sw-draft-sheet .swapp-note{margin:6px 14px 14px}
 .sw-casc-head{flex:none;height:52px;display:flex;align-items:center;justify-content:space-between;padding:0 8px 0 16px;border-bottom:1px solid #f0f2f6}
 .sw-casc-head b{font-size:15px;color:#20242b}
 .sw-casc-x{display:grid;place-items:center;width:36px;height:36px;border:0;border-radius:50%;background:transparent;color:#8e95a2}
@@ -1707,22 +1710,19 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* ---------- APP 端三违管理（工作台 →「三违管理」二级页；移动版式：卡片列表 / 2 列指标 / 底部子 tab / FAB。
      数据、级联、登记与处置弹窗全部复用 PC 闭包，弹窗在 APP 模式下由外壳 CSS 抽屉化） ---------- */
   var SWAPP={active:false,tab:'overview',led:{kw:'',lv:'全部',pay:'全部'},warn:{status:'全部',kw:''}};
-  var SWAPP_TITLES={overview:'三违总览',ledger:'三违台账',study:'停班学习',warn:'重复违规',drafts:'草稿箱'};
+  var SWAPP_TITLES={overview:'三违总览',ledger:'三违台账',study:'停班学习',warn:'重复违规'};
   var swElCached=null;
   function swEl(){return swElCached||(swElCached=document.getElementById('appPage'))}
   function swRender(){
     if(!SWAPP.active)return;
-    var fn={overview:swOverview,ledger:swLedger,study:swStudy,warn:swWarn,drafts:swDrafts}[SWAPP.tab]||swOverview;
+    var fn={overview:swOverview,ledger:swLedger,study:swStudy,warn:swWarn}[SWAPP.tab]||swOverview;
     var el=swEl();
     el.scrollTop=0;
     el.innerHTML='<div class="swapp">'+swHeadBar()+'<div class="swapp-body">'+fn()+'</div></div>';
     if(window.renderAppBottom)window.renderAppBottom('sanwei');
   }
   function swHeadBar(){
-    /* 草稿箱：右上角 × 关闭（与弹层交互一致），回总览；其余子页：左侧返回键退出到工作台 */
-    if(SWAPP.tab==='drafts'){
-      return '<div class="swapp-head sw-draft-head"><b>草稿箱</b><button class="swapp-close" data-swapp="back" aria-label="关闭草稿箱"><svg class="icon"><use href="#i-x"/></svg></button></div>';
-    }
+    /* 子页：左侧返回键退出到工作台（草稿箱已改为底部弹层，不再占用子页路由） */
     return '<div class="swapp-head"><button class="swapp-back" data-swapp="exit" aria-label="返回工作台"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+esc(SWAPP_TITLES[SWAPP.tab]||'三违管理')+'</b></div>';
   }
 
@@ -1827,12 +1827,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(t)t.textContent='三违台账（'+swLedgerRows().length+' 条）';
   }
 
-  /* ---------- APP：草稿箱（离线保存、未在线提交的三违记录） ---------- */
-  function swDrafts(){
-    return '<div class="swapp-sec"><div class="swapp-sec-t">离线草稿（'+DRAFTS.length+'）</div>'
-      +(DRAFTS.length?DRAFTS.map(swDraftCard).join(''):'<div class="swapp-empty">暂无草稿</div>')+'</div>'
-      +'<p class="swapp-note">草稿为离线保存、未在线提交的三违记录；提交后进入三违台账（未开单）。</p>';
-  }
+  /* ---------- APP：草稿箱（底部弹层：滑出占大半屏 + 遮罩，打开时隐藏底部子 tab） ---------- */
   function draftMiss(d){
     var miss=[];
     if(!d.person)miss.push('当事人');
@@ -1853,28 +1848,47 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +(s?'<div class="reason">'+esc(stdBrief(d.code))+'</div>':'<div class="reason" style="color:#8e95a2">未选择条款</div>')
       +'<div class="meta"><span>'+(d.amount?esc(d.amount)+' 元':'金额未填')+'</span><span>保存于 '+esc(d.savedAt)+'</span></div>'
       +(miss.length?'<div class="meta" style="color:#d47806"><span>待补充：'+esc(miss.join('、'))+'，点卡片继续编辑</span></div>':'')
-      +'<div class="ops"><button class="mini-btn primary" data-swapp="draft-submit" data-id="'+d.id+'">提交</button><button class="mini-btn" data-swapp="draft-del" data-id="'+d.id+'">删除</button></div>'
+      +'<div class="ops"><button class="mini-btn primary" data-swapp="draft-edit" data-id="'+d.id+'">补充</button><button class="mini-btn" data-swapp="draft-del" data-id="'+d.id+'">删除</button></div>'
       +'</div>';
   }
-  function draftSubmit(id){
-    var d=DRAFTS.filter(function(x){return x.id===id})[0];if(!d)return;
-    var miss=draftMiss(d);
-    if(miss.length){
-      openRegister(d);
-      showToast('草稿不完整，请补充必填项：'+miss.join('、')+'。');
-      return;
+  function openDraftSheet(){
+    if(!DRAFTS.length){showToast('暂无草稿。');return}
+    var host=window.bdLayerHost?window.bdLayerHost():document.body;
+    var mask=document.createElement('div');mask.className='sw-cascade-mask';
+    var sheet=document.createElement('div');sheet.className='sw-draft-sheet';
+    sheet.innerHTML='<div class="sw-casc-head"><b>草稿箱（'+DRAFTS.length+'）</b><button class="sw-casc-x" aria-label="关闭草稿箱"><svg class="icon"><use href="#i-x"/></svg></button></div>'
+      +'<div class="sw-draft-list">'+DRAFTS.map(swDraftCard).join('')+'</div>'
+      +'<p class="swapp-note">草稿为离线保存、未在线提交的上报记录；点「补充」继续编辑，补充完整后进入三违台账（未开单）。</p>';
+    host.appendChild(mask);host.appendChild(sheet);
+    var bottom=document.getElementById('appBottom');
+    if(bottom)bottom.style.visibility='hidden';
+    function refresh(){
+      sheet.querySelector('.sw-draft-list').innerHTML=DRAFTS.length?DRAFTS.map(swDraftCard).join(''):'<div class="swapp-empty">暂无草稿</div>';
+      sheet.querySelector('.sw-casc-head b').textContent='草稿箱（'+DRAFTS.length+'）';
     }
-    var s=d.code?findStd(d.code):null,w=WORKERS.filter(function(x){return x[0]===d.person})[0]||['',d.person,''];
-    if(!d.date)d.date=curMonth()+'-13';
-    var dk=d.date.replace(/-/g,''),n=1;
-    while(RECORDS.some(function(x){return x.id==='SW-'+dk+'-'+String(n).padStart(3,'0')}))n++;
-    var rid='SW-'+dk+'-'+String(n).padStart(3,'0');
-    RECORDS.unshift({id:rid,date:d.date,shift:d.shift||'8点班',person:d.person,duty:w[1]||'',team:w[2]||'',place:d.place||'—',
-      content:s?s.text:(d.remark||'离线草稿提交'),code:d.code||'',level:s?s.lv:'一般三违',cat:d.cat||CATS[0],
-      punisher:d.punisher||'—',amount:Number(d.amount)||0,reporter:d.reporter||'张卫国',source:d.source||'矿自查',pay:'未缴',order:'未开单',
-      archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:d.remark||'',media:d.media||[]});
-    DRAFTS.splice(DRAFTS.indexOf(d),1);
-    swRender();showToast('草稿已提交（未开单，已进入台账）。');
+    function close(){
+      mask.remove();sheet.remove();document.removeEventListener('keydown',onKey,true);
+      if(bottom)bottom.style.visibility='';
+    }
+    function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
+    document.addEventListener('keydown',onKey,true);
+    mask.addEventListener('click',close);
+    sheet.querySelector('.sw-casc-x').addEventListener('click',close);
+    /* 弹层挂弹层宿主（不在 #appPage 内），卡片与按钮就地处理而非全局委托 */
+    sheet.addEventListener('click',function(e){
+      var del=e.target.closest('[data-swapp="draft-del"]');
+      if(del){
+        draftDel(del.getAttribute('data-id'));
+        if(!DRAFTS.length){close();return}
+        refresh();return;
+      }
+      var edit=e.target.closest('[data-swapp="draft-edit"]');
+      if(edit){
+        var d=DRAFTS.filter(function(x){return x.id===edit.getAttribute('data-id')})[0];
+        close();
+        if(d)openRegister(d);
+      }
+    });
   }
   function draftDel(id){
     var d=DRAFTS.filter(function(x){return x.id===id})[0];if(!d)return;
@@ -1963,11 +1977,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(!b)return;
     var act=b.getAttribute('data-swapp');
     if(act==='exit')swAppExit();
-    else if(act==='back'){SWAPP.tab='overview';swRender()}
-    else if(act==='drafts'){SWAPP.tab='drafts';swRender()}
-    else if(act==='draft-submit'){draftSubmit(b.getAttribute('data-id'))}
-    else if(act==='draft-del'){draftDel(b.getAttribute('data-id'))}
-    else if(act==='draft-edit'){openRegister(DRAFTS.filter(function(x){return x.id===b.getAttribute('data-id')})[0])}
+    else if(act==='drafts'){openDraftSheet()}
     else if(act==='led-clear'){SWAPP.led={kw:'',lv:'全部',pay:'全部'};swRender()}
     else if(act==='warn-clear'){SWAPP.warn={status:'全部',kw:''};swRender()}
   });

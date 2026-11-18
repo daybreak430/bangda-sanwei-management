@@ -117,6 +117,19 @@ await page.locator('.sw-casc-row[data-branch="1"]').first().click(); await sleep
 await page.locator('.sw-casc-row[data-leaf]').first().click(); await sleep(400);
 step((await page.locator('.sw-cascade-sheet').count()) === 0, 'APP 级联选中回填并关闭');
 await page.keyboard.press('Escape'); await sleep(300);
+
+// 草稿箱：底部弹层（滑出大半屏 + 遮罩，打开时隐藏底部子 tab），「补充」替代「提交」
+await page.locator('.swapp-draft').click(); await sleep(450);
+const dSheet = page.locator('.sw-draft-sheet');
+step(await dSheet.isVisible(), '草稿箱底部弹层打开');
+step(await page.evaluate(() => document.getElementById('appBottom').style.visibility === 'hidden'), '弹层打开时隐藏底部子 tab');
+step((await dSheet.locator('.ops .mini-btn.primary', { hasText: '补充' }).count()) > 0, '草稿卡片「补充」按钮');
+step((await dSheet.locator('[data-swapp="draft-submit"]').count()) === 0, '「提交」按钮已移除');
+step(await page.locator('.sw-cascade-mask').isVisible(), '草稿箱遮罩显示');
+await page.locator('.sw-cascade-mask').click({ position: { x: 10, y: 10 } }); await sleep(300);
+step((await page.locator('.sw-draft-sheet').count()) === 0, '遮罩点击关闭草稿箱');
+step(await page.evaluate(() => document.getElementById('appBottom').style.visibility !== 'hidden'), '关闭后底部子 tab 恢复');
+
 await page.locator('.swapp-back').click(); await sleep(400);
 step((await page.locator('.app-bottom [data-tab]').count()) === 4, '返回工作台恢复全局页签');
 

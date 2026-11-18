@@ -198,8 +198,7 @@
       return;
     }
     if(mode==='sanwei'){
-      var t0=(window.swApp&&window.swApp.tab)||'overview';
-      var cur=t0==='drafts'?'overview':t0;
+      var cur=(window.swApp&&window.swApp.tab)||'overview';
       appBottom.innerHTML=SW_TABS.map(function(x){
         return '<button class="'+(cur===x[0]?'active':'')+'" data-swapp-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>';
       }).join('');
