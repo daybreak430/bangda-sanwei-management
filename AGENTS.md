@@ -10,7 +10,7 @@
   1. 通用工具（轻提示 / APP 弹窗 openModal / 地点 mock）；
   2. **共享数据层 `window.SWStore`（Vue reactive）**——标准库 29 条 / 台账 47 条 / 学习 12 条 / 预警 11 条 / 级别 / UI 状态，PC 与 APP 经同一代理读写、弹窗保存即双端同步；`window.SWH` 纯助手；
   3. 业务层 IIFE：侧栏 / 页签路由（setPage）/ 动作委托路由（APP→原生弹窗，PC→`swPc.action`）/ **APP 端（Vant 风格：swapp 四子 tab 页 + 抽屉表单 + 级联底部弹层 sheet）** / 演示引导（目标经 dlgEl/modalPrimary 指向 el-dialog）；
-  4. **PC 端 Vue 应用**：`#sw-pc-tpl` x-template + createApp 挂 `#main`——六页面（el-table / el-pagination / el-select / el-date-picker / el-cascader hover 级联）+ 十二个 el-dialog（el-form 校验 / el-descriptions / el-timeline / el-alert / el-upload picture-card）+ ElMessage；`ElementPlusLocaleZhCn` 中文语言包。
+  4. **PC 端 Vue 应用**：`#sw-pc-tpl` x-template + createApp 挂 `#main`——五页面（三违总览/三违台账/三违标准/停班学习/重复违规；罚款管理已并入台账：收缴指标+缴纳列+导出处罚台账 xlsx，2026-11-18）（el-table / el-pagination / el-select / el-date-picker / el-cascader hover 级联）+ 十二个 el-dialog（el-form 校验 / el-descriptions / el-timeline / el-alert / el-upload picture-card）+ ElMessage；`ElementPlusLocaleZhCn` 中文语言包。
 - `src/shell-tail.html`：启动与路由（角色胶囊 / PC↔APP 切换与弹层宿主迁移 / APP 工作台与底部导航 / 三违二级子 tab 壳）。
 - 顶部导航其余模块为禁用占位；标准库为《昌兴煤矿全员查"三违"反"三违"管理制度》（昌矿发〔2026〕39号）**演示节选 29 条**，条文为文件原文，不得杜撰。角色胶囊两档：**安监部（默认，承担台账 / 开单 / 缴纳登记）**与集团管理员；财务人员角色已移除（2026-11-17）。
 
@@ -22,7 +22,7 @@
 
 ## 验证
 
-- 每次改动后：`npm run check`（拼装一致 + 脚本段语法 + 标记 / 29 条断言）；`npm run test:browser`（38 项冒烟：导航 / 台账·罚款·停班·预警分页 / EP 登记表单 / 级联 / 标准库 / 罚款页导出与区间筛选 / 引导 / APP 全链路 / 双端同步）；`node tests/cascade.mjs`（24 项：PC el-cascader hover 多列 + 条款与地点搜索建议面板 + 保存链路 + APP sheet）。
+- 每次改动后：`npm run check`（拼装一致 + 脚本段语法 + 标记 / 29 条断言）；`npm run test:browser`（54 项冒烟：导航 / 台账指标·上报人·导出 xlsx·角色门禁（缴纳登记限安监部）·分页 / EP 登记表单 / 级联 / 标准库 / 停班·预警分页 / 引导 / APP 四子 tab 全链路 / 双端同步 / 包保管理）；`node tests/cascade.mjs`（26 项：PC el-cascader hover 多列 + 条款与地点搜索建议面板 + 保存链路 + APP sheet）。
 - 本地预览：`npm run serve` → http://127.0.0.1:4181/
 
 ## 发布

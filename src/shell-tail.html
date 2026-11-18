@@ -186,10 +186,9 @@
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
-  var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['pay','#i-banknote','罚款管理'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
+  var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
   var SQ_TABS=[['task','#i-list','任务'],['issue','#i-alert','问题'],['dash','#i-dash','看板']];
   window.renderAppBottom=function(mode){
-    appBottom.classList.toggle('sw-five',mode==='sanwei');
     appBottom.classList.toggle('sw-three',mode==='sq');
     if(mode==='sq'){
       var cur=(window.sqApp&&window.sqApp.tab)||'task';

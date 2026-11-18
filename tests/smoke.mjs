@@ -1,4 +1,4 @@
-/* 冒烟：导航 / 台账 / 登记表单（Element Plus）/ 标准库 / 角色切换 / 引导 / APP 端（Chromium） */
+/* 冒烟：导航 / 台账（收缴指标+上报人+导出+角色门禁）/ 登记表单（Element Plus）/ 标准库 / 引导 / APP 端（Chromium） */
 import { chromium } from 'playwright';
 
 const URL = process.env.SMOKE_URL || 'http://127.0.0.1:4181/';
@@ -8,7 +8,7 @@ const sleep = ms => new Promise(r => setTimeout(r, ms));
 const dropSel = '.el-cascader__dropdown:not([style*="display: none"])';
 
 const browser = await chromium.launch();
-const page = await (await browser.newContext({ viewport: { width: 1560, height: 912 } })).newPage();
+const page = await (await browser.newContext({ viewport: { width: 1560, height: 912 }, acceptDownloads: true })).newPage();
 page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
 
 await page.goto(URL, { timeout: 20000 });
@@ -19,20 +19,22 @@ await sleep(400);
 step((await page.locator('.pc-tab').count()) === 7, '顶部导航 7 项（含双全日）');
 step(await page.locator('.pc-tab.active').textContent() === '三违管理', '三违管理为当前模块');
 step((await page.locator('.pc-tab.disabled').count()) === 5, '其余 5 项禁用占位');
-step((await page.locator('.qa-sw-side-nav button').count()) === 6, '侧栏 6 菜单');
+step((await page.locator('.qa-sw-side-nav button').count()) === 5, '侧栏 5 菜单（罚款管理并入台账）');
 step((await page.locator('[data-user-name]').textContent()) === '安监部', '默认角色：安监部');
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
 
-// 台账（el-table + el-pagination）
+// 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
+step((await page.locator('.sw-pc .sw-metrics article').count()) === 4, '台账收缴指标 4 项');
 step(/共 47 条/.test(await page.locator('.el-pagination__total').textContent()), '台账 47 条分页');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页 20 行');
+step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
 
 // 登记表单（Element Plus：el-dialog + el-form + el-cascader）
 await page.locator('[data-sw="register"]').first().click(); await sleep(700);
 step(await page.locator('.el-dialog:visible').isVisible(), '登记 el-dialog 打开');
-step((await page.locator('.el-dialog:visible .el-form-item').count()) === 11, '登记表单 11 个字段');
-step((await page.locator('.el-dialog:visible .el-cascader').count()) === 4, '登记表单 4 个 el-cascader');
+step((await page.locator('.el-dialog:visible .el-form-item').count()) === 12, '登记表单 12 个字段');
+step((await page.locator('.el-dialog:visible .el-cascader').count()) === 5, '登记表单 5 个 el-cascader');
 await page.locator('.el-dialog:visible .el-cascader').first().click(); await sleep(400);
 step(await page.locator(dropSel + ' .el-cascader-node').first().isVisible(), '级联面板展开（部门级）');
 await page.locator(dropSel + ' .el-cascader-node').first().hover(); await sleep(350);
@@ -46,12 +48,19 @@ await page.locator('.qa-sw-side-nav button', { hasText: '三违标准' }).click(
 step(/共 29 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 29 条');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
 
-// 罚款管理（默认角色安监部承担缴纳登记）：操作按钮 / 导出 / 区间筛选 / 分页
-await page.locator('.qa-sw-side-nav button', { hasText: '罚款管理' }).click(); await sleep(600);
-step((await page.locator('[data-sw="payreg"]').count()) > 0, '默认角色（安监部）可见缴纳登记');
-step(await page.locator('[data-sw="export-pay"]').isVisible(), '罚款管理导出按钮');
-step((await page.locator('.sw-pc .el-range-editor').count()) >= 1, '日期筛选为区间组件');
-step(/共 43 条/.test(await page.locator('.el-pagination__total').textContent()), '罚款管理 43 条分页');
+// 台账收缴：导出处罚台账 xlsx + 缴纳登记角色门禁（安监部可见，集团管理员隐藏）
+await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
+step(await page.locator('[data-sw="export"]').isVisible(), '台账页头导出按钮');
+const dl = page.waitForEvent('download');
+await page.locator('[data-sw="export"]').click(); await sleep(400);
+step((await dl).suggestedFilename().indexOf('处罚台账.xlsx') >= 0, '导出处罚台账 xlsx');
+step((await page.locator('[data-sw="payreg"]').count()) > 0, '安监部角色可见缴纳登记');
+await page.locator('#pcUser').click(); await sleep(300);
+await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600);
+step((await page.locator('[data-sw="payreg"]').count()) === 0, '集团管理员无缴纳登记');
+await page.locator('#pcUser').click(); await sleep(300);
+await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(600);
+step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回安监部恢复缴纳登记');
 
 // 停班学习 / 重复违规分页
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
@@ -81,20 +90,19 @@ step((await page.locator('.app-bottom button').count()) === 4, 'APP 底部四页
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.swapp-head').isVisible(), '三违管理二级页打开');
-step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 5, '二级页底部五子 tab（总览/三违台账/罚款/停班学习/重复违规）');
+step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 4, '二级页底部四子 tab（总览/三违台账/停班学习/重复违规）');
 step((await page.locator('.swapp-metrics article').count()) === 5, 'APP 总览指标 5 项');
-step(await page.locator('.swapp-fab').isVisible(), '右下角三违登记悬浮按钮');
+step((await page.locator('.swapp-fab').textContent()).includes('上报三违'), '右下角上报三违悬浮按钮');
 await page.locator('.swapp-fab').click(); await sleep(700);
 step(await page.locator('#modalMask.open').isVisible(), 'APP 登记抽屉打开（vanilla 链路）');
-step((await page.locator('.modal-body [data-sw-field]').count()) === 11, 'APP 登记表单 11 字段');
+step((await page.locator('.modal-body [data-sw-field]').count()) === 12, 'APP 登记表单 12 字段');
+step((await page.locator('.modal-body input[data-sw-f="reporter"]').inputValue()) === '张卫国', 'APP 上报人自动带入本人');
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(400);
 step(await page.locator('.sw-cascade-sheet').isVisible(), 'APP Vant 级联弹层打开');
 await page.locator('.sw-casc-row[data-branch="1"]').first().click(); await sleep(300);
 await page.locator('.sw-casc-row[data-leaf]').first().click(); await sleep(400);
 step((await page.locator('.sw-cascade-sheet').count()) === 0, 'APP 级联选中回填并关闭');
 await page.keyboard.press('Escape'); await sleep(300);
-await page.locator('.app-bottom [data-swapp-tab="pay"]').click(); await sleep(400);
-step((await page.locator('.swapp-pay-list .swapp-item').count()) > 0, 'APP 罚款管理列表有数据');
 await page.locator('.swapp-back').click(); await sleep(400);
 step((await page.locator('.app-bottom [data-tab]').count()) === 4, '返回工作台恢复全局页签');
 

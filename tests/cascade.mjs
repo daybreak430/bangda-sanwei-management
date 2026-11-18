@@ -27,7 +27,7 @@ await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await s
 step((await cas.nth(0).locator('input').inputValue()).length>0,'选中人员回填');
 
 /* 处罚原因：级别 → 范围 → 行为类别 → 条款（hover 逐级四级，末列点叶子） */
-await cas.nth(3).click(); await sleep(400);
+await cas.nth(4).click(); await sleep(400);
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(350);
 step(await page.locator(dropSel+' .el-cascader-node:visible').nth(4).isVisible(),'第二列：范围');
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(350);
@@ -44,8 +44,8 @@ const catSel=await dlg.locator('.el-select').first().textContent();
 step(catSel.length>0,'行为类别联动: '+catSel.trim());
 
 /* 搜索平铺（filterable：触发器输入 → 建议面板）：无编号 + 路径 */
-await cas.nth(3).click(); await sleep(400);
-await cas.nth(3).locator('input.el-input__inner').fill('睡岗'); await sleep(500);
+await cas.nth(4).click(); await sleep(400);
+await cas.nth(4).locator('input.el-input__inner').fill('睡岗'); await sleep(500);
 const searchTxt=await page.locator('.el-cascader__suggestion-panel .el-cascader__suggestion-item').first().textContent();
 step(searchTxt.indexOf('睡岗')>=0,'搜索命中: '+searchTxt.trim().slice(0,28));
 step(searchTxt.indexOf('YB-')<0,'搜索结果无编号前缀');
@@ -79,6 +79,9 @@ await cas.nth(2).click(); await sleep(400);
 await page.locator(dropSel+' .el-cascader-node').nth(2).hover(); await sleep(300);
 await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
 await cas.nth(3).click(); await sleep(400);
+await page.locator(dropSel+' .el-cascader-node').first().hover(); await sleep(300);
+await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
+await cas.nth(4).click(); await sleep(400);
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(300);
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(300);
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(300);
