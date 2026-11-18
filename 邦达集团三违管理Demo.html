@@ -3459,6 +3459,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <template v-else-if="page==='预备会记录'">
         <el-button type="primary" @click="meetAdd">新增预备会记录</el-button>
       </template>
+      <template v-else-if="page==='包保管理'">
+        <el-button type="primary" @click="pkgAdd">新增包保</el-button>
+      </template>
     </div>
   </div>
 
@@ -3619,6 +3622,72 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <p class="qa-note">三大清单按 55 号文口径分为系统 / 设施设备 / 制度三类，每月更新留痕；预备会决议涉及的清单调整在下月版本中体现。</p>
     </section>
   </section>
+
+  <!-- 包保管理（建设清单：维护巷道包保人、设备包保人及网格化包保关系，按包保人查看负责范围与考核结果） -->
+  <section v-else-if="page==='包保管理'">
+    <div class="sw-metrics sw-metrics4">
+      <article><b>{{pkgMetrics.persons}}</b><span>包保人</span></article>
+      <article><b>{{pkgMetrics.lane}}</b><span>巷道包保</span></article>
+      <article><b>{{pkgMetrics.dev}}</b><span>设备包保</span></article>
+      <article><b>{{pkgMetrics.grid}}</b><span>网格区域</span></article>
+    </div>
+    <section class="page-card">
+      <div class="sw-filterbar">
+        <div class="sw-fitem"><span class="sw-flabel">包保人</span><el-select v-model="pkgF.person" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="p in pkgPersonOpts" :key="p" :label="p" :value="p"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">对象类型</span><el-select v-model="pkgF.type" style="width:120px"><el-option label="全部" value="全部"/><el-option label="巷道" value="巷道"/><el-option label="设备" value="设备"/><el-option label="网格区域" value="网格区域"/></el-select></div>
+        <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="pkgF.kw" clearable placeholder="包保对象关键词"/></div>
+        <el-button type="primary" @click="pkgQuery">查询</el-button>
+        <el-button @click="pkgReset">重置</el-button>
+      </div>
+      <el-table :data="pkgPage" style="width:100%">
+        <el-table-column label="包保人" width="170"><template #default="s"><div><el-link type="primary" :underline="false" @click="pkgOpenView(s.row)">{{s.row.person}}</el-link></div><div class="qa-cell-sub">{{s.row.dept}}</div></template></el-table-column>
+        <el-table-column label="对象类型" width="110"><template #default="s"><el-tag size="small" :type="s.row.type==='巷道'?'primary':(s.row.type==='设备'?'warning':'success')">{{s.row.type}}</el-tag></template></el-table-column>
+        <el-table-column prop="target" label="包保对象" show-overflow-tooltip/>
+        <el-table-column label="本月动态" width="200"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
+        <el-table-column prop="month" label="更新月份" width="100"/>
+        <el-table-column label="操作" width="130" fixed="right"><template #default="s">
+          <el-button link type="primary" size="small" @click="pkgEdit(s.row)">编辑</el-button>
+          <el-button link type="danger" size="small" @click="pkgDel(s.row)">删除</el-button>
+        </template></el-table-column>
+      </el-table>
+      <el-pagination v-model:current-page="pkgF.num" :page-size="10" :total="pkgRows.length" layout="total, prev, pager, next" background style="margin-top:12px"/>
+      <p class="qa-note">包保责任=对象到人：巷道 / 设备 / 网格区域逐项落实到包保人；包保对象本月被查出问题或登记三违，按制度关联考核包保人。点击包保人姓名查看负责范围与考核动态。</p>
+    </section>
+  </section>
+
+  <!-- 弹窗：新增 / 编辑包保 -->
+  <el-dialog v-model="pkgDlg.visible" :title="pkgDlg.mode==='add'?'新增包保':'编辑包保'" width="520px" :close-on-click-modal="false">
+    <el-form label-position="top">
+      <el-form-item label="包保人（包保技术员 / 区队管理人员）" required><el-select v-model="pkgDlg.form.person" filterable style="width:100%" placeholder="选择在册人员" @change="pkgDlg.form.dept=pkgDept($event)"><el-option v-for="p in sqPeople" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
+      <el-form-item label="对象类型" required>
+        <el-radio-group v-model="pkgDlg.form.type" @change="pkgDlg.form.target=''">
+          <el-radio-button label="巷道"/><el-radio-button label="设备"/><el-radio-button label="网格区域"/>
+        </el-radio-group>
+      </el-form-item>
+      <el-form-item label="包保对象" required><el-select v-model="pkgDlg.form.target" filterable allow-create default-first-option style="width:100%" :placeholder="'选择或输入'+pkgDlg.form.type+'名称'"><el-option v-for="t in pkgTargets[pkgDlg.form.type]" :key="t" :label="t" :value="t"/></el-select></el-form-item>
+      <el-form-item label="更新月份" required><el-date-picker v-model="pkgDlg.form.month" type="month" value-format="YYYY-MM" style="width:100%"/></el-form-item>
+    </el-form>
+    <template #footer><el-button @click="pkgDlg.visible=false">取消</el-button><el-button type="primary" @click="pkgSave">保存</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：包保人负责范围与考核结果 -->
+  <el-dialog v-model="pkgView.visible" :title="'包保责任 · '+(pkgView.p?pkgView.p.person:'')" width="660px">
+    <template v-if="pkgView.p">
+      <el-descriptions :column="2" border size="small">
+        <el-descriptions-item label="包保人">{{pkgView.p.person}}</el-descriptions-item>
+        <el-descriptions-item label="所在科室">{{pkgView.p.dept}}</el-descriptions-item>
+        <el-descriptions-item label="负责范围">{{pkgView.rows.length}} 项对象</el-descriptions-item>
+        <el-descriptions-item label="更新月份">{{pkgView.p.month}}</el-descriptions-item>
+      </el-descriptions>
+      <div class="sw-dlg-title">负责范围与本月考核动态</div>
+      <el-table :data="pkgView.rows" size="small" style="width:100%">
+        <el-table-column prop="type" label="对象类型" width="100"/>
+        <el-table-column prop="target" label="包保对象" show-overflow-tooltip/>
+        <el-table-column label="本月动态" width="200"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
+      </el-table>
+      <p class="qa-note">考核口径：包保对象本月被查出问题 / 排查不符合 / 登记三违，按制度关联考核包保人；此处聚合双全日问题、排查记录与三违台账实时数据。</p>
+    </template>
+  </el-dialog>
 
   <!-- 弹窗：月度计划 -->
   <el-dialog v-model="planDlg.visible" :title="planDlg.mode==='add'?'新建月度计划':(planDlg.mode==='edit'?'编辑月度计划':'复制月度计划')" width="860px" :close-on-click-modal="false">
@@ -3782,6 +3851,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         {issueId:'WT-202610-03',level:'重大隐患',dispose:'提级挂牌督办，矿领导包保'}
       ]}
     ],
+    /* 包保责任关系表（建设清单「包保管理」）：包保人=既有在册人员（非独立人员清单），对象=巷道/设备/网格区域 */
+    pkgs:[
+      {id:'PKG-01',person:'杨宏斌',dept:'掘进二队',type:'巷道',target:'1280 掘进工作面',month:'2026-11'},
+      {id:'PKG-02',person:'杨宏斌',dept:'掘进二队',type:'巷道',target:'2330 掘进工作面',month:'2026-11'},
+      {id:'PKG-03',person:'李振华',dept:'生产科',type:'巷道',target:'1301 采面',month:'2026-11'},
+      {id:'PKG-04',person:'王守业',dept:'生产科',type:'巷道',target:'1470 回风大巷',month:'2026-11'},
+      {id:'PKG-05',person:'刘长贵',dept:'运输科',type:'巷道',target:'辅助运输大巷',month:'2026-10'},
+      {id:'PKG-06',person:'刘长贵',dept:'运输科',type:'巷道',target:'主斜井井底车场',month:'2026-10'},
+      {id:'PKG-07',person:'赵国强',dept:'机电科',type:'设备',target:'主井提升机',month:'2026-11'},
+      {id:'PKG-08',person:'陈志明',dept:'机电科',type:'设备',target:'主通风机',month:'2026-11'},
+      {id:'PKG-09',person:'陈志明',dept:'机电科',type:'设备',target:'中央泵房主排水泵',month:'2026-11'},
+      {id:'PKG-10',person:'吴天佑',dept:'机电队',type:'设备',target:'1301 采面刮板输送机',month:'2026-11'},
+      {id:'PKG-11',person:'余吉理',dept:'通防科',type:'设备',target:'瓦斯抽采泵',month:'2026-10'},
+      {id:'PKG-12',person:'朱孔令',dept:'安监科',type:'网格区域',target:'地面变电所',month:'2026-11'},
+      {id:'PKG-13',person:'侯开海',dept:'安监科',type:'网格区域',target:'炸药库',month:'2026-11'},
+      {id:'PKG-14',person:'孙福全',dept:'安监科',type:'网格区域',target:'洗煤厂',month:'2026-11'},
+      {id:'PKG-15',person:'翟正飞',dept:'安监科',type:'网格区域',target:'工业广场',month:'2026-10'}
+    ],
     lists:{
       system:[
         {code:'XT-01',name:'采煤系统',dept:'生产科',upd:'2026-11',remark:''},
@@ -3835,6 +3922,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   };
   window.SQ_PEOPLE=SQ_PEOPLE;
   window.SQ_PLACES=SQ_PLACES;
+  /* 包保对象候选（建设清单「包保管理」口径：巷道 / 设备 / 网格区域；巷道与网格区域沿用地点池，设备为演示主数据；表单支持手输新对象） */
+  var PKG_TARGETS={
+    '巷道':SQ_PLACES['采面'].concat(SQ_PLACES['掘进面'],SQ_PLACES['其他巷道']),
+    '设备':['主井提升机','主通风机','中央泵房主排水泵','瓦斯抽采泵','主斜井带式输送机','1301 采面刮板输送机','地面变电站主变压器'],
+    '网格区域':SQ_PLACES['地面区域'].concat(['井底车场片区','风井场地','职工生活区'])
+  };
+  window.PKG_TARGETS=PKG_TARGETS;
   function sqG8(){
     function g(leader,members,places){
       return {leader:leader,members:members,places:places.map(function(p){return {type:p[0],place:p[1]}})};
@@ -3851,7 +3945,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     ];
   }
   var CL_TABNAME={system:'系统清单',equipment:'设施设备清单',rule:'制度清单'};
-  var SQ_MENU_PAGE=['双全日总览','月度计划','检查执行','问题记录','预备会记录','三大清单'];
+  var SQ_MENU_PAGE=['双全日总览','月度计划','检查执行','问题记录','预备会记录','三大清单','包保管理'];
 
   var app=Vue.createApp({
     template:'#sq-tpl',
@@ -3860,6 +3954,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       recF:{group:'全部',result:'全部',kw:''},recA:{group:'全部',result:'全部',kw:''},
       issF:{group:'全部',status:'全部',kw:''},issA:{group:'全部',status:'全部',kw:''},
       clF:{kw:''},clA:{kw:''},clTab:'system',
+      pkgF:{person:'全部',type:'全部',kw:'',num:1},pkgA:{person:'全部',type:'全部',kw:'',num:1},
+      pkgDlg:{visible:false,mode:'add',form:null},
+      pkgView:{visible:false,p:null,rows:[]},
+      pkgTargets:window.PKG_TARGETS,
       planDlg:{visible:false,mode:'add',form:null,gIdx:'g0',pType:'采面'},
       sqPeople:window.SQ_PEOPLE,
       sqPlaces:window.SQ_PLACES,
@@ -3920,6 +4018,33 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           if(k&&(c.name+' '+c.dept).indexOf(k)<0)return false;
           return true;
         });
+      },
+      pkgPersonOpts:function(){
+        var m={};this.store.pkgs.forEach(function(x){m[x.person]=1});
+        return Object.keys(m);
+      },
+      pkgMetrics:function(){
+        var p=this.store.pkgs,seen={};
+        p.forEach(function(x){seen[x.person]=1});
+        return {
+          persons:Object.keys(seen).length,
+          lane:p.filter(function(x){return x.type==='巷道'}).length,
+          dev:p.filter(function(x){return x.type==='设备'}).length,
+          grid:p.filter(function(x){return x.type==='网格区域'}).length
+        };
+      },
+      pkgRows:function(){
+        var a=this.pkgA;
+        return this.store.pkgs.filter(function(x){
+          if(a.person!=='全部'&&x.person!==a.person)return false;
+          if(a.type!=='全部'&&x.type!==a.type)return false;
+          if(a.kw&&x.target.indexOf(a.kw)<0)return false;
+          return true;
+        });
+      },
+      pkgPage:function(){
+        var max=Math.max(1,Math.ceil(this.pkgRows.length/10)),p=Math.min(this.pkgF.num,max);
+        return this.pkgRows.slice((p-1)*10,p*10);
       },
       meetIssueOpts:function(){
         return this.store.issues.map(function(x){
@@ -4171,6 +4296,68 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           arr.splice(arr.indexOf(c),1);
           ElMessage.success('条目已删除。');
         }).catch(function(){});
+      },
+      /* ---- 包保管理（责任关系维护 + 按包保人查看负责范围与考核动态） ---- */
+      pkgDept:function(name){
+        var p=this.sqPeople.filter(function(x){return x.name===name})[0];
+        return p?p.dept:'';
+      },
+      norm:function(v){return String(v==null?'':v).replace(/\s+/g,'')},
+      /* 本月考核动态：按对象名称聚合（去空格归一，兼容双全日地点与三违台账地点写法差异） */
+      pkgAct:function(row){
+        var self=this,m=curMonth(),n=this.norm(row.target);
+        var iss=this.store.issues.filter(function(x){return x.month===m&&self.norm(x.place)===n}).length;
+        var bad=this.store.records.filter(function(x){return x.month===m&&x.result==='不符合'&&self.norm(x.place)===n}).length;
+        var sw=0;
+        try{
+          sw=window.SWStore.records.filter(function(x){return !x.invalid&&x.date.slice(0,7)===m&&self.norm(x.place)===n}).length;
+        }catch(e){}
+        if(!iss&&!bad&&!sw)return '';
+        var parts=[];
+        if(iss)parts.push('问题 '+iss);
+        if(bad)parts.push('不符合 '+bad);
+        if(sw)parts.push('三违 '+sw);
+        return parts.join(' · ');
+      },
+      pkgQuery:function(){Object.assign(this.pkgA,{person:this.pkgF.person,type:this.pkgF.type,kw:this.pkgF.kw});this.pkgF.num=1},
+      pkgReset:function(){this.pkgF={person:'全部',type:'全部',kw:'',num:1};Object.assign(this.pkgA,{person:'全部',type:'全部',kw:''})},
+      pkgAdd:function(){
+        this.pkgDlg.mode='add';
+        this.pkgDlg.form={person:'',dept:'',type:'巷道',target:'',month:curMonth()};
+        this.pkgDlg.visible=true;
+      },
+      pkgEdit:function(x){this.pkgDlg.mode='edit';this.pkgDlg.form=Object.assign({},x);this.pkgDlg.visible=true},
+      pkgSave:function(){
+        var f=this.pkgDlg.form;
+        if(!f.person){ElMessage.warning('请选择包保人。');return}
+        if(!f.target){ElMessage.warning('请填写包保对象。');return}
+        if(!f.month){ElMessage.warning('请选择更新月份。');return}
+        f.dept=this.pkgDept(f.person);
+        if(this.pkgDlg.mode==='edit'){
+          var x=this.store.pkgs.filter(function(v){return v.id===f.id})[0];
+          Object.assign(x,f);
+          ElMessage.success('包保关系已更新。');
+        }else{
+          var no=1;
+          while(this.store.pkgs.some(function(v){return v.id==='PKG-'+String(no).padStart(2,'0')}))no++;
+          f.id='PKG-'+String(no).padStart(2,'0');
+          this.store.pkgs.unshift(f);
+          ElMessage.success('包保关系已新增：'+f.person+' → '+f.target);
+        }
+        this.pkgDlg.visible=false;
+      },
+      pkgDel:function(x){
+        var self=this;
+        ElementPlus.ElMessageBox.confirm('确定删除包保关系「'+x.person+' → '+x.target+'」？','删除包保',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
+          self.store.pkgs.splice(self.store.pkgs.indexOf(x),1);
+          ElMessage.success('包保关系已删除。');
+        }).catch(function(){});
+      },
+      pkgOpenView:function(x){
+        var p=x.person;
+        this.pkgView.p={person:p,dept:this.pkgDept(p),month:x.month};
+        this.pkgView.rows=this.store.pkgs.filter(function(v){return v.person===p});
+        this.pkgView.visible=true;
       }
     }
   });
@@ -4577,7 +4764,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   });
 
   /* 双全日侧栏（与三违侧栏同位互斥） */
-  var SQ_MENU=[['双全日总览','#i-dash'],['月度计划','#i-list'],['检查执行','#i-check'],['问题记录','#i-alert'],['预备会记录','#i-cap'],['三大清单','#i-book']];
+  var SQ_MENU=[['双全日总览','#i-dash'],['月度计划','#i-list'],['检查执行','#i-check'],['问题记录','#i-alert'],['预备会记录','#i-cap'],['三大清单','#i-book'],['包保管理','#i-user']];
   var sqSideEl=null;
   function removeSqSide(){
     if(!sqSideEl)return;

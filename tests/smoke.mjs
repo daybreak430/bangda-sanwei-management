@@ -105,8 +105,25 @@ await page.locator('.swapp-fab').click(); await sleep(600);
 await page.locator('.modal-body input[data-sw-f="shift"]').fill('8点班');
 await page.locator('#modalConfirm').click(); await sleep(700);
 step(/请完善|必填/.test(await page.locator('#toast').textContent()), 'APP 表单校验提示');
+await page.keyboard.press('Escape'); await sleep(400);
 await page.locator('#toPc').click(); await sleep(700);
 step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
+
+// 双全日 · 包保管理（关系表维护 + 按包保人查看负责范围与考核动态）
+await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '双全日侧栏 7 菜单（含包保管理）');
+await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(600);
+step((await page.locator('#sqApp .sw-metrics article').count()) === 4, '包保管理指标 4 项');
+step((await page.locator('#sqApp .el-table__row').count()) === 10, '包保关系每页 10 行');
+step(/共 15 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系共 15 条分页');
+await page.locator('#sqApp .el-table__row .el-link', { hasText: '王守业' }).first().click(); await sleep(500);
+step((await page.locator('#sqApp .el-dialog:visible .el-table__row').count()) === 1, '按包保人查看：王守业负责范围 1 项');
+step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('1470 回风大巷'), '详情含包保对象');
+await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
+await page.locator('#sqApp .page-head button, #sqApp .page-title button', { hasText: '新增包保' }).first().click(); await sleep(500);
+step((await page.locator('#sqApp .el-dialog:visible .el-radio-button').count()) === 3, '新增包保表单三类对象类型');
+await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
+await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(500);
 
 console.log('\nERRORS:', errors.length ? errors.join(' | ') : '无');
 console.log('FAILS:', fails.length ? fails.join(' | ') : '全部通过');
