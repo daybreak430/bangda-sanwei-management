@@ -865,20 +865,22 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     {id:'SB-202609-03',person:'吴天佑',team:'机电队',reason:'高处作业未系安全带（严重三违）',recordId:'SW-20260920-001',days:7,exam:1,start:'2026-09-21',end:'2026-09-27',coach:'刘安邦（包保技术员）',status:'已复岗',score:63,scoreHistory:[{date:'2026-09-27',score:63}]},
     {id:'SB-202609-04',person:'肖志远',team:'掘进二队',reason:'班中睡岗（一般三违）',recordId:'SW-20260915-001',days:3,exam:1,start:'2026-09-16',end:'2026-09-18',coach:'刘安邦（包保技术员）',status:'已复岗',score:88,scoreHistory:[{date:'2026-09-18',score:88}]}
   ];
-  /* 重复违规预警：待处置在前（含依据），已确认 / 已忽略历史在后 */
-  var WARNS=[
-    {id:'YJ-202611-01',person:'张卫国',team:'掘进一队',type:'擅自离岗、串岗、睡岗',count:2,times:'2026-10-10 · 2026-11-09',status:'待处置',dispose:'',note:'依据：《昌兴煤矿全员查"三违"反"三违"管理制度》 · 邦达能源〔2025〕171号（重复违章）'},
-    {id:'YJ-202611-02',person:'吴天佑',team:'机电队',type:'高空作业未使用安全带',count:2,times:'2026-10-08 · 2026-11-02',status:'待处置',dispose:'',note:'依据：《昌兴煤矿全员查"三违"反"三违"管理制度》 · 邦达能源〔2025〕171号（重复违章）'},
-    {id:'YJ-202611-03',person:'李长顺',team:'运输队',type:'未发出启动信号即开启刮板输送机',count:2,times:'2026-10-23 · 2026-11-10',status:'待处置',dispose:'',note:'依据：《昌兴煤矿全员查"三违"反"三违"管理制度》 · 邦达能源〔2025〕171号（重复违章）'},
-    {id:'YJ-202611-04',person:'郑安平',team:'通防队',type:'班中饮酒',count:2,times:'2026-10-20 · 2026-11-08',status:'待处置',dispose:'',note:'依据：《昌兴煤矿全员查"三违"反"三违"管理制度》 · 邦达能源〔2025〕171号（重复违章）'},
-    {id:'YJ-202610-01',person:'李长顺',team:'运输队',type:'高空作业未使用安全带',count:2,times:'2026-09-20 · 2026-10-23',status:'已确认',dispose:'2026-10-26 · 安监办 · 已按加倍考核并全队通报'},
-    {id:'YJ-202610-02',person:'冯建军',team:'运输队',type:'班中睡岗',count:2,times:'2026-09-22 · 2026-10-20',status:'已确认',dispose:'2026-10-24 · 安监办 · 已按加倍考核并全队通报'},
-    {id:'YJ-202610-03',person:'肖志远',team:'掘进二队',type:'未按要求组织班前、班后会',count:2,times:'2026-10-15 · 2026-11-05',status:'已确认',dispose:'2026-10-25 · 安监办 · 忽略：两条分属不同作业地点，非同一条款重复违章，已单独约谈'},
-    {id:'YJ-202609-01',person:'郑安平',team:'通防队',type:'不听劝阻，强行进入放炮区域',count:2,times:'2026-08-25 · 2026-09-12',status:'已确认',dispose:'2026-09-15 · 安监办 · 已按加倍考核并全队通报'},
-    {id:'YJ-202609-02',person:'杨明礼',team:'采煤一队',type:'班中违规使用个人手机',count:2,times:'2026-09-05 · 2026-10-02',status:'已确认',dispose:'2026-10-09 · 安监办 · 已按加倍考核并全队通报'},
-    {id:'YJ-202608-01',person:'赵铁柱',team:'通风队',type:'无故旷工或出早班',count:2,times:'2026-08-19 · 2026-09-18',status:'已确认',dispose:'2026-09-20 · 安监办 · 忽略：两次旷工已按劳动纪律另行处理，不再重复考核'},
-    {id:'YJ-202608-02',person:'吴天佑',team:'机电队',type:'未执行敲帮问顶即进入作业面',count:2,times:'2026-08-08 · 2026-09-06',status:'已确认',dispose:'2026-09-08 · 安监办 · 已按加倍考核并全队通报'}
-  ];
+  /* 重复违规：多矿口径档案（适配不同矿=切换 cur 指向的数据档案，不建配置菜单）。
+     昌兴=制度硬条款（考核周期内一般三违累计≥2 → 红线 HX-05，顶格考核+解除劳动合同）；
+     红果=队长对同类再犯直接加倍考核（171号文），档案入从业通。判定窗口/阈值/倍数均为数据。 */
+  var RV_PROFILES={
+    '昌兴煤矿':{label:'考核周期内一般三违累计',match:'level',level:'一般三违',threshold:2,windowDays:30,mode:'redline',
+      codeRef:'HX-05',ticketNote:'按红线条款顶格考核',
+      basis:'依据《昌兴煤矿全员查"三违"反"三违"管理制度》HX-05：考核周期内一般违章累计两次以上，触碰红线（顶格考核、解除劳动合同）。'},
+    '红果煤矿':{label:'同条款重复',match:'code',threshold:2,windowDays:30,mode:'double',factor:2,
+      codeRef:'171号文',ticketNote:'加倍考核',
+      basis:'依据邦达能源〔2025〕171号《员工严重违规违纪管理制度（试行）》：同类再犯由队长加倍考核；记录入从业通，影响集团内入职。'}
+  };
+  /* 处置留痕（演示种子）：键=人|口径键|窗口月份 */
+  var RV_DONE={
+    '杨明礼|一般三违|2026-11':{status:'已确认',dispose:'2026-11-12 · 安监办 · 已按 HX-05 红线条款顶格考核并全矿通报'},
+    '肖志远|一般三违|2026-11':{status:'已确认',dispose:'2026-11-10 · 安监办 · 忽略：其中一条系包保代班期间发生，责任已另行对原班组考核，本人不构成累计'}
+  };
   var SEQS={sw:0,swp:0,sb:0};
   var LEVELS=['一般三违','严重三违','特别严重三违','红线三违'];
   var DRAFTS=[
@@ -889,7 +891,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   var MONTHS=['2026-11','2026-10','2026-09','2026-08'];
 
   /* 响应式导出：此后 PC / APP 两端经同一 reactive 代理读写，弹窗保存即两端同步 */
-  window.SWStore=Vue.reactive({std:STD,doc:DOC,records:RECORDS,studies:STUDIES,warns:WARNS,
+  window.SWStore=Vue.reactive({std:STD,doc:DOC,records:RECORDS,studies:STUDIES,
+    rv:{profiles:RV_PROFILES,cur:'昌兴煤矿',done:RV_DONE},
     levels:LEVELS,seq:SEQS,rule:RULE,cats:CATS,months:MONTHS,workers:WORKERS,pun:PUN,amt:AMT_BY_LV,assess:ASSESS_BY_LV,drafts:DRAFTS,lmeta:LEVEL_META,
     ui:{page:'三违总览',dept:true}});
   window.SWH=(function(){
@@ -985,7 +988,47 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var blob=new Blob([zipFiles(files)],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
       var a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();
     }
-    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,download:download,downloadXlsx:downloadXlsx,pieItems:pieItems,donutSvg:donutSvg};
+    /* —— 重复违规引擎：按当前矿口径档案从台账实时聚合（同人+匹配键，判定窗口内 ≥ 阈值 → 预警）—— */
+    function rvProfile(){var rv=window.SWStore.rv;return rv.profiles[rv.cur]}
+    function rvKeyLabel(){var p=rvProfile();return p.match==='code'?'同条款重复':('考核周期内'+p.level+'累计')}
+    function rvList(){
+      var st=window.SWStore,p=rvProfile(),done=st.rv.done;
+      var recs=st.records.filter(function(r){return !r.invalid});
+      if(!recs.length)return [];
+      var max=recs.reduce(function(m,r){return r.date>m?r.date:m},recs[0].date);
+      var end=new Date(Date.UTC(Number(max.slice(0,4)),Number(max.slice(5,7))-1,Number(max.slice(8,10))));
+      end.setUTCDate(end.getUTCDate()-p.windowDays+1);
+      var start=end.toISOString().slice(0,10);
+      var groups={};
+      recs.forEach(function(r){
+        if(r.date<start||r.date>max)return;
+        var hit=p.match==='code'||(p.match==='level'&&r.level===p.level);
+        if(!hit)return;
+        var key=p.match==='code'?r.code:p.level;
+        var g=groups[r.person]||(groups[r.person]={person:r.person,team:r.team,key:key,count:0,dates:[]});
+        g.count++;g.dates.push(r.date);
+      });
+      var bucket=max.slice(0,7);
+      return Object.keys(groups).map(function(person){
+        var g=groups[person];
+        if(g.count<p.threshold)return null;
+        var k=person+'|'+g.key+'|'+bucket,d=done[k]||{};
+        return {id:'RV|'+k,bucketKey:k,person:g.person,team:g.team,key:g.key,count:g.count,
+          times:g.dates.slice().sort().reverse().join(' · '),bucket:bucket,
+          status:d.status||'待处置',dispose:d.dispose||''};
+      }).filter(Boolean).sort(function(a,b){
+        return (a.status==='待处置'?0:1)-(b.status==='待处置'?0:1)||b.count-a.count;
+      });
+    }
+    function rvForPerson(person){
+      var hit=rvList().filter(function(w){return w.person===person})[0];
+      if(!hit)return null;
+      var p=rvProfile(),applied=hit.status==='已确认'&&!/忽略：/.test(hit.dispose);
+      if(applied)return {applied:true,msg:'该当事人已确认触发「'+rvKeyLabel()+'」（'+hit.count+' 次）。'+p.basis+' 本单'+p.ticketNote+'。'};
+      return {applied:false,msg:'该当事人存在待处置重复违规预警（'+hit.count+' 次），请核实后再开单。'};
+    }
+    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,download:download,downloadXlsx:downloadXlsx,pieItems:pieItems,donutSvg:donutSvg,
+      rvProfile:rvProfile,rvKeyLabel:rvKeyLabel,rvList:rvList,rvForPerson:rvForPerson};
   })();
 })();
 </script>
@@ -993,7 +1036,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 /* ===== 业务层：侧栏 / 路由 / APP 端共用弹窗（Vant 风格原生实现）/ 演示引导；PC 页面渲染已移交下方 Vue 应用 ===== */
 (function(){
   var store=window.SWStore,S=window.SWH;
-  var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,WARNS=store.warns,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun,AMT_BY_LV=store.amt,DRAFTS=store.drafts,LMETA=store.lmeta;
+  var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun,AMT_BY_LV=store.amt,DRAFTS=store.drafts,LMETA=store.lmeta;
   var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['停班学习','#i-cap'],['重复违规','#i-bell']];
   function esc(v){return S.esc(v)}
   function fmtMoney(n){return S.fmtMoney(n)}
@@ -1079,7 +1122,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var money=cur.reduce(function(s,r){return s+r.amount},0);
     var unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
     var stops=cur.filter(function(r){var st=findStd(r.code);return st&&(st.lv==='一般三违'||st.lv==='严重三违')}).length;
-    var openWarns=WARNS.filter(function(w){return w.status==='待处置'}).length;
+    var openWarns=S.rvList().filter(function(w){return w.status==='待处置'}).length;
     var bySrc={},byLv={},byTeam={};
     cur.forEach(function(r){bySrc[r.source]=(bySrc[r.source]||0)+1;byLv[r.level]=(byLv[r.level]||0)+1;byTeam[r.team]=(byTeam[r.team]||0)+1});
     var maxSrc=Math.max(1,Math.max.apply(null,Object.keys(bySrc).map(function(k){return bySrc[k]})));
@@ -1861,25 +1904,26 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     host.appendChild(mask);
   };
 
-  /* ---------- 弹窗：预警处置 ---------- */
+  /* ---------- 弹窗：预警处置（预警条目由引擎实时聚合，处置写留痕表 store.rv.done） ---------- */
   function openWarnOk(id){
-    var w=WARNS.filter(function(x){return x.id===id})[0];if(!w)return;
+    var w=S.rvList().filter(function(x){return x.id===id})[0];if(!w)return;
+    var p=S.rvProfile();
     openModal('确认处置 · '+esc(w.person),
-      '<dl class="sw-kv"><dt>人员</dt><dd>'+esc(w.person)+'（'+esc(w.team)+'）</dd><dt>同类三违</dt><dd>'+esc(w.type)+' × '+w.count+'（'+esc(w.times)+'）</dd>'
-      +'<dt>制度依据</dt><dd style="color:#606266">'+esc(w.note)+'</dd></dl>'
-      +fItem({key:'act',label:'处置措施',required:true,err:'请填写处置措施（≤ 100 字）',full:true,counter:true,max:100,control:'<textarea data-sw-f="act" maxlength="100" placeholder="如：加倍考核并全队通报" aria-label="处置措施"></textarea>'}),
+      '<dl class="sw-kv"><dt>人员</dt><dd>'+esc(w.person)+'（'+esc(w.team)+'）</dd><dt>'+esc(S.rvKeyLabel())+'</dt><dd>× '+w.count+'（'+esc(w.times)+'）</dd>'
+      +'<dt>制度依据</dt><dd style="color:#606266">'+esc(p.basis)+'</dd></dl>'
+      +fItem({key:'act',label:'处置措施',required:true,err:'请填写处置措施（≤ 100 字）',full:true,counter:true,max:100,control:'<textarea data-sw-f="act" maxlength="100" placeholder="如：按红线条款顶格考核并全矿通报" aria-label="处置措施"></textarea>'}),
       '确认处置',
       function(){
         var root=document.querySelector('.modal-body');clearErrs(root);
         var act=root.querySelector('[data-sw-f="act"]').value.trim();
         if(!act){markErr(root,'act');showToast('请填写处置措施。');return}
-        w.status='已确认';w.dispose=curMonth()+'-12 · 安监办 · '+act;
+        store.rv.done[w.bucketKey]={status:'已确认',dispose:curMonth()+'-12 · 安监办 · '+act};
         closeModal();refreshView();showToast('预警已处置（留痕）。');
       });
     bindCounters(document.querySelector('.modal-body'));
   }
   function openWarnIgnore(id){
-    var w=WARNS.filter(function(x){return x.id===id})[0];if(!w)return;
+    var w=S.rvList().filter(function(x){return x.id===id})[0];if(!w)return;
     openModal('忽略预警 · '+esc(w.person),
       fItem({key:'reason',label:'忽略理由',required:true,err:'请填写忽略理由（≤ 100 字）',full:true,counter:true,max:100,control:'<textarea data-sw-f="reason" maxlength="100" aria-label="忽略理由"></textarea>'})
       +'<p style="margin:8px 2px 0;font-size:12px;color:#f56c6c">忽略将留痕（操作人 / 时间 / 理由），预警不再提示。</p>',
@@ -1888,7 +1932,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var root=document.querySelector('.modal-body');clearErrs(root);
         var rs=root.querySelector('[data-sw-f="reason"]').value.trim();
         if(!rs){markErr(root,'reason');showToast('请填写忽略理由。');return}
-        w.status='已确认';w.dispose=curMonth()+'-12 · 安监办 · 忽略：'+rs;
+        store.rv.done[w.bucketKey]={status:'已确认',dispose:curMonth()+'-12 · 安监办 · 忽略：'+rs};
         closeModal();refreshView();showToast('预警已忽略（留痕）。');
       });
     bindCounters(document.querySelector('.modal-body'));
@@ -1918,9 +1962,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     {page:'三违标准',title:'级别管理',desc:'点击「级别管理」查看三违级别——支持自定义新增与重命名，条款归属同步更新；看完后关闭弹窗。',
       target:function(){var d=inModal()?dlgEl():null;return d?d.querySelector('.el-dialog'):document.querySelector('[data-sw="lv-mgr"]')},
       done:function(){return G.opened&&!inModal()}},
-    {page:'重复违规',title:'重复违规预警',desc:'张卫国「井下睡岗」已达预警线，措施已自动填写；点「确认处置」留痕。',
+    {page:'重复违规',title:'重复违规预警',desc:'台账实时聚合出重复违规预警（赵铁柱已 3 次），措施已自动填写；点「确认处置」留痕。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="warn-ok"]')},
-      done:function(){return !!WARNS[0]&&WARNS[0].status==='已确认'}},
+      done:function(){var l=S.rvList();return !!(l[0]&&l[0].status!=='待处置')}},
     {page:'三违总览',title:'演示完成',desc:'已走完登记 → 开单 → 缴纳 → 级别管理 → 预警处置闭环。数据保留在演示环境。',manual:true,end:true}
   ];
   var G={on:false,i:-1,fillDone:false,opened:false,timer:null,hl:null,tip:null,mark:-1,markId:'',_adv:false,tipStep:-1};
@@ -2049,7 +2093,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'</div>'
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>发现途径占比（本月）</h4>'+SWH.donutSvg(SWH.pieItems(a.bySrc,'src'),a.cur.length)+'</div></div>'
       +'<div class="swapp-sec"><div class="swapp-card"><h4>级别分布（本月）</h4>'+SWH.donutSvg(SWH.pieItems(a.byLv,'lv',a.lvOrder),a.cur.length)+'</div></div>'
-      +'<div class="swapp-sec"><div class="swapp-card"><h4>重复违规预警榜</h4>'+WARNS.slice(0,5).map(function(w){return '<div class="swapp-rank"><span class="n">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="c">触犯'+esc(w.type)+' '+w.count+' 次</span></div>'}).join('')+'</div></div>'
+      +'<div class="swapp-sec"><div class="swapp-card"><h4>重复违规预警榜</h4>'+S.rvList().slice(0,5).map(function(w){return '<div class="swapp-rank"><span class="n">'+esc(w.person)+' · '+esc(w.team)+'</span><span class="c">'+esc(S.rvKeyLabel())+' × '+w.count+' 次</span></div>'}).join('')+'</div></div>'
       +'<div class="swapp-sec"><div class="swapp-sec-t">最近登记</div>'
       +(a.recent.length?a.recent.map(swRecentCard).join(''):'<div class="swapp-empty">暂无登记记录</div>')
       +'</div>'
@@ -2217,14 +2261,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'</div>'
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">预警列表</div>'
       +'<div class="swapp-warn-list">'+swWarnListHtml()+'</div></div>'
-      +'<p class="swapp-note">同一人员同一条款三违 ≥ '+RULE.warnLine+' 次自动预警；同一违规重复出现两次以上，公司有权解除劳动合同。</p>';
+      +'<p class="swapp-note">自动预警口径：'+esc(S.rvKeyLabel())+' ≥ '+S.rvProfile().threshold+' 次（判定窗口 '+S.rvProfile().windowDays+' 天，随台账实时聚合）。'+esc(S.rvProfile().basis)+'</p>';
   }
   function swWarnRows(){
     var st=SWAPP.warn;
-    return WARNS.filter(function(w){
+    return S.rvList().filter(function(w){
       if(st.status==='待处置'&&w.status!=='待处置')return false;
       if(st.status==='已确认'&&w.status==='待处置')return false;
-      if(st.kw&&(w.person+' '+w.type+' '+w.id).indexOf(st.kw)<0)return false;
+      if(st.kw&&(w.person+' '+w.key+' '+w.id).indexOf(st.kw)<0)return false;
       return true;
     });
   }
@@ -2239,7 +2283,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       :'<div class="meta"><span>'+esc(w.dispose)+'</span></div>';
     return '<div class="swapp-item">'
       +'<div class="row1"><span class="who">'+esc(w.person)+'<small>'+esc(w.team)+'</small></span>'+chip+'</div>'
-      +'<div class="reason">'+esc(w.type)+' × <b style="color:#e34d59">'+w.count+'</b> 次</div>'
+      +'<div class="reason">'+esc(S.rvKeyLabel())+' × <b style="color:#e34d59">'+w.count+'</b> 次</div>'
       +'<div class="meta"><span>发生记录</span></div>'
       +'<div class="swapp-dates">'+w.times.split(' · ').map(function(d){return '<span>'+esc(d)+'</span>'}).join('')+'</div>'
       +tail
@@ -2332,7 +2376,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <div class="sw-card"><h4>发现途径占比（本月）</h4><div v-html="srcPieHtml"></div></div>
       <div class="sw-card"><h4>级别分布（本月）</h4><div v-html="lvPieHtml"></div></div>
       <div class="sw-card"><h4>重复违规预警榜</h4>
-        <div v-for="w in store.warns.slice(0,5)" :key="w.id" class="sw-rank-row"><span class="n">{{w.person}} · {{w.team}}</span><span class="c">触犯{{w.type}} {{w.count}} 次</span></div>
+        <div v-for="w in warnRows.slice(0,5)" :key="w.id" class="sw-rank-row"><span class="n">{{w.person}} · {{w.team}}</span><span class="c">{{rvKeyLabel}} × {{w.count}} 次</span></div>
       </div>
       <div class="sw-card"><h4>高频条款（本月）</h4>
         <div v-for="h in hotClauses" :key="h.code" class="sw-rank-row"><span class="n">{{h.label}}</span><span class="c">{{h.count}} 次 · {{h.amt}} 元</span></div>
@@ -2492,7 +2536,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-table :data="warnPage" style="width:100%">
         <el-table-column label="姓名" width="90"><template #default="s">{{s.row.person}}</template></el-table-column>
         <el-table-column prop="team" label="部门" width="95"/>
-        <el-table-column prop="type" label="同类三违" min-width="170" show-overflow-tooltip/>
+        <el-table-column label="触发口径" min-width="170" show-overflow-tooltip><template #default="s">{{rvKeyLabel}}</template></el-table-column>
         <el-table-column label="次数" width="80"><template #default="s"><span class="qa-danger"><b>{{s.row.count}}</b> 次</span></template></el-table-column>
         <el-table-column label="发生记录" width="110"><template #default="s"><div v-for="d in s.row.times.split(' · ')" :key="d" style="line-height:1.6">{{d}}</div></template></el-table-column>
         <el-table-column label="状态" width="90"><template #default="s"><el-tag size="small" :type="warnTag(s.row)">{{warnState(s.row)}}</el-tag></template></el-table-column>
@@ -2506,6 +2550,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </template></el-table-column>
       </el-table>
       <el-pagination v-model:current-page="wnF.num" :page-size="10" :total="warnRows.length" layout="total, prev, pager, next" background style="margin-top:12px"/>
+      <p class="qa-note">自动预警口径（{{store.rv.cur}}）：{{rvKeyLabel}} ≥ {{store.rv.profiles[store.rv.cur].threshold}} 次，判定窗口 {{store.rv.profiles[store.rv.cur].windowDays}} 天，随台账实时聚合。{{rvBasis}}</p>
     </section>
   </section>
 
@@ -2609,6 +2654,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-descriptions-item label="处罚人">{{ticket.r.punisher}}（安监科）</el-descriptions-item>
         <el-descriptions-item label="罚款时间">告知后 {{store.rule.payDays}} 日内</el-descriptions-item>
       </el-descriptions>
+      <el-alert v-if="ticketRv" :type="ticketRv.applied?'error':'warning'" :closable="false" style="margin-top:12px">
+        <template #title>重复违规提示（{{rvKeyLabel}}）</template>
+        {{ticketRv.msg}}
+      </el-alert>
       <el-alert type="warning" :closable="false" style="margin-top:12px">
         <template #title>缴纳与联单</template>
         请持通知单在告知时间后{{store.rule.payDays}}日内到财务缴纳罚款，并返回收据；逾期不缴纳罚款的停止工作，按该罚款金额的两倍数额移交财务。一联存安监科（白）、二联送被处罚人（红）、三联送财务作为扣款凭证（黄）。
@@ -2708,15 +2757,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-descriptions :column="1" border size="small">
         <el-descriptions-item label="姓名">{{wok.w.person}}</el-descriptions-item>
         <el-descriptions-item label="部门">{{wok.w.team}}</el-descriptions-item>
-        <el-descriptions-item label="同类三违">{{wok.w.type}} × {{wok.w.count}}（{{wok.w.times}}）</el-descriptions-item>
+        <el-descriptions-item label="触发口径">{{rvKeyLabel}} × {{wok.w.count}}（{{wok.w.times}}）</el-descriptions-item>
       </el-descriptions>
-      <el-form label-position="top" style="margin-top:12px"><el-form-item label="处置措施" required><el-input v-model="wok.act" type="textarea" :maxlength="100" show-word-limit :rows="3" placeholder="如：加倍考核并全队通报"/></el-form-item></el-form>
+      <el-alert type="info" :closable="false" title="处置口径" :description="rvBasis" style="margin-top:12px"/>
+      <el-form label-position="top" style="margin-top:12px"><el-form-item label="处置措施" required><el-input v-model="wok.act" type="textarea" :maxlength="100" show-word-limit :rows="3" placeholder="如：按红线条款顶格考核并全矿通报"/></el-form-item></el-form>
     </template>
     <template #footer><el-button @click="wok.visible=false">取消</el-button><el-button type="primary" @click="confirmWarnOk">确认处置</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：忽略预警 -->
-  <el-dialog v-model="wig.visible" :title="'忽略预警 · '+(wig.w?wig.w.id:'')" width="480px">
+  <el-dialog v-model="wig.visible" :title="'忽略预警 · '+(wig.w?wig.w.person:'')" width="480px">
     <el-form label-position="top"><el-form-item label="忽略理由" required><el-input v-model="wig.reason" type="textarea" :maxlength="100" show-word-limit :rows="3"/></el-form-item></el-form>
     <el-alert type="error" :closable="false" title="忽略将留痕（操作人 / 时间 / 理由），预警不再提示。"/>
     <template #footer><el-button @click="wig.visible=false">取消</el-button><el-button type="danger" @click="confirmWarnIgnore">确认忽略</el-button></template>
@@ -2862,7 +2912,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var money=cur.reduce(function(s,r){return s+r.amount},0);
         var unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
         var stops=cur.filter(function(r){var st=S.findStd(r.code);return st&&st.lv!=='一般三违'}).length;
-        var openWarns=store.warns.filter(function(w){return w.status==='待处置'}).length;
+        var openWarns=S.rvList().filter(function(w){return w.status==='待处置'}).length;
         var bySrc={},byLv={},byTeam={};
         cur.forEach(function(r){bySrc[r.source]=(bySrc[r.source]||0)+1;byLv[r.level]=(byLv[r.level]||0)+1;byTeam[r.team]=(byTeam[r.team]||0)+1});
         var maxSrc=Math.max(1,Math.max.apply(null,Object.keys(bySrc).map(function(k){return bySrc[k]})));
@@ -2901,27 +2951,30 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function ledgerQuery(){Object.assign(ledA,{level:led.level,source:led.source,pay:led.pay,dateRange:led.dateRange,kw:led.kw});led.num=1}
       function ledgerReset(){led.level='全部';led.source='全部';led.pay='全部';led.dateRange=null;led.kw='';ledgerQuery()}
 
-      /* 重复违规：看板与筛选 */
+      /* 重复违规：引擎实时聚合（按当前矿口径档案），处置留痕 store.rv.done */
       var wnF=reactive({status:'全部',team:'全部',kw:'',num:1});
       var wnA=reactive({status:'全部',team:'全部',kw:''});
+      var rvKeyLabel=computed(function(){return S.rvKeyLabel()});
+      var rvBasis=computed(function(){return S.rvProfile().basis});
       function warnState(w){return w.status==='待处置'?'待处置':(/忽略：/.test(w.dispose)?'已忽略':'已确认')}
       function warnTag(w){return w.status==='待处置'?'warning':(/忽略：/.test(w.dispose)?'info':'success')}
       var warnRows=computed(function(){
-        return store.warns.filter(function(w){
+        return S.rvList().filter(function(w){
           if(wnA.status==='待处置'&&w.status!=='待处置')return false;
           if(wnA.status==='已确认'&&w.status==='待处置')return false;
           if(wnA.team!=='全部'&&w.team!==wnA.team)return false;
-          if(wnA.kw&&(w.person+' '+w.type+' '+w.id).indexOf(wnA.kw)<0)return false;
+          if(wnA.kw&&(w.person+' '+w.key+' '+w.id).indexOf(wnA.kw)<0)return false;
           return true;
         });
       });
       var warnPage=computed(function(){return warnRows.value.slice((wnF.num-1)*10,wnF.num*10)});
-      var warnTeams=computed(function(){var m={};store.warns.forEach(function(w){m[w.team]=1});return Object.keys(m)});
+      var warnTeams=computed(function(){var m={};S.rvList().forEach(function(w){m[w.team]=1});return Object.keys(m)});
       var warnAgg=computed(function(){
-        var open=store.warns.filter(function(w){return w.status==='待处置'}).length;
-        var ignored=store.warns.filter(function(w){return w.status!=='待处置'&&/忽略：/.test(w.dispose)}).length;
-        var people={};store.warns.forEach(function(w){people[w.person]=1});
-        return {open:open,ok:store.warns.length-open-ignored,ignored:ignored,people:Object.keys(people).length};
+        var all=S.rvList();
+        var open=all.filter(function(w){return w.status==='待处置'}).length;
+        var ignored=all.filter(function(w){return w.status!=='待处置'&&/忽略：/.test(w.dispose)}).length;
+        var people={};all.forEach(function(w){people[w.person]=1});
+        return {open:open,ok:all.length-open-ignored,ignored:ignored,people:Object.keys(people).length};
       });
       function wnQuery(){wnA.status=wnF.status;wnA.team=wnF.team;wnA.kw=wnF.kw;wnF.num=1}
       function wnReset(){wnF.status='全部';wnF.team='全部';wnF.kw='';wnQuery()}
@@ -3044,6 +3097,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         ElMessage.success('附件清单已导出。');
       }
       var ticket=reactive({visible:false,r:null,no:''});
+      /* 开单弹窗重复违规提示：已确认 → 联动加重；待处置 → 核实提醒 */
+      var ticketRv=computed(function(){
+        var r=ticket.r;if(!r)return null;
+        return S.rvForPerson(r.person);
+      });
       function openTicketDlg(id){
         var r=store.records.filter(function(x){return x.id===id})[0];
         if(!r||r.order==='已开单')return;
@@ -3054,8 +3112,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function confirmTicket(){
         var r=ticket.r;r.order='已开单';r.orderNo=ticket.no;
         var extra='';
-        if(r.level==='特别严重三违'){r.endWay='调离岗位';extra=' · 按制度调离岗位'}
-        else if(r.level==='红线三违'){r.endWay='解除劳动合同';extra=' · 按制度解除劳动合同（顶格考核）'}
+        var rv=ticketRv.value;
+        if(rv&&rv.applied){
+          /* 流程闭环：重复违规已确认 → 开单按当前矿口径联动加重（昌兴=红线顶格+解除合同；红果=加倍） */
+          var p=S.rvProfile();
+          if(p.mode==='redline'){r.amount=store.amt['红线三违'];r.endWay='解除劳动合同（'+p.codeRef+'）';extra=' · 重复违规触发红线：本单顶格考核，按'+p.codeRef+'启动解除劳动合同程序'}
+          else{r.amount=r.amount*p.factor;extra=' · 重复违规加倍考核（×'+p.factor+'）'}
+        }else{
+          if(r.level==='特别严重三违'){r.endWay='调离岗位';extra=' · 按制度调离岗位'}
+          else if(r.level==='红线三违'){r.endWay='解除劳动合同';extra=' · 按制度解除劳动合同（顶格考核）'}
+        }
         ticket.visible=false;
         ElMessage.success('已开单，处罚通知单已推送被处罚人'+extra+'（演示）。');
       }
@@ -3178,22 +3244,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         study.visible=false;
       }
 
-      /* 弹窗：预警处置 */
+      /* 弹窗：预警处置（条目为引擎聚合结果，处置写留痕表，重算后状态保持） */
       var wok=reactive({visible:false,w:null,act:''});
-      function openWarnOkDlg(id){var w=store.warns.filter(function(x){return x.id===id})[0];if(!w)return;wok.w=w;wok.act='';wok.visible=true}
+      function openWarnOkDlg(id){var w=S.rvList().filter(function(x){return x.id===id})[0];if(!w)return;wok.w=w;wok.act='';wok.visible=true}
       function confirmWarnOk(){
         var act=wok.act.trim();
         if(!act){ElMessage.warning('请填写处置措施。');return}
-        wok.w.status='已确认';wok.w.dispose=S.curMonth()+'-12 · 安监办 · '+act;
-        wok.visible=false;ElMessage.success('预警 '+wok.w.id+' 已处置（留痕）。');
+        var w=wok.w;
+        store.rv.done[w.bucketKey]={status:'已确认',dispose:S.curMonth()+'-12 · 安监办 · '+act};
+        wok.visible=false;ElMessage.success('重复违规预警（'+w.person+'）已处置（留痕）。');
       }
       var wig=reactive({visible:false,w:null,reason:''});
-      function openWarnIgnoreDlg(id){var w=store.warns.filter(function(x){return x.id===id})[0];if(!w)return;wig.w=w;wig.reason='';wig.visible=true}
+      function openWarnIgnoreDlg(id){var w=S.rvList().filter(function(x){return x.id===id})[0];if(!w)return;wig.w=w;wig.reason='';wig.visible=true}
       function confirmWarnIgnore(){
         var rs=wig.reason.trim();
         if(!rs){ElMessage.warning('请填写忽略理由。');return}
-        wig.w.status='已确认';wig.w.dispose=S.curMonth()+'-12 · 安监办 · 忽略：'+rs;
-        wig.visible=false;ElMessage.success('预警 '+wig.w.id+' 已忽略（留痕）。');
+        var w=wig.w;
+        store.rv.done[w.bucketKey]={status:'已确认',dispose:S.curMonth()+'-12 · 安监办 · 忽略：'+rs};
+        wig.visible=false;ElMessage.success('重复违规预警（'+w.person+'）已忽略（留痕）。');
       }
 
       /* 弹窗：级别管理 / 条款 */
@@ -3338,7 +3406,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         voidD:voidD,confirmVoid:confirmVoid,
         sn:sn,snSel:snSel,snPage:snPage,snDepts:snDepts,snRowsAll:snRowsAll,snRowsPage:snRowsPage,snSpan:snSpan,snCands:snCands,confirmStudyNew:confirmStudyNew,
         study:study,studySubmit:studySubmit,
-        wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,
+        wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,rvKeyLabel:rvKeyLabel,rvBasis:rvBasis,ticketRv:ticketRv,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
         lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvDel:lvDel,lvAddDlg:lvAddDlg,lvAddOpen:lvAddOpen,lvAddConfirm:lvAddConfirm,colorOpts:colorOpts,colorHex:colorHex,colorLabel:colorLabel,lvColorSet:lvColorSet,
         stF:stF,studyRows:studyRows,studyPage:studyPage,studyQuery:studyQuery,studyReset:studyReset,wnQuery:wnQuery,

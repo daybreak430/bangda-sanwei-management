@@ -92,7 +92,8 @@ step(/el-button--success/.test(await page.locator('.el-dialog:visible .el-dialog
 await dualBtn.click(); await sleep(400);
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('.el-tag').first().textContent()) === '学习中', '不合格继续学习后仍学习中');
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
-step(/共 11 条/.test(await page.locator('.el-pagination__total:visible').textContent()), '重复违规 11 条分页');
+step(/共 4 条/.test(await page.locator('.el-pagination__total:visible').textContent()), '重复违规引擎聚合 4 条（随台账实时计算）');
+step((await page.locator('.sw-pc').textContent()).includes('HX-05'), '重复违规页展示当前矿口径依据（昌兴 HX-05）');
 
 // 引导按钮
 step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');

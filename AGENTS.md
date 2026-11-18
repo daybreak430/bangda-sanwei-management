@@ -22,7 +22,7 @@
 
 ## 验证
 
-- 每次改动后：`npm run check`（拼装一致 + 脚本段语法 + 标记 / 29 条断言）；`npm run test:browser`（54 项冒烟：导航 / 台账指标·上报人·导出 xlsx·角色门禁（缴纳登记限安监部）·分页 / EP 登记表单 / 级联 / 标准库 / 停班·预警分页 / 引导 / APP 四子 tab 全链路 / 双端同步 / 包保管理）；`node tests/cascade.mjs`（26 项：PC el-cascader hover 多列 + 条款与地点搜索建议面板 + 保存链路 + APP sheet）。
+- 每次改动后：`npm run check`（拼装一致 + 脚本段语法 + 标记 / 29 条断言）；`npm run test:browser`（73 项冒烟：导航 / 台账指标·上报人·导出 xlsx·角色门禁（缴纳登记限安监部）·分页·重复违规引擎聚合（RV_PROFILES 多矿口径档案，随台账实时算） / EP 登记表单 / 级联 / 标准库 / 停班·预警分页 / 引导 / APP 四子 tab 全链路 / 双端同步 / 包保管理）；`node tests/cascade.mjs`（26 项：PC el-cascader hover 多列 + 条款与地点搜索建议面板 + 保存链路 + APP sheet）。
 - 本地预览：`npm run serve` → http://127.0.0.1:4181/
 
 ## 发布
