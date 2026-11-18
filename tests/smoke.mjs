@@ -26,9 +26,11 @@ step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览�
 // 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 4, '台账收缴指标 4 项');
-step(/共 47 条/.test(await page.locator('.el-pagination__total').textContent()), '台账 47 条分页');
+step(/共 46 条/.test(await page.locator('.el-pagination__total').textContent()), '台账 46 条分页');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页 20 行');
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
+step(!(await page.locator('.sw-pc').textContent()).includes('补缴登记'), '台账无「补缴登记」操作');
+step(!(await page.locator('.sw-pc').textContent()).includes('逾期'), '台账无「逾期」状态与统计');
 
 // 登记表单（Element Plus：el-dialog + el-form + el-cascader）
 await page.locator('[data-sw="register"]').first().click(); await sleep(700);
@@ -70,7 +72,7 @@ step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).firs
 step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(5).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
 // 批量创建表单：违规逐条分行（同人合并单元格 + 级别列）+ 分页
 await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
-step(/共 30 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训违规 30 条逐条分行');
+step(/共 29 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训违规 29 条逐条分行（逾期样例行删除后候选-1）');
 step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(1).getAttribute('rowspan')) === '4', '冯建军 4 条违规姓名合并单元格');
 step((await page.locator('.el-dialog:visible .el-table__row').nth(2).locator('td').count()) === 4, '被合并行少 2 列（姓名/部门）');
 step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('.el-tag').getAttribute('class')).includes('el-tag--danger'), '三违级别列（严重红 tag）');

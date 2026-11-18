@@ -252,7 +252,6 @@
     if(r.order==='未开单')return ['待开单',''];
     if(r.pay==='已缴')return ['已缴纳 · '+esc(r.payDate||''),'ok'];
     if(r.pay==='工资代扣')return ['已入职代扣清单','ok'];
-    if(r.pay==='逾期')return ['已逾期',''];
     return ['待缴纳',''];
   }
   function payDays(){try{return (window.SWStore&&window.SWStore.rule.payDays)||3}catch(e){return 3}}

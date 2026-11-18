@@ -788,13 +788,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(pay==='工资代扣'){r.payDate='';r.deductMonth=extra||date.slice(0,7)}
       RECORDS.push(r);
     }
-    /* mock 排布原则：每类状态先给一条「样例行」按流程顺序置顶（待开单 → 未缴 → 逾期 → 代扣 → 已缴 → 已作废，日期独占保证排序稳定），
+    /* mock 排布原则：每类状态先给一条「样例行」按流程顺序置顶（待开单 → 未缴 → 代扣 → 已缴 → 已作废，日期独占保证排序稳定），
        其后按月份批量补充同状态行至足量分页（台账 20 行 / 页，停班学习与重复违规 10 行 / 页）。
-       金额口径：YZ / TB / HX（> 500 元）不得已缴现金，只走代扣 / 未缴 / 逾期。 */
+       金额口径：YZ / TB / HX（> 500 元）不得已缴现金，只走代扣 / 未缴。 */
     /* —— 状态样例行（11 月，独占日期） —— */
     add('2026-11-13','早班',1,'YB-01','矿自查','未缴','未开单');
     add('2026-11-12','早班',4,'YB-03','视频倒查','未缴','已开单','',[{type:'img',name:'现场检查照片_01.jpg',url:swMockShot('2026-11-12 08:12','井口入井检查')},{type:'img',name:'现场检查照片_02.jpg',url:swMockShot('2026-11-12 08:15','班中睡岗现场')}]);
-    add('2026-11-11','中班',5,'YZ-02','矿自查','逾期','已开单');
     add('2026-11-10','中班',6,'YZ-05','监管转办','工资代扣','已开单','2026-11',[{type:'img',name:'监控截图_2245.jpg',url:swMockShot('2026-11-10 22:45','皮带机尾违章开机')},{type:'img',name:'整改后现场照片.jpg',url:swMockShot('2026-11-10 23:10','整改确认')}]);
     add('2026-11-09','中班',2,'YB-03','矿自查','已缴','已开单','2026-11-10',[{type:'video',name:'视频倒查片段.mp4',url:swMockShot('2026-11-09 03:40','视频倒查 · 井下睡岗')}]);
     add('2026-11-08','早班',7,'YB-05','矿自查','未缴','已开单');
@@ -822,7 +821,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     add('2026-10-08','早班',4,'YZ-02','集团转办','工资代扣','已开单','2026-10');
     add('2026-10-06','中班',6,'YB-05','矿自查','已缴','已开单','2026-10-08');
     add('2026-10-04','早班',3,'YB-01','矿自查','已缴','已开单','2026-10-05');
-    add('2026-10-02','夜班',5,'TB-04','视频倒查','逾期','已开单');
+    add('2026-10-02','夜班',5,'TB-04','视频倒查','未缴','已开单');
     add('2026-10-01','早班',2,'YB-05','矿自查','已缴','已开单','2026-10-03');
     add('2026-10-01','中班',7,'YB-01','矿自查','已缴','已开单','2026-10-02');
     /* —— 9 月（11 条） —— */
@@ -1001,7 +1000,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function stdBrief(code){return S.stdBrief(code)}
   function levelChip(lv){var c=(LMETA&&LMETA[lv])||'blue';return '<span class="sw-chip lc-'+c+'">'+esc(lv)+'</span>'}
   function payChip(r){if(r.invalid)return '<span class="sw-chip payVoid">已作废</span>';
-    var m={'已缴':['payOk','已缴'],'未缴':['payNo','未缴'],'工资代扣':['payHold','工资代扣'],'逾期':['payLate','逾期未缴']};
+    var m={'已缴':['payOk','已缴'],'未缴':['payNo','未缴'],'工资代扣':['payHold','工资代扣']};
     var c=m[r.pay]||['payVoid',r.pay];return '<span class="sw-chip '+c[0]+'">'+c[1]+'</span>'}
   function srcChip(s){return /转办/.test(s)?'<span class="sw-chip srcOut">'+esc(s)+'</span>':'<span style="color:var(--bd-text-2);font-size:12.5px">'+esc(s)+'</span>'}
 
@@ -1075,7 +1074,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var cur=RECORDS.filter(function(r){return monthOf(r.date)===curMonth()&&!r.invalid});
     var prev=RECORDS.filter(function(r){return monthOf(r.date)==='2026-10'&&!r.invalid});
     var money=cur.reduce(function(s,r){return s+r.amount},0);
-    var unpaid=cur.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'}).length;
+    var unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
     var stops=cur.filter(function(r){var st=findStd(r.code);return st&&(st.lv==='一般三违'||st.lv==='严重三违')}).length;
     var openWarns=WARNS.filter(function(w){return w.status==='待处置'}).length;
     var bySrc={},byLv={},byTeam={};
@@ -1609,7 +1608,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var tl='<div class="sw-timeline">'
       +'<p class="done"><b>登记</b> · '+r.date+' '+r.shift+' · 安监办</p>'
       +'<p class="'+(r.order==='已开单'?'done':'')+'"><b>开单</b> · '+(r.order==='已开单'?'已办理':'待安监确认开单')+'</p>'
-      +'<p class="'+(r.pay==='已缴'||r.pay==='工资代扣'?'done':'')+'"><b>缴纳</b> · '+({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+RULE.payDays+' 日内）',逾期:'已逾期'}[r.pay]||'—')+'</p>'
+      +'<p class="'+(r.pay==='已缴'||r.pay==='工资代扣'?'done':'')+'"><b>缴纳</b> · '+({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+RULE.payDays+' 日内）'}[r.pay]||'—')+'</p>'
       +'</div>';
     var mediaIcon=function(m){return '<svg class="icon" style="width:12px;height:12px;vertical-align:-2px"><use href="'+(m.type==='video'?'#i-play':'#i-image')+'"/></svg>'};
     var media=r.media&&r.media.length?'<dd><div class="sw-media-grid">'+r.media.map(function(m,i){
@@ -1903,7 +1902,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function modalPrimary(){var d=dlgEl();return d?d.querySelector('.el-dialog .el-button--primary'):null}
   function inModal(){return !!dlgEl()}
   var GUIDE=[
-    {page:'三违总览',title:'本月三违态势',desc:'总览呈现本月登记数、考核金额、未缴 / 逾期、停班学习与待处置预警。',manual:true},
+    {page:'三违总览',title:'本月三违态势',desc:'总览呈现本月登记数、考核金额、未缴、停班学习与待处置预警。',manual:true},
     {page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写（级联选择与金额均已带出），核对后点「保存登记」。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="register"]')},
       done:function(){return !inModal()&&RECORDS.length>G.mark}},
@@ -2044,7 +2043,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     return '<div class="swapp-metrics">'
       +'<article class="full"><b>'+a.cur.length+'</b><span>本月三违（上月 '+a.prev.length+'）</span></article>'
       +'<article><b>'+a.money+'</b><span>本月考核金额（元）</span></article>'
-      +'<article class="warn"><b>'+a.unpaid+'</b><span>未缴 / 逾期</span></article>'
+      +'<article class="warn"><b>'+a.unpaid+'</b><span>未缴</span></article>'
       +'<article><b>'+a.stops+'</b><span>停班学习人次</span></article>'
       +'<article class="warn"><b>'+a.openWarns+'</b><span>待处置预警</span></article>'
       +'</div>'
@@ -2127,7 +2126,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(pay==='未缴'&&r.pay!=='未缴')return false;
       if(pay==='已缴'&&r.pay!=='已缴')return false;
       if(pay==='代扣'&&r.pay!=='工资代扣')return false;
-      if(pay==='逾期'&&r.pay!=='逾期')return false;
       return true;
     }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});
   }
@@ -2266,7 +2264,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(dd){
       var kind=dd.getAttribute('data-sw-dd');
       var cur=kind==='lv'?SWAPP.led.lv:SWAPP.led.pay;
-      var opts=kind==='lv'?['全部'].concat(LEVELS):['全部','未缴','已缴','代扣','逾期'];
+      var opts=kind==='lv'?['全部'].concat(LEVELS):['全部','未缴','已缴','代扣'];
       openPickSheet(cur,opts,function(t){
         if(kind==='lv')SWAPP.led.lv=t;else SWAPP.led.pay=t;
         swRender();
@@ -2316,7 +2314,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <div class="sw-metrics">
       <article><b>{{dash.cur.length}}</b><span>本月三违（上月 {{dash.prev.length}}）</span></article>
       <article><b>{{dash.money}}</b><span>本月考核金额（元）</span></article>
-      <article class="warn"><b>{{dash.unpaid}}</b><span>未缴 / 逾期</span></article>
+      <article class="warn"><b>{{dash.unpaid}}</b><span>未缴</span></article>
       <article><b>{{dash.stops}}</b><span>停班学习人次</span></article>
       <article class="warn"><b>{{dash.openWarns}}</b><span>待处置预警</span></article>
     </div>
@@ -2354,13 +2352,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </section>
   </section>
 
-  <!-- 三违台账（含收缴指标：处罚单 / 应收 / 已缴代扣 / 未缴逾期，随当前筛选联动） -->
+  <!-- 三违台账（含收缴指标：处罚单 / 应收 / 已缴代扣 / 未缴，随当前筛选联动） -->
   <section v-else-if="page==='三违台账'">
     <div class="sw-metrics sw-metrics4">
       <article><b>{{ledgerAgg.cnt}}</b><span>处罚单（当前筛选）</span></article>
       <article><b>{{ledgerAgg.amt}}</b><span>应收金额（元）</span></article>
       <article><b>{{ledgerAgg.ok}}</b><span>已缴 / 代扣</span></article>
-      <article class="warn"><b>{{ledgerAgg.no}}</b><span>未缴 / 逾期</span></article>
+      <article class="warn"><b>{{ledgerAgg.no}}</b><span>未缴</span></article>
     </div>
     <section class="page-card">
       <div class="sw-filterbar">
@@ -2400,7 +2398,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-button link type="primary" size="small" data-sw="detail" :data-sw-id="s.row.id">详情</el-button>
           <el-button v-if="!s.row.invalid&&s.row.order==='未开单'" link type="primary" size="small" data-sw="ticket" :data-sw-id="s.row.id">开单</el-button>
           <el-button v-if="dept&&!s.row.invalid&&s.row.order==='已开单'&&s.row.pay==='未缴'" link size="small" data-sw="payreg" :data-sw-id="s.row.id">缴纳登记</el-button>
-          <el-button v-if="dept&&!s.row.invalid&&s.row.order==='已开单'&&s.row.pay==='逾期'" link type="danger" size="small" data-sw="payreg" :data-sw-id="s.row.id">补缴登记</el-button>
           <el-button v-if="canStudy(s.row)" link size="small" data-sw="study" :data-sw-id="s.row.id">学习</el-button>
         </template></el-table-column>
       </el-table>
@@ -2836,11 +2833,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
       /* 标签 / 文案 */
       function lvType(l){var c=store.lmeta[l]||'blue';return {blue:'primary',orange:'warning',red:'danger'}[c]||'info'}
-      function payType(r){if(r.invalid)return 'info';return {'已缴':'success','未缴':'warning','工资代扣':'primary','逾期':'danger'}[r.pay]||'info'}
+      function payType(r){if(r.invalid)return 'info';return {'已缴':'success','未缴':'warning','工资代扣':'primary'}[r.pay]||'info'}
       function payLabel(r){return r.invalid?'已作废':r.pay}
       /* 「缴纳」列统一口径：只展示缴纳日期或代扣工资月份（缴纳方式见状态与详情） */
       function payTime(r){if(r.invalid)return '—';return r.pay==='已缴'?(r.payDate||'—'):(r.pay==='工资代扣'?(r.deductMonth||'—'):'—')}
-      function payStamp(r){return ({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+store.rule.payDays+' 日内）',逾期:'已逾期'})[r.pay]||'—'}
+      function payStamp(r){return ({已缴:'现金自缴 · '+r.payDate,工资代扣:'工资代扣（'+(r.deductMonth||'—')+' 月工资）',未缴:'待缴纳（'+store.rule.payDays+' 日内）'})[r.pay]||'—'}
       function stdText(code){var x=S.findStd(code);return x?x.text:''}
       function stdBrief(code){return S.stdBrief(code)}
       function stdRow(code){return S.findStd(code)}
@@ -2853,7 +2850,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var cur=store.records.filter(function(r){return S.monthOf(r.date)===S.curMonth()&&!r.invalid});
         var prev=store.records.filter(function(r){return S.monthOf(r.date)==='2026-10'&&!r.invalid});
         var money=cur.reduce(function(s,r){return s+r.amount},0);
-        var unpaid=cur.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'}).length;
+        var unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
         var stops=cur.filter(function(r){var st=S.findStd(r.code);return st&&st.lv!=='一般三违'}).length;
         var openWarns=store.warns.filter(function(w){return w.status==='待处置'}).length;
         var bySrc={},byLv={},byTeam={};
@@ -2878,7 +2875,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var levelOpts=['全部','一般三违','严重三违','特别严重三违','红线三违'];
       var sourceOpts=['全部','矿自查','视频倒查','集团转办','监管转办','双全日现场'];
       var sourceList=['矿自查','视频倒查','集团转办','监管转办','双全日现场'];
-      var payOpts=['全部','未缴','工资代扣','逾期','已缴','已作废'];
+      var payOpts=['全部','未缴','工资代扣','已缴','已作废'];
       var ledgerRows=computed(function(){
         return store.records.filter(function(r){
           if(ledA.level!=='全部'&&r.level!==ledA.level)return false;
@@ -2943,7 +2940,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var rows=ledgerRows.value.filter(function(r){return !r.invalid&&r.order==='已开单'});
         var paid=rows.filter(function(r){return r.pay==='已缴'});
         var hold=rows.filter(function(r){return r.pay==='工资代扣'});
-        var no=rows.filter(function(r){return r.pay==='未缴'||r.pay==='逾期'});
+        var no=rows.filter(function(r){return r.pay==='未缴'});
         return {cnt:rows.length,amt:rows.reduce(function(s,r){return s+r.amount},0),ok:paid.length+hold.length,no:no.length};
       });
 
@@ -3025,7 +3022,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         if(!r||r.invalid)return ops;
         if(r.order==='未开单')ops.push({act:'ticket',label:'开单',primary:true});
         else if(r.order==='已开单'){
-          if(store.ui.dept&&(r.pay==='未缴'||r.pay==='逾期'))ops.push({act:'payreg',label:r.pay==='逾期'?'补缴登记':'缴纳登记'});
+          if(store.ui.dept&&r.pay==='未缴')ops.push({act:'payreg',label:'缴纳登记'});
           var x=S.findStd(r.code);
           if(x&&(x.lv==='一般三违'||x.lv==='严重三违'))ops.push({act:'study',label:'学习'});
         }
@@ -4843,7 +4840,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(r.order==='未开单')return ['待开单',''];
     if(r.pay==='已缴')return ['已缴纳 · '+esc(r.payDate||''),'ok'];
     if(r.pay==='工资代扣')return ['已入职代扣清单','ok'];
-    if(r.pay==='逾期')return ['已逾期',''];
     return ['待缴纳',''];
   }
   function payDays(){try{return (window.SWStore&&window.SWStore.rule.payDays)||3}catch(e){return 3}}
