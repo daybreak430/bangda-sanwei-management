@@ -1718,48 +1718,109 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
 
   function studyDaysOf(code){var x=findStd(code);return x&&x.lv==='严重三违'?7:3}
-  function openStudyNew(prefRec){
-    /* 昌兴口径：仅一般（3 天）/严重（7 天）进停岗培训；特别严重→调离岗位，红线→解除劳动合同 */
+  function openStudyNew(){
+    /* 昌兴口径：仅一般（3 天）/严重（7 天）进停岗培训；支持按人员多选批量创建 */
     var cands=RECORDS.filter(function(r){if(r.invalid||STUDIES.some(function(s){return s.recordId===r.id}))return false;var x=findStd(r.code);return x&&(x.lv==='一般三违'||x.lv==='严重三违')});
     if(!cands.length){showToast('暂无未关联培训任务的一般 / 严重三违记录。');return}
-    openModal('创建停岗培训任务',
-      '<div class="sw-form-grid">'
-      +swCascadeField('rec','三违记录（一般 3 天 / 严重 7 天）',true,'请选择三违记录',true,'点击选择')
+    var kw='',lv='全部';
+    var picked={};
+    function pickRows(){
+      return cands.filter(function(r){
+        if(lv!=='全部'&&findStd(r.code).lv!==lv)return false;
+        if(kw&&r.person.indexOf(kw)<0)return false;
+        return true;
+      });
+    }
+    function personRows(){
+      var m={};
+      pickRows().forEach(function(r){
+        var o=m[r.person]||(m[r.person]={person:r.person,team:r.team,cnt:0,last:r});
+        o.cnt++;
+        if(r.date>o.last.date)o.last=r;
+      });
+      return Object.keys(m).map(function(k){return m[k]});
+    }
+    var body='<div class="sw-form-item"><label>搜索人员</label><input data-sqf="kw" placeholder="人员姓名关键词" aria-label="搜索人员"></div>'
+      +'<div class="sw-form-item"><label>三违级别</label><select data-sqf="lv" aria-label="三违级别"><option value="全部">全部</option><option value="一般三违">一般三违</option><option value="严重三违">严重三违</option></select></div>'
+      +'<div class="sw-form-grid">'
       +fItem({key:'start',label:'开始日期',required:true,err:'请选择开始日期',control:'<input data-sw-f="start" type="text" readonly placeholder="请选择日期" aria-label="开始日期">'})
       +fItem({key:'end',label:'结束日期（一般 3 天 / 严重 7 天）',required:true,err:'请选择结束日期',control:'<input data-sw-f="end" type="text" readonly placeholder="请选择日期" aria-label="结束日期">'})
-      +fItem({key:'coach',label:'帮教人（包保技术员）',required:true,err:'请选择帮教人',control:'<select data-sw-f="coach" aria-label="帮教人"><option>刘安邦（包保技术员）</option><option>周建峰（包保技术员）</option></select>'})
+      +'</div>'
+      +fItem({key:'coach',label:'帮教人（包保技术员）',required:true,err:'请选择帮教人',full:true,control:'<select data-sw-f="coach" aria-label="帮教人"><option>刘安邦（包保技术员）</option><option>周建峰（包保技术员）</option></select>'})
+      +'<div class="sw-sub" style="margin:10px 0 0"><b>待培训人员（勾选后批量创建）</b></div>'
+      +'<div class="sq-pick-list" id="sqPickList"></div>';
+    var rootRef=null;
+    function renderList(){
+      var list=document.querySelector('#modalBody #sqPickList');if(!list)return;
+      var rows=personRows();
+      list.innerHTML=rows.length?rows.map(function(o){
+        var checked=picked[o.person]?' checked':'';
+        return '<label class="sq-pick-row'+checked+'"><input type="checkbox" data-sqp="'+esc(o.person)+'"'+checked+'><span class="who">'+esc(o.person)+'<small>'+esc(o.team)+' · '+o.cnt+' 条待培训</small></span><span class="lv">'+esc(stdBrief(o.last.code))+'</span></label>';
+      }).join(''):'<div class="swapp-empty">无匹配人员</div>';
+      list.querySelectorAll('input[data-sqp]').forEach(function(cb){
+        cb.addEventListener('change',function(){
+          if(cb.checked)picked[cb.getAttribute('data-sqp')]=true;
+          else delete picked[cb.getAttribute('data-sqp')];
+        });
+      });
+    }
+    function applyFilter(){
+      var k=document.querySelector('#modalBody [data-sqf="kw"]');
+      var l=document.querySelector('#modalBody [data-sqf="lv"]');
+      if(k)kw=k.value.trim();
+      if(l)lv=l.value;
+      renderList();
+    }
+    openModal('创建停岗培训任务',
+      '<div class="sw-form-grid">'
+      +'<div class="sw-form-item full" style="margin-bottom:2px">'+body+'</div>'
       +'</div>',
-      '创建任务',
+      '批量创建任务',
       function(){
         var root=document.querySelector('.modal-body');clearErrs(root);
-        var recF=root.querySelector('[data-sw-cascade="rec"]');var rid=recF?recF.dataset.value:'';
         var st=root.querySelector('[data-sw-f="start"]').value,ed=root.querySelector('[data-sw-f="end"]').value,coach=root.querySelector('[data-sw-f="coach"]').value;
-        var bad=false;if(!rid){markErr(root,'rec');bad=true}if(!st){markErr(root,'start');bad=true}
+        var bad=false;if(!st){markErr(root,'start');bad=true}
         if(!ed){markErr(root,'end');bad=true}else if(ed<st){markErr(root,'end','结束日期不能早于开始日期');bad=true}
         if(!coach){markErr(root,'coach');bad=true}
-        if(bad){showToast('请完善必填项。');return}
-        var r=RECORDS.filter(function(x){return x.id===rid})[0];
-        var days=studyDaysOf(r.code);
-        SEQS.sb++;var id='SB-'+curMonth().replace('-','')+'-'+String(SEQS.sb).padStart(2,'0');
-        STUDIES.unshift({id:id,person:r.person,team:r.team,reason:stdBrief(r.code),recordId:r.id,days:days,exam:1,start:st,end:ed,coach:coach,status:'学习中',sign:false,score:''});
-        r.studyId=id;
+        var persons=Object.keys(picked);
+        if(!persons.length){sqToast('请勾选需要停岗培训的人员。');bad=true}
+        if(bad){showToast('请完善必填项并勾选人员。');return}
+        var days=Math.round((new Date(ed)-new Date(st))/86400000)+1;
+        var created=0;
+        persons.forEach(function(pid){
+          var r=cands.filter(function(x){return x.person===pid}).sort(function(a,b){return b.date.localeCompare(a.date)})[0];
+          if(!r)return;
+          SEQS.sb++;var id='SB-'+curMonth().replace('-','')+'-'+String(SEQS.sb).padStart(2,'0');
+          STUDIES.unshift({id:id,person:r.person,team:r.team,reason:stdBrief(r.code),recordId:r.id,days:days,exam:1,start:st,end:ed,coach:coach,status:'学习中',sign:false,score:''});
+          r.studyId=id;
+          created++;
+        });
         closeModal();
         if(SWAPP.active){SWAPP.tab='study';swRender()}
         else{setPage('停班学习')}
-        showToast('停岗培训任务已创建（'+days+' 天，考试合格后返岗）。');
+        showToast('已为 '+created+' 名人员创建停岗培训任务（'+days+' 天，考试合格后返岗）。');
       });
-    attachRecPicker();makeDatePickable();
-    if(prefRec){
-      var f=document.querySelector('.modal-body [data-sw-cascade="rec"]');
-      if(f&&cands.some(function(r){return r.id===prefRec})){
-        var r0=cands.filter(function(r){return r.id===prefRec})[0];
-        f.dataset.value=r0.id;
-        f.dataset.label=r0.person+' · '+stdBrief(r0.code)+'（'+r0.date+'）';
-        f.querySelector('[data-sw-cv]').value=f.dataset.label;
-      }
-      var s2=document.querySelector('.modal-body [data-sw-f="start"]');if(s2&&!s2.value)s2.value=curMonth()+'-12';
-      var e2=document.querySelector('.modal-body [data-sw-f="end"]');if(e2&&!e2.value)e2.value=curMonth()+'-14';
+    /* 日期选择器 + 筛选绑定 */
+    makeDatePickable();
+    document.querySelector('#modalBody [data-sqf="kw"]').addEventListener('input',function(){kw=this.value.trim();refreshPick()});
+    document.querySelector('#modalBody [data-sqf="lv"]').addEventListener('change',function(){lv=this.value;refreshPick()});
+    var sqSelWrap=document.createElement('div');
+    function refreshPick(){
+      var list=document.querySelector('#modalBody .sq-pick-list');if(!list)return;
+      var rows=personRows();
+      list.innerHTML=rows.length?rows.map(function(o){
+        var checked=picked[o.person]?' checked':'';
+        return '<label class="sq-pick-row'+checked+'"><input type="checkbox" data-sqp="'+esc(o.person)+'"'+checked+'><span class="who">'+esc(o.person)+'<small>'+esc(o.team)+' · '+o.cnt+' 条待培训</small></span><span class="lv">'+esc(stdBrief(o.last.code))+'</span></label>';
+      }).join(''):'<div class="swapp-empty">无匹配人员</div>';
+      list.querySelectorAll('input[data-sqp]').forEach(function(cb){
+        cb.addEventListener('change',function(){
+          if(cb.checked)picked[cb.getAttribute('data-sqp')]=true;
+          else delete picked[cb.getAttribute('data-sqp')];
+        });
+      });
     }
+    refreshPick();
+    makeDatePickable();
   }
   function openStudy(id){
     var s=STUDIES.filter(function(x){return x.id===id})[0];if(!s)return;
@@ -2681,18 +2742,31 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   </el-dialog>
 
   <!-- 弹窗：创建停班学习 -->
-  <el-dialog v-model="sn.visible" title="创建停班学习任务" width="520px">
-    <el-form label-position="top">
-      <el-form-item label="严重三违记录" required><el-select v-model="sn.form.rec" style="width:100%" placeholder="请选择">
-        <el-option v-for="r in snCands" :key="r.id" :label="r.person+' · '+stdBrief(r.code)+'（'+r.date+'）'" :value="r.id"/>
-      </el-select></el-form-item>
-      <div class="sw-form-grid">
-        <el-form-item label="开始日期" required><el-date-picker v-model="sn.form.start" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
-        <el-form-item label="结束日期（默认 3 天）" required><el-date-picker v-model="sn.form.end" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
-      </div>
-      <el-form-item label="帮教人（包保技术员）" required><el-select v-model="sn.form.coach" style="width:100%"><el-option label="刘安邦（包保技术员）" value="刘安邦（包保技术员）"/><el-option label="周建峰（包保技术员）" value="周建峰（包保技术员）"/></el-select></el-form-item>
-    </el-form>
-    <template #footer><el-button @click="sn.visible=false">取消</el-button><el-button type="primary" @click="confirmStudyNew">创建任务</el-button></template>
+  <el-dialog v-model="sn.visible" title="创建停岗培训任务" width="860px" :close-on-click-modal="false">
+    <div class="sw-filterbar">
+      <div class="sw-fitem"><span class="sw-flabel">三违级别</span><el-select v-model="sn.lv" style="width:130px"><el-option label="全部" value="全部"/><el-option label="一般三违" value="一般三违"/><el-option label="严重三违" value="严重三违"/></el-select></div>
+      <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="sn.dept" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="d in snDepts" :key="d" :label="d" :value="d"/></el-select></div>
+      <div class="sw-fitem" style="flex:1;min-width:160px"><el-input v-model="sn.kw" clearable placeholder="人员姓名关键词"/></div>
+    </div>
+    <el-table :data="snPersonRows" size="small" max-height="280" @selection-change="snSel=$event" style="width:100%;margin-top:8px">
+      <el-table-column type="selection" width="44"/>
+      <el-table-column prop="person" label="姓名" width="100"/>
+      <el-table-column prop="team" label="部门" width="110"/>
+      <el-table-column label="待培训记录" width="110"><template #default="s">{{s.row.cnt}} 条</template></el-table-column>
+      <el-table-column label="最近条款" show-overflow-tooltip><template #default="s">{{stdBrief(s.row.last.code)}}</template></el-table-column>
+      <el-table-column label="最近日期" width="110"><template #default="s">{{s.row.last.date}}</template></el-table-column>
+    </el-table>
+    <div class="sw-form-grid" style="margin-top:12px">
+      <el-form-item label="停班开始日期" required><el-date-picker v-model="sn.form.start" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
+      <el-form-item label="停班结束日期" required><el-date-picker v-model="sn.form.end" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
+    </div>
+    <el-form-item label="帮教人（包保技术员）" required><el-select v-model="sn.form.coach" style="width:100%"><el-option label="刘安邦（包保技术员）" value="刘安邦（包保技术员）"/><el-option label="周建峰（包保技术员）" value="周建峰（包保技术员）"/></el-select></el-form-item>
+    <p class="qa-note">按人员批量创建：每个勾选人员生成一条停岗培训任务（一般 3 天 / 严重 7 天，考试合格后复岗）。</p>
+    <template #footer>
+      <span style="float:left;line-height:32px;color:#606266;font-size:13px">已选 {{snSel.length}} 人</span>
+      <el-button @click="sn.visible=false">取消</el-button>
+      <el-button type="primary" @click="confirmStudyNew">批量创建任务</el-button>
+    </template>
   </el-dialog>
 
   <!-- 弹窗：停岗培训详情 / 进度登记 -->
@@ -3125,27 +3199,53 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           var x=S.findStd(r.code);return !!(x&&(x.lv==='一般三违'||x.lv==='严重三违'));
         });
       });
+      var snSel=ref([]);
+      var snDepts=computed(function(){
+        var m={};snCands.value.forEach(function(r){m[r.team]=1});
+        return Object.keys(m);
+      });
+      var snPersonRows=computed(function(){
+        var m={};
+        snCands.value.forEach(function(r){
+          if(sn.lv!=='全部'&&S.findStd(r.code).lv!==sn.lv)return;
+          if(sn.dept!=='全部'&&r.team!==sn.dept)return;
+          if(sn.kw&&r.person.indexOf(sn.kw)<0)return;
+          var o=m[r.person]||(m[r.person]={person:r.person,team:r.team,cnt:0,last:null});
+          o.cnt++;
+          if(!o.last||r.date>o.last.date)o.last=r;
+        });
+        return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.last.date.localeCompare(a.last.date)});
+      });
       function openStudyNewDlg(prefRec){
         if(!snCands.value.length){ElMessage.info('暂无未关联培训任务的一般 / 严重三违记录。');return}
-        sn.form={rec:prefRec&&snCands.value.some(function(r){return r.id===prefRec})?prefRec:snCands.value[0].id,
-          start:S.curMonth()+'-12',end:S.curMonth()+'-14',coach:'刘安邦（包保技术员）'};
+        sn.form={start:S.curMonth()+'-12',end:S.curMonth()+'-14',coach:'刘安邦（包保技术员）'};
+        sn.lv='全部';sn.dept='全部';sn.kw='';sn.sel=[];
         sn.visible=true;
+        if(prefRec){nextTick(function(){
+          var rows=snPersonRows.value.filter(function(x){return x.records.some(function(r){return r.id===prefRec})});
+          if(rows.length)snSel.value=[rows[0]];
+        })}
       }
       function confirmStudyNew(){
         var f=sn.form;
-        if(!f.rec){ElMessage.warning('请选择严重三违记录。');return}
+        if(!snSel.value.length){ElMessage.warning('请勾选需要停岗培训的人员。');return}
         if(!f.start){ElMessage.warning('请选择开始日期。');return}
         if(!f.end){ElMessage.warning('请选择结束日期。');return}
         if(f.end<f.start){ElMessage.warning('结束日期不能早于开始日期。');return}
         if(!f.coach){ElMessage.warning('请选择帮教人。');return}
-        var r=store.records.filter(function(x){return x.id===f.rec})[0];
-        store.seq.sb++;
-        var id='SB-'+S.curMonth().replace('-','')+'-'+String(store.seq.sb).padStart(2,'0');
-        var days=(function(){var x=S.findStd(r.code);return x&&x.lv==='严重三违'?7:3})();
-        store.studies.unshift({id:id,person:r.person,team:r.team,reason:S.stdBrief(r.code),recordId:r.id,days:days,exam:1,start:f.start,end:f.end,coach:f.coach,status:'学习中',sign:false,score:''});
-        r.studyId=id;
+        var days=Math.round((new Date(f.end)-new Date(f.start))/86400000)+1;
+        var created=0;
+        snSel.value.forEach(function(row){
+          var rec=snCands.value.filter(function(r){return r.person===row.person})[0];
+          if(!rec)return;
+          store.seq.sb++;
+          var id='SB-'+S.curMonth().replace('-','')+'-'+String(store.seq.sb).padStart(2,'0');
+          store.studies.unshift({id:id,person:rec.person,team:rec.team,reason:S.stdBrief(rec.code),recordId:rec.id,days:days,exam:1,start:f.start,end:f.end,coach:f.coach,status:'学习中',sign:false,score:''});
+          rec.studyId=id;
+          created++;
+        });
         sn.visible=false;go('停班学习');
-        ElMessage.success('学习任务 '+id+' 已创建。');
+        ElMessage.success('已为 '+created+' 名人员创建停岗培训任务（'+days+' 天）。');
       }
       var study=reactive({visible:false,s:null,score:null});
       function openStudyDlg(id){
@@ -3336,7 +3436,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         detail:detail,ticket:ticket,confirmTicket:confirmTicket,
         payR:payR,deductMonths:deductMonths,confirmPay:confirmPay,
         voidD:voidD,confirmVoid:confirmVoid,
-        sn:sn,snCands:snCands,confirmStudyNew:confirmStudyNew,
+        sn:sn,snSel:snSel,snDepts:snDepts,snPersonRows:snPersonRows,snCands:snCands,confirmStudyNew:confirmStudyNew,
         study:study,studyAct:studyAct,studySubmit:studySubmit,
         wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
