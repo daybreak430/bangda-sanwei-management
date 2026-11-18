@@ -83,8 +83,12 @@ step((await page.locator('.el-dialog:visible .el-timeline-item').count()) === 2,
 step((await page.locator('.el-dialog:visible .el-dialog__footer button').textContent()).includes('关闭'), '已复岗态无确认按钮');
 await page.locator('.el-dialog:visible .el-dialog__footer button').click(); await sleep(300);
 await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('[data-sw="study"]').click(); await sleep(500);
-step((await page.locator('.el-dialog:visible .el-dialog__footer button').allTextContents()).join('|') === '继续学习|确认复岗', '学习中双按钮（继续学习=不合格/确认复岗=合格）');
-await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
+const dualBtn = page.locator('.el-dialog:visible .el-dialog__footer button', { hasText: '不合格，继续学习' });
+step((await page.locator('.el-dialog:visible .el-dialog__footer button').allTextContents()).join('|') === '不合格，继续学习|合格，确认复岗', '学习中双按钮（不合格红=留班/合格绿=复岗）');
+step(/el-button--danger/.test(await dualBtn.getAttribute('class')), '不合格按钮红色（danger）');
+step(/el-button--success/.test(await page.locator('.el-dialog:visible .el-dialog__footer button', { hasText: '合格，确认复岗' }).getAttribute('class')), '合格按钮绿色（success）');
+await dualBtn.click(); await sleep(400);
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('.el-tag').first().textContent()) === '学习中', '不合格继续学习后仍学习中');
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
 step(/共 11 条/.test(await page.locator('.el-pagination__total:visible').textContent()), '重复违规 11 条分页');
 

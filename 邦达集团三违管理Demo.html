@@ -73,6 +73,11 @@ button{font:inherit;cursor:pointer}
 .btn:hover{background:var(--bd-primary-hover);border-color:var(--bd-primary-hover)}
 .btn.plain{background:#fff;color:var(--bd-text-2);border-color:var(--bd-border-strong)}
 .btn.plain:hover{background:#f5f7fa;color:var(--bd-text)}
+/* 弹窗语义色按钮：不合格（红）/ 合格（绿）——停岗培训「继续学习 / 确认复岗」用 */
+.btn.sw-btn-red{background:#f56c6c;border-color:#f56c6c;color:#fff}
+.btn.sw-btn-red:hover{background:#e64c4c;border-color:#e64c4c}
+.btn.sw-btn-green{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
+.btn.sw-btn-green:hover{background:#0c7350;border-color:#0c7350}
 .mini-btn{display:inline-flex;align-items:center;justify-content:center;height:26px;padding:0 10px;border:1px solid var(--bd-border-strong);border-radius:var(--bd-r-xs);background:#fff;color:var(--bd-text-2);font-size:12px;line-height:1;white-space:nowrap;transition:border-color var(--bd-dur),color var(--bd-dur)}
 .mini-btn:hover{border-color:var(--bd-primary);color:var(--bd-primary)}
 .mini-btn.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
@@ -321,7 +326,7 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
-    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc)mc.style.display=(opts&&opts.hideConfirm)?'none':'';mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
+    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc){mc.style.display=(opts&&opts.hideConfirm)?'none':'';mc.classList.remove('sw-btn-green')}mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
     /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
     if(window.appModalInit)window.appModalInit();
     modalMask.classList.add('open');
@@ -634,6 +639,11 @@ body.app-on .modal-foot .btn{height:44px;font-size:15px;border-radius:10px}
 body.app-on .modal-foot{flex-wrap:wrap;gap:10px}
 body.app-on .modal-foot .sw-op-btn{flex:1;height:40px;margin:0;border:1px solid #dcdfe6;border-radius:10px;background:#fff;color:#1f2328;font-size:14px;font-weight:600}
 body.app-on .modal-foot .sw-op-btn.primary{border:0;background:var(--bd-primary);color:#fff}
+/* 停岗培训双按钮语义色：不合格红 / 合格绿（覆盖 sw-op-btn 白底） */
+body.app-on .modal-foot .sw-op-btn.sw-btn-red{border:0;background:#f56c6c;color:#fff}
+body.app-on .modal-foot .sw-op-btn.sw-btn-red:hover{background:#e64c4c}
+body.app-on .modal-foot #modalConfirm.sw-btn-green{border:0;background:#0f8a5f;color:#fff}
+body.app-on .modal-foot #modalConfirm.sw-btn-green:hover{background:#0c7350}
 body.app-on .modal-foot .sw-void-btn{flex:1 0 100%;margin:0;height:44px;border:0;border-radius:10px;background:#fef0f0;color:#f56c6c;font-size:15px;font-weight:600}
 .sw-score-input{width:96px;height:36px;text-align:center;border:1px solid #e2e6ee;border-radius:8px;background:#fff;font-size:15px}
 .sw-media-grid{display:flex;flex-wrap:wrap;gap:8px}
@@ -1783,14 +1793,15 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     openModal('停岗培训 · '+esc(s.person),
       '<dl class="sw-kv"><dt>事由</dt><dd>'+esc(s.reason)+'</dd><dt>时长 / 起止</dt><dd>'+(s.days===7?'7 天培训':'3 天培训')+' · '+s.start+' ~ '+s.end+'</dd><dt>停岗期间</dt><dd>无工资</dd><dt>帮教人</dt><dd>'+esc(s.coach)+'</dd><dt>状态</dt><dd>'+statusChip(s.status)+'</dd></dl>'
       +'<div class="sw-dlg-title">培训进度</div>'+prog,
-      editing?'确认复岗':'关闭',function(){submitScore(true)},{single:true});
-    /* 次级按钮「继续学习」=本次分数不合格留班（sw-op-btn 在 openModal 复位时自动清除） */
+      editing?'合格，确认复岗':'关闭',function(){submitScore(true)},{single:true});
+    /* 双按钮语义：红「不合格，继续学习」=本次分数不合格留班；绿「合格，确认复岗」=本次分数合格（sw-op-btn 在 openModal 复位时自动清除） */
     if(editing){
       var mf=document.querySelector('#modalMask .modal-foot'),mc=document.getElementById('modalConfirm');
       if(mf&&mc){
+        mc.classList.add('sw-btn-green');
         var b=document.createElement('button');
-        b.className='btn plain sw-op-btn';
-        b.textContent='继续学习';
+        b.className='btn sw-btn-red sw-op-btn';
+        b.textContent='不合格，继续学习';
         b.onclick=function(){submitScore(false)};
         mf.insertBefore(b,mc);
       }
@@ -2444,7 +2455,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="最新考试成绩" width="150"><template #default="s">
           <template v-if="s.row.exam">
             <span v-if="s.row.score===''" class="qa-dim">待考试</span>
-            <span v-else :class="s.row.status==='已复岗'?'qa-ok':'qa-danger'">{{s.row.score}} 分{{s.row.status==='已复岗'?'（合格）':'（不合格 · 留班）'}}</span>
+            <span v-else :class="s.row.status==='已复岗'?'qa-ok':'qa-danger'">{{s.row.score}} 分{{s.row.status==='已复岗'?'（合格）':'（不合格）'}}</span>
           </template>
           <template v-else>—</template>
         </template></el-table-column>
@@ -2661,7 +2672,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <template v-if="study.s.exam">
             <template v-if="study.s.status==='学习中'">
               <el-input-number v-model="study.score" :min="0" :max="100" :controls="false" placeholder="0–100" style="width:110px"/>
-              <span v-if="study.s.score!==''" class="qa-dim" style="margin-left:8px">上次 {{study.s.score}} 分（不合格 · 留班）</span>
+              <span v-if="study.s.score!==''" class="qa-dim" style="margin-left:8px">上次 {{study.s.score}} 分（不合格）</span>
             </template>
             <template v-else><span :class="study.s.status==='已复岗'?'qa-ok':'qa-danger'">{{study.s.score}} 分{{study.s.status==='已复岗'?'（合格 · 返岗）':'（不合格 · 重新培训）'}}</span></template>
           </template>
@@ -2677,8 +2688,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </template>
     <template #footer>
       <template v-if="study.s&&study.s.exam&&study.s.status==='学习中'">
-        <el-button @click="studySubmit(false)">继续学习</el-button>
-        <el-button type="primary" @click="studySubmit(true)">确认复岗</el-button>
+        <el-button type="danger" @click="studySubmit(false)">不合格，继续学习</el-button>
+        <el-button type="success" @click="studySubmit(true)">合格，确认复岗</el-button>
       </template>
       <el-button v-else type="primary" @click="study.visible=false">关闭</el-button>
     </template>
