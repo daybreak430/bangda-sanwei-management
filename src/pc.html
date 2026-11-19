@@ -3565,10 +3565,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-button type="primary" @click="stdAdd">新增标准</el-button>
         </template>
       </template>
-      <template v-else-if="page==='监督督查'">
-        <el-button @click="exportSup">导出</el-button>
-        <el-button type="primary" @click="supAdd">登记督查</el-button>
-      </template>
       <template v-else-if="page==='月度计划'">
         <template v-if="!isGroup">
           <el-button type="primary" @click="planAdd">新建计划</el-button>
@@ -3769,7 +3765,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
                 <el-button v-else link type="warning" size="small" @click="issSup(s.row)">{{s.row.sup?'督办已提交':'督办'}}</el-button>
               </template></el-table-column>
             </el-table>
-            <p class="qa-note">问题登记不强制关联三大清单：现场发现问题先记录，预备会再对应条款、定级与处置。</p>
+            <p class="qa-note">问题登记不强制关联三大清单：现场发现问题先记录，预备会再对应条款、定级与处置；集团 / 能源局督查发现的隐患来源选「监管督查」，督查表与文书线下归档。</p>
           </div>
         </el-tab-pane>
         <el-tab-pane name="sw">
@@ -3903,36 +3899,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   </section>
 
   <!-- 三违整治（⑥） -->
-  <section v-else-if="page==='监督督查'">
-    <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr)">
-      <article><b>{{monthSupervisions.length}}</b><span>本月督查（次）</span></article>
-      <article><b>{{supGroups}}</b><span>参加组</span></article>
-      <article><b>{{supIssues}}</b><span>督查发现问题</span></article>
-      <article class="ok"><b>{{supArchived}}</b><span>已归档</span></article>
-    </div>
-    <section class="page-card sq-supervision" style="margin-top:14px" data-sq-guide="supervision">
-      <el-table :data="monthSupervisions" style="width:100%">
-        <el-table-column prop="date" label="日期" width="110"/>
-        <el-table-column prop="unit" label="督查单位" width="140"/>
-        <el-table-column prop="groups" label="参加组" width="100"/>
-        <el-table-column prop="person" label="检查人" width="100"/>
-        <el-table-column prop="issues" label="发现问题" width="100"/>
-        <el-table-column prop="doc" label="文书号" width="180" show-overflow-tooltip/>
-        <el-table-column prop="require" label="整改要求" min-width="200" show-overflow-tooltip/>
-        <el-table-column label="归档" width="90"><template #default="s"><el-tag size="small" :type="s.row.archived?'success':'info'">{{s.row.archived?'已归档':'待归档'}}</el-tag></template></el-table-column>
-        <el-table-column label="操作" width="180" fixed="right"><template #default="s">
-          <template v-if="!isGroup">
-            <el-button link type="primary" size="small" @click="supEdit(s.row)">编辑</el-button>
-            <el-button link type="success" size="small" @click="supToIssue(s.row)">转问题</el-button>
-            <el-button link type="danger" size="small" @click="supDel(s.row)">删除</el-button>
-          </template>
-          <el-button v-else link type="primary" size="small" @click="supArch(s.row)">归档</el-button>
-        </template></el-table-column>
-      </el-table>
-      <p class="qa-note">集团 / 能源局参加检查、列席总结会、督查隐患与资料归档在此登记；督查发现的隐患可转问题隐患，形成 12 字段闭环。</p>
-    </section>
-  </section>
-
   <!-- 月度计划 -->
   <section v-else-if="page==='月度计划'">
     <section class="page-card" data-sq-guide="plans">
@@ -4405,23 +4371,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <template #footer><el-button @click="sysDlg.visible=false">取消</el-button><el-button type="primary" @click="sysSave">保存</el-button></template>
   </el-dialog>
 
-  <!-- 弹窗：监督督查 -->
-  <el-dialog v-model="supDlg.visible" :title="supDlg.mode==='add'?'登记监督督查':'编辑监督督查'" width="660px" :close-on-click-modal="false">
-    <el-form label-position="top">
-      <div class="sw-form-grid">
-        <el-form-item label="日期" required><el-date-picker v-model="supDlg.form.date" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
-        <el-form-item label="督查单位" required><el-select v-model="supDlg.form.unit" style="width:100%"><el-option label="能源局中队" value="能源局中队"/><el-option label="集团安全部" value="集团安全部"/><el-option label="其他" value="其他"/></el-select></el-form-item>
-        <el-form-item label="参加组"><el-input v-model="supDlg.form.groups" :maxlength="30" placeholder="如：第一组"/></el-form-item>
-        <el-form-item label="检查人"><el-input v-model="supDlg.form.person" :maxlength="20"/></el-form-item>
-        <el-form-item label="发现问题数"><el-input v-model.number="supDlg.form.issues" type="number"/></el-form-item>
-        <el-form-item label="文书号"><el-input v-model="supDlg.form.doc" :maxlength="40"/></el-form-item>
-        <el-form-item label="是否归档"><el-switch v-model="supDlg.form.archived"/></el-form-item>
-      </div>
-      <el-form-item label="整改要求"><el-input v-model="supDlg.form.require" type="textarea" :rows="2" :maxlength="160"/></el-form-item>
-    </el-form>
-    <template #footer><el-button @click="supDlg.visible=false">取消</el-button><el-button type="primary" @click="supSave">保存</el-button></template>
-  </el-dialog>
-
 </div>
 </script>
 
@@ -4625,11 +4574,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       }
     });
 
-    var supervisions=[
-      {id:'JD-01',month:CUR_MONTH,date:MOCK_DAY,unit:'能源局中队',groups:'第一组',person:'李队',issues:2,doc:'盘州能源通字〔2026〕195号',require:'限期整改并书面反馈',archived:true},
-      {id:'JD-02',month:CUR_MONTH,date:MOCK_DAY,unit:'集团安全部',groups:'第三组',person:'王工',issues:1,doc:'',require:'现场整改，班后复核',archived:false}
-    ];
-
     var meetings=[
       {id:'YB-202610',month:'2026-10',date:'2026-10-23',host:'安全副矿长 何盼盼',scope:'矿领导、各科室负责人、8 组组长、能源局中队',summary:'汇总 10 月各组隐患逐条定级，确定 2 项清单修改，评定奖励名单 12 人。',
         dispositions:[
@@ -4641,14 +4585,14 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         awards:[{name:'张大军',award:'检查组组长',amount:500},{name:'朱孔令',award:'优秀员工',amount:200}],
         pkgUpdates:[{target:'1470回风大巷',person:'王守业',note:'区域调整'}]}
     ];
-    return {plans:plans,executions:executions,issues:issues,meetings:meetings,sanwei:sanwei,supervisions:supervisions};
+    return {plans:plans,executions:executions,issues:issues,meetings:meetings,sanwei:sanwei};
   }
   var F0=buildFlow();
-  var plans=F0.plans,executions=F0.executions,issues=F0.issues,meetings=F0.meetings,sanwei=F0.sanwei,supervisions=F0.supervisions;
+  var plans=F0.plans,executions=F0.executions,issues=F0.issues,meetings=F0.meetings,sanwei=F0.sanwei;
   /* 集团口径：红果=本模块演示矿；昌兴=集团另一矿（精简流程数据，供集团端跨矿查看/对比；矿端不可见） */
   function seedThirdMine(flows){
-    var plans=flows.plans,issues=flows.issues,sanwei=flows.sanwei,supervisions=flows.supervisions;
-    [flows.plans,flows.executions,flows.issues,flows.meetings,flows.sanwei,flows.supervisions].forEach(function(arr){
+    var plans=flows.plans,issues=flows.issues,sanwei=flows.sanwei;
+    [flows.plans,flows.executions,flows.issues,flows.meetings,flows.sanwei].forEach(function(arr){
       (arr||[]).forEach(function(x){x.mine='红果煤矿'});
     });
     function hg(name,leader,places){return {name:name,leader:leader,members:['刘志强','陈国栋'],
@@ -4674,7 +4618,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     [['SW-HG-01','3101采面','王建军','工作失职',800,'未缴'],['SW-HG-02','南翼回风巷','刘志强','违章作业',1000,'已缴'],['SW-HG-03','3102掘进工作面','陈国栋','违反劳动纪律',500,'停班']].forEach(function(r,i){
       sanwei.push({id:r[0],mine:'昌兴煤矿',month:CUR_MONTH,date:'2026-11-2'+i,group:'第一组',place:r[1],person:r[2],cat:r[3],amount:r[4],status:r[5],source:'现场',closed:r[5]==='已缴'});
     });
-    supervisions.push({id:'JD-HG-01',mine:'昌兴煤矿',month:CUR_MONTH,date:'2026-11-22',unit:'集团安全部',groups:'第一组',person:'王工',issues:1,doc:'邦达安监〔2026〕88号',require:'限期整改并书面反馈',archived:false});
   }
   seedThirdMine(F0);
   var CUR_PLAN=plans.filter(function(p){return p.month===CUR_MONTH})[0]||plans.filter(function(p){return p.status==="进行中"})[0]||plans[0];
@@ -4725,7 +4668,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     executions:executions,
     issues:issues,
     sanwei:sanwei,
-    supervisions:supervisions,
     meetings:meetings,
     equip:equip,
     rules:rules,
@@ -4759,7 +4701,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       planDetail:{visible:false,plan:null,groups:[],stats:{}},
       attDlg:{visible:false,files:[],title:''},
       swF:{cat:'全部',status:'全部',kw:''},swPage:1,
-      supDlg:{visible:false,mode:'add',form:{}},
       sysDlg:{visible:false,mode:'add',kind:'sys',parent:'',title:'',form:{}},
       copyDlg:{visible:false,from:'',month:'',name:''},
       sumDlg:{visible:false,place:'',items:[]},
@@ -4811,7 +4752,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var planReady=!!p.snapshot&&p.groups.every(function(g){return g.leader&&g.places.length});
         var pending=this.pendingIssues.length, issueCount=this.issueCount;
         var sw=this.monthSanwei.length, swAmt=this.monthSanweiAmount;
-        var sup=this.monthSupervisions.length;
         var checkDone=cov.total>0&&cov.done>=cov.total;
         /* 八步卡只作动线导航与工作内容说明：状态由线下会议与纸质台账决定，系统不代判（用户口径） */
         return [
@@ -4827,8 +4767,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
             desc:'预备会（每月 23 号前后，线下）逐条评定隐患并确定三张清单需修改项；清单与检查标准据此动态调整、更新留痕，下月按新版检查表执行。'},
           {no:6,name:'三违整治',dyn:'sw',owner:'安监',action:'查看三违动态',
             metric:sw?(sw+' 起 · '+swAmt+' 元'):'本月暂无三违'},
-          {no:7,name:'监督督查',page:'监督督查',owner:'安监',action:'进入监督督查',
-            metric:sup?(sup+' 次督查已登记'):'集团 / 能源局跟组待登记'},
+          {no:7,name:'监督督查',owner:'安监 / 集团',
+            desc:'集团安全部随机跟组、能源局每周 2–3 次下井督查并出具文书，均为外部线下动作；督查发现的隐患由安全科登记进「本月动态 → 问题隐患」（来源=监管督查）按五定闭环，督查表与文书线下归档。'},
           {no:8,name:'考核激励',owner:'安监 / 财务',
             desc:'总结会（每月 24 号前后，线下）通报隐患整改与三违查处、发放月度奖励；罚款收缴与奖励打款按结算周期（25 号–次月 24 号）线下兑现，系统不出考核报表。'}
         ];
@@ -4852,10 +4792,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         });
       },
       swRows:function(){var s=(this.swPage-1)*10;return this.swFiltered.slice(s,s+10)},
-      monthSupervisions:function(){return scopedList(ST.supervisions).filter(function(x){return x.month===CUR_MONTH})},
-      supGroups:function(){var o={};this.monthSupervisions.forEach(function(x){o[x.groups]=1});return Object.keys(o).length},
-      supIssues:function(){var n=0;this.monthSupervisions.forEach(function(x){n+=Number(x.issues||0)});return n},
-      supArchived:function(){return this.monthSupervisions.filter(function(x){return x.archived}).length},
       ct:{get:function(){return ST.ui.ct},set:function(v){ST.ui.ct=v}},
       allSubs:function(){return allSubs()},
       monthPlan:function(){return scopedList(ST.plans).filter(function(p){return p.month===CUR_MONTH})[0]||null},
@@ -5060,25 +4996,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       swDispose:function(row){
         row.closed=true;row.status='已处置';ElMessage.success('三违已处置（演示，实际在三违管理模块开单/缴纳）。');
-      },
-      supAdd:function(){this.supDlg={visible:true,mode:'add',form:{date:TODAY,unit:'能源局中队',groups:'',person:'',issues:0,doc:'',require:'',archived:false}};},
-      supEdit:function(row){this.supDlg={visible:true,mode:'edit',form:JSON.parse(JSON.stringify(row))};},
-      supSave:function(){
-        var f=this.supDlg.form;
-        if(!f.date||!f.unit){ElMessage.warning('请填写日期与督查单位。');return}
-        if(this.supDlg.mode==='add'){f.id='JD-'+String(ST.supervisions.length+1).padStart(2,'0');f.month=CUR_MONTH;ST.supervisions.unshift(f);}
-        else{var x=ST.supervisions.filter(function(s){return s.id===f.id})[0];if(x)Object.keys(f).forEach(function(k){x[k]=f[k]});}
-        this.supDlg.visible=false;ElMessage.success('督查记录已保存。');
-      },
-      supDel:function(row){
-        ElMessageBox.confirm('确定删除督查记录（'+row.date+' '+row.unit+'）？','删除督查记录',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
-          var i=ST.supervisions.indexOf(row);if(i>=0)ST.supervisions.splice(i,1);ElMessage.success('督查记录已删除。');
-        }).catch(function(){});
-      },
-      supToIssue:function(row){
-        var id=issId();
-        ST.issues.unshift({id:id,month:CUR_MONTH,group:row.groups||'—',date:row.date,place:'全矿',type:'其他巷道',subId:'',stdId:'',desc:'督查发现问题：'+(row.require||row.doc||'上级督查通报'),suggest:'按督查要求整改并书面反馈',source:'监管督查',level:'',status:'待评定',disposition:'',note:'',person:'',due:'',transferred:false,photos:0,createdAt:row.date});
-        ElMessage.success('已转入问题隐患（来源：监管督查）。');
       },
       subName:subName,subSysName:subSysName,sysName:sysName,
       issueLabel:function(id){var x=ST.issues.filter(function(i){return i.id===id})[0];return x?(x.id+' · '+x.place+' · '+x.desc.slice(0,24)):id},
@@ -5481,17 +5398,17 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       demoCmd:function(c){
         if(c==='regen'){
-          ElMessageBox.confirm('将重建演示数据（计划 / 排查 / 问题 / 预备会 / 三违 / 督查），当前修改不保留。','重新生成演示数据',{type:'warning',confirmButtonText:'确认重建'}).then(function(){
+          ElMessageBox.confirm('将重建演示数据（计划 / 排查 / 问题 / 预备会 / 三违），当前修改不保留。','重新生成演示数据',{type:'warning',confirmButtonText:'确认重建'}).then(function(){
             var F=buildFlow();
             seedThirdMine(F);
-            ['plans','executions','issues','meetings','sanwei','supervisions'].forEach(function(k){ST[k]=F[k]});
+            ['plans','executions','issues','meetings','sanwei'].forEach(function(k){ST[k]=F[k]});
             if(window.sqApp&&window.sqApp.reset)window.sqApp.reset();
             ElMessage.success('演示数据已重建。');
           }).catch(function(){});
         }else{
           ElMessageBox.confirm('将清空当月（'+CUR_MONTH+'）流程数据：计划 / 排查 / 问题 / 预备会 / 三违 / 督查。底数（检查表、标准库、三大清单、包保）保留，工作台进入空态。','清空当月流程数据',{type:'warning',confirmButtonText:'确认清空'}).then(function(){
             ST.plans=ST.plans.filter(function(p){return p.month!==CUR_MONTH});
-            ST.executions=[];ST.issues=[];ST.meetings=[];ST.sanwei=[];ST.supervisions=[];
+            ST.executions=[];ST.issues=[];ST.meetings=[];ST.sanwei=[];
             if(window.sqApp&&window.sqApp.reset)window.sqApp.reset();
             ElMessage.success('当月流程数据已清空。');
           }).catch(function(){});
@@ -5601,11 +5518,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var rows=this.swFiltered.map(function(x){return [x.id,x.date,x.group,x.place,x.person,x.cat,x.amount,x.source,x.status]});
         window.SWH.downloadXlsx('双全日三违汇总.xlsx',CUR_MONTH+' 三违整治汇总',['编号','日期','检查组','地点','人员','类别','金额（元）','来源','状态'],rows,[9,11,9,16,9,12,10,8,9]);
         ElMessage.success('三违汇总已导出（Excel）。');
-      },
-      exportSup:function(){
-        var rows=this.monthSupervisions.map(function(x){return [x.date,x.unit,x.groups||'—',x.person||'—',x.issues,x.doc||'—',x.require||'',x.archived?'已归档':'待归档']});
-        window.SWH.downloadXlsx('双全日监督督查记录.xlsx',CUR_MONTH+' 监督督查',['日期','督查单位','参加组','检查人','发现问题','文书号','整改要求','归档'],rows,[11,12,9,9,9,22,30,8]);
-        ElMessage.success('督查记录已导出（Excel）。');
       },
     }
   });
@@ -6419,13 +6331,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',wait:function(){return !dlgEl()}},
     {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'切到「三违」：双全日来源三违汇总视图。',wait:function(){return dynPaneVisible('.sq-dyn-sw')}},
     {mode:'pc',page:'双全日总览',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；点「处置」闭环记录，开单 / 缴纳 / 停班在三违管理模块完成（「去三违管理登记」）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
-    {mode:'pc',page:'监督督查',target:function(){return pageBtnTxt('登记督查')},title:'⑦ 请点开「登记督查」',desc:'请点击右上角「登记督查」，打开督查登记表单。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'监督督查',fill:function(){setVal(fieldInput('参加组'),'第一组');setVal(fieldInput('检查人'),'李队')},target:function(){return dlgBtn('取消')},title:'监督督查 · 跟组与闭环',desc:'已模拟填写。登记集团 / 能源局跟组：日期、督查单位、文书号、发现问题数；保存后可「转问题」把督查隐患带入第④步整改，「归档」后纳入全套资料包。点「取消」退出。',wait:function(){return !dlgEl()}},
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 实测排查 · 请点「开始检查」',desc:'请点击第一处地点「1470回风大巷」的「继续检查」按钮，进入逐项检查。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 实测排查 · 逐项确认',desc:'子系统可一键「全部符合」（演示可用「模拟符合」整点快速通过）；逐条点「符合 / 不符合」；发现不符合点「不符合」，填现状描述+整改建议并拍照取证。'},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页签字提交；本组即结束，进入各组汇总与检查结果。'},
-    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④问题评定→⑤预备会定清单修改（线下会议）→⑦督查登记→⑧总结会考核激励（线下会议），当月即闭环。',end:true}
+    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④问题评定→⑤预备会定清单修改（线下）→⑦督查隐患登记进问题台账（来源=监管督查）→⑧总结会考核激励（线下），当月即闭环。',end:true}
   ];
   var G={on:false,i:-1,tip:null,box:null,timer:null};
   function clear(){if(G.timer){clearInterval(G.timer);G.timer=null}if(G.tip){G.tip.remove();G.tip=null}if(G.box){G.box.remove();G.box=null}}

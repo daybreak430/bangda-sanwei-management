@@ -16,14 +16,14 @@ await page.waitForSelector('.sw-pc', { timeout: 15000 });
 await sleep(400);
 
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '双全日侧栏 7 个页面（排查汇总/问题隐患/三违整治并入总览）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '双全日侧栏 6 个页面（排查汇总/问题隐患/三违整治并入总览，监督督查移除）');
 step((await page.locator('.sq-nav-group').count()) === 1 && (await page.locator('.sq-nav-step').count()) === 0, '侧栏层级菜单（月度计划为一级项，仅清单梳理分组）');
 const navLabels = await page.locator('.qa-sw-side-nav button[data-sq-menu]').allTextContents();
 step(navLabels.slice(0,2).join(',') === '双全日总览,月度计划', '月度计划为一级菜单且紧跟双全日总览');
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 4, '分组可折叠（隐藏 3 个子项）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 3, '分组可折叠（隐藏 3 个子项）');
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '分组可展开（恢复子项）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '分组可展开（恢复子项）');
 step(!(await page.locator('#sqApp .sq-stepbar').count()), '步骤横幅已移除');
 step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 5, '总览 5 指标');
 step((await page.locator('#sqApp .sq-wb-card').count()) === 8, '八步工作台 8 张步骤卡');
@@ -199,9 +199,7 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(400);
 step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系 11 条');
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('系统优化') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('考核与总结'), '侧栏无系统优化/考核与总结菜单');
-await page.locator('.qa-sw-side-nav button[data-sq-menu="监督督查"]').click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 2, '监督督查 2 条登记');
-step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('排查汇总') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('三违整治'), '侧栏无排查汇总/问题隐患/三违整治菜单');
+step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('排查汇总') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('三违整治') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('监督督查'), '侧栏无排查汇总/问题隐患/三违整治/监督督查菜单');
 
 // 专项筛选 / 实测值已移除
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查标准"]').click(); await sleep(500);
@@ -338,7 +336,7 @@ step((await page.locator('#sqApp .sq-metrics article').first().textContent()).in
 const switchRole = async (role) => { await page.locator('#pcUser').click(); await sleep(250); await page.locator('.pc-user-item[data-role="' + role + '"]').click(); await sleep(700); };
 await switchRole('group');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 4, '集团端双全日菜单 4 项（矿级作业页隐藏）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 3, '集团端双全日菜单 3 项（矿级作业页隐藏）');
 step((await page.locator('#sqApp .page-title h1').textContent()) === '集团总览', '集团工作台为集团总览');
 step((await page.locator('#sqApp .el-table:visible').first().locator('.el-table__row').count()) === 2, '集团总览各矿进度 2 行');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="月度计划"]').click(); await sleep(400);
@@ -373,7 +371,7 @@ step((await page.locator('#appPage').innerText()).includes('昌兴煤矿'), 'APP
 await page.locator('#toPc').click(); await sleep(500);
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
 await switchRole('mine');
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '切回煤矿：双全日菜单恢复 7 项');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '切回煤矿：双全日菜单恢复 6 项');
 await page.locator('#toApp').click(); await sleep(600);
 step(await page.locator('#appRoleSheet').isVisible(), '再次进入 APP 重新选择身份');
 await page.locator('[data-app-role="member"]').click(); await sleep(300);
@@ -420,13 +418,9 @@ step((await tipT()).includes('不强制关联清单'), '问题表单讲解');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
 step((await tipT()).includes('三违」页签'), '指示打开三违页签');
 await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).click(); await sleep(900);
-step((await tipT()).includes('⑥ 三违整治'), '三违页签讲解（预备会/考核已改线下，引导跳过）');
+step((await tipT()).includes('⑥ 三违整治'), '三违页签讲解（⑤⑦⑧线下/外部动作，引导跳过页面）');
 await gnext();
-step((await tipT()).includes('请点开「登记督查」'), '⑦ 指示打开登记督查');
-await page.locator('#sqApp .page-title button', { hasText: '登记督查' }).click(); await sleep(1000);
-step((await tipT()).includes('跟组与闭环'), '督查表单讲解');
-await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
-step((await tipT()).includes('APP 实测实量'), '督查后引导直接切到 APP 实测实量（⑤⑧线下步骤已并入讲解）');
+step((await tipT()).includes('APP 实测实量'), '引导直接切到 APP 实测实量（⑤⑦⑧线下/外部步骤已并入讲解）');
 await gnext();
 step((await tipT()).includes('请点「开始检查」'), 'APP 指示开始检查');
 await page.locator('[data-sqapp-place]').first().click(); await sleep(900);
