@@ -1728,23 +1728,25 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function modalPrimary(){var d=dlgEl();return d?d.querySelector('.el-dialog .el-button--primary'):null}
   function inModal(){return !!dlgEl()}
   var GUIDE=[
-    {page:'三违总览',title:'本月三违态势',desc:'总览呈现本月登记数、考核金额、未缴、停班学习与待处置预警。',manual:true},
-    {page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写（级联选择与金额均已带出），核对后点「保存登记」。',
+    {page:'三违总览',title:'本月三违态势',desc:'总览汇总本月登记数、考核金额、未缴、停班学习与待处置预警；「重复违规预警榜」由台账实时聚合（按当前矿口径）。',manual:true},
+    {page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写——上报人自动带入、选条款后回显制度「考核标准」参考（金额不自动回填，按标准手填），核对后点「保存登记」。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="register"]')},
       done:function(){return !inModal()&&RECORDS.length>G.mark}},
-    {page:'三违台账',title:'电子开单',desc:'点击该记录的「开单」，核对《处罚通知单》信息后点「确认开单并推送被处罚人」。',
+    {page:'三违台账',title:'电子开单',desc:'点击该记录的「开单」，核对《处罚通知单》信息后点「确认开单并推送被处罚人」。若当事人存在待处置重复违规预警，弹窗会先提示核实。',
       target:function(){return inModal()?modalPrimary():document.querySelector('.el-table__row [data-sw="ticket"]')},
       done:function(){var r=RECORDS.filter(function(x){return x.id===G.markId})[0];return !!r&&r.order==='已开单'}},
-    {page:'三违台账',title:'缴纳登记',desc:'点击该记录的「缴纳登记」，确认缴纳方式与日期后点「确认缴纳」。',
+    {page:'三违台账',title:'缴纳登记',desc:'点击该记录的「缴纳登记」，确认缴纳方式与日期后点「确认缴纳」（缴纳登记由煤矿管理员执行，APP 职工端不透出此入口）。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="payreg"]')},
       done:function(){var r=RECORDS.filter(function(x){return x.id===G.markId})[0];return !!r&&r.pay==='已缴'}},
-    {page:'三违标准',title:'级别管理',desc:'点击「级别管理」查看三违级别——支持自定义新增与重命名，条款归属同步更新；看完后关闭弹窗。',
-      target:function(){var d=inModal()?dlgEl():null;return d?d.querySelector('.el-dialog'):document.querySelector('[data-sw="lv-mgr"]')},
-      done:function(){return G.opened&&!inModal()}},
-    {page:'重复违规',title:'重复违规预警',desc:'台账实时聚合出重复违规预警（赵铁柱已 3 次），措施已自动填写；点「确认处置」留痕。',
+    {page:'三违台账',title:'导出处罚台账',desc:'点击页头「导出处罚台账」，按当前筛选导出 Excel（昌兴煤矿 YYYY 年 M 月处罚台账，严格对齐矿方模板 12 列，标题月份随筛选单月联动）。看完点「下一步」继续。',
+      target:function(){return document.querySelector('[data-sw="export"]')},manual:true},
+    {page:'重复违规',title:'重复违规预警',desc:'台账实时聚合出重复违规预警（赵铁柱已 3 次），列表按人展示违反条款；处置措施已自动填写，点「确认处置」留痕——已确认后再次开单将按口径自动加重（红线顶格 / 加倍）。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="warn-ok"]')},
       done:function(){var l=S.rvList();return !!(l[0]&&l[0].status!=='待处置')}},
-    {page:'三违总览',title:'演示完成',desc:'已走完登记 → 开单 → 缴纳 → 级别管理 → 预警处置闭环。数据保留在演示环境。',manual:true,end:true}
+    {page:'三违标准',title:'三违标准维护',desc:'条款为昌矿发〔2026〕39 号原文（无固定金额，按级别挂「考核标准」）；支持级别管理（自定义新增/重命名）、导出 xlsx 与导入 CSV（编号留空自动生成、已存在则更新）。看完后关闭弹窗。',
+      target:function(){var d=inModal()?dlgEl():null;return d?d.querySelector('.el-dialog'):document.querySelector('[data-sw="lv-mgr"]')},
+      done:function(){return G.opened&&!inModal()}},
+    {page:'三违总览',title:'演示完成',desc:'已走完登记 → 开单 → 缴纳 → 导出台账 → 预警处置 → 标准维护闭环；APP 端为职工上报视角（上报三违、台账、停班、重复违规），缴纳登记仅在 PC 煤矿管理员端。数据保留在演示环境。',manual:true,end:true}
   ];
   var G={on:false,i:-1,fillDone:false,opened:false,timer:null,hl:null,tip:null,mark:-1,markId:'',_adv:false,tipStep:-1};
   function gEl(cls){return document.querySelector('.'+cls)}
@@ -6361,25 +6363,27 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function pickAppRole(r){var b=document.querySelector('#appRoleSheet [data-app-role="'+r+'"]');if(b)b.click()}
   function appTab(t){ if(window.qaSetMode)window.qaSetMode('app'); pickAppRole('member'); setTimeout(function(){ if(window.sqApp){window.sqApp.enter();window.sqApp.go(t);} },160); }
   var STEPS=[
-    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'八步工作台',desc:'按 55 号文八步组织：清单梳理→责任包保→实测排查→隐患整改→系统优化→三违整治→监督督查→考核激励。本次演示会逐步打开关键表单：提示「打开/点击」时请跟着操作，打开后表单会模拟填写并讲解字段。'},
+    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'八步工作台',desc:'按 55 号文八步组织日常工作；总览六张指标卡汇总本月计划 / 覆盖率 / 检查项 / 不符 / 问题 / 三违（双全日来源），检查组进度表含组长与组员。本次演示会逐步打开关键表单：提示「打开/点击」时请跟着操作，打开后表单会模拟填写并讲解字段。'},
     {mode:'pc',page:'检查标准',target:'[data-sq-guide="std"]',title:'① 清单梳理 · 检查标准',desc:'50 份检查表已解析成 15 大系统 / 73 子系统 / 848 条执行标准；左侧按大系统 / 子系统定位，右侧看该范围内的执行标准；支持按专项（《瓦斯现场管理指南》《密闭施工指南》）筛选；判定方式分现场核实 / 实测 / 查记录。'},
     {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return rowBtn('预览')},title:'① 请点开「检查表预览」',desc:'请点击第一行「1301采面」的「预览」按钮，打开检查表预览窗口（我会等你打开）。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return dlgBtn('关闭')},title:'检查表预览 · 纸质 8 列口径',desc:'预览按纸质口径直出：主系统 / 子系统 / 检查内容 / 执行标准 / 符合打√ / 现状描述 / 检查人。默认按检查内容抽代表项（单地点上限 80 条），配置里可切「全量条目」。看完点下方「关闭」继续。',wait:function(){return !dlgEl()}},
     {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'请点击右上角「新建计划」，打开计划表单（也可从列表行「复制」一键带入上月配置）。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'计划表单 · 关键字段',desc:'表单只填月份与检查组：计划名称随月份自动带出；启动会 / 预备会 / 总结会为线下会议，日程由矿方当月实施方案确定，系统不做节点日期登记。检查组里组长必选，记录员、工具携带员、防爆手机按组配置，监管跟组登记能源局；检查路线可上下移动排序。发布时锁定检查表快照。看完点「取消」退出。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'排查汇总 / 问题隐患 / 三违整治已并入总览「本月动态」三个页签。请点开「实测实量」，看各地点进度与不符合项清单。',wait:function(){return dynPaneVisible('.sq-dyn-nc')}},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'排查汇总 / 问题隐患 / 三违整治已并入总览「本月动态」三个页签。实测实量直接列出本月不符合条目（各地点完整进度见上方「检查组进度」表）。',wait:function(){return dynPaneVisible('.sq-dyn-nc')}},
     {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'请点击第一行「1470回风大巷」的「查看明细」，看地点内的逐条检查结果。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'排查明细 · 逐条结果与转问题',desc:'明细按地点列出每条检查项的执行标准、判定结果与检查人；不符合项可点「转问题」，直接进入第④步隐患整改。看完点「关闭」继续。',wait:function(){return !dlgEl()}},
     {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「问题隐患」页签',desc:'切到「问题隐患」：当月登记问题的全过程台账，可就地登记、编辑、转隐患。',wait:function(){return dynPaneVisible('.sq-dyn-iss')}},
     {mode:'pc',page:'双全日总览',target:function(){return guideSel('[data-sq-guide="dyn-iss-add"]')},title:'④ 请点开「登记问题」',desc:'请点击「登记问题」，打开问题登记表单。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'切到「三违」：双全日来源三违汇总视图。',wait:function(){return dynPaneVisible('.sq-dyn-sw')}},
-    {mode:'pc',page:'双全日总览',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；点「处置」闭环记录，开单 / 缴纳 / 停班在三违管理模块完成（「去三违管理登记」）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'切到「三违（双全日来源）」：只读汇总视图，登记 / 开单 / 缴纳在三违管理模块完成。',wait:function(){return dynPaneVisible('.sq-dyn-sw')}},
+    {mode:'pc',page:'双全日总览',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；此视图只读——登记 / 开单 / 缴纳 / 停班统一在三违管理模块完成（页内「去三违模块」跳转）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 实测排查 · 请点「开始检查」',desc:'请点击第一处地点「1470回风大巷」的「继续检查」按钮，进入逐项检查。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 实测排查 · 逐项确认',desc:'子系统可一键「全部符合」（演示可用「模拟符合」整点快速通过）；逐条点「符合 / 不符合」；发现不符合点「不符合」，填现状描述+整改建议并拍照取证。'},
-    {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页签字提交；本组即结束，进入各组汇总与检查结果。'},
-    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④问题评定→⑤预备会定清单修改（线下）→⑦督查隐患登记进问题台账（来源=监管督查）→⑧总结会考核激励（线下），当月即闭环。',end:true}
+    {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页复核（可编辑 / 删除不符合项）并横屏签字提交；本组即结束，进入各组汇总与检查结果。'},
+    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 组长汇总核查（讲解）',desc:'组长提交后进入「汇总核查」：可对不符合项就地编辑（同步问题记录）或删除（该项按符合计）；核对后横屏签字确认提交——签字板为横向大画布，手指 / 触控笔手写，未签名不可提交。'},
+    {mode:'app',home:true,target:function(){return document.querySelector('[data-sqapp-history]')},title:'APP 历史检查',desc:'回到 APP 工作台：「双全日」功能组的「历史检查」回看已完成归档的月度检查（煤矿端仅本矿，集团端跨矿筛选），结果页含归档指标、按组数据与问题清单。'},
+    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④问题评定→⑤预备会定清单修改（线下）→⑧总结会考核激励（线下，通报隐患与三违查处、发放月度奖励），当月即闭环；检查结果与历史归档在 APP「历史检查」回看。',end:true}
   ];
   var G={on:false,i:-1,tip:null,box:null,timer:null};
   function clear(){if(G.timer){clearInterval(G.timer);G.timer=null}if(G.tip){G.tip.remove();G.tip=null}if(G.box){G.box.remove();G.box=null}}
@@ -6393,8 +6397,9 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       pcPage(s.page,s.ct);
     }else{
       if(window.qaSetMode)window.qaSetMode('app');
-      pickAppRole('member');
-      if(s.tab)setTimeout(function(){if(window.sqApp){window.sqApp.enter();window.sqApp.go(s.tab);}},120);
+      pickAppRole('member'); /* home 步也要关掉身份选择面板，只是不进入双全日二级页 */
+      if(s.home){setTimeout(function(){if(window.appGoHome)window.appGoHome()},150);}
+      else if(s.tab)setTimeout(function(){if(window.sqApp){window.sqApp.enter();window.sqApp.go(s.tab);}},120);
       if(s.place)setTimeout(function(){window.sqApp&&window.sqApp.openPlace('其他巷道|'+s.place)},220);
     }
     var idx=G.i;

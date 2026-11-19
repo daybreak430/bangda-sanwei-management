@@ -461,7 +461,11 @@ step((await tipT()).includes('逐项确认'), 'APP 逐项确认讲解');
 await gnext();
 step((await tipT()).includes('离线保存与提交'), 'APP 离线保存与提交讲解');
 await gnext();
-step((await tipT()).includes('演示完成'), '引导第 21 步：演示完成');
+step((await tipT()).includes('组长汇总核查'), 'APP 汇总核查讲解步（编辑/删除不符合项+横屏签字）');
+await gnext();
+step((await tipT()).includes('历史检查'), 'APP 历史检查步（归档回看）');
+await gnext();
+step((await tipT()).includes('演示完成'), '引导末步：演示完成（19 步全流程）');
 
 console.log('\nERRORS:', errors.length ? errors.join(' | ') : '无');
 console.log('FAILS:', fails.length ? fails.join(' | ') : '全部通过');
