@@ -91,14 +91,12 @@
     {label:'责任包保',icon:'#i-list',children:[['月度计划','#i-list'],['包保管理','#i-user']]},
     {label:'排查汇总',icon:'#i-check',page:'排查汇总'},
     {label:'问题记录',label2:'问题隐患',icon:'#i-alert',page:'问题记录'},
-    {label:'系统优化',icon:'#i-cap',children:[['预备会记录','#i-cap'],['版本记录','#i-repeat']]},
     {label:'三违整治',icon:'#i-alert',page:'三违整治'},
-    {label:'监督督查',icon:'#i-search',page:'监督督查'},
-    {label:'考核与总结',icon:'#i-chart',page:'考核与总结'}
+    {label:'监督督查',icon:'#i-search',page:'监督督查'}
   ];
   var SQ_NAV_OPEN={};
-  /* 集团端功能范围：矿级作业页面（地点检查表/三大清单/包保/预备会）不在集团菜单内 */
-  var SQ_GROUP_HIDE=['检查表','三大清单','包保管理','预备会记录'];
+  /* 集团端功能范围：矿级作业页面（地点检查表/三大清单/包保）不在集团菜单内 */
+  var SQ_GROUP_HIDE=['检查表','三大清单','包保管理'];
   var sqSideEl=null;
   function removeSqSide(){
     if(!sqSideEl)return;

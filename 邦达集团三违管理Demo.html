@@ -523,23 +523,17 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sq-wb-head span{font-size:12.5px;color:#8a97a8}
 .sq-wb-head .el-button{margin-left:auto}
 .sq-wb-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
-.sq-wb-card{border:1px solid #eef0f4;border-radius:10px;padding:12px 14px;cursor:pointer;transition:box-shadow .2s,border-color .2s;background:#fbfcfe}
-.sq-wb-card:hover{border-color:#c7d2e3;box-shadow:0 4px 14px rgba(18,42,76,.06)}
+.sq-wb-card{border:1px solid #eef0f4;border-radius:10px;padding:12px 14px;background:#fbfcfe;transition:box-shadow .2s,border-color .2s}
+.sq-wb-card:not(.is-static){cursor:pointer}
+.sq-wb-card:not(.is-static):hover{border-color:#c7d2e3;box-shadow:0 4px 14px rgba(18,42,76,.06)}
+.sq-wb-card.is-static{background:#f7f8fb}
 .sq-wb-card .hd{display:flex;align-items:center;gap:8px}
 .sq-wb-card .no{width:22px;height:22px;border-radius:50%;background:#eef1f6;color:#5b6472;display:grid;place-items:center;font-size:11px;font-weight:700;flex:none}
 .sq-wb-card b{font-size:13.5px;color:#1f2328}
-.sq-wb-card .st{margin-left:auto;font-size:11.5px;color:#8a97a8}
 .sq-wb-card .mt{margin-top:8px;font-size:12px;color:#4e5969;line-height:1.5;min-height:36px}
+.sq-wb-card.is-static .mt{color:#6b7686;min-height:0}
 .sq-wb-card .ft{display:flex;align-items:center;justify-content:space-between;margin-top:6px;font-size:11.5px;gap:8px}
 .sq-wb-card .act{color:#1668fa;white-space:nowrap}
-.sq-wb-card.done{border-color:#cfe9dd;background:#f7fcf9}
-.sq-wb-card.done .no{background:#e8f3ee;color:#0f8a5f}
-.sq-wb-card.done .st{color:#0f8a5f}
-.sq-wb-card.doing{border-color:#d7e1f5;background:#f8fbff}
-.sq-wb-card.doing .no{background:#eaf2ff;color:#1668fa}
-.sq-wb-card.warn{border-color:#f3d6c8;background:#fff9f6}
-.sq-wb-card.warn .no{background:#fdeee8;color:#d4380d}
-.sq-wb-card.warn .st{color:#d4380d}
 .sq-empty-banner{display:flex;align-items:center;gap:14px;background:#f8fbff;border:1px solid #d7e1f5;border-radius:12px;padding:16px 18px;margin:6px 0 18px}
 .sq-empty-banner b{font-size:14px;color:#1f2328}
 .sq-stepbar{display:flex;align-items:center;gap:8px;margin:-4px 0 12px;padding:8px 12px;background:#f7f9fc;border:1px solid #eef0f4;border-radius:8px;font-size:12.5px;color:#4e5969}
@@ -1174,7 +1168,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       store.ui.role=m.role==='group'?'group':'mine';store.ui.dept=S.isDept();
       if(window.SQStore){
         window.SQStore.ui.role=store.ui.role;
-        if(store.ui.role==='group'){var HID=['检查表','三大清单','包保管理','预备会记录'];
+        if(store.ui.role==='group'){var HID=['检查表','三大清单','包保管理'];
           if(HID.indexOf(window.SQStore.ui.page)>=0)window.SQStore.ui.page='双全日总览';
         }
         var sqEl=document.getElementById('sqPage');
@@ -3880,9 +3874,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-button type="primary" @click="stdAdd">新增标准</el-button>
         </template>
       </template>
-      <template v-else-if="page==='版本记录'">
-        <el-button type="primary" @click="publishVersion">发布新版本</el-button>
-      </template>
       <template v-else-if="page==='三违整治'">
         <el-button @click="exportSanwei">导出</el-button>
         <el-button v-if="!isGroup" type="primary" @click="goSanweiModule">去三违管理登记</el-button>
@@ -3904,9 +3895,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <template v-else-if="page==='问题记录'">
         <el-button @click="exportIssues">导出</el-button>
         <el-button v-if="!isGroup" type="primary" @click="issAdd">登记问题</el-button>
-      </template>
-      <template v-else-if="page==='预备会记录'">
-        <el-button v-if="!isGroup" type="primary" @click="meetAdd">新增预备会记录</el-button>
       </template>
       <template v-else-if="page==='三大清单'">
         <template v-if="clTab==='system'">
@@ -3969,7 +3957,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <template v-else>
     <section class="sq-workbench">
       <div class="sq-wb-head">
-        <b>八步工作法</b><span>按 55 号文动线推进，点任一步进入</span>
+        <b>八步工作法</b><span>按 55 号文八步组织日常工作，点卡片进入对应工作</span>
         <el-dropdown trigger="click" @command="demoCmd" style="margin-left:auto">
           <el-button size="small">模拟数据 ▾</el-button>
           <template #dropdown><el-dropdown-menu>
@@ -3987,10 +3975,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-button size="small" @click="copyOpen()">复制上月生成</el-button>
       </section>
       <div class="sq-wb-grid">
-        <article v-for="s in workbench" :key="s.no" class="sq-wb-card" :class="s.tone" @click="go(s.page)">
-          <div class="hd"><span class="no">{{s.no}}</span><b>{{s.name}}</b><span class="st">{{s.status}}</span></div>
-          <div class="mt">{{s.metric}}</div>
-          <div class="ft"><span class="qa-dim">{{s.owner}}</span><span class="act">{{s.action}} →</span></div>
+        <article v-for="s in workbench" :key="s.no" class="sq-wb-card" :class="{'is-static':!s.page}" @click="s.page&&go(s.page)">
+          <div class="hd"><span class="no">{{s.no}}</span><b>{{s.name}}</b></div>
+          <div class="mt" v-if="s.desc">{{s.desc}}</div>
+          <div class="mt" v-else>{{s.metric}}</div>
+          <div class="ft"><span class="qa-dim">{{s.owner}}</span><span class="act" v-if="s.page">{{s.action}} →</span></div>
         </article>
       </div>
     </section>
@@ -4000,7 +3989,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <article><b>{{cov.done}} / {{cov.total}}</b><span>地点覆盖率（已检 / 应检）</span></article>
       <article class="warn"><b>{{ncCount}}</b><span>不符合项</span></article>
       <article class="warn"><b>{{pendingIssues.length}}</b><span>问题待预备会评定</span></article>
-      <article class="ok"><b>{{store.meetings.length}}</b><span>预备会记录</span></article>
     </div>
     <section class="page-card" style="margin-top:14px" v-if="monthPlan">
       <div class="sw-sub" style="margin:0 0 6px"><b>本月计划</b><el-button link type="primary" @click="go('月度计划')">进入月度计划 →</el-button></div>
@@ -4120,21 +4108,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </el-table>
       </section>
     </div>
-  </section>
-
-  <!-- 版本记录（⑤ 系统优化） -->
-  <section v-else-if="page==='版本记录'">
-    <section class="page-card sq-versions" data-sq-guide="versions">
-      <el-table :data="store.versions" style="width:100%">
-        <el-table-column prop="id" label="版本号" width="120"/>
-        <el-table-column prop="month" label="生效月份" width="110"/>
-        <el-table-column prop="date" label="发布日期" width="120"/>
-        <el-table-column prop="std" label="标准条数" width="100"/>
-        <el-table-column prop="note" label="变更说明" show-overflow-tooltip/>
-        <el-table-column label="状态" width="100"><template #default="s"><el-tag size="small" :type="s.row.status==='正式'?'success':'info'">{{s.row.status}}</el-tag></template></el-table-column>
-      </el-table>
-      <p class="qa-note">月度计划发布时锁定检查表快照；历史计划永远按当时版本，不受后续改版影响。预备会确认的清单修改在此发布新版本。</p>
-    </section>
   </section>
 
   <!-- 三违整治（⑥） -->
@@ -4293,25 +4266,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </section>
   </section>
 
-  <!-- 预备会记录 -->
-  <section v-else-if="page==='预备会记录'">
-    <section class="page-card" data-sq-guide="meeting">
-      <el-table :data="store.meetings" style="width:100%">
-        <el-table-column prop="date" label="会议日期" width="110"/>
-        <el-table-column prop="host" label="主持人" width="140"/>
-        <el-table-column prop="scope" label="参会范围" show-overflow-tooltip/>
-        <el-table-column label="处置问题" width="100"><template #default="s">{{s.row.dispositions.length}} 项</template></el-table-column>
-        <el-table-column label="清单修改" width="100"><template #default="s">{{s.row.listChanges.length}} 项</template></el-table-column>
-        <el-table-column label="奖励" width="90"><template #default="s">{{s.row.awards.length}} 人</template></el-table-column>
-        <el-table-column prop="summary" label="会议结论" show-overflow-tooltip/>
-        <el-table-column label="操作" width="130" fixed="right"><template #default="s">
-          <el-button link type="primary" size="small" @click="meetView(s.row)">查看</el-button>
-          <el-button link type="danger" size="small" @click="meetDel(s.row)">删除</el-button>
-        </template></el-table-column>
-      </el-table>
-    </section>
-  </section>
-
   <!-- 三大清单 -->
   <section v-else-if="page==='三大清单'">
     <section class="page-card">
@@ -4415,58 +4369,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </template></el-table-column>
       </el-table>
       <p class="qa-note">包保责任=对象到人：巷道 / 设备 / 网格区域逐项落实到包保人；包保对象本月被查出问题或登记三违，按制度关联考核包保人。</p>
-    </section>
-  </section>
-
-  <!-- 考核与总结 -->
-  <section v-else-if="page==='考核与总结'">
-    <section class="page-card" v-if="isGroup" style="margin-bottom:14px">
-      <div class="sw-sub" style="margin:0 0 10px"><b>各矿考核对比（本月）</b></div>
-      <el-table :data="groupMines" style="width:100%">
-        <el-table-column prop="mine" label="煤矿" width="120"/>
-        <el-table-column label="计划状态" width="110"><template #default="s">{{s.row.status}}</template></el-table-column>
-        <el-table-column label="检查项" width="140"><template #default="s">{{s.row.itemsDone}} / {{s.row.items}}</template></el-table-column>
-        <el-table-column label="不符合" width="90"><template #default="s">{{s.row.nc}}</template></el-table-column>
-        <el-table-column label="问题" width="90"><template #default="s">{{s.row.issues}}</template></el-table-column>
-        <el-table-column label="三违 / 金额" width="160"><template #default="s">{{s.row.sanwei}} 起 · {{s.row.amount}} 元</template></el-table-column>
-        <el-table-column label="归档" width="100"><template #default="s">{{s.row.archived?'已归档':'未归档'}}</template></el-table-column>
-      </el-table>
-    </section>
-    <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr)" data-sq-guide="assess">
-      <article><b>{{assess.people}}</b><span>参加检查人数</span></article>
-      <article><b>{{assess.items}}</b><span>检查项总数</span></article>
-      <article class="warn"><b>{{assess.nc}}</b><span>不符合项</span></article>
-      <article class="ok"><b>{{assess.award}}</b><span>本月奖励（元）</span></article>
-    </div>
-    <section class="page-card" style="margin-top:14px">
-      <div class="sw-sub" style="margin:0 0 10px"><b>按组考核汇总</b></div>
-      <el-table :data="assessGroups" style="width:100%">
-        <el-table-column prop="name" label="检查组" width="110"/>
-        <el-table-column prop="leader" label="组长" width="100"/>
-        <el-table-column label="地点" width="100"><template #default="s">{{s.row.done}} / {{s.row.total}}</template></el-table-column>
-        <el-table-column prop="items" label="检查项" width="100"/>
-        <el-table-column prop="nc" label="不符合" width="90"/>
-        <el-table-column prop="award" label="奖励（元）" width="110"/>
-        <el-table-column prop="status" label="状态"/>
-      </el-table>
-    </section>
-    <section class="page-card" style="margin-top:14px">
-      <div class="sw-sub" style="margin:0 0 10px"><b>月度总结报告（数据预览）</b>
-        <span style="margin-left:auto;display:flex;gap:8px">
-          <el-button size="small" @click="exportAssess">考核汇总表</el-button>
-          <el-button size="small" @click="exportReport('word')">导出 Word</el-button>
-          <el-button size="small" @click="exportReport('ppt')">PPT 数据包</el-button>
-          <el-button size="small" type="primary" @click="exportReport('zip')">归档资料包</el-button>
-        </span>
-      </div>
-      <div class="sq-report">
-        <h4>{{monthPlan?monthPlan.name:'本月'}} 双全日工作总结</h4>
-        <div class="sec"><b>一、工作开展情况</b><br/>本月成立 {{monthPlan?monthPlan.groups.length:0}} 个检查组，覆盖{{cov.total}} 个检查地点；已完成 {{cov.done}} 个地点，检查项 {{assess.items}} 项。</div>
-        <div class="sec"><b>二、隐患排查情况</b><br/>共发现不符合项 {{assess.nc}} 条，其中待预备会评定 {{pendingIssues.length}} 条；已转隐患 {{transferredCount}} 条。</div>
-        <div class="sec"><b>三、实测实量与专项落实</b><br/>本月按检查表逐项实测实量、现场对照执行标准判定；专项排查覆盖《瓦斯现场管理指南》{{spStats.gas}} 条、《密闭施工指南》{{spStats.seal}} 条，本月已检专项条目 {{spStats.done}} 条。</div>
-        <div class="sec"><b>四、三违查处情况</b><br/>本月双全日来源三违 {{monthSanwei.length}} 起，考核金额 {{monthSanweiAmount}} 元，未处置 {{monthSanweiOpen}} 起，停班学习 {{monthSanweiStop}} 人；详见三违管理模块。</div>
-        <div class="sec"><b>五、系统优化与奖惩</b><br/>预备会确定清单修改 {{changeCount}} 项、奖励 {{assess.award}} 元；下月按新版检查表执行。</div>
-      </div>
     </section>
   </section>
 
@@ -4603,78 +4505,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-form-item label="取证"><el-upload list-type="picture-card" :auto-upload="false" :limit="3"><span style="font-size:12px;color:#8a97a8">+ 照片</span></el-upload></el-form-item>
     </el-form>
     <template #footer><el-button @click="issDlg.visible=false">取消</el-button><el-button type="primary" @click="issSave">保存问题</el-button></template>
-  </el-dialog>
-
-  <!-- 弹窗：预备会记录 -->
-  <el-dialog v-model="meetDlg.visible" :title="meetDlg.mode==='add'?'新增预备会记录':'编辑预备会记录'" width="960px" :close-on-click-modal="false">
-    <el-form label-position="top" style="max-height:62vh;overflow:auto;padding-right:6px">
-      <div class="sw-form-grid">
-        <el-form-item label="会议日期" required><el-date-picker v-model="meetDlg.form.date" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
-        <el-form-item label="主持人" required><el-input v-model="meetDlg.form.host" :maxlength="20"/></el-form-item>
-        <el-form-item label="参会范围" class="full" required><el-input v-model="meetDlg.form.scope" :maxlength="80"/></el-form-item>
-      </div>
-      <el-form-item label="会议结论" required><el-input v-model="meetDlg.form.summary" type="textarea" :maxlength="200" show-word-limit :rows="2"/></el-form-item>
-      <div class="sw-sub" style="margin:6px 0 8px"><b>一、问题处置（三处置）</b><el-button link type="primary" size="small" @click="addDisp">添加问题</el-button></div>
-      <el-table :data="meetDlg.form.dispositions" size="small" class="sq-issue-rows">
-        <el-table-column label="问题" min-width="220"><template #default="s"><el-select v-model="s.row.issueId" size="small" filterable><el-option v-for="o in meetIssueOpts" :key="o.id" :label="o.label" :value="o.id"/></el-select></template></el-table-column>
-        <el-table-column label="处置" width="120"><template #default="s"><el-select v-model="s.row.action" size="small"><el-option label="保留定级" value="保留定级"/><el-option label="转五定" value="转五定"/><el-option label="删除" value="删除"/></el-select></template></el-table-column>
-        <el-table-column label="定级" width="110"><template #default="s"><el-select v-model="s.row.level" size="small"><el-option label="一般隐患" value="一般隐患"/><el-option label="重大隐患" value="重大隐患"/></el-select></template></el-table-column>
-        <el-table-column label="五定责任人" width="120"><template #default="s"><el-input v-model="s.row.person" size="small" :disabled="s.row.action!=='转五定'"/></template></el-table-column>
-        <el-table-column label="整改期限" width="130"><template #default="s"><el-input v-model="s.row.due" size="small" :disabled="s.row.action!=='转五定'" placeholder="如 11-30"/></template></el-table-column>
-        <el-table-column label="意见 / 删除理由"><template #default="s"><el-input v-model="s.row.note" size="small" :maxlength="50"/></template></el-table-column>
-        <el-table-column label="操作" width="60"><template #default="s"><el-button link type="danger" size="small" @click="meetDlg.form.dispositions.splice(s.$index,1)">删</el-button></template></el-table-column>
-      </el-table>
-      <div class="sw-sub" style="margin:12px 0 8px"><b>二、清单修改建议（系统优化）</b><el-button link type="primary" size="small" @click="addChange">添加修改</el-button></div>
-      <el-table :data="meetDlg.form.listChanges" size="small">
-        <el-table-column label="清单" width="130"><template #default="s"><el-select v-model="s.row.cat" size="small"><el-option label="系统清单" value="系统清单"/><el-option label="设施设备清单" value="设施设备清单"/><el-option label="制度清单" value="制度清单"/></el-select></template></el-table-column>
-        <el-table-column label="条目" width="180"><template #default="s"><el-input v-model="s.row.item" size="small"/></template></el-table-column>
-        <el-table-column label="修改内容"><template #default="s"><el-input v-model="s.row.change" size="small"/></template></el-table-column>
-        <el-table-column label="操作" width="60"><template #default="s"><el-button link type="danger" size="small" @click="meetDlg.form.listChanges.splice(s.$index,1)">删</el-button></template></el-table-column>
-      </el-table>
-      <div class="sw-sub" style="margin:12px 0 8px"><b>三、奖励名单</b><el-button link type="primary" size="small" @click="addAward">添加奖励</el-button></div>
-      <el-table :data="meetDlg.form.awards" size="small">
-        <el-table-column label="姓名" width="130"><template #default="s"><el-select v-model="s.row.name" size="small" filterable><el-option v-for="p in people" :key="p.name" :label="p.name" :value="p.name"/></el-select></template></el-table-column>
-        <el-table-column label="奖项" width="170"><template #default="s"><el-select v-model="s.row.award" size="small"><el-option label="安全标兵" value="安全标兵"/><el-option label="优秀班组长" value="优秀班组长"/><el-option label="优秀员工" value="优秀员工"/><el-option label="检查组组长" value="检查组组长"/><el-option label="专家激励" value="专家激励"/></el-select></template></el-table-column>
-        <el-table-column label="金额（元）" width="120"><template #default="s"><el-input v-model.number="s.row.amount" size="small"/></template></el-table-column>
-        <el-table-column label="操作" width="60"><template #default="s"><el-button link type="danger" size="small" @click="meetDlg.form.awards.splice(s.$index,1)">删</el-button></template></el-table-column>
-      </el-table>
-      <div class="sw-sub" style="margin:12px 0 8px"><b>四、包保更新</b><el-button link type="primary" size="small" @click="addPkgUpd">添加更新</el-button></div>
-      <el-table :data="meetDlg.form.pkgUpdates" size="small">
-        <el-table-column label="包保对象" width="200"><template #default="s"><el-input v-model="s.row.target" size="small"/></template></el-table-column>
-        <el-table-column label="包保人" width="150"><template #default="s"><el-select v-model="s.row.person" size="small" filterable><el-option v-for="p in people" :key="p.name" :label="p.name" :value="p.name"/></el-select></template></el-table-column>
-        <el-table-column label="说明"><template #default="s"><el-input v-model="s.row.note" size="small"/></template></el-table-column>
-        <el-table-column label="操作" width="60"><template #default="s"><el-button link type="danger" size="small" @click="meetDlg.form.pkgUpdates.splice(s.$index,1)">删</el-button></template></el-table-column>
-      </el-table>
-    </el-form>
-    <template #footer><el-button @click="meetDlg.visible=false">取消</el-button><el-button type="primary" @click="meetSave">保存并应用处置</el-button></template>
-  </el-dialog>
-
-  <!-- 弹窗：预备会查看 -->
-  <el-dialog v-model="meetViewDlg.visible" :title="'预备会记录 · '+(meetViewDlg.m?meetViewDlg.m.date:'')" width="880px">
-    <template v-if="meetViewDlg.m">
-      <el-descriptions :column="2" border size="small">
-        <el-descriptions-item label="会议日期">{{meetViewDlg.m.date}}</el-descriptions-item>
-        <el-descriptions-item label="主持人">{{meetViewDlg.m.host}}</el-descriptions-item>
-        <el-descriptions-item label="参会范围" :span="2">{{meetViewDlg.m.scope}}</el-descriptions-item>
-        <el-descriptions-item label="会议结论" :span="2">{{meetViewDlg.m.summary}}</el-descriptions-item>
-      </el-descriptions>
-      <div class="sw-sub" style="margin:14px 0 8px"><b>问题处置（{{meetViewDlg.m.dispositions.length}} 项）</b></div>
-      <el-table :data="meetViewDlg.m.dispositions" size="small">
-        <el-table-column label="问题" min-width="220"><template #default="s">{{issueLabel(s.row.issueId)}}</template></el-table-column>
-        <el-table-column prop="action" label="处置" width="100"/>
-        <el-table-column prop="level" label="定级" width="100"/>
-        <el-table-column label="五定"><template #default="s">{{s.row.person?('责任人 '+s.row.person+' / 期限 '+s.row.due):'—'}}</template></el-table-column>
-        <el-table-column prop="note" label="意见 / 理由"/>
-      </el-table>
-      <div class="sw-sub" style="margin:14px 0 8px"><b>清单修改建议 / 奖励 / 包保更新</b></div>
-      <el-table :data="meetViewDlg.m.listChanges" size="small" style="margin-bottom:8px">
-        <el-table-column prop="cat" label="清单" width="130"/><el-table-column prop="item" label="条目" width="180"/><el-table-column prop="change" label="修改内容"/>
-      </el-table>
-      <el-table :data="meetViewDlg.m.awards" size="small">
-        <el-table-column prop="name" label="姓名" width="120"/><el-table-column prop="award" label="奖项" width="150"/><el-table-column prop="amount" label="金额（元）" width="110"/>
-      </el-table>
-    </template>
-    <template #footer><el-button @click="meetViewDlg.visible=false">关闭</el-button><el-button type="primary" @click="exportMeetingDoc">导出会议纪要</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：标准编辑 -->
@@ -5006,10 +4836,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {no:2,name:'责任包保',page:'月度计划',pages:['月度计划','包保管理']},
     {no:3,name:'实测排查',page:'排查汇总',pages:['排查汇总']},
     {no:4,name:'隐患整改',page:'问题记录',pages:['问题记录']},
-    {no:5,name:'系统优化',page:'预备会记录',pages:['预备会记录','版本记录']},
+    {no:5,name:'系统优化',page:null,pages:[]},
     {no:6,name:'三违整治',page:'三违整治',pages:['三违整治']},
     {no:7,name:'监督督查',page:'监督督查',pages:['监督督查']},
-    {no:8,name:'考核激励',page:'考核与总结',pages:['考核与总结']}
+    {no:8,name:'考核激励',page:null,pages:[]}
   ];
   function sqStepOf(page){ return SQ_STEPS.filter(function(s){return s.pages.indexOf(page)>=0})[0]||null; }
 
@@ -5198,11 +5028,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function mineOf(x){return x.mine||'红果煤矿'}
   function scopedList(arr){return ST.ui.role==='group'?arr:arr.filter(function(x){return mineOf(x)==='红果煤矿'})}
 
-  var versions=[
-    {id:'V2026-10',month:'2026-10',date:'2026-10-15',std:SQ_STD_SEED.length,note:'首版：50 份检查表归并',status:'正式'},
-    {id:'V2026-11',month:'2026-11',date:'2026-11-14',std:SQ_STD_SEED.length,note:'补充供电系统接地保护条款',status:'正式'},
-    {id:'V2026-12',month:'2026-12',date:'—',std:SQ_STD_SEED.length,note:'待发布',status:'草稿'}
-  ];
   var CUR_VERSION='V2026-11';
 
   var equip=[
@@ -5248,7 +5073,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     sanwei:sanwei,
     supervisions:supervisions,
     meetings:meetings,
-    versions:versions,
     equip:equip,
     rules:rules,
     pkgs:pkgs,
@@ -5284,8 +5108,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       copyDlg:{visible:false,from:'',month:'',name:''},
       sumDlg:{visible:false,place:'',items:[]},
       issDlg:{visible:false,mode:'add',form:{}},
-      meetDlg:{visible:false,mode:'add',form:{dispositions:[],listChanges:[],awards:[],pkgUpdates:[]}},
-      meetViewDlg:{visible:false,m:null},
       stdDlg:{visible:false,mode:'add',form:{}},
       eqDlg:{visible:false,mode:'add',form:{}},
       ruleDlg:{visible:false,mode:'add',form:{}},
@@ -5334,45 +5156,30 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var configured=ST.checks.filter(function(c){return c.subs.length>0}).length;
         var planReady=!!p.snapshot&&p.groups.every(function(g){return g.leader&&g.places.length});
         var pending=this.pendingIssues.length, issueCount=this.issueCount;
-        var meet=ST.meetings.filter(function(m){return m.month===CUR_MONTH}).length;
-        var versionDraft=ST.versions.some(function(v){return v.status==='草稿'});
-        var sw=this.monthSanwei.length, swOpen=this.monthSanweiOpen, swAmt=this.monthSanweiAmount;
+        var sw=this.monthSanwei.length, swAmt=this.monthSanweiAmount;
         var sup=this.monthSupervisions.length;
         var checkDone=cov.total>0&&cov.done>=cov.total;
+        /* 八步卡只作动线导航与工作内容说明：状态由线下会议与纸质台账决定，系统不代判（用户口径） */
         return [
           {no:1,name:'清单梳理',page:'检查表',owner:'安监 / 机电科',action:'进入检查表',
-            status:stdReady?'已完成':'待开始',tone:stdReady?'done':'todo',
             metric:ST.standards.length+' 条标准 · '+configured+' 个地点已配表'},
           {no:2,name:'责任包保',page:'月度计划',owner:'安监 / 矿领导',action:'进入月度计划',
-            status:planReady?'已完成':(p.snapshot?'进行中':'待开始'),tone:planReady?'done':(p.snapshot?'doing':'todo'),
             metric:p.groups.length+' 组 · '+cov.total+' 个地点 · '+(p.snapshot||'未发布')},
           {no:3,name:'实测排查',page:'排查汇总',owner:'8 个检查组',action:'进入排查汇总',
-            status:checkDone?'已完成':(cov.done?'进行中':'待开始'),tone:checkDone?'done':(cov.done?'doing':'todo'),
             metric:cov.done+' / '+cov.total+' 地点已检'},
           {no:4,name:'隐患整改',page:'问题记录',owner:'安监 / 责任科室',action:'进入问题隐患',
-            status:pending?'有卡点':(issueCount?'已完成':'待开始'),tone:pending?'warn':(issueCount?'done':'todo'),
             metric:pending?(pending+' 条待预备会评定'):(issueCount+' 条问题已闭环')},
-          {no:5,name:'系统优化',page:'预备会记录',owner:'矿领导 / 安监',action:'进入预备会',
-            status:meet?'已完成':(versionDraft?'进行中':'待开始'),tone:meet?'done':(versionDraft?'doing':'todo'),
-            metric:meet?(meet+' 次预备会 · '+this.changeCount+' 项清单修改'):(versionDraft?'有草稿版本待发布':'待登记预备会')},
+          {no:5,name:'系统优化',owner:'矿领导 / 安监',
+            desc:'预备会（每月 23 号前后，线下）逐条评定隐患并确定三张清单需修改项；清单与检查标准据此动态调整、更新留痕，下月按新版检查表执行。'},
           {no:6,name:'三违整治',page:'三违整治',owner:'安监',action:'进入三违整治',
-            status:swOpen?'进行中':(sw?'已完成':'待开始'),tone:swOpen?'doing':(sw?'done':'todo'),
             metric:sw?(sw+' 起 · '+swAmt+' 元'):'本月暂无三违'},
           {no:7,name:'监督督查',page:'监督督查',owner:'安监',action:'进入监督督查',
-            status:sup?'已完成':'待登记',tone:sup?'done':'todo',
             metric:sup?(sup+' 次督查已登记'):'集团 / 能源局跟组待登记'},
-          {no:8,name:'考核激励',page:'考核与总结',owner:'安监 / 财务',action:'进入考核与总结',
-            status:p.status==='已总结'?'已完成':(p.reportAt?'进行中':'待开始'),tone:p.status==='已总结'?'done':(p.reportAt?'doing':'todo'),
-            metric:p.status==='已总结'?('已归档 · '+p.closedAt):(p.reportAt?'报告已生成':'待生成总结报告')}
+          {no:8,name:'考核激励',owner:'安监 / 财务',
+            desc:'总结会（每月 24 号前后，线下）通报隐患整改与三违查处、发放月度奖励；罚款收缴与奖励打款按结算周期（25 号–次月 24 号）线下兑现，系统不出考核报表。'}
         ];
       },
       issueCount:function(){return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH}).length},
-      spStats:function(){
-        var a=0,b=0,done=0;
-        ST.standards.forEach(function(t){if(t.sp==='瓦斯现场管理指南')a++;else if(t.sp==='密闭施工指南')b++;});
-        ST.executions.forEach(function(e){var t=stdById(e.stdId);if(t&&t.sp)done++;});
-        return {gas:a,seal:b,done:done};
-      },
       monthSanwei:function(){return scopedList(ST.sanwei).filter(function(x){return x.month===CUR_MONTH})},
       monthSanweiAmount:function(){var n=0;this.monthSanwei.forEach(function(x){n+=Number(x.amount||0)});return n},
       monthSanweiOpen:function(){return this.monthSanwei.filter(function(x){return !x.closed}).length},
@@ -5524,11 +5331,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           return true;
         }).sort(function(a,b){return b.date.localeCompare(a.date)});
       },
-      meetIssueOpts:function(){
-        return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH}).map(function(x){
-          return {id:x.id,label:x.id+' · '+x.place+' · '+x.desc.slice(0,26)};
-        });
-      },
       pkgPersonOpts:function(){var o={};ST.pkgs.forEach(function(p){o[p.person]=1});return Object.keys(o)},
       pkgRows:function(){
         var f=this.pkgF,self=this;
@@ -5576,33 +5378,17 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           return hit?s:Object.assign({},s,{children:kids});
         }).filter(Boolean);
       },
-      assessGroups:function(){
-        var self=this;
-        if(!this.monthPlan)return [];
-        return this.groupProgress.map(function(g){
-          var award=500+(g?0:0);
-          var grp=self.monthPlan.groups.filter(function(x){return x.name===g.name})[0];
-          award=500+(grp?grp.members.length*200:0);
-          ST.meetings.forEach(function(m){ if(m.month!==CUR_MONTH)return; m.awards.forEach(function(a){ if(grp&&(grp.members.indexOf(a.name)>=0||grp.leader===a.name))award+=Number(a.amount||0); }); });
-          return {name:g.name,leader:g.leader,done:g.done,total:g.total,items:g.items,nc:g.nc,award:award,status:g.status};
-        });
-      },
-      assess:function(){
-        var items=0,nc=0,award=0;
-        this.assessGroups.forEach(function(g){items+=g.items;nc+=g.nc;award+=g.award});
-        var people=0;if(this.monthPlan)this.monthPlan.groups.forEach(function(g){people+=1+g.members.length});
-        return {people:people,items:items,nc:nc,award:award};
-      },
       transferredCount:function(){return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH&&x.transferred}).length},
-      changeCount:function(){var n=0;ST.meetings.forEach(function(m){if(m.month===CUR_MONTH)n+=m.listChanges.length});return n},
       recForm:function(){return this.recDlg.form}
     },
     methods:{
       go:function(p){ST.ui.page=p;if(window.sqRenderSide)window.sqRenderSide();},
       stepGo:function(d){
         var s=this.pageStep;if(!s)return;
-        var t=SQ_STEPS.filter(function(x){return x.no===s.no+d})[0];
-        if(t)this.go(t.page);
+        /* ⑤系统优化 / ⑧考核激励 为线下步骤（无页面向导），上一步/下一步跳过它们 */
+        var no=s.no+d;
+        while(no>=1&&no<=8&&!SQ_STEPS[no-1].page)no+=d;
+        if(no>=1&&no<=8&&SQ_STEPS[no-1].page)this.go(SQ_STEPS[no-1].page);
       },
       goSanweiModule:function(){
         var t=document.querySelector('.pc-tab[data-tab="三违管理"]');
@@ -5701,9 +5487,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         if(s.done<s.total)reasons.push((s.total-s.done)+' 个地点未完成检查');
         var unsigned=ST.executions.filter(function(e){return e.planId===row.id&&!e.signed}).length;
         if(unsigned)reasons.push(unsigned+' 条记录未签字');
-        if(s.pending)reasons.push(s.pending+' 条问题待预备会评定');
-        if(!ST.meetings.some(function(m){return m.month===row.month}))reasons.push('未登记本月预备会记录');
-        if(!row.reportAt)reasons.push('未生成月度总结报告');
+        if(s.pending)reasons.push(s.pending+' 条问题待评定');
         if(reasons.length){
           ElMessageBox.alert(reasons.join('；'),'暂不能完成总结',{type:'warning',confirmButtonText:'知道了'}).catch(function(){});
           return;
@@ -5829,17 +5613,12 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         if(!f.u||!f.g||!f.t){ElMessage.warning('请填写子系统、检查内容与执行标准。');return}
         if(this.stdDlg.mode==='add'){ST.standards.push({id:'T'+(9000+ST.standards.length),u:f.u,g:f.g,t:f.t,m:f.m,b:f.b});}
         else{var t=ST.standards.filter(function(x){return x.id===f.id})[0];if(t){t.u=f.u;t.g=f.g;t.t=f.t;t.m=f.m;t.b=f.b;}}
-        this.stdDlg.visible=false;ElMessage.success('标准已保存，发布新版本后生效。');
+        this.stdDlg.visible=false;ElMessage.success('标准已保存，下月计划按发布时快照执行。');
       },
       stdDel:function(row){
-        ElMessageBox.confirm('删除后引用该条标准的地点检查表将在下次发布新版时更新。','删除检查标准',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
+        ElMessageBox.confirm('删除后引用该条标准的地点检查表将在下次配置时更新。','删除检查标准',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
           var arr=ST.standards;var i=arr.indexOf(row);if(i>=0)arr.splice(i,1);ElMessage.success('标准已删除。');
         }).catch(function(){});
-      },
-      publishVersion:function(){
-        var v=ST.versions.filter(function(x){return x.status==='草稿'})[0];
-        if(v){v.status='正式';v.date=TODAY;v.std=ST.standards.length;CUR_VERSION=v.id;ElMessage.success('已发布 '+v.id+'，下月计划将按新版本快照。');}
-        else ElMessage.info('当前没有草稿版本。');
       },
       /* 月度计划 */
       planAdd:function(){
@@ -5975,47 +5754,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         if(row.status!=='待评定'){ElMessage.warning('已评定问题不可删除（预备会可做删除留痕）。');return}
         ElMessageBox.confirm('确定删除问题「'+row.id+'」？删除后不可恢复。','删除问题',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
           var i=ST.issues.indexOf(row);if(i>=0)ST.issues.splice(i,1);ElMessage.success('问题已删除。');
-        }).catch(function(){});
-      },
-      /* 预备会 */
-      meetAdd:function(){
-        var pend=scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH&&x.status==='待评定'});
-        this.meetDlg={visible:true,mode:'add',form:{date:TODAY,host:'安全副矿长 何盼盼',scope:'矿领导、各科室负责人、8 组组长',summary:'',
-          dispositions:pend.map(function(x){return {issueId:x.id,action:'保留定级',level:x.level||'一般隐患',person:'',due:'',note:''}}),
-          listChanges:[],awards:[],pkgUpdates:[]}};
-      },
-      addDisp:function(){this.meetDlg.form.dispositions.push({issueId:(this.meetIssueOpts[0]||{}).id||'',action:'保留定级',level:'一般隐患',person:'',due:'',note:''});},
-      addChange:function(){this.meetDlg.form.listChanges.push({cat:'系统清单',item:'',change:''});},
-      addAward:function(){this.meetDlg.form.awards.push({name:'',award:'优秀员工',amount:200});},
-      addPkgUpd:function(){this.meetDlg.form.pkgUpdates.push({target:'',person:'',note:''});},
-      meetSave:function(){
-        var f=this.meetDlg.form;
-        if(!f.date||!f.host||!f.summary){ElMessage.warning('请填写会议日期、主持人与会议结论。');return}
-        f.id='YB-'+String(f.date).replace(/-/g,'');
-        f.month=CUR_MONTH;
-        f.dispositions.forEach(function(d){
-          var x=ST.issues.filter(function(i){return i.id===d.issueId})[0];
-          if(!x)return;
-          x.status='已评定';x.level=d.level;x.disposition=d.action;x.note=d.note;
-          if(d.action==='转五定'){x.person=d.person;x.due=d.due;x.transferred=true;}
-          if(d.action==='删除'){x.note=d.note||'预备会决定删除（留痕）';}
-        });
-        f.pkgUpdates.forEach(function(u){
-          if(!u.target)return;
-          var p=ST.pkgs.filter(function(x){return x.target===u.target})[0];
-          if(p&&u.person)p.person=u.person;
-        });
-        ST.meetings.push(f);this.meetDlg.visible=false;ElMessage.success('预备会记录已保存，问题处置已闭环。');
-      },
-      meetView:function(row){this.meetViewDlg={visible:true,m:row};},
-      meetDel:function(row){
-        ElMessageBox.confirm('删除后该会评定过的问题将还原为「待评定」（删除留痕的除外）。','删除预备会记录',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
-          row.dispositions.forEach(function(d){
-            var x=ST.issues.filter(function(i){return i.id===d.issueId})[0];
-            if(x&&d.action!=='删除'){x.status='待评定';x.level='';x.disposition='';}
-          });
-          var i=ST.meetings.indexOf(row);if(i>=0)ST.meetings.splice(i,1);
-          ElMessage.success('预备会记录已删除，关联问题已还原待评定。');
         }).catch(function(){});
       },
       /* 三大清单 */
@@ -6212,30 +5950,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         downloadDoc('双全日工作实施方案-'+row.month+'.doc',body);
         ElMessage.success('实施方案已生成并下载（Word）。');
       },
-      exportMeetingDoc:function(){
-        var m=this.meetViewDlg.m;if(!m)return;
-        var d1=m.dispositions.map(function(d){return [d.issueId,d.action,d.level||'—',d.person||'—',d.due||'—',d.note||'—']});
-        var lc=(m.listChanges||[]).map(function(x){return [x.cat,x.item,x.change]});
-        var aw=(m.awards||[]).map(function(x){return [x.name,x.award,x.amount]});
-        var pk=(m.pkgUpdates||[]).map(function(x){return [x.target,x.person,x.note]});
-        var body='<h1>'+escDoc(m.month)+'月“双全日”工作预备会会议纪要</h1>'
-          +'<div class="meta">会议时间：'+escDoc(m.date)+'　　主持人：'+escDoc(m.host)+'</div>'
-          +'<h2>一、会议基本信息</h2>'+tblDoc(['参会范围','会议结论'],[[m.scope,m.summary]])
-          +'<h2>二、问题处置（'+m.dispositions.length+' 项）</h2>'+tblDoc(['问题','处置','定级','五定责任人','整改期限','意见 / 理由'],d1)
-          +'<h2>三、清单修改建议</h2>'+(lc.length?tblDoc(['清单','条目','修改内容'],lc):'<p>无</p>')
-          +'<h2>四、奖励名单</h2>'+(aw.length?tblDoc(['姓名','奖项','金额（元）'],aw):'<p>无</p>')
-          +'<h2>五、包保更新</h2>'+(pk.length?tblDoc(['包保对象','包保人','说明'],pk):'<p>无</p>');
-        downloadDoc('双全日预备会纪要-'+m.date+'.doc',body);
-        ElMessage.success('会议纪要已生成并下载（Word）。');
-      },
-      exportCheckXlsx:function(){
-        var rows=[];
-        this.previewDlg.items.forEach(function(t,i){
-          rows.push([i+1+'',t.sys,t.sub,t.g,t.t,'□符合  □不符合','','','']);
-        });
-        window.SWH.downloadXlsx('双全日检查表-'+this.previewDlg.place+'.xlsx',this.previewDlg.place+' 双全日检查表',['序号','主系统','子系统','检查内容','执行标准','符合要求打√','现状描述及存在问题','检查人','备注'],rows,[6,16,18,14,60,12,24,10,10]);
-        ElMessage.success('检查表已导出（Excel，纸质口径）。');
-      },
       exportEquip:function(){
         var rows=ST.equip.map(function(e,i){return [i+1+'',e.place,e.name,e.model||'—',e.status,e.qty||'',e.owner||'',e.assess||'',e.remark||'']});
         window.SWH.downloadXlsx('双全日设备设施清单.xlsx',CUR_MONTH+' 设备设施清单',['序号','使用地点','设备名称','设备型号','设备状态','数量','责任人','考核','备注'],rows,[6,18,22,18,9,10,10,10,16]);
@@ -6261,63 +5975,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         window.SWH.downloadXlsx('双全日监督督查记录.xlsx',CUR_MONTH+' 监督督查',['日期','督查单位','参加组','检查人','发现问题','文书号','整改要求','归档'],rows,[11,12,9,9,9,22,30,8]);
         ElMessage.success('督查记录已导出（Excel）。');
       },
-      exportAssess:function(){
-        var rows=this.assessGroups.map(function(g){return [g.name,g.leader,g.done+' / '+g.total,g.items,g.nc,g.award,g.status]});
-        rows.push(['合计','—','—',this.assess.items,this.assess.nc,this.assess.award,'—']);
-        window.SWH.downloadXlsx('双全日考核汇总表.xlsx',CUR_MONTH+' 考核汇总',['检查组','组长','地点','检查项','不符合','奖励（元）','状态'],rows,[10,10,10,9,9,11,9]);
-        ElMessage.success('考核汇总表已导出（Excel）。');
-      },
-      /* 报告 */
-      exportReport:function(kind){
-        if(this.monthPlan&&this.monthPlan.status!=='已总结')this.monthPlan.reportAt=TODAY;
-        var self=this;
-        if(kind==='word'){
-          var g=this.assessGroups.map(function(x){return [x.name,x.leader,x.done+' / '+x.total,x.items,x.nc,x.award,x.status]});
-          var body='<h1>'+escDoc(this.monthPlan?this.monthPlan.name:CUR_MONTH)+'“双全日”工作总结分析报告</h1>'
-            +'<div class="meta">编制科室：红果煤矿安全科　　编制时间：'+TODAY+'</div>'
-            +'<h2>一、工作开展情况</h2><p>本月成立 '+this.assess.people+' 人次、'+(this.monthPlan?this.monthPlan.groups.length:0)+' 个检查组，覆盖检查地点 '+this.cov.total+' 个，已完成 '+this.cov.done+' 个，地点覆盖率 '+this.sumMetrics.rate+'%；检查项 '+this.assess.items+' 项，按检查表逐项实测实量。</p>'
-            +tblDoc(['检查组','组长','地点','检查项','不符合','奖励（元）','状态'],g)
-            +'<h2>二、隐患排查情况</h2><p>共发现问题 '+this.issueCount+' 条（不符合项 '+this.ncCount+' 条），预备会评定后待评定 '+this.pendingIssues.length+' 条，已转隐患 '+this.transferredCount+' 条；按“五定”要求落实整改责任人、措施、期限、预案、资金。</p>'
-            +'<h2>三、实测实量与专项落实</h2><p>本月按检查表逐项实测实量、现场对照执行标准判定；按《瓦斯现场管理指南》《密闭施工指南》开展专项排查。</p>'
-            +'<h2>四、三违查处情况</h2><p>本月查处三违 '+this.monthSanwei.length+' 起，考核金额 '+this.monthSanweiAmount+' 元，未处置 '+this.monthSanweiOpen+' 起，停班学习 '+this.monthSanweiStop+' 人次；三违人员检讨发言在总结会进行。</p>'
-            +'<h2>五、系统优化与奖惩</h2><p>预备会确定清单修改 '+this.changeCount+' 项，当月奖励合计 '+this.assess.award+' 元；下月按新版检查表执行。</p>';
-          downloadDoc('双全日总结分析报告-'+CUR_MONTH+'.doc',body);
-          ElMessage.success('总结分析报告已生成并下载（Word）。');
-        }else if(kind==='ppt'){
-          var rows=[
-            ['开展情况','检查组 / 地点',(this.monthPlan?this.monthPlan.groups.length:0)+' 组 · 覆盖 '+this.cov.total+' 个地点'],
-            ['开展情况','地点覆盖率',this.sumMetrics.done+' / '+this.cov.total+'（'+this.sumMetrics.rate+'%）'],
-            ['隐患排查','问题 / 不符合',this.issueCount+' 条 / 不符合 '+this.ncCount+' 条'],
-            ['隐患排查','待预备会评定',this.pendingIssues.length+' 条'],
-            ['三违整治','查处起数 / 金额',this.monthSanwei.length+' 起 · '+this.monthSanweiAmount+' 元'],
-            ['三违整治','未处置 / 停班学习',this.monthSanweiOpen+' 起 · '+this.monthSanweiStop+' 人'],
-            ['系统优化','清单修改（预备会）',this.changeCount+' 项'],
-            ['考核激励','当月奖励合计',this.assess.award+' 元'],
-            ['监督督查','本月督查 / 问题',this.monthSupervisions.length+' 次 · '+this.supIssues+' 条']
-          ];
-          window.SWH.downloadXlsx('双全日总结会数据包.xlsx',CUR_MONTH+' 总结会 PPT 数据包',['章节','数据项','数据'],rows,[12,20,32]);
-          ElMessage.success('总结会数据包已生成并下载（Excel，PPT 数据源）。');
-        }else{
-          var files=[
-            ['地点检查表（各地点 8 列）','Excel','检查表 → 地点检查表 → 预览/导出','随检查表版本'],
-            ['检查安排表','Excel','月度计划详情 → 导出检查安排表','分组 / 分工 / 路线'],
-            ['实施方案','Word','月度计划详情 → 导出实施方案','按月模板汇编'],
-            ['系统清单','Excel','三大清单 → 导出','15 大系统 / '+allSubs().length+' 子系统'],
-            ['设备设施清单','Excel','三大清单 → 导出','使用地点 / 责任人口径'],
-            ['包保责任划分表','Excel','包保管理 → 导出划分表','两级包保到人'],
-            ['排查汇总','Excel','排查汇总 → 导出排查记录','含不符合项与检查人'],
-            ['问题隐患清单（隐患排查清单）','Excel','问题隐患 → 导出','含整改建议'],
-            ['三违汇总','Excel','三违整治 → 导出','双全日来源'],
-            ['监督督查记录','Excel','监督督查 → 导出','含文书号'],
-            ['考核汇总表','Excel','考核与总结 → 考核汇总表','含合计'],
-            ['总结分析报告','Word','考核与总结 → 导出 Word','本页生成'],
-            ['总结会数据包（PPT 数据源）','Excel','考核与总结 → PPT 数据包','本页生成'],
-            ['会议纪要（预备会）','Word','预备会详情 → 导出会议纪要','评定 / 优化 / 奖惩']
-          ];
-          window.SWH.downloadXlsx('双全日归档资料清单.xlsx',CUR_MONTH+' 全套归档资料清单',['资料名称','格式','导出来源','说明'],files,[30,8,34,20]);
-          ElMessage.success('归档资料清单已生成（Excel，按清单逐项导出后成册）。');
-        }
-      }
     }
   });
   app.use(ElementPlus,{locale:(window.ElementPlusLocaleZhCn||undefined)});
@@ -7119,17 +6776,14 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {mode:'pc',page:'排查汇总',target:function(){return dlgBtn('关闭')},title:'排查明细 · 逐条结果与转问题',desc:'明细按地点列出每条检查项的执行标准、判定结果与检查人；不符合项可点「转问题」，直接进入第④步隐患整改。看完点「关闭」继续。',wait:function(){return !dlgEl()}},
     {mode:'pc',page:'问题记录',target:function(){return pageBtnTxt('登记问题')},title:'④ 请点开「登记问题」',desc:'请点击右上角「登记问题」，打开问题登记表单。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'问题记录',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'预备会记录',target:function(){return pageBtn(0)},title:'⑤ 请点开「新增预备会记录」',desc:'请点击右上角「新增预备会记录」——本月待评定问题会自动带入处置表。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'预备会记录',fill:function(){setVal(fieldInput('会议结论'),'11月预备会：3 条问题逐条定级，确定 1 项清单修改。')},target:function(){return dlgBtn('取消')},title:'预备会 · 三处置与系统优化',desc:'已模拟填写会议结论。问题逐条选处置：保留定级 / 转五定（填责任人+期限）/ 删除（留痕）；下方还有三块=清单修改建议、奖励名单、包保更新，即八步「系统优化」的落点。点「取消」退出。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'三违整治',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；点「处置」闭环记录，开单 / 缴纳 / 停班在三违管理模块完成（右上角「去三违管理登记」）。'},
+    {mode:'pc',page:'三违整治',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；点「处置」闭环记录，开单 / 缴纳 / 停班在三违管理模块完成（右上角「去三违管理登记」）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
     {mode:'pc',page:'监督督查',target:function(){return pageBtnTxt('登记督查')},title:'⑦ 请点开「登记督查」',desc:'请点击右上角「登记督查」，打开督查登记表单。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'监督督查',fill:function(){setVal(fieldInput('参加组'),'第一组');setVal(fieldInput('检查人'),'李队')},target:function(){return dlgBtn('取消')},title:'监督督查 · 跟组与闭环',desc:'已模拟填写。登记集团 / 能源局跟组：日期、督查单位、文书号、发现问题数；保存后可「转问题」把督查隐患带入第④步整改，「归档」后纳入全套资料包。点「取消」退出。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'考核与总结',target:'[data-sq-guide="assess"]',title:'⑧ 考核激励',desc:'按组汇总地点进度、不符合、奖励金额；点「导出 Word」生成总结分析报告并记录报告生成时间——这是月度计划「完成总结并归档」的前置条件之一。'},
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 实测排查 · 请点「开始检查」',desc:'请点击第一处地点「1470回风大巷」的「继续检查」按钮，进入逐项检查。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 实测排查 · 逐项确认',desc:'子系统可一键「全部符合」（演示可用「模拟符合」整点快速通过）；逐条点「符合 / 不符合」；发现不符合点「不符合」，填现状描述+整改建议并拍照取证。'},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页签字提交；本组即结束，进入各组汇总与检查结果。'},
-    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④预备会评定→⑤清单改版→⑦督查登记→⑧报告归档，当月即闭环。',end:true}
+    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④问题评定→⑤预备会定清单修改（线下会议）→⑦督查登记→⑧总结会考核激励（线下会议），当月即闭环。',end:true}
   ];
   var G={on:false,i:-1,tip:null,box:null,timer:null};
   function clear(){if(G.timer){clearInterval(G.timer);G.timer=null}if(G.tip){G.tip.remove();G.tip=null}if(G.box){G.box.remove();G.box=null}}
@@ -7308,14 +6962,12 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {label:'责任包保',icon:'#i-list',children:[['月度计划','#i-list'],['包保管理','#i-user']]},
     {label:'排查汇总',icon:'#i-check',page:'排查汇总'},
     {label:'问题记录',label2:'问题隐患',icon:'#i-alert',page:'问题记录'},
-    {label:'系统优化',icon:'#i-cap',children:[['预备会记录','#i-cap'],['版本记录','#i-repeat']]},
     {label:'三违整治',icon:'#i-alert',page:'三违整治'},
-    {label:'监督督查',icon:'#i-search',page:'监督督查'},
-    {label:'考核与总结',icon:'#i-chart',page:'考核与总结'}
+    {label:'监督督查',icon:'#i-search',page:'监督督查'}
   ];
   var SQ_NAV_OPEN={};
-  /* 集团端功能范围：矿级作业页面（地点检查表/三大清单/包保/预备会）不在集团菜单内 */
-  var SQ_GROUP_HIDE=['检查表','三大清单','包保管理','预备会记录'];
+  /* 集团端功能范围：矿级作业页面（地点检查表/三大清单/包保）不在集团菜单内 */
+  var SQ_GROUP_HIDE=['检查表','三大清单','包保管理'];
   var sqSideEl=null;
   function removeSqSide(){
     if(!sqSideEl)return;

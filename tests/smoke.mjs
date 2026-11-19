@@ -187,7 +187,7 @@ step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
 
 // 双全日 · 包保管理（关系表维护 + 按包保人查看负责范围与考核动态）
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 13, '双全日侧栏 13 个页面（八步分组）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 10, '双全日侧栏 10 个页面（系统优化/考核与总结为线下步骤已移除）');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(600);
 step((await page.locator('#sqApp .sq-metrics article').count()) === 4, '包保管理指标 4 项');
 step((await page.locator('#sqApp .el-table__row').count()) === 10, '包保关系每页 10 行');
