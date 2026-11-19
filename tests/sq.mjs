@@ -116,12 +116,12 @@ const novDetail = await page.locator('#sqApp .el-dialog:visible').innerText();
 step(novDetail.includes('包保区域资产底数') && novDetail.includes('电缆'), '计划详情含资产底数');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 
-// 排查汇总 / 问题记录
+// 排查汇总 / 问题隐患
 await page.locator('.qa-sw-side-nav button[data-sq-menu="排查汇总"]').click(); await sleep(400);
 step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 14, '排查汇总 14 个应检地点');
 step((await page.locator('#sqApp').textContent()).includes('不符合项'), '汇总含不符合项统计');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="问题记录"]').click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 6, '问题记录 6 条（含状态/来源样例置顶）');
+step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 6, '问题隐患 6 条（含状态/来源样例置顶）');
 step((await page.locator('#sqApp .el-table:visible .el-table__row').first().textContent()).includes('WT-202611-004'), '状态样例按日期倒序置顶');
 await page.locator('#sqApp .el-select').nth(1).click(); await sleep(300);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '待评定' }).click(); await sleep(400);
@@ -211,6 +211,11 @@ await page.locator('[data-sqapp-all-place]').click(); await sleep(500);
 step(await page.locator('.modal-mask.open').isVisible(), '地点级全部符合需二次确认');
 await page.locator('#modalConfirm').click(); await sleep(500);
 step((await page.locator('.sq-check-prog').textContent()).includes('80/80'), '一键全部符合');
+// 制造一条不符合项（供组长汇总核查页编辑/删除验证）
+await page.locator('[data-sqapp-set$="|不符合"]').first().click(); await sleep(450);
+await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('跑偏距超标，需立即整改');
+await page.locator('#modalConfirm').click(); await sleep(450);
+step((await page.locator('.sq-check-prog').textContent()).includes('80/80'), '不符合项登记后检查项仍完整');
 await page.locator('[data-sqapp="save"]').click(); await sleep(500);
 step((await page.locator('#appPage').textContent()).includes('已离线保存'), '离线保存后回任务页并标记已保存');
 const pNames = (await page.locator('[data-sqapp-place]').allTextContents()).map(t => t.replace(/›/g, '').trim());
@@ -230,7 +235,7 @@ step(await page.locator('#sqUpNote').isVisible(), '上传进度模态');
 await sleep(2400);
 step((await page.locator('#appPage').textContent()).includes('已提交 · 待组长汇总'), '组员提交后「待组长汇总」');
 await page.locator('.app-bottom [data-sqapp-tab="record"]').click(); await sleep(400);
-step((await page.locator('#appPage').textContent()).includes('问题记录'), '记录页含问题记录');
+step((await page.locator('#appPage').textContent()).includes('问题隐患'), '记录页含问题隐患');
 
 // 组长：提交 → 汇总核查 → 签字 → 待汇总 → 检查结果
 await page.locator('.swapp-role').first().click(); await sleep(400);
@@ -246,12 +251,28 @@ await page.locator('[data-sqapp="submit-check"]').click(); await sleep(300);
 await page.locator('#modalConfirm').click(); await sleep(2600);
 step((await page.locator('.swapp-head b').textContent()).includes('汇总核查'), '组长提交后进入汇总核查');
 step((await page.locator('#appPage').textContent()).includes('组长签字'), '汇总核查含签字模块');
+step((await page.locator('[data-sqapp="review-edit"]').count()) >= 1, '汇总核查组长可编辑不符合项');
+await page.locator('[data-sqapp="review-edit"]').first().click(); await sleep(450);
+await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('组长复核：跑偏距超标已现场整改');
+await page.locator('#modalConfirm').click(); await sleep(500);
+step((await page.locator('#appPage').textContent()).includes('组长复核：跑偏距超标已现场整改'), '不符合项编辑保存生效');
+const delBefore = await page.locator('[data-sqapp="review-del"]').count();
+await page.locator('[data-sqapp="review-del"]').first().click(); await sleep(450);
+step((await page.locator('#modalBody').textContent()).includes('按「符合」计'), '删除不符合项二次确认（按符合计）');
+await page.locator('#modalConfirm').click(); await sleep(500);
+step((await page.locator('[data-sqapp="review-del"]').count()) === delBefore - 1, '删除后不符合项减少 1 条（' + delBefore + '→' + (delBefore - 1) + '）');
 await page.locator('[data-sqapp="review-submit"]').click(); await sleep(400);
 step((await page.locator('#toast').textContent()).includes('请签字后再提交'), '未签字提交被拦截');
-await page.locator('[data-sqapp="review-sign"]').click(); await sleep(600);
-const rbox = await page.locator('#sqSignCanvas').boundingBox();
-if (rbox) { await page.mouse.move(rbox.x + 30, rbox.y + 60); await page.mouse.down(); await page.mouse.move(rbox.x + 130, rbox.y + 90, { steps: 8 }); await page.mouse.up(); }
-await page.locator('#modalConfirm').click(); await sleep(500);
+await page.locator('[data-sqapp="review-sign"]').click(); await sleep(700);
+step(await page.locator('.sq-sign-page').isVisible(), '横屏签字板打开');
+step(await page.evaluate(() => {
+  const l = document.querySelector('.sq-sign-page'); if (!l) return false;
+  const cs = getComputedStyle(l);
+  return cs.transform !== 'none' && l.offsetWidth > l.offsetHeight;
+}), '签字板模拟横屏（旋转 90°，布局宽>高）');
+const rbox = await page.locator('.sq-sign-page canvas').boundingBox();
+if (rbox) { await page.mouse.move(rbox.x + 40, rbox.y + 80); await page.mouse.down(); await page.mouse.move(rbox.x + 180, rbox.y + 110, { steps: 8 }); await page.mouse.up(); }
+await page.locator('[data-sq-sign-ok]').click(); await sleep(500);
 step((await page.locator('#appPage').textContent()).includes('已签字'), '组长签字完成');
 await page.locator('[data-sqapp="review-submit"]').click(); await sleep(300);
 await page.locator('#modalConfirm').click(); await sleep(2600);
@@ -290,7 +311,7 @@ await page.locator('.qa-sw-side-nav button[data-sq-menu="月度计划"]').click(
 step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 5, '集团可见两矿计划 5 条');
 step((await page.locator('#sqApp .el-table:visible').textContent()).includes('昌兴煤矿'), '计划列表含昌兴煤矿');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="问题记录"]').click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible').textContent()).includes('昌兴煤矿'), '问题记录跨矿展示');
+step((await page.locator('#sqApp .el-table:visible').textContent()).includes('昌兴煤矿'), '问题隐患跨矿展示');
 await page.locator('#sqApp .el-table__row').first().locator('button', { hasText: '督办' }).click(); await sleep(400);
 step(await page.locator('.el-message-box').isVisible(), '集团可填写督办意见（留痕）');
 await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(); await sleep(300);
