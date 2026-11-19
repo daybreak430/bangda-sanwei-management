@@ -4010,35 +4010,25 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <div class="sq-dyn-nc">
             <div class="sw-filterbar">
               <div class="sw-fitem"><span class="sw-flabel">检查组</span><el-select v-model="sumF.group" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></div>
-              <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="sumF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="未开始" value="未开始"/><el-option label="进行中" value="进行中"/><el-option label="已完成" value="已完成"/></el-select></div>
-              <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="sumF.kw" clearable placeholder="地点 / 子系统关键词"/></div>
-              <el-button @click="exportSummary">导出排查记录</el-button>
+              <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="sumF.kw" clearable placeholder="地点 / 执行标准 / 现状描述关键词"/></div>
+              <el-button @click="exportSummary">导出</el-button>
             </div>
-            <el-table :data="sumRows" style="width:100%">
-              <el-table-column prop="group" label="检查组" width="100"/>
-              <el-table-column prop="place" label="地点" width="170" show-overflow-tooltip/>
-              <el-table-column prop="type" label="类型" width="100"/>
-              <el-table-column label="检查项进度" width="130"><template #default="s">{{s.row.done}} / {{s.row.items}}</template></el-table-column>
-              <el-table-column label="不符合" width="90"><template #default="s"><span :class="s.row.nc?'qa-danger':''">{{s.row.nc}}</span></template></el-table-column>
-              <el-table-column label="状态" width="100"><template #default="s"><el-tag size="small" :type="s.row.status==='已完成'?'success':(s.row.status==='进行中'?'primary':'info')">{{s.row.status}}</el-tag></template></el-table-column>
-              <el-table-column prop="inspector" label="检查人" width="110"/>
-              <el-table-column label="操作" width="90" fixed="right"><template #default="s">
-                <el-button link type="primary" size="small" @click="openSummary(s.row)">查看明细</el-button>
-              </template></el-table-column>
-            </el-table>
-            <div class="sw-sub" style="margin:14px 0 8px"><b>不符合项（{{dynNc.length}}）</b></div>
-            <el-table :data="dynNc" size="small" max-height="240" style="width:100%">
-              <el-table-column prop="date" label="日期" width="96"/>
-              <el-table-column prop="group" label="组" width="70"/>
-              <el-table-column prop="place" label="地点" width="140" show-overflow-tooltip/>
-              <el-table-column label="执行标准" min-width="180" show-overflow-tooltip><template #default="s">{{s.row.text}}</template></el-table-column>
-              <el-table-column label="现状描述" min-width="170" show-overflow-tooltip><template #default="s">{{s.row.desc}}</template></el-table-column>
-              <el-table-column prop="inspector" label="检查人" width="86"/>
-              <el-table-column label="附件" width="80"><template #default="s">
+            <el-table :data="ncRows" style="width:100%">
+              <el-table-column prop="date" label="日期" width="100"/>
+              <el-table-column prop="group" label="检查组" width="92"/>
+              <el-table-column prop="place" label="地点" width="150" show-overflow-tooltip/>
+              <el-table-column label="执行标准" min-width="220" show-overflow-tooltip><template #default="s">{{s.row.text}}</template></el-table-column>
+              <el-table-column label="现状描述" min-width="180" show-overflow-tooltip><template #default="s">{{s.row.desc}}</template></el-table-column>
+              <el-table-column prop="inspector" label="检查人" width="92"/>
+              <el-table-column label="附件" width="76"><template #default="s">
                 <el-button v-if="s.row.photos" link type="primary" size="small" @click="attOpen(mockFiles(s.row.photos,'img'),'实测附件 · '+s.row.place)">{{s.row.photos}} 个</el-button>
                 <span v-else class="qa-dim">—</span>
               </template></el-table-column>
+              <el-table-column label="操作" width="94" fixed="right"><template #default="s">
+                <el-button link type="primary" size="small" @click="openNcDetail(s.row)">查看明细</el-button>
+              </template></el-table-column>
             </el-table>
+            <p class="qa-note">仅列不符合条目（各地点完整进度见上方「检查组进度」）；查看明细可看该地点全部检查项结果，不符合可在明细内转问题隐患。</p>
           </div>
         </el-tab-pane>
         <el-tab-pane name="iss">
@@ -4999,7 +4989,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       ctType:'采面',ctKw:'',
       stdF:{sys:'',sub:'',kw:'',sp:''},stdPage:1,stdTreeOpen:{},
       dynTab:'nc',
-      sumF:{group:'全部',status:'全部',kw:''},
+      sumF:{group:'全部',kw:''},
       issF:{group:'全部',status:'全部',source:'全部',kw:''},
       clTab:'system',clF:{kw:'',sys:'',place:''},
       pkgF:{person:'全部',type:'全部',kw:'',num:1},
@@ -5201,23 +5191,13 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var total=this.cov.total,done=this.cov.done,nc=this.ncCount;
         return {places:total,done:done,rate:total?Math.round(done/total*100):0,nc:nc};
       },
-      sumRows:function(){
-        var self=this,p=this.monthPlan,f=this.sumF,rows=[];
-        if(!p)return rows;
-        p.groups.forEach(function(g){
-          if(f.group!=='全部'&&f.group!==g.name)return;
-          g.places.forEach(function(x){
-            var c=checkOf(x.type,x.place); var its=c?buildItems(c):[];
-            var ex=ST.executions.filter(function(e){return e.planId===p.id&&e.place===x.place});
-            var done=ex.length,nc=ex.filter(function(e){return e.result==='不符合'}).length;
-            var status=done===0?'未开始':(done>=its.length?'已完成':'进行中');
-            if(f.status!=='全部'&&f.status!==status)return;
-            if(f.kw&&x.place.indexOf(f.kw)<0)return;
-            rows.push({group:g.name,place:x.place,type:x.type,items:its.length,done:done,nc:nc,status:status,
-              inspector:ex.length?ex[0].inspector:'—'});
-          });
+      ncRows:function(){
+        var f=this.sumF;
+        return this.dynNc.filter(function(e){
+          if(f.group!=='全部'&&f.group!==e.group)return false;
+          if(f.kw&&(e.place+' '+(e.text||'')+' '+(e.desc||'')).indexOf(f.kw)<0)return false;
+          return true;
         });
-        return rows;
       },
       issRows:function(){
         var f=this.issF;
@@ -5600,7 +5580,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var i=ST.plans.indexOf(row);if(i>=0)ST.plans.splice(i,1);ElMessage.success('计划已删除。');
       },
       /* 排查汇总 */
-      openSummary:function(row){
+      openNcDetail:function(row){
         var c=checkOf(row.type,row.place);var its=c?buildItems(c):[];
         var ex=ST.executions.filter(function(e){return e.planId===this.monthPlan.id&&e.place===row.place},this);
         var items=its.map(function(t){
@@ -5811,9 +5791,9 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         ElMessage.success('设备设施清单已导出（Excel）。');
       },
       exportSummary:function(){
-        var rows=this.sumRows.map(function(r){return [r.group,r.place,r.type,r.done+' / '+r.items,r.nc,r.status,r.inspector]});
-        window.SWH.downloadXlsx('双全日排查汇总.xlsx',CUR_MONTH+' 排查汇总',['检查组','地点','类型','检查项进度','不符合','状态','检查人'],rows,[10,20,10,14,9,10,10]);
-        ElMessage.success('排查汇总已导出（Excel）。');
+        var rows=this.ncRows.map(function(e){return [e.date,e.group,e.place,e.text||'',e.desc||'',e.inspector||'—']});
+        window.SWH.downloadXlsx('双全日实测不符清单.xlsx',CUR_MONTH+' 实测实量不符合条目',['日期','检查组','地点','执行标准','现状描述','检查人'],rows,[11,10,18,44,34,10]);
+        ElMessage.success('实测不符清单已导出（'+rows.length+' 条）。');
       },
       exportIssues:function(){
         var self=this,rows=this.issRows.map(function(x){return [x.id,x.date,x.group,x.place,x.desc,x.suggest||'—',x.source,x.status,x.level?(x.level+' · '+x.disposition):'—']});

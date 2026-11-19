@@ -136,14 +136,14 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 // 本月动态（原排查汇总/问题隐患/三违整治三页并入总览三页签）
 await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
 step((await page.locator('#sqApp .el-tabs__item').allTextContents()).join('|').includes('实测实量') && (await page.locator('#sqApp .el-tabs__item').allTextContents()).join('|').includes('三违'), '总览含实测实量/问题隐患/三违三页签');
-// 实测实量页签：14 地点进度 + 明细 + 不符合项清单
+// 实测实量页签：直接展示不符合条目（地点进度不再重复，见上方检查组进度表）
 await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(400);
-step((await page.locator('#sqApp .sq-dyn-nc .el-table').first().locator('.el-table__row').count()) === 14, '实测页签 14 个应检地点');
 await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(500);
 const sumDlgTxt = await page.locator('#sqApp .el-dialog:visible').innerText();
 step(sumDlgTxt.includes('执行标准') && sumDlgTxt.includes('不符合'), '查看明细含逐条结果（不符合可转问题）');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
-step((await page.locator('#sqApp .sq-dyn-nc .el-table').nth(1).locator('.el-table__row').count()) === 3, '实测页签不符合项清单 3 条');
+step((await page.locator('#sqApp .sq-dyn-nc .el-table').nth(0).locator('.el-table__row').count()) === 3, '实测页签直接展示不符合条目 3 条');
+step((await page.locator('#sqApp .sq-dyn-nc .el-table__header').textContent()).includes('执行标准') && !(await page.locator('#sqApp .sq-dyn-nc .el-table__header').textContent()).includes('检查项进度'), '实测页签无地点进度列（去重）');
 step((await page.locator('#sqApp .sq-dyn-nc').textContent()).includes('附件'), '实测页签含附件列');
 // 问题隐患页签
 await page.locator('#sqApp .el-tabs__item', { hasText: '问题隐患' }).click(); await sleep(400);
