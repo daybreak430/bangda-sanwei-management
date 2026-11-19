@@ -23,7 +23,7 @@
 | `npm run check` | 拼装一致性 + 12 段脚本语法 + 三违标记/29 条断言 | 通过 |
 | `npm run test:browser` | 三违 smoke（tests/smoke.mjs） | 88 项 |
 | `node tests/cascade.mjs` | 三违级联（el-cascader hover 多列 + 搜索建议 + APP sheet；保存链=逐列 hover 点选函数） | 25 项 |
-| `npm run test:sq` | **双全日套件（tests/sq.mjs）** | **160 项** |
+| `npm run test:sq` | **双全日套件（tests/sq.mjs）** | **173 项** |
 | `npm run publish:axhub` | 发布 pid 328（Token 在 macOS 钥匙串 axhub 服务，勿打印） | 打印线上 URL |
 
 ⚠️ serve 必须在跑（4181）；测试跑的是**构建产物**，改完 src 先 `npm run build`。
@@ -183,5 +183,6 @@
 | `docs/第5组、10月份双全日总结汇报.pptx` | 矿方真实汇报（双全日口径对照基准） |
 | `../../双全日与三违管理/` | 矿方真实产出（三违考核办法 docx + 双全日 10 月全套文件——两模块导出/制度的对齐基准） |
 
+- **APP 历史检查（2026-11-20，commit 本批）**：工作台双全日功能组新增独立入口 `data-sqapp-history`（shell-tail）→ `sqApp.openHistory()`；SQAPP 新增 tab `history/histResult` + `histId/histMine` 状态。列表=已总结归档计划（appMineOf 过滤：煤矿=红果，集团=全部+煤矿筛选 chips data-sqapp-hist-mine）；结果页=viewHistoryResult：archive 指标 hero（doneItems/items/nc）+ 按检查组（**archive.groups**，两个归档种子已补 groups 数组——红果 8 组合计 76/6139/82、昌兴 1 组 54/4120/61）+ 问题清单（**按计划所属矿过滤 appMineOf(x)===appMineOf(p)**，曾漏→集团看昌兴混入红果问题，踩过）；昌兴 10 月补 2 条问题种子。返回链：结果页 back→列表，列表 back→工作台；reset 清 hist 状态。
 - **监督督查菜单移除（2026-11-20，用户拍板「就传个文件，和业务流程无关」）**：页面/页头按钮/supDlg 弹窗/supAdd·supEdit·supSave·supDel·supToIssue·supArch 方法/monthSupervisions·supGroups·supIssues·supArchived computed/exportSup/supervisions 种子（红果 2 条+昌兴 JD-HG-01）与 store 键、buildFlow 返回值与 flows 数组、演示清空/重建引用全部删除（删前 grep 消费点）；八步卡⑦改静态说明（外部线下动作，督查隐患经问题来源=监管督查进闭环）；侧栏 6 项、集团 3 项；引导删⑦两步；导出 8→7 个（督查记录 Excel 随页下线）。问题来源枚举保留「监管督查」——这是督查隐患进整改闭环的唯一入口。
 - **三菜单并入总览「本月动态」（2026-11-20，用户拍板）**：排查汇总/问题隐患/三违整治三页与页头按钮删除，侧栏 10→7 项（总览/月度计划/清单梳理组(3)/包保管理/监督督查；集团端 4 项）；总览在检查组进度表下新增「本月动态」el-tabs 三页签——实测实量（sumRows 14 地点进度 + 查看明细 sumDlg + dynNc 不符合清单含附件 + 导出排查记录）/问题隐患（issRows + 登记/编辑/转隐患/删除 + 附件 + 导出）/三违（4 指标 + swF 筛选分页 + 处置/去开单 + 附件 + 导出）；原「待评定问题 Top5」「最近排查记录」区块删除（被三页签覆盖）；八步卡③④⑥ page 改 dyn（cardGo 设 dynTab 并滚动到动态区）；groupTodos page 指向双全日总览；集团督办移至集团总览新增「跨矿问题隐患」清单（issRows 跨矿 + issSup）；recAdd/recSave/recDlg（补录排查）随页删除；新增 computed dynNc 与 data dynTab；引导③④⑥步改页签点击（tabBtnTxt/dynPaneVisible/guideSel 助手）；smoke 分页断言需 .sw-pc 作用域（双全日三违页签的分页使全局 .el-pagination__total 变 2 个——踩过）。

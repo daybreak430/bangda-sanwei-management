@@ -275,6 +275,7 @@
         +'</div></section>'
         +'<section class="app-section"><h2>双全日</h2><div class="icon-grid">'
         +'<button class="app-icon" data-sqapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-dash"/></svg></span>双全日</button>'
+        +'<button class="app-icon" data-sqapp-history type="button"><span class="glyph"><svg class="icon"><use href="#i-list"/></svg></span>历史检查</button>'
         +'</div></section></div>';
     }else if(appTab==='stats'){
       appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';
@@ -360,6 +361,7 @@
     if(e.target.closest('[data-app-msgs]')){window.swAppOpenMessages();return}
     if(e.target.closest('[data-swapp-open]')&&window.swApp){window.swApp.enter()}
     if(e.target.closest('[data-sqapp-open]')&&window.sqApp){window.sqApp.enter()}
+    if(e.target.closest('[data-sqapp-history]')&&window.sqApp){window.sqApp.openHistory()}
   });
 
   /* ===== 启动 ===== */

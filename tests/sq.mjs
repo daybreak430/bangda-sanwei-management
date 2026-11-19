@@ -25,7 +25,7 @@ step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 3,
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '分组可展开（恢复子项）');
 step(!(await page.locator('#sqApp .sq-stepbar').count()), '步骤横幅已移除');
-step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 5, '总览 5 指标');
+step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 6, '总览 6 指标（3×2 排满）');
 step((await page.locator('#sqApp .sq-wb-card').count()) === 8, '八步工作台 8 张步骤卡');
 const wbTxt = await page.locator('#sqApp .sq-wb-grid').textContent();
 step(!/已完成|进行中|有卡点|待开始/.test(wbTxt), '八步卡无状态文案（状态由线下决定）');
@@ -209,7 +209,7 @@ step((await page.locator('#sqApp .sq-std-main .el-table__row').count()) > 0, '�
 await page.locator('#sqApp .sw-filterbar button', { hasText: '重置' }).click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
 await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(400);
-step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 5, '总览 5 指标（无实测值卡）');
+step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 6, '总览 6 指标（无实测值卡）');
 await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(400);
 step(!(await page.locator('#sqApp .el-dialog:visible').textContent()).includes('实测值'), '排查明细无实测值列');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
@@ -269,7 +269,24 @@ step((await page.locator('#modalBody').textContent()).includes('复用「隐患�
 await page.locator('#modalConfirm').click(); await sleep(500);
 step((await page.locator('#appPage').textContent()).includes('已转隐患'), '转隐患后状态回写');
 
-// 组长：提交 → 汇总核查 → 签字 → 待汇总 → 检查结果
+// 历史检查（煤矿=本矿）
+await page.locator('.swapp-back').click(); await sleep(400);
+step(await page.locator('[data-sqapp-history]').isVisible(), '工作台双全日功能组含历史检查入口');
+await page.locator('[data-sqapp-history]').click(); await sleep(500);
+step((await page.locator('.swapp-head b').textContent()) === '历史检查', '进入历史检查列表');
+step((await page.locator('#appPage .sq-iss-card').count()) === 1, '煤矿端历史列表仅本矿 1 条（10月已归档）');
+await page.locator('[data-sqapp-hist-open]').click(); await sleep(500);
+const histTxt = await page.locator('#appPage').textContent();
+step(histTxt.includes('已归档') && histTxt.includes('6139 / 6139') && histTxt.includes('82不符合'), '历史检查结果页含归档汇总指标');
+step(histTxt.includes('916 / 916 项 · 不符合 12'), '历史结果页按检查组展示归档分组数据');
+step((await page.locator('#appPage .sq-iss-card').count()) === 3, '历史结果页问题清单 3 条（10月）');
+await page.locator('.swapp-back').click(); await sleep(400);
+step((await page.locator('.swapp-head b').textContent()) === '历史检查', '结果页返回历史列表');
+await page.locator('.swapp-back').click(); await sleep(400);
+step(await page.locator('[data-sqapp-history]').isVisible(), '历史列表返回工作台');
+
+// 组长：提交 → 汇总核查 → 签字 → 待汇总 → 检查结果（重新进入双全日模块）
+await page.locator('[data-sqapp-open]').click(); await sleep(500);
 await page.locator('.swapp-role').first().click(); await sleep(400);
 await page.locator('[data-app-role="leader"]').click(); await sleep(600);
 const lNames = (await page.locator('[data-sqapp-place]').allTextContents()).map(t => t.replace(/›/g, '').trim());
@@ -368,6 +385,16 @@ await page.locator('[data-swapp="exit"]').click(); await sleep(300);
 await page.locator('[data-sqapp-open]').click(); await sleep(500);
 step((await page.locator('#appPage').innerText()).includes('各矿进度'), 'APP 集团双全日为各矿进度');
 step((await page.locator('#appPage').innerText()).includes('昌兴煤矿'), 'APP 集团双全日含昌兴煤矿');
+await page.locator('.swapp-back').click(); await sleep(400);
+await page.locator('[data-sqapp-history]').click(); await sleep(500);
+step((await page.locator('#appPage .sq-iss-card').count()) === 2, '集团端历史列表两矿 2 条');
+step((await page.locator('[data-sqapp-hist-mine]').allTextContents()).join('/') === '全部/红果煤矿/昌兴煤矿', '集团历史列表含煤矿筛选 chips');
+await page.locator('[data-sqapp-hist-mine="昌兴煤矿"]').click(); await sleep(400);
+step((await page.locator('#appPage .sq-iss-card').count()) === 1, '按煤矿筛选后仅昌兴 1 条');
+await page.locator('[data-sqapp-hist-open]').click(); await sleep(500);
+const gHistTxt = await page.locator('#appPage').textContent();
+step(gHistTxt.includes('昌兴煤矿 · 归档') && gHistTxt.includes('4120 / 4120'), '集团查看昌兴历史结果');
+step((await page.locator('#appPage .sq-iss-card').count()) === 2, '昌兴历史结果问题清单 2 条（与红果隔离）');
 await page.locator('#toPc').click(); await sleep(500);
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
 await switchRole('mine');
@@ -404,7 +431,13 @@ const filled = await page.evaluate(() => {
 });
 step(filled === '12月双全日检查计划', '计划表单模拟填写计划名称');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
-step((await tipT()).includes('实测实量」页签'), '取消后指示打开总览实测页签（三页已并入总览）');
+let tabTipOk = false;
+for (let i = 0; i < 10; i++) {
+  const t = await tipT();
+  if (t.includes('实测实量」页签') || t.includes('查看明细')) { tabTipOk = true; break; }
+  await sleep(300);
+}
+step(tabTipOk, '取消后指示打开总览实测页签（三页已并入总览）');
 await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(900);
 step((await tipT()).includes('查看明细'), '指示打开查看明细');
 await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(900);

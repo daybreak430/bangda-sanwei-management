@@ -3978,10 +3978,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </section>
     <div class="sq-metrics">
       <article><b>{{monthPlan?monthPlan.month:'—'}}</b><span>本月计划（{{monthPlan?monthPlan.status:'未建'}}）</span></article>
-      <article><b>{{monthPlan?monthPlan.groups.length:0}}</b><span>检查组（井下 + 地面）</span></article>
       <article><b>{{cov.done}} / {{cov.total}}</b><span>地点覆盖率（已检 / 应检）</span></article>
+      <article><b>{{itemsProg.done}} / {{itemsProg.total}}</b><span>检查项进度（已检 / 应检）</span></article>
       <article class="warn"><b>{{ncCount}}</b><span>不符合项</span></article>
-      <article class="warn"><b>{{pendingIssues.length}}</b><span>问题待预备会评定</span></article>
+      <article class="warn"><b>{{issueCount}}</b><span>登记问题（本月，待评定 {{pendingIssues.length}}）</span></article>
+      <article><b>{{monthSanwei.length}}</b><span>三违（双全日来源，起） · {{monthSanweiAmount}} 元</span></article>
     </div>
     <section class="page-card" style="margin-top:14px" v-if="monthPlan">
       <div class="sw-sub" style="margin:0 0 6px"><b>本月计划</b><el-button link type="primary" @click="go('月度计划')">进入月度计划 →</el-button></div>
@@ -4801,7 +4802,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     var plans=[
       {id:'SQ-202612',month:'2026-12',name:'12月双全日检查计划',status:'编制中',snapshot:'',groups:planGroups()},
       {id:'SQ-202611',month:'2026-11',name:'11月双全日检查计划',status:'进行中',snapshot:'V2026-11',groups:planGroups()},
-      {id:'SQ-202610',month:'2026-10',name:'10月双全日检查计划',status:'已总结',snapshot:'V2026-10',closedAt:'2026-10-28',reportAt:'2026-10-27',archive:{total:76,done:76,items:6139,doneItems:6139,nc:82,issues:82,pending:0,meetings:1,award:22200,sw:87,snapshot:'V2026-10',closedAt:'2026-10-28',reportAt:'2026-10-27'},groups:planGroups()}
+      {id:'SQ-202610',month:'2026-10',name:'10月双全日检查计划',status:'已总结',snapshot:'V2026-10',closedAt:'2026-10-28',reportAt:'2026-10-27',archive:{total:76,done:76,items:6139,doneItems:6139,nc:82,issues:82,pending:0,meetings:1,award:22200,sw:87,snapshot:'V2026-10',closedAt:'2026-10-28',reportAt:'2026-10-27',
+        groups:[{name:'第一组',done:10,total:10,items:916,doneItems:916,nc:12},{name:'第二组',done:10,total:10,items:780,doneItems:780,nc:9},{name:'第三组',done:8,total:8,items:620,doneItems:620,nc:6},{name:'第四组',done:9,total:9,items:700,doneItems:700,nc:10},{name:'第五组',done:10,total:10,items:780,doneItems:780,nc:14},{name:'第六组',done:8,total:8,items:620,doneItems:620,nc:6},{name:'第七组',done:9,total:9,items:700,doneItems:700,nc:11},{name:'第八组',done:12,total:12,items:1023,doneItems:1023,nc:14}]},groups:planGroups()}
     ];
     var CUR_PLAN=plans.filter(function(p){return p.month===CUR_MONTH})[0]||plans.filter(function(p){return p.status==='进行中'})[0]||plans[0];
 
@@ -4902,7 +4904,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       groups:[hg('第一组','王建军',[['采面','3101采面'],['其他巷道','南翼回风巷']]),hg('第二组','李洪刚',[['掘进面','3102掘进工作面']])]});
     plans.push({id:'SQ-HG-202610',mine:'昌兴煤矿',month:'2026-10',name:'10月双全日检查计划',
       status:'已总结',snapshot:'V2026-10',closedAt:'2026-10-27',reportAt:'2026-10-26',
-      archive:{total:54,done:54,items:4120,doneItems:4120,nc:61,issues:61,pending:0,meetings:1,award:16800,sw:64,snapshot:'V2026-10',closedAt:'2026-10-27',reportAt:'2026-10-26'},
+      archive:{total:54,done:54,items:4120,doneItems:4120,nc:61,issues:61,pending:0,meetings:1,award:16800,sw:64,snapshot:'V2026-10',closedAt:'2026-10-27',reportAt:'2026-10-26',
+        groups:[{name:'第一组',done:54,total:54,items:4120,doneItems:4120,nc:61}]},
       groups:[hg('第一组','王建军',[['采面','3101采面']])]});
     var HI=[
       ['WT-HG-01','2026-11-20','第一组','3101采面','采面','工作面支架压力表部分失效，初撑力不达标','一般隐患','待评定','现场不符合'],
@@ -4916,6 +4919,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     });
     [['SW-HG-01','3101采面','王建军','工作失职',800,'未缴'],['SW-HG-02','南翼回风巷','刘志强','违章作业',1000,'已缴'],['SW-HG-03','3102掘进工作面','陈国栋','违反劳动纪律',500,'停班']].forEach(function(r,i){
       sanwei.push({id:r[0],mine:'昌兴煤矿',month:CUR_MONTH,date:'2026-11-2'+i,group:'第一组',place:r[1],person:r[2],cat:r[3],amount:r[4],status:r[5],source:'现场',closed:r[5]==='已缴'});
+    });
+    /* 昌兴 10 月历史问题（历史检查结果页演示） */
+    [['WT-HG-10','2026-10-21','第一组','3101采面','采面','工作面支架压力表读数低于额定值 80%，初撑力不达标','一般隐患','已评定'],
+     ['WT-HG-11','2026-10-20','第一组','3101采面','采面','端头支护滞后一排，未及时架设','重大隐患','已评定']].forEach(function(r){
+      issues.push({id:r[0],mine:'昌兴煤矿',month:'2026-10',group:r[2],date:r[1],place:r[3],type:r[4],subId:'',stdId:'',desc:r[5],suggest:'按五定要求整改并复核',source:'现场不符合',level:r[6],status:r[7],disposition:'保留定级',note:'',person:'',due:'',transferred:r[7]==='已评定',photos:1,createdAt:r[1]+' 09:30'});
     });
   }
   seedThirdMine(F0);
@@ -5107,6 +5115,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       ncCount:function(){return ST.executions.filter(function(e){return e.month===CUR_MONTH&&e.result==='不符合'}).length},
       pendingIssues:function(){return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH&&x.status==='待评定'})},
+      itemsProg:function(){
+        var d=0,t=0;this.groupProgress.forEach(function(g){d+=g.itemsDone;t+=g.items});
+        return {done:d,total:t};
+      },
       groupProgress:function(){
         var p=this.monthPlan;if(!p)return [];
         return p.groups.map(function(g){
@@ -5276,7 +5288,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       swQuery:function(){this.swPage=1;},
       swReset:function(){this.swF={cat:'全部',status:'全部',kw:''};this.swPage=1;},
-      supArch:function(row){row.archived=true;ElMessage.success('督查记录已归档。')},
       issSup:function(row){
         var self=this;
         ElMessageBox.prompt('对「'+row.place+' · '+row.desc.slice(0,20)+'」填写督办意见（留痕到问题记录，不改动矿端数据）。','集团督办',{confirmButtonText:'提交督办',cancelButtonText:'取消',inputPlaceholder:'如：请矿安监科 3 日内反馈整改情况'}).then(function(o){
@@ -5822,7 +5833,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function el(){return sqEl||(sqEl=document.getElementById('appPage'))}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var ST=window.SQStore;
-  var SQAPP={active:false,tab:'task',offline:true,place:null,check:null,collapsed:{},signed:{},saved:{},phase:'check',reviewSig:false,allGroups:false,recType:'全部',recGroup:'本组'};
+  var SQAPP={active:false,tab:'task',offline:true,place:null,check:null,collapsed:{},signed:{},saved:{},phase:'check',reviewSig:false,allGroups:false,recType:'全部',recGroup:'本组',histId:null,histMine:'全部'};
   window.SQAPP=SQAPP;
 
   function curPlan(){
@@ -6028,18 +6039,72 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       +nc.map(function(e,i){return '<div class="sq-iss-card"><div class="r1"><span class="who">'+esc(e.place)+'<small>'+esc(e.group)+' · '+esc(e.inspector)+'</small></span><span class="sw-chip payNo">不符合</span></div><div class="ds">'+esc(e.desc||e.text||'')+'</div></div>'}).join('')
       +'<div style="height:8px"></div>';
   }
+  /* ---------- 历史检查（已完成归档的检查结果回看；煤矿=本矿，集团=全部可筛选煤矿） ---------- */
+  function appMineOf(x){return x.mine||'红果煤矿'}
+  function histPlans(){
+    return ST.plans.filter(function(p){return p.status==='已总结'})
+      .filter(function(p){return appGroupMode()?(SQAPP.histMine==='全部'||appMineOf(p)===SQAPP.histMine):appMineOf(p)==='红果煤矿'})
+      .sort(function(a,b){return b.month.localeCompare(a.month)});
+  }
+  function viewHistory(){
+    var list=histPlans();
+    var html='';
+    if(appGroupMode()){
+      html+='<div class="swapp-chips" style="margin-bottom:10px">'+['全部','红果煤矿','昌兴煤矿'].map(function(m){
+        return '<button class="swapp-chip'+(SQAPP.histMine===m?' active':'')+'" data-sqapp-hist-mine="'+m+'">'+m+'</button>';
+      }).join('')+'</div>';
+    }
+    html+=list.length?list.map(function(p){
+      var a=p.archive||{};
+      return '<div class="sq-iss-card" data-sqapp-hist-open="'+esc(p.id)+'" role="button" style="cursor:pointer">'
+        +'<div class="r1"><span class="who">'+esc(p.name)+(appGroupMode()?'<small>'+esc(appMineOf(p))+'</small>':'')+'</span><span class="sw-chip payOk">已归档</span></div>'
+        +'<div class="mt"><span>归档 '+esc(p.closedAt||'—')+'</span><span>检查项 '+(a.doneItems||0)+' / '+(a.items||0)+'</span><span class="qa-danger">不符合 '+(a.nc||0)+'</span>'+(a.issues?'<span>问题 '+a.issues+'</span>':'')+(a.sw?'<span>三违 '+a.sw+'</span>':'')+'</div>'
+        +'</div>';
+    }).join(''):'<div class="swapp-empty">暂无已完成的双全日检查</div>';
+    return html;
+  }
+  function viewHistoryResult(){
+    var p=ST.plans.filter(function(x){return x.id===SQAPP.histId})[0];
+    if(!p)return '<div class="swapp-empty">计划不存在或已删除</div>';
+    var a=p.archive||{};
+    var iss=ST.issues.filter(function(x){return x.month===p.month&&appMineOf(x)===appMineOf(p)})
+      .sort(function(x,y){return (y.date||'').localeCompare(x.date||'')});
+    var groupRows=(p.groups||[]).map(function(g){
+      var ag=(a.groups||[]).filter(function(x){return x.name===g.name})[0];
+      return '<div class="swapp-rank"><span class="n">'+esc(g.name)+'（'+esc(g.leader)+'）</span><span class="c">'+(ag?(ag.doneItems+' / '+ag.items+' 项 · 不符合 '+ag.nc):'—')+'</span></div>';
+    }).join('')||'<div class="swapp-empty">无</div>';
+    return '<div class="sq-taskcard"><div class="nm">'+esc(p.name)+'<span class="sw-chip payOk">已归档</span></div>'
+      +'<div class="sub">'+(appGroupMode()?esc(appMineOf(p))+' · ':'')+'归档 '+esc(p.closedAt||'—')+' · 快照 '+esc(p.snapshot||'—')+'</div>'
+      +'<div class="sq-res-metrics"><div><b>'+(a.doneItems||0)+' / '+(a.items||0)+'</b><span>检查项</span></div>'
+      +'<div><b class="qa-danger">'+(a.nc||0)+'</b><span>不符合</span></div>'
+      +'<div><b>'+iss.length+'</b><span>问题</span></div>'
+      +'<div><b>'+(p.groups?p.groups.length:0)+'</b><span>检查组</span></div></div></div>'
+      +'<div class="sq-sec-t" style="margin-top:14px">按检查组</div>'
+      +'<div class="swapp-card">'+groupRows+'</div>'
+      +'<div class="sq-sec-t" style="margin-top:14px">问题清单（'+iss.length+'）</div>'
+      +(iss.length?iss.map(function(x){
+        return '<div class="sq-iss-card"><div class="r1"><span class="who">'+esc(x.group||'—')+'<small>'+esc(x.date)+' · '+esc(x.place)+'</small></span>'
+          +'<span class="sw-chip '+(x.status==='已评定'?'payOk':'payNo')+'">'+esc(x.status)+'</span></div>'
+          +'<div class="ds">'+esc(x.desc)+'</div>'
+          +'<div class="mt"><span>'+esc(x.source)+'</span><span>'+esc(x.level||'待定级')+'</span>'+(x.transferred?'<span style="color:#0f8a5f">已转隐患</span>':'')+'</div>'
+          +'</div>';
+      }).join(''):'<div class="swapp-empty">本月无登记问题</div>')
+      +'<div style="height:8px"></div>';
+  }
   function render(){
     if(!SQAPP.active)return;
     var gmode=appGroupMode();
     var inCheck=SQAPP.tab==='check';
-    var titles={task:'双全日',check:'地点检查',record:'问题汇总',review:'汇总核查',wait:'检查结果汇总',result:'检查结果'};
+    var titles={task:'双全日',check:'地点检查',record:'问题汇总',review:'汇总核查',wait:'检查结果汇总',result:'检查结果',history:'历史检查',histResult:'检查结果'};
     var title=(gmode?'双全日 · 集团':(isLeaderRole()?'双全日 · 组长':'双全日 · 组员'));
     if(titles[SQAPP.tab])title=titles[SQAPP.tab];
-    var backTask=(inCheck||SQAPP.tab==='review'||SQAPP.tab==='wait'||SQAPP.tab==='result');
-    var head='<div class="swapp-head"><button class="swapp-back" data-sqapp="'+(backTask?'back':'exit')+'" aria-label="'+(backTask?'返回任务':'返回工作台')+'"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+title+'</b>'
+    var backTask=(inCheck||SQAPP.tab==='review'||SQAPP.tab==='wait'||SQAPP.tab==='result'||SQAPP.tab==='histResult');
+    var head='<div class="swapp-head"><button class="swapp-back" data-sqapp="'+(backTask?'back':'exit')+'" aria-label="'+(backTask?'返回':'返回工作台')+'"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+title+'</b>'
       +'<button class="swapp-role" data-app-role-switch type="button">'+(gmode?'集团':appRoleName())+'</button></div>';
     var body='';
-    if(gmode){
+    if(SQAPP.tab==='history')body=viewHistory();
+    else if(SQAPP.tab==='histResult')body=viewHistoryResult();
+    else if(gmode){
       if(SQAPP.tab==='record')body=viewGroupRecord();
       else body=viewGroupTask();
     }
@@ -6490,8 +6555,9 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function enter(){if(SQAPP.active)return;SQAPP.active=true;SQAPP.tab='task';SQAPP.place=null;SQAPP.recType='全部';SQAPP.recGroup='本组';render();}
   function exit(){SQAPP.active=false;renderDock();if(window.appGoHome)window.appGoHome();}
   function go(t){SQAPP.tab=t;if(t!=='check')SQAPP.place=null;render();}
-  window.sqApp={enter:enter,go:go,exit:exit,openPlace:openPlace,
-    reset:function(){SQAPP.active=false;SQAPP.tab='task';SQAPP.place=null;SQAPP.signed={};SQAPP.collapsed={};SQAPP.saved={};SQAPP.phase='check';SQAPP.reviewSig=false;SQAPP.allGroups=false;SQAPP.recType='全部';SQAPP.recGroup='本组';renderDock()},
+  function openHistory(){SQAPP.active=true;SQAPP.tab='history';SQAPP.histId=null;SQAPP.place=null;render();}
+  window.sqApp={enter:enter,go:go,exit:exit,openPlace:openPlace,openHistory:openHistory,
+    reset:function(){SQAPP.active=false;SQAPP.tab='task';SQAPP.place=null;SQAPP.signed={};SQAPP.collapsed={};SQAPP.saved={};SQAPP.phase='check';SQAPP.reviewSig=false;SQAPP.allGroups=false;SQAPP.recType='全部';SQAPP.recGroup='本组';SQAPP.histId=null;SQAPP.histMine='全部';renderDock()},
     render:render,get active(){return SQAPP.active},get tab(){return SQAPP.tab}};
 
   /* 事件委托（data-sqapp* 独立命名空间） */
@@ -6500,6 +6566,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     if(tb){go(tb.getAttribute('data-sqapp-tab'));return}
     var rt=e.target.closest('[data-sqapp-rec-type]');
     if(rt){SQAPP.recType=rt.getAttribute('data-sqapp-rec-type');render();return}
+    var hm=e.target.closest('[data-sqapp-hist-mine]');
+    if(hm){SQAPP.histMine=hm.getAttribute('data-sqapp-hist-mine');render();return}
+    var ho=e.target.closest('[data-sqapp-hist-open]');
+    if(ho){SQAPP.histId=ho.getAttribute('data-sqapp-hist-open');SQAPP.tab='histResult';render();return}
     if(e.target.closest('[data-sqapp-open]')){enter();return}
     var pb=e.target.closest('[data-sqapp-place]');
     if(pb){openPlace(pb.getAttribute('data-sqapp-place'));return}
@@ -6530,7 +6600,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     if(!b)return;
     var act=b.getAttribute('data-sqapp');
     if(act==='exit')exit();
-    else if(act==='back'){SQAPP.tab='task';SQAPP.place=null;render()}
+    else if(act==='back'){if(SQAPP.tab==='histResult'){SQAPP.tab='history';render()}else{SQAPP.tab='task';SQAPP.place=null;render()}}
     else if(act==='offline'){SQAPP.offline=!SQAPP.offline;render()}
     else if(act==='prefetch')prefetch();
     else if(act==='save'){
@@ -6984,6 +7054,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         +'</div></section>'
         +'<section class="app-section"><h2>双全日</h2><div class="icon-grid">'
         +'<button class="app-icon" data-sqapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-dash"/></svg></span>双全日</button>'
+        +'<button class="app-icon" data-sqapp-history type="button"><span class="glyph"><svg class="icon"><use href="#i-list"/></svg></span>历史检查</button>'
         +'</div></section></div>';
     }else if(appTab==='stats'){
       appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';
@@ -7069,6 +7140,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     if(e.target.closest('[data-app-msgs]')){window.swAppOpenMessages();return}
     if(e.target.closest('[data-swapp-open]')&&window.swApp){window.swApp.enter()}
     if(e.target.closest('[data-sqapp-open]')&&window.sqApp){window.sqApp.enter()}
+    if(e.target.closest('[data-sqapp-history]')&&window.sqApp){window.sqApp.openHistory()}
   });
 
   /* ===== 启动 ===== */
