@@ -202,7 +202,7 @@ step(repText.includes('实测实量与专项落实') && repText.includes('瓦斯
 await page.locator('#toApp').click(); await sleep(400);
 await page.locator('[data-app-role="member"]').click(); await sleep(400);
 await page.locator('[data-sqapp-open]').click(); await sleep(600);
-step((await page.locator('.app-bottom [data-sqapp-tab]').count()) === 2, 'APP 任务/记录 2 Tab（我的已移除）');
+step((await page.locator('.app-bottom [data-sqapp-tab]').allTextContents()).join('/') === '实测实量/问题汇总', 'APP 实测实量/问题汇总 2 Tab');
 step((await page.locator('#appPage').textContent()).includes('预下载本组检查表'), '任务页含预下载');
 await page.locator('[data-sqapp-place]').nth(1).click(); await sleep(500);
 step((await page.locator('.sq-check-prog').textContent()).includes('0/80'), '地点检查从 0/80 开始');
@@ -233,9 +233,25 @@ step((await page.locator('#modalBody').textContent()).includes('确认提交'), 
 await page.locator('#modalConfirm').click(); await sleep(400);
 step(await page.locator('#sqUpNote').isVisible(), '上传进度模态');
 await sleep(2400);
-step((await page.locator('#appPage').textContent()).includes('已提交 · 待组长汇总'), '组员提交后「待组长汇总」');
+step((await page.locator('#sqDock').textContent()).includes('已提交 · 待组长汇总'), '组员提交后「待组长汇总」');
 await page.locator('.app-bottom [data-sqapp-tab="record"]').click(); await sleep(400);
-step((await page.locator('#appPage').textContent()).includes('问题隐患'), '记录页含问题隐患');
+const recTxt = await page.locator('#appPage').textContent();
+step(recTxt.includes('不符合项（') && recTxt.includes('登记问题（'), '问题汇总按不符合项/登记问题分类');
+step(!recTxt.includes('登记隐患'), '问题汇总不再有「登记隐患」按钮');
+step(recTxt.includes('草稿箱'), '问题汇总含草稿箱入口');
+// 登记问题保存草稿
+await page.locator('[data-sqapp="add-issue"]').click(); await sleep(400);
+await page.fill('#modalBody [data-sq-f="place"]', '1470回风大巷');
+await page.fill('#modalBody [data-sq-f="desc"]', '测试草稿：管线吊挂不规范');
+await page.locator('.sw-draft-btn').click(); await sleep(500);
+await page.locator('[data-sqapp="drafts"]').click(); await sleep(400);
+step((await page.locator('.sw-draft-sheet').textContent()).includes('测试草稿：管线吊挂不规范'), '登记问题可保存草稿进入草稿箱');
+await page.locator('.sw-casc-x').click(); await sleep(300);
+// 转隐患（复用隐患排查模块表单）
+await page.locator('[data-sqapp="transfer"]').first().click(); await sleep(400);
+step((await page.locator('#modalBody').textContent()).includes('复用「隐患排查」模块'), '转隐患表单提示复用隐患排查模块表单');
+await page.locator('#modalConfirm').click(); await sleep(500);
+step((await page.locator('#appPage').textContent()).includes('已转隐患'), '转隐患后状态回写');
 
 // 组长：提交 → 汇总核查 → 签字 → 待汇总 → 检查结果
 await page.locator('.swapp-role').first().click(); await sleep(400);
@@ -390,7 +406,7 @@ step((await tipT()).includes('跟组与闭环'), '督查表单讲解');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
 step((await tipT()).includes('⑧ 考核激励'), '⑧ 考核激励');
 await gnext();
-step((await tipT()).includes('APP 任务'), '引导切到 APP');
+step((await tipT()).includes('APP 实测实量'), '引导切到 APP 实测实量');
 await gnext();
 step((await tipT()).includes('请点「开始检查」'), 'APP 指示开始检查');
 await page.locator('[data-sqapp-place]').first().click(); await sleep(900);

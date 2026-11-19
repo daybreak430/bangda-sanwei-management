@@ -247,14 +247,15 @@
   function renderBottom(){
     appBottom.classList.remove('sw-five');
     appBottom.classList.remove('sw-three');
+    appBottom.classList.remove('sw-two');
     appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
   var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
-  var SQ_TABS=[['task','#i-list','任务'],['record','#i-alert','记录']];
+  var SQ_TABS=[['task','#i-list','实测实量'],['record','#i-alert','问题汇总']];
   window.renderAppBottom=function(mode){
-    appBottom.classList.toggle('sw-three',mode==='sq');
+    appBottom.classList.toggle('sw-two',mode==='sq');
     if(mode==='sq'){
       var cur=(window.sqApp&&window.sqApp.tab)||'task';if(cur==='check')cur='task';
       appBottom.innerHTML=SQ_TABS.map(function(x){

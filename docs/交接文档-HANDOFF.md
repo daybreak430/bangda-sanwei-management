@@ -40,23 +40,23 @@
 | 764–2074 | 三违业务层 IIFE | 侧栏 `SW_MENU`(5) / setPage 路由 / 动作委托（APP→原生弹窗 / PC→`swPc.action`）/ **三违 APP 端**（swapp 四子 tab：总览/台账/停班学习/重复违规 + 草稿箱底部弹层 + 级联 sheet）/ 三违演示引导（`swGuide` 系，7 步全手动） |
 | 2075–3151 | 三违 PC Vue app | `#sw-pc-tpl` 挂 `#main`——五页面（总览 / 台账[收缴指标+上报人+导出处罚台账 xlsx] / 三违标准 / 停班学习 / 重复违规）+ 弹窗全家桶（登记/详情/开单/缴纳/级别/批量停班…） |
 
-### 3.2 双全日（3153 行–文件尾）
+### 3.2 双全日（3370 行–文件尾）
 
 | 行号（约） | 区块 | 说明 |
 |---|---|---|
-| 3153–3275 | `sq-style` 样式 | 双全日全部 CSS（侧栏分组 `.sq-nav-*`、工作台 `.sq-wb-*`、APP 点检 `.sq-item/.sq-mv`、引导 `.sq-gtip` 等） |
-| 3276–4150 | `#sq-tpl` x-template | PC 页模板 + 全部 el-dialog（计划详情 `planDetail`、预备会、系统维护 `sysDlg`、督查 `supDlg`、补录等） |
-| 4199–4201 | 种子数据 | `SQ_SYS_SEED`(15 大系统/73 子系统) `SQ_STD_SEED`(848 条执行标准，含 sp 专项标) `SQ_PLACE_SEED` `SQ_PLACE_ASSETS`(20 地点资产) —— **构建时注入的常量**（生成脚本未入库，重造需重写解析） |
-| 4205–4470 | 数据层 | 动态查询（allSubs/subName/stdBySub/buildItems **读种子数组**，与 ST.systems/standards 同引用）→ `downloadDoc/escDoc/tblDoc`（Word 生成）→ `buildFlow()`（可重入流程种子：plans/executions/issues/meetings/sanwei/supervisions；**CUR_PLAN 在函数内**）→ `window.SQStore`(Vue reactive) → PC Vue app（computed/methods 全在此，挂 `#sqApp`） |
-| 5401–5700 | APP IIFE | SQAPP 状态机（task/check/record/mine）+ render 四视图 + 不符合底部弹窗 + 手写签字 canvas + 事件委托（data-sqapp*，挂 document 级） |
-| 5700–5850 | 演示引导 | 21 步 STEPS + 引擎（wait 轮询自动推进 / fill 模拟填写 / target 支持函数）+ dlgEl/fieldInput/dlgBtn/pageBtnTxt/rowBtn 助手 |
+| 3370–3555 | `sq-style` 样式 | 双全日全部 CSS（侧栏分组 `.sq-nav-*`、工作台 `.sq-wb-*`、APP 点检 `.sq-item/.sq-mv`、吸底条 `.sq-dock`、引导 `.sq-gtip` 等） |
+| 3556–4585 | `#sq-tpl` x-template | PC 页模板 + 全部 el-dialog（计划详情 `planDetail`、预备会、系统维护 `sysDlg`、督查 `supDlg`、补录等） |
+| 4586–4691 | 种子数据 | `SQ_SYS_SEED`(15 大系统/73 子系统) `SQ_STD_SEED`(848 条执行标准，含 sp 专项标) `SQ_PLACE_SEED` `SQ_PLACE_ASSETS`(20 地点资产) —— **构建时注入的常量**（生成脚本未入库，重造需重写解析） |
+| 4692–4952 | 数据层 | `SQ_STEPS`(八步页组) → 动态查询（allSubs/subName/stdBySub/buildItems **读种子数组**，与 ST.systems/standards 同引用）→ `downloadDoc/escDoc/tblDoc`（Word 生成）→ `buildFlow()`（可重入流程种子：plans/executions/issues/meetings/sanwei/supervisions；**CUR_PLAN 在函数内**）→ `window.SQStore`(Vue reactive) → PC Vue app（computed/methods，挂 `#sqApp`） |
+| 6026–6767 | APP IIFE | SQAPP 状态机（task/check/record/mine）+ render 视图 + 吸底 `#sqDock`（`dockHtml/renderDock`）+ 问题汇总（分类/检查组筛选/转隐患/草稿箱）+ 不符合底部弹窗 + 手写签字 canvas + 事件委托（data-sqapp*，挂 document 级） |
+| 6768–文件尾 | 演示引导 | 21 步 STEPS + 引擎（wait 轮询自动推进 / fill 模拟填写 / target 支持函数）+ dlgEl/fieldInput/dlgBtn/pageBtnTxt/rowBtn 助手 |
 
-### 3.3 src/shell-tail.html（339 行）
+### 3.3 src/shell-tail.html（约 375 行）
 
 - 顶部 7 tab（三违管理 / 双全日可切，其余禁用占位）；`switchTab` 分流 + `setMode('pc'/'app')`。
 - 三违侧栏 `SW_MENU`(5：总览/台账/标准/停班学习/重复违规)。
-- 双全日侧栏 `SQ_NAV`（层级+折叠，`:88`；单页分组作一级项）、`renderSqSide`（`:107`）、`window.sqRenderSide` / `window.qaSetMode`（`:140`，跨模块切页/切端用）。**二级菜单不带 icon**（只有一级分组/单页项有图标），子项 `padding-left:41px` 与一级文字对齐。
-- APP 工作台 + 底部导航：三违 `SW_TABS` 四子 tab / 双全日 `SQ_TABS` 三 Tab（任务/记录/我的），`renderAppBottom(mode)` 按 'sanwei'/'sq'/默认分流；**setMode('app') 会调 swApp.reset() 与 sqApp.reset()**。
+- 双全日侧栏 `SQ_NAV`（层级+折叠，`:88`；单页分组作一级项）、`renderSqSide`（`:109`）、`window.sqRenderSide` / `window.qaSetMode`（`:148`，跨模块切页/切端用）。**二级菜单不带 icon**（只有一级分组/单页项有图标），子项 `padding-left:41px` 与一级文字对齐。
+- APP 工作台 + 底部导航：三违 `SW_TABS` 四子 tab / 双全日 `SQ_TABS` 两 Tab（实测实量/问题汇总），`renderAppBottom(mode)` 按 'sanwei'/'sq'/默认分流；双全日用 `sw-two` 两列（修复此前复用三列导致的 Tab 偏移）；**setMode('app') 会调 swApp.reset() 与 sqApp.reset()**。
 
 ### 3.4 双端数据共享与外部引用
 
@@ -85,6 +85,7 @@
 - **月度计划状态机**：编制中→(发布，锁快照+校验地点已配表)→进行中→(完成总结，5 项前置校验)→已总结（只读）；复制计划默认名称=`planAutoName`（红果煤矿+YYYY年 MM 月双全日检查计划，`MINE_NAME` 常量）；**节点日期字段已整体移除**（2026-11-19 三轮定稿：手填→自动排定→预填可改→最终移除。依据=矿方真实 10 月方案排查窗口为 20–23 且另有「每月 25 日至次月 24 日」全员周期，节奏由矿方每月在实施方案里定，系统不代判也不登记）：表单只剩月份（名称自动 `planAutoName`）+ 检查组；计划对象无 dPrep/dKick/dStart/dEnd/dMeeting/dSum；列表/详情/总览卡的日期展示全部删掉；实施方案 Word 去掉「节点安排」章节（后续章节重新编号）；种子排查/督查日期改用 `buildFlow` 内 `MOCK_DAY`；APP「我的」消息改为「按矿当月安排」。闭环不受影响：发布校验查地点配表、完成总结 5 项前置校验、APP 点检/签字、预备会/督查/考核均不读节点日期。详情含 8 项指标、8 组分工、资产底数、归档信息。
 - **汇总核查编辑/删除 + 横屏签字（2026-11-19 追加）**：汇总核查页组长（phase=review）可对不符合项「编辑」（现状描述+整改建议，同步关联 issue）与「删除」（二次确认，删除=该项按「符合」计并移除关联问题记录，进度不回退）；签字改为**横屏签字板**（`.sq-sign-page` 整层 rotate(90deg) 铺满手机壳，布局宽=壳高，画布坐标按旋转逆映射；现场签字与组长签字共用 `openSignPad`）——参考质量标准化 APP 实现。
 - **APP 点检与提交闭环（2026-11-19 改版，参考质量标准化 APP）**：底部两 Tab（任务/记录，我的已移除）；地点检查页只保留「离线保存」；地点级「模拟符合」（演示用整点通过）。全部地点保存后任务页出现「提交检查结果」→ 二次确认 → 上传进度模态 → 组员状态「已提交·待组长汇总」；**组长**提交后进入「汇总核查」（本组不符合项 + 电子签字 + 确认提交核查结果，未签字拦截）→ 「待汇总」（8 组进度，全部完成后可看）→ 「检查结果」（按组/按人/问题清单，hero 指标）。APP 角色三档：煤矿端检查组长/检查组员/集团管理员（`QA_APP_ROLE=leader|member|group`，切角色重置流程）。PC 月度计划详情新增「问题清单」表（编号/日期/组/地点/描述/来源/定级/状态）。**实测值录入已移除**（2026-11-19：50 份纸质模板表头为 主系统/子系统/检查内容/执行标准/符合要求打√/现状描述及存在问题/检查人/备注，无实测值列，且地点检查表/标准库无维护入口）——同步删除 APP 输入框与 `setResult` 的 val、PC 排查汇总「实测值已录」指标卡与明细列、总结报告/PPT 数据包的实测值统计、执行记录种子 val；「实测排查」八步名与条目「判定方式=实测」标签保留（只作现场提示，不再强制录值）。
+- **APP 双全日 Tab 与问题汇总改版（2026-11-19 晚）**：①底部 Tab 改「实测实量 / 问题汇总」，`app-bottom.sw-two` 两列修复偏移；②实测实量页「提交检查结果」移入 `.phone` 内绝对定位吸底条 `#sqDock`（`renderDock()`，bottom:72px；未保存完显示 X/Y 地点进度并禁用），删除按钮下方说明文字；③问题汇总页去掉顶部指标卡与「我的最近提交」，改为「全部/不符合项/登记问题」分类 chips + 检查组下拉（默认本组/可全部/可单组）+ 共用草稿箱；每张登记问题卡可「转隐患」——表单复用隐患排查模块（等级/描述/建议/责任人/期限），确认后 `transferred=true,status=已评定,disposition=转五定`；④草稿箱复用 `SWStore.drafts`：问题草稿 `kind:'issue'`，与三违草稿同箱展示；登记问题表单底部加「保存草稿」，三违草稿从草稿箱点补充走 `window.SW_DRAFT_OPEN`（`openRegister`）；⑤删除 APP「登记隐患」空壳按钮（原仅 toast）及 handler；⑥`tests/sq.mjs` 增加分类/草稿/转隐患断言。**注**：草稿箱初始含 2 条三违种子草稿，是共享数据而非本页产生。
 - **三违整治**页=双全日来源汇总视图（29 起/7900 元对齐第 5 组 PPT）；处置/开单在三违模块。
 - **系统清单可维护**：新增大系统/子系统、编辑、删除护栏（被引用禁删）、导出 xlsx、CSV 导入；数据来源=50 份检查表解析初始化（页面有说明 note）。系统清单支持按系统/子系统/专家搜索（`sysRows` 不改原树）；设施设备按使用地点 + 关键词筛选（`clF.place`）；制度清单支持附件（`ruleDlg.form.files`、列表「N 个」→ 附件弹窗、`dlFile` 演示期提示无原文，本会话上传的文件可真实下载）。
 

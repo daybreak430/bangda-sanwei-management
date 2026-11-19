@@ -1499,6 +1499,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         Object.keys(fields).forEach(function(k){draft[k]=fields[k]});
         draft.savedAt=curMonth()+'-13';
         closeModal();refreshView();
+        if(window.sqApp&&window.sqApp.active)window.sqApp.render();
         showToast('草稿已更新（未在线提交）。');
         return;
       }
@@ -1506,6 +1507,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       fields.id='SG-'+String(draftSeq).padStart(3,'0');fields.savedAt=curMonth()+'-13';
       DRAFTS.unshift(fields);
       closeModal();refreshView();
+      if(window.sqApp&&window.sqApp.active)window.sqApp.render();
       showToast('草稿已保存（未在线提交），可在「草稿箱」查看。');
     }
     var foot=document.querySelector('#modalMask .modal-foot');
@@ -2431,6 +2433,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   window.swApp={enter:swAppEnter,go:swAppGo,exit:swAppExit,render:swRender,reset:function(){SWAPP.active=false;SWAPP.tab='overview'},
     get active(){return SWAPP.active},get tab(){return SWAPP.tab}};
+  /* 供双全日「问题汇总」草稿箱继续编辑三违草稿 */
+  window.SW_DRAFT_OPEN=openRegister;
   var swAppPage=swEl();
   swAppPage.addEventListener('click',function(e){
     /* 移动端日期选择器（委托：重渲染后自动生效） */
@@ -3755,6 +3759,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-empty{padding:28px;text-align:center;color:#8a97a8;font-size:13px}
 /* APP */
 .app-bottom.sw-three{grid-template-columns:repeat(3,1fr)}
+.app-bottom.sw-two{grid-template-columns:repeat(2,1fr)}
 .sq-offline{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:#eef1f6;color:#5b6472;font-size:12.5px;margin-bottom:12px}
 .sq-offline .dot{width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none}
 .sq-offline.online .dot{background:#0f8a5f}
@@ -3809,6 +3814,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-sp-tag{background:#fdeee8;color:#d46b08;border-radius:4px;padding:1px 6px;font-size:10.5px}
 
 .sq-check-foot{position:sticky;bottom:0;display:flex;gap:10px;padding:10px 0;background:linear-gradient(180deg,rgba(244,246,250,0),#f4f6fa 30%)}
+.sq-dock{position:absolute;left:0;right:0;bottom:72px;z-index:3;display:none;gap:10px;padding:10px 14px;background:#fff;border-top:1px solid #e8ecf3;box-shadow:0 -6px 16px rgba(9,20,48,.05)}
+.sq-dock button{flex:1;height:42px;border-radius:10px;border:1px solid #dcdfe6;background:#fff;color:#4e5969;font-size:14px;font-weight:600;cursor:pointer}
+.sq-dock button.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
+.sq-dock button.ghost{background:#fff;color:var(--bd-primary);border-color:#bcd4ff}
+.sq-dock button[disabled]{opacity:.5;pointer-events:none}
 .sq-res-metrics{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #eef0f4}
 .sq-res-metrics>div{flex:1;text-align:center}
 .sq-res-metrics b{display:block;font-size:18px;color:#1f2328;font-variant-numeric:tabular-nums}
@@ -6325,7 +6335,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function el(){return sqEl||(sqEl=document.getElementById('appPage'))}
   function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
   var ST=window.SQStore;
-  var SQAPP={active:false,tab:'task',offline:true,place:null,check:null,collapsed:{},signed:{},saved:{},phase:'check',reviewSig:false,allGroups:false};
+  var SQAPP={active:false,tab:'task',offline:true,place:null,check:null,collapsed:{},signed:{},saved:{},phase:'check',reviewSig:false,allGroups:false,recType:'全部',recGroup:'本组'};
   window.SQAPP=SQAPP;
 
   function curPlan(){
@@ -6535,7 +6545,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     if(!SQAPP.active)return;
     var gmode=appGroupMode();
     var inCheck=SQAPP.tab==='check';
-    var titles={task:'双全日',check:'地点检查',record:'记录',review:'汇总核查',wait:'检查结果汇总',result:'检查结果'};
+    var titles={task:'双全日',check:'地点检查',record:'问题汇总',review:'汇总核查',wait:'检查结果汇总',result:'检查结果'};
     var title=(gmode?'双全日 · 集团':(isLeaderRole()?'双全日 · 组长':'双全日 · 组员'));
     if(titles[SQAPP.tab])title=titles[SQAPP.tab];
     var backTask=(inCheck||SQAPP.tab==='review'||SQAPP.tab==='wait'||SQAPP.tab==='result');
@@ -6554,6 +6564,28 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     else body=viewTask();
     el().innerHTML=head+'<div class="app-content" style="padding:12px 14px '+(SQAPP.tab==='check'?124:70)+'px">'+body+'</div>';
     if(window.renderAppBottom)window.renderAppBottom('sq');
+    renderDock();
+  }
+  /* 底部吸底操作条（实测实量=提交检查结果；问题汇总=登记问题/登记三违） */
+  function dockHtml(){
+    if(!SQAPP.active||appGroupMode())return '';
+    if(SQAPP.tab==='task'){
+      if(SQAPP.phase==='submitted')return '<button class="primary" data-sqapp="submitted-tip">已提交 · 待组长汇总核查</button>';
+      if(SQAPP.phase==='review'||SQAPP.phase==='reviewed')return '<button class="primary" data-sqapp="review-open">进入汇总核查</button>';
+      var pr=planProgress();
+      if(allPlacesSaved())return '<button class="primary" data-sqapp="submit-check">提交检查结果</button>';
+      return '<button class="primary" disabled>提交检查结果（'+pr.donePlaces+'/'+pr.places+' 地点已保存）</button>';
+    }
+    if(SQAPP.tab==='record')return '<button class="primary" data-sqapp="add-issue">登记问题</button><button class="ghost" data-sw="register">登记三违</button>';
+    return '';
+  }
+  function renderDock(){
+    var host=document.querySelector('#appMode .phone');if(!host)return;
+    var dock=document.getElementById('sqDock'),html=dockHtml(),pg=document.getElementById('appPage');
+    if(!html){if(dock)dock.style.display='none';if(pg)pg.style.paddingBottom='';return}
+    if(!dock){dock=document.createElement('div');dock.id='sqDock';dock.className='sq-dock';host.appendChild(dock)}
+    dock.innerHTML=html;dock.style.display='flex';
+    if(pg)pg.style.paddingBottom='150px';
   }
   function offlineBar(){
     return '<div class="sq-offline'+(SQAPP.offline?'':' online')+'"><i class="dot"></i>'+(SQAPP.offline?'离线中 · 检查可正常进行，数据保存在本地':'在线 · 数据实时同步')+'<button class="sq-off-toggle" data-sqapp="offline">'+(SQAPP.offline?'切换在线':'切换离线')+'</button></div>';
@@ -6570,12 +6602,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function ncExecs(group){
     var p=curPlan();if(!p)return [];
     return ST.executions.filter(function(e){return e.planId===p.id&&e.result==='不符合'&&(!group||e.group===group)});
-  }
-  function taskDock(){
-    if(SQAPP.phase==='submitted')return '<button class="swapp-block-btn" style="opacity:.55" data-sqapp="submitted-tip">已提交 · 待组长汇总核查</button>';
-    if(SQAPP.phase==='review'||SQAPP.phase==='reviewed')return '<button class="swapp-block-btn" data-sqapp="review-open">进入汇总核查</button>';
-    if(allPlacesSaved())return '<button class="swapp-block-btn" data-sqapp="submit-check">提交检查结果</button>';
-    return '<p class="swapp-note">全部检查地点「离线保存」后，可在本页提交检查结果。</p>';
   }
   function viewTask(){
     var p=curPlan(),g=curGroup();if(!p||!g)return '<div class="swapp-empty">本月暂无双全日计划</div>';
@@ -6596,8 +6622,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         +'<span class="done" data-sqapp-place="'+esc(x.type)+'|'+esc(x.place)+'">'+(saved?'已离线保存 ›':(pr2.done?'继续检查 ›':'开始检查 ›'))+'</span>'
         +'</div>';
     }).join('');
-    html+=taskDock();
-    html+='<p class="swapp-note">按「地点 → 子系统 → 检查内容」逐项确认；子系统可一键「全部符合」，不符合项逐条记录。</p>';
     return html;
   }
   function viewCheck(){
@@ -6627,34 +6651,103 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     html+='<div class="sq-check-foot"><button class="primary" style="flex:1" data-sqapp="save">离线保存</button></div>';
     return html;
   }
+  /* 问题汇总：按类型 + 检查组查看实测不符合项与登记问题；登记项可转隐患 */
+  function sqDrafts(){return (window.SWStore&&window.SWStore.drafts)||[]}
+  function sqDraftCard(d){
+    if(d.kind==='issue'){
+      var miss=[];if(!d.place)miss.push('地点');if(!d.desc)miss.push('问题描述');
+      return '<div class="swapp-item" data-sqdraft="edit" data-id="'+esc(d.id)+'" role="button">'
+        +'<div class="row1"><span class="who">'+esc(d.place||'未填地点')+'<small>问题草稿 · '+esc(d.savedAt||'')+'</small></span><span class="sw-chip payHold">草稿</span></div>'
+        +'<div class="reason">'+esc(d.desc||'未填问题描述')+'</div>'
+        +'<div class="meta"><span>'+esc(d.group||'')+'</span><span>'+esc(d.source||'手工登记')+'</span></div>'
+        +(miss.length?'<div class="meta" style="color:#d47806"><span>待补充：'+esc(miss.join('、'))+'</span></div>':'')
+        +'<div class="ops"><button class="mini-btn primary" data-sqdraft="edit" data-id="'+esc(d.id)+'">补充</button><button class="mini-btn" data-sqdraft="del" data-id="'+esc(d.id)+'">删除</button></div>'
+        +'</div>';
+    }
+    var s=d.code&&window.SWH?window.SWH.findStd(d.code):null;
+    return '<div class="swapp-item" data-sqdraft="edit" data-id="'+esc(d.id)+'" role="button">'
+      +'<div class="row1"><span class="who">'+esc(d.person||'未填当事人')+'<small>三违草稿 · '+esc(d.date||'日期未填')+(d.shift?' · '+esc(d.shift):'')+'</small></span><span class="sw-chip payHold">草稿</span></div>'
+      +'<div class="reason">'+(s?esc(window.SWH.stdBrief(d.code)):'<span style="color:#8e95a2">未选择条款</span>')+'</div>'
+      +'<div class="meta"><span>'+(d.amount?esc(d.amount)+' 元':'金额未填')+'</span><span>'+esc(d.savedAt||'')+'</span></div>'
+      +'<div class="ops"><button class="mini-btn primary" data-sqdraft="edit" data-id="'+esc(d.id)+'">补充</button><button class="mini-btn" data-sqdraft="del" data-id="'+esc(d.id)+'">删除</button></div>'
+      +'</div>';
+  }
+  function openSqDraftSheet(){
+    if(!sqDrafts().length){sqToast('暂无草稿。');return}
+    var host=window.bdLayerHost?window.bdLayerHost():document.body;
+    var mask=document.createElement('div');mask.className='sw-cascade-mask';
+    var sheet=document.createElement('div');sheet.className='sw-draft-sheet';
+    sheet.innerHTML='<div class="sw-casc-head"><b>草稿箱（'+sqDrafts().length+'）</b><button class="sw-casc-x" aria-label="关闭草稿箱"><svg class="icon"><use href="#i-x"/></svg></button></div>'
+      +'<div class="sw-draft-list">'+sqDrafts().map(sqDraftCard).join('')+'</div>'
+      +'<p class="swapp-note">草稿为离线保存、未提交的记录（三违与问题共用）；点「补充」继续编辑，提交后自动移出草稿箱。</p>';
+    host.appendChild(mask);host.appendChild(sheet);
+    var bottom=document.getElementById('appBottom');if(bottom)bottom.style.visibility='hidden';
+    function refresh(){sheet.querySelector('.sw-draft-list').innerHTML=sqDrafts().length?sqDrafts().map(sqDraftCard).join(''):'<div class="swapp-empty">暂无草稿</div>';sheet.querySelector('.sw-casc-head b').textContent='草稿箱（'+sqDrafts().length+'）'}
+    function close(){mask.remove();sheet.remove();document.removeEventListener('keydown',onKey,true);if(bottom)bottom.style.visibility=''}
+    function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
+    document.addEventListener('keydown',onKey,true);
+    mask.addEventListener('click',close);
+    sheet.querySelector('.sw-casc-x').addEventListener('click',close);
+    sheet.addEventListener('click',function(e){
+      var del=e.target.closest('[data-sqdraft="del"]');
+      if(del){
+        var d0=sqDrafts().filter(function(x){return x.id===del.getAttribute('data-id')})[0];
+        if(d0)sqDrafts().splice(sqDrafts().indexOf(d0),1);
+        if(!sqDrafts().length){close();render();return}
+        refresh();render();return;
+      }
+      var ed=e.target.closest('[data-sqdraft="edit"]');
+      if(ed){
+        var d=sqDrafts().filter(function(x){return x.id===ed.getAttribute('data-id')})[0];
+        close();if(!d)return;
+        if(d.kind==='issue')openIssueFree(d);
+        else if(window.SW_DRAFT_OPEN)window.SW_DRAFT_OPEN(d);
+      }
+    });
+  }
   function viewRecord(){
     var p=curPlan(),g=curGroup();
     if(!p||!g)return '<div class="swapp-empty">本月暂无双全日检查计划</div>';
-    var ex=ST.executions.filter(function(e){return e.planId===p.id});
-    var nc=ex.filter(function(e){return e.result==='不符合'});
-    var iss=ST.issues.filter(function(x){return x.month===p.month});
-    var html='<div class="swapp-metrics">'
-      +'<article><b>'+ex.length+'</b><span>已检项</span></article>'
-      +'<article class="warn"><b>'+nc.length+'</b><span>不符合项</span></article>'
-      +'<article><b>'+iss.length+'</b><span>问题隐患</span></article>'
+    var groups=p.groups.map(function(x){return x.name});
+    if(SQAPP.recGroup!=='全部'&&SQAPP.recGroup!=='本组'&&groups.indexOf(SQAPP.recGroup)<0)SQAPP.recGroup='本组';
+    var scope=SQAPP.recGroup==='本组'?[g.name]:(SQAPP.recGroup==='全部'?groups:[SQAPP.recGroup]);
+    function inScope(x){return scope.indexOf(x.group)>=0||(SQAPP.recGroup==='全部'&&x.group==='—')}
+    var nc=ST.executions.filter(function(e){return e.planId===p.id&&e.result==='不符合'&&inScope(e)});
+    var iss=ST.issues.filter(function(x){return x.month===p.month&&inScope(x)});
+    var type=SQAPP.recType||'全部',ds=sqDrafts();
+    var html='<div class="swapp-chips">'+['全部','不符合项','登记问题'].map(function(t){
+      var n=t==='全部'?(nc.length+iss.length):(t==='不符合项'?nc.length:iss.length);
+      return '<button class="swapp-chip'+(type===t?' active':'')+'" data-sqapp-rec-type="'+t+'">'+t+' '+n+'</button>';
+    }).join('')+'</div>';
+    html+='<div style="display:flex;gap:8px;align-items:center;margin:10px 0 12px">'
+      +'<span style="font-size:12px;color:#8a97a8;flex:none">检查组</span>'
+      +'<select data-sqapp-rec-group aria-label="按检查组筛选" style="flex:1;min-width:0;height:34px;border:1px solid #e2e6ee;border-radius:17px;background:#fff;padding:0 12px;font-size:12.5px;color:#4e5969;outline:none">'
+      +'<option value="本组"'+(SQAPP.recGroup==='本组'?' selected':'')+'>本组（'+esc(g.name)+'）</option>'
+      +'<option value="全部"'+(SQAPP.recGroup==='全部'?' selected':'')+'>全部检查组</option>'
+      +groups.map(function(n){return '<option value="'+esc(n)+'"'+(SQAPP.recGroup===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')
+      +'</select>'
+      +'<button data-sqapp="drafts" style="flex:none;height:34px;padding:0 12px;border:1px solid #d7e1f5;border-radius:17px;background:#fff;color:'+(ds.length?'#d47806':'#1668fa')+';font-size:12.5px;font-weight:600">草稿箱'+(ds.length?' '+ds.length:'')+'</button>'
       +'</div>';
-    html+='<div class="sq-issue-act" style="margin-top:12px">'
-      +'<button class="mini-btn primary" data-sqapp="add-issue">登记问题</button>'
-      +'<button class="mini-btn" data-sw="register">登记三违</button>'
-      +'<button class="mini-btn" data-sqapp="hz">登记隐患</button>'
-      +'</div>';
-    html+='<div class="sq-sec-t">问题隐患</div>';
-    html+=iss.length?iss.map(function(x){
-      return '<div class="sq-iss-card"><div class="r1"><span class="who">'+esc(x.group)+'<small>'+esc(x.date)+' · '+esc(x.place)+'</small></span>'
-        +'<span class="sw-chip '+(x.status==='已评定'?'payOk':'payNo')+'">'+esc(x.status)+'</span></div>'
-        +'<div class="ds">'+esc(x.desc)+'</div>'
-        +'<div class="mt"><span>'+esc(x.source)+'</span><span>'+esc(x.level||'待定级')+'</span><span>'+esc(x.disposition||'')+'</span></div>'
-        +'</div>';
-    }).join(''):'<div class="swapp-empty">暂无问题隐患</div>';
-    html+='<div class="sq-sec-t" style="margin-top:14px">我的最近提交</div>';
-    html+=ex.slice(0,8).map(function(e){
-      return '<div class="sq-iss-card"><div class="r1"><span class="who">'+esc(e.place)+'<small>'+esc(e.time)+'</small></span><span class="sw-chip '+(e.result==='符合'?'payOk':'payNo')+'">'+esc(e.result)+'</span></div><div class="ds">'+esc((e.text||'').slice(0,80))+'</div></div>';
-    }).join('')||'<div class="swapp-empty">暂无排查记录</div>';
+    if(type!=='登记问题'){
+      html+='<div class="sq-sec-t">不符合项（'+nc.length+'）</div>';
+      html+=nc.length?nc.map(function(e){
+        return '<div class="sq-iss-card"><div class="r1"><span class="who">'+esc(e.group)+'<small>'+esc(e.place)+' · '+esc(e.time||'')+'</small></span><span class="sw-chip payNo">不符合</span></div>'
+          +'<div class="ds">'+esc(e.desc||e.text||'')+'</div>'
+          +'<div class="mt"><span>'+esc(window.SQH.subName(e.subId))+'</span><span>'+esc(e.inspector||'')+'</span></div>'
+          +'</div>';
+      }).join(''):'<div class="swapp-empty">本组暂无不符合项</div>';
+    }
+    if(type!=='不符合项'){
+      html+='<div class="sq-sec-t" style="margin-top:14px">登记问题（'+iss.length+'）</div>';
+      html+=iss.length?iss.map(function(x){
+        return '<div class="sq-iss-card"><div class="r1"><span class="who">'+esc(x.group||'—')+'<small>'+esc(x.date)+' · '+esc(x.place)+'</small></span>'
+          +'<span class="sw-chip '+(x.status==='已评定'?'payOk':'payNo')+'">'+esc(x.status)+'</span></div>'
+          +'<div class="ds">'+esc(x.desc)+'</div>'
+          +'<div class="mt"><span>'+esc(x.source)+'</span><span>'+esc(x.level||'待定级')+'</span>'+(x.disposition?'<span>'+esc(x.disposition)+'</span>':'')+(x.transferred?'<span style="color:#0f8a5f">已转隐患</span>':'')+'</div>'
+          +(x.transferred?'':'<div class="ops"><button class="mini-btn primary" data-sqapp="transfer" data-id="'+esc(x.id)+'">转隐患</button></div>')
+          +'</div>';
+      }).join(''):'<div class="swapp-empty">本组暂无登记问题</div>';
+    }
     return html;
   }
   function viewMine(){
@@ -6842,35 +6935,84 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function prefetch(){
     SQAPP.prefetched=true;sqToast('本组检查表已预下载，井下断网可继续检查。');render();
   }
-  function openIssueFree(){
+  function openIssueFree(draft){
     var g=curGroup();
-    window.openModal('登记问题',
+    if(!g){sqToast('本月暂无检查计划。');return}
+    window.openModal(draft?'继续登记问题':'登记问题',
       '<div class="sw-form-grid">'
-      +'<div class="sw-form-item"><label>检查组</label><input readonly value="'+esc(g?g.name:'')+'"></div>'
-      +'<div class="sw-form-item"><label>地点</label><input data-sq-f="place" maxlength="40" placeholder="如：1470回风大巷"></div>'
-      +'<div class="sw-form-item full"><label>问题描述<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="120" rows="2"></textarea></div>'
-      +'<div class="sw-form-item full"><label>整改建议</label><textarea data-sq-f="suggest" maxlength="120" rows="2"></textarea></div>'
+      +'<div class="sw-form-item"><label>检查组</label><input readonly value="'+esc(g.name)+'"></div>'
+      +'<div class="sw-form-item"><label>地点</label><input data-sq-f="place" maxlength="40" placeholder="如：1470回风大巷" value="'+esc(draft?draft.place:'')+'"></div>'
+      +'<div class="sw-form-item full"><label>问题描述<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="120" rows="2">'+esc(draft?draft.desc:'')+'</textarea></div>'
+      +'<div class="sw-form-item full"><label>整改建议</label><textarea data-sq-f="suggest" maxlength="120" rows="2">'+esc(draft?draft.suggest:'')+'</textarea></div>'
       +'</div>','保存问题',
       function(){
         var root=document.querySelector('#modalBody');
         var v=function(k){var e=root.querySelector('[data-sq-f="'+k+'"]');return e?e.value:''};
         if(!v('place').trim()||!v('desc').trim()){sqToast('请填写地点与问题描述。');return}
         ST.issues.unshift({id:issueId(),month:curPlan().month,group:g.name,date:new Date().toISOString().slice(0,10),place:v('place').trim(),type:'其他巷道',subId:'',stdId:'',desc:v('desc').trim(),suggest:v('suggest').trim(),source:'手工登记',level:'',status:'待评定',disposition:'',note:'',person:'',due:'',transferred:false,photos:0,createdAt:new Date().toLocaleString('zh-CN',{hour12:false})});
+        if(draft){var di=sqDrafts().indexOf(draft);if(di>=0)sqDrafts().splice(di,1)}
         window.closeModal();render();sqToast('问题已登记，待预备会评定。');
+      });
+    /* 底部：保存草稿 + 保存问题（取消隐藏，与三违登记一致） */
+    var foot=document.querySelector('#modalMask .modal-foot');
+    if(foot){
+      foot.classList.add('sw-dual-foot');
+      var plain=foot.querySelector('.btn.plain');if(plain)plain.style.display='none';
+      var prev=foot.querySelector('.sw-draft-btn');if(prev)prev.remove();
+      var dBtn=document.createElement('button');dBtn.type='button';dBtn.className='btn plain sw-draft-btn';dBtn.textContent='保存草稿';
+      dBtn.addEventListener('click',function(){
+        var root=document.querySelector('#modalBody');
+        var v=function(k){var e=root.querySelector('[data-sq-f="'+k+'"]');return e?e.value:''};
+        var place=v('place').trim(),desc=v('desc').trim(),suggest=v('suggest').trim();
+        if(!place&&!desc){sqToast('请先填写地点或问题描述，再保存草稿。');return}
+        if(draft){
+          draft.place=place;draft.desc=desc;draft.suggest=suggest;draft.savedAt=new Date().toISOString().slice(0,10);
+          window.closeModal();render();sqToast('草稿已更新（未提交）。');
+          return;
+        }
+        sqDrafts().unshift({id:'IS-'+String(Date.now()).slice(-6),kind:'issue',group:g.name,date:new Date().toISOString().slice(0,10),
+          place:place,desc:desc,suggest:suggest,source:'手工登记',savedAt:new Date().toISOString().slice(0,10)});
+        window.closeModal();render();sqToast('草稿已保存（未提交），可在「草稿箱」查看。');
+      });
+      foot.insertBefore(dBtn,foot.querySelector('#modalConfirm'));
+    }
+  }
+  function openTransferIssue(id){
+    var x=ST.issues.filter(function(k){return k.id===id})[0];
+    if(!x||x.transferred)return;
+    window.openModal('转隐患',
+      '<p class="swapp-note" style="margin:0 0 12px">隐患表单复用「隐患排查」模块：地点 / 隐患描述 / 整改建议 / 隐患等级 / 五定责任人与期限，确认后进入隐患台账。</p>'
+      +'<div class="sw-form-grid">'
+      +'<div class="sw-form-item"><label>地点</label><input readonly value="'+esc(x.place)+'"></div>'
+      +'<div class="sw-form-item"><label>隐患等级<span class="req">*</span></label><select data-sq-f="level"><option value="一般隐患"'+(x.level==='重大隐患'?'':' selected')+'>一般隐患</option><option value="重大隐患"'+(x.level==='重大隐患'?' selected':'')+'>重大隐患</option></select></div>'
+      +'<div class="sw-form-item full"><label>隐患描述</label><textarea data-sq-f="desc" rows="2">'+esc(x.desc)+'</textarea></div>'
+      +'<div class="sw-form-item full"><label>整改建议</label><textarea data-sq-f="suggest" rows="2">'+esc(x.suggest||'')+'</textarea></div>'
+      +'<div class="sw-form-item"><label>整改责任人</label><input data-sq-f="person" placeholder="五定责任人" value="'+esc(x.person||'')+'"></div>'
+      +'<div class="sw-form-item"><label>整改期限</label><input data-sq-f="due" placeholder="如 11-30" value="'+esc(x.due||'')+'"></div>'
+      +'</div>',
+      '确认转隐患',function(){
+        var root=document.querySelector('#modalBody');
+        var v=function(k){var e=root.querySelector('[data-sq-f="'+k+'"]');return e?e.value:''};
+        x.level=v('level')||'一般隐患';x.person=v('person').trim();x.due=v('due').trim();
+        x.desc=v('desc').trim()||x.desc;x.suggest=v('suggest').trim();
+        x.transferred=true;x.status='已评定';x.disposition='转五定';
+        window.closeModal();render();sqToast('已转隐患（复用隐患排查模块表单，演示）。');
       });
   }
 
-  function enter(){if(SQAPP.active)return;SQAPP.active=true;SQAPP.tab='task';SQAPP.place=null;render();}
-  function exit(){SQAPP.active=false;if(window.appGoHome)window.appGoHome();}
+  function enter(){if(SQAPP.active)return;SQAPP.active=true;SQAPP.tab='task';SQAPP.place=null;SQAPP.recType='全部';SQAPP.recGroup='本组';render();}
+  function exit(){SQAPP.active=false;renderDock();if(window.appGoHome)window.appGoHome();}
   function go(t){SQAPP.tab=t;if(t!=='check')SQAPP.place=null;render();}
   window.sqApp={enter:enter,go:go,exit:exit,openPlace:openPlace,
-    reset:function(){SQAPP.active=false;SQAPP.tab='task';SQAPP.place=null;SQAPP.signed={};SQAPP.collapsed={};SQAPP.saved={};SQAPP.phase='check';SQAPP.reviewSig=false;SQAPP.allGroups=false},
+    reset:function(){SQAPP.active=false;SQAPP.tab='task';SQAPP.place=null;SQAPP.signed={};SQAPP.collapsed={};SQAPP.saved={};SQAPP.phase='check';SQAPP.reviewSig=false;SQAPP.allGroups=false;SQAPP.recType='全部';SQAPP.recGroup='本组';renderDock()},
     render:render,get active(){return SQAPP.active},get tab(){return SQAPP.tab}};
 
   /* 事件委托（data-sqapp* 独立命名空间） */
   document.addEventListener('click',function(e){
     var tb=e.target.closest('[data-sqapp-tab]');
     if(tb){go(tb.getAttribute('data-sqapp-tab'));return}
+    var rt=e.target.closest('[data-sqapp-rec-type]');
+    if(rt){SQAPP.recType=rt.getAttribute('data-sqapp-rec-type');render();return}
     if(e.target.closest('[data-sqapp-open]')){enter();return}
     var pb=e.target.closest('[data-sqapp-place]');
     if(pb){openPlace(pb.getAttribute('data-sqapp-place'));return}
@@ -6921,13 +7063,18 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     else if(act==='open-result'){SQAPP.tab='result';render();}
     else if(act==='sign')signView();
     else if(act==='add-issue')openIssueFree();
-    else if(act==='hz'){sqToast('隐患登记复用隐患排查 APP 入口（演示）。');}
+    else if(act==='transfer')openTransferIssue(b.getAttribute('data-id'));
+    else if(act==='drafts')openSqDraftSheet();
     else if(act==='reset'){
       window.openModal('重置演示数据','<p style="font-size:13px;line-height:1.7;color:#4e5969">将清空本页演示数据并刷新页面，已录入的检查与签字记录不会保留。</p>','确认重置',function(){
         try{localStorage.removeItem('bonda-base-places')}catch(err){}
         location.reload();
       });
     }
+  });
+  document.addEventListener('change',function(e){
+    var sg=e.target.closest('[data-sqapp-rec-group]');
+    if(sg&&SQAPP.active){SQAPP.recGroup=sg.value;render();return}
   });
 
   /* ---------- 双端模拟演示引导 ---------- */
@@ -6978,10 +7125,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {mode:'pc',page:'监督督查',target:function(){return pageBtnTxt('登记督查')},title:'⑦ 请点开「登记督查」',desc:'请点击右上角「登记督查」，打开督查登记表单。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'监督督查',fill:function(){setVal(fieldInput('参加组'),'第一组');setVal(fieldInput('检查人'),'李队')},target:function(){return dlgBtn('取消')},title:'监督督查 · 跟组与闭环',desc:'已模拟填写。登记集团 / 能源局跟组：日期、督查单位、文书号、发现问题数；保存后可「转问题」把督查隐患带入第④步整改，「归档」后纳入全套资料包。点「取消」退出。',wait:function(){return !dlgEl()}},
     {mode:'pc',page:'考核与总结',target:'[data-sq-guide="assess"]',title:'⑧ 考核激励',desc:'按组汇总地点进度、不符合、奖励金额；点「导出 Word」生成总结分析报告并记录报告生成时间——这是月度计划「完成总结并归档」的前置条件之一。'},
-    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 任务',desc:'切到 APP：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},
+    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 实测排查 · 请点「开始检查」',desc:'请点击第一处地点「1470回风大巷」的「继续检查」按钮，进入逐项检查。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 实测排查 · 逐项确认',desc:'子系统可一键「全部符合」（演示可用「模拟符合」整点快速通过）；逐条点「符合 / 不符合」；发现不符合点「不符合」，填现状描述+整改建议并拍照取证。'},
-    {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回任务页；全部地点保存后底部出现「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页签字提交；本组即结束，进入各组汇总与检查结果。'},
+    {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页签字提交；本组即结束，进入各组汇总与检查结果。'},
     {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④预备会评定→⑤清单改版→⑦督查登记→⑧报告归档，当月即闭环。',end:true}
   ];
   var G={on:false,i:-1,tip:null,box:null,timer:null};
@@ -7317,14 +7464,15 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function renderBottom(){
     appBottom.classList.remove('sw-five');
     appBottom.classList.remove('sw-three');
+    appBottom.classList.remove('sw-two');
     appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
       .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
   var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
-  var SQ_TABS=[['task','#i-list','任务'],['record','#i-alert','记录']];
+  var SQ_TABS=[['task','#i-list','实测实量'],['record','#i-alert','问题汇总']];
   window.renderAppBottom=function(mode){
-    appBottom.classList.toggle('sw-three',mode==='sq');
+    appBottom.classList.toggle('sw-two',mode==='sq');
     if(mode==='sq'){
       var cur=(window.sqApp&&window.sqApp.tab)||'task';if(cur==='check')cur='task';
       appBottom.innerHTML=SQ_TABS.map(function(x){
