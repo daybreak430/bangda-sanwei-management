@@ -127,10 +127,10 @@ await page.locator('.el-dialog:visible button', { hasText: '下载' }).last().cl
 step((await page.locator('.el-message').last().textContent()).includes('演示附件'), '附件下载演示提示');
 await page.locator('.el-dialog:visible button', { hasText: '关闭' }).last().click(); await sleep(300);
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
-// 计划详情资产底数（11月进行中详情）
+// 计划详情：包保区域资产底数模块已移除（11月详情复查）
 await page.locator('.qa-sw-side-nav button[data-sq-menu="月度计划"]').click(); await sleep(400);
 await page.locator('#sqApp .el-table__row').filter({ hasText: '11月' }).locator('button', { hasText: '查看' }).click(); await sleep(500);
-step((await page.locator('#sqApp .el-dialog:visible').innerText()).includes('包保区域资产底数'), '计划详情含资产底数');
+step(!(await page.locator('#sqApp .el-dialog:visible').innerText()).includes('包保区域资产底数'), '详情无包保区域资产底数模块');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 
 // 排查汇总 / 问题隐患

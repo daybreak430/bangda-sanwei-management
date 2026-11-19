@@ -4669,15 +4669,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </template></el-table-column>
       </el-table>
       <div v-else class="qa-dim" style="font-size:12.5px;padding:6px 2px">本月暂无双全日来源三违。</div>
-      <div class="sw-sub" style="margin:14px 0 8px"><b>包保区域资产底数</b><span class="qa-dim" style="margin-left:8px;font-size:12px">合计：{{planDetail.assetTotal.len}} m · 设备 {{planDetail.assetTotal.dev}} 台 · 设施 {{planDetail.assetTotal.fac}} 处 · 电缆 {{planDetail.assetTotal.cable}} 趟 · 管路 {{planDetail.assetTotal.pipe}} 趟</span></div>
-      <el-table :data="planDetail.assets" size="small" style="width:100%">
-        <el-table-column prop="place" label="地点" min-width="160"/>
-        <el-table-column prop="len" label="长度（m）" width="95"/>
-        <el-table-column prop="dev" label="设备（台）" width="95"/>
-        <el-table-column prop="fac" label="设施（处）" width="95"/>
-        <el-table-column prop="cable" label="电缆（趟）" width="95"/>
-        <el-table-column prop="pipe" label="管路（趟）" width="95"/>
-      </el-table>
       <div v-if="planDetail.plan.status==='已总结'" class="sq-report" style="margin-top:12px">
         <h4>归档信息</h4>
         <div>归档状态：已归档　归档时间：{{planDetail.plan.closedAt||'—'}}　快照：{{planDetail.plan.snapshot||'—'}}</div>
@@ -4834,29 +4825,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   }
   var PLACES=loadPlaces();
   var PLACE_TYPES=['采面','掘进面','其他巷道','地面区域'];
-  /* MVP：包保区域资产底数（巷道长度/设备/设施/电缆/管路，口径对齐第5组PPT包保区域概况） */
-  var SQ_PLACE_ASSETS={
-    '1301采面':{len:137,dev:98,fac:15,cable:6,pipe:2},
-    '1203采煤工作面':{len:180,dev:88,fac:14,cable:7,pipe:2},
-    '1310采面':{len:150,dev:90,fac:13,cable:6,pipe:2},
-    '1109采面':{len:160,dev:92,fac:14,cable:7,pipe:2},
-    '1280掘进工作面':{len:120,dev:12,fac:6,cable:9,pipe:3},
-    '1302掘进工作面':{len:110,dev:10,fac:5,cable:8,pipe:3},
-    '1210运输顺槽':{len:420,dev:8,fac:6,cable:14,pipe:4},
-    '1220回风顺槽':{len:380,dev:7,fac:5,cable:12,pipe:4},
-    '1470回风大巷':{len:860,dev:18,fac:9,cable:22,pipe:6},
-    '1380运输大巷':{len:950,dev:21,fac:10,cable:24,pipe:7},
-    '主通风机房':{len:60,dev:12,fac:4,cable:6,pipe:2},
-    '南翼轨道巷':{len:540,dev:6,fac:4,cable:12,pipe:3},
-    '洗煤厂':{len:200,dev:26,fac:8,cable:9,pipe:3},
-    '工业广场':{len:300,dev:15,fac:6,cable:8,pipe:2},
-    '地面机房':{len:80,dev:14,fac:5,cable:7,pipe:2},
-    '地面变电所':{len:120,dev:22,fac:6,cable:10,pipe:3},
-    '瓦斯泵房':{len:90,dev:16,fac:5,cable:8,pipe:2},
-    '炸药库':{len:40,dev:3,fac:2,cable:2,pipe:1},
-    '办公楼':{len:120,dev:8,fac:3,cable:6,pipe:1},
-    '职工食堂':{len:60,dev:4,fac:2,cable:3,pipe:1}
-  };
   var PEOPLE=[
     {name:'张大军',dept:'安监科'},{name:'李振华',dept:'生产科'},{name:'王守业',dept:'生产科'},{name:'赵国强',dept:'机电科'},
     {name:'刘长贵',dept:'运输科'},{name:'陈志明',dept:'机电科'},{name:'杨宏斌',dept:'掘进二队'},{name:'孙福全',dept:'安监科'},
@@ -5103,7 +5071,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       checkSysOpen:{},checkSubOpen:{},
       previewDlg:{visible:false,type:'',place:'',items:[]},
       planDlg:{visible:false,mode:'add',form:{groups:[]},gIdx:'g0',pType:'采面'},
-      planDetail:{visible:false,plan:null,groups:[],stats:{},assets:[],assetTotal:{}},
+      planDetail:{visible:false,plan:null,groups:[],stats:{}},
       attDlg:{visible:false,files:[],title:''},
       swF:{cat:'全部',status:'全部',kw:''},swPage:1,
       supDlg:{visible:false,mode:'add',form:{}},
@@ -5449,14 +5417,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       openPlanDetail:function(row){
         var arch=row.archive||null;
-        var assetRows=[],seenA={},aT={len:0,dev:0,fac:0,cable:0,pipe:0};
-        row.groups.forEach(function(g){g.places.forEach(function(p){
-          if(seenA[p.place])return;seenA[p.place]=1;
-          var a=SQ_PLACE_ASSETS[p.place]||{len:0,dev:0,fac:0,cable:0,pipe:0};
-          assetRows.push({place:p.place,len:a.len,dev:a.dev,fac:a.fac,cable:a.cable,pipe:a.pipe});
-          aT.len+=a.len||0;aT.dev+=a.dev||0;aT.fac+=a.fac||0;aT.cable+=a.cable||0;aT.pipe+=a.pipe||0;
-        })});
-        assetRows.sort(function(x,y){return y.len-x.len});
         var groups=row.groups.map(function(g){
           var ag=arch&&arch.groups?arch.groups.filter(function(x){return x.name===g.name})[0]:null;
           var total=g.places.length,done=0,items=0,doneItems=0,nc=0;
@@ -5478,7 +5438,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var ncs=ST.executions.filter(function(e){return e.planId===row.id&&e.result==='不符合'})
           .sort(function(x,y){return (y.time||'').localeCompare(x.time||'')});
         var sws=ST.sanwei.filter(function(x){return x.month===row.month&&mineOf(x)===mineOf(row)});
-        this.planDetail={visible:true,plan:row,groups:groups,stats:this.summaryOf(row),assets:assetRows,assetTotal:aT,issues:pIssues,ncs:ncs,sws:sws};
+        this.planDetail={visible:true,plan:row,groups:groups,stats:this.summaryOf(row),issues:pIssues,ncs:ncs,sws:sws};
       },
       /* 详情附件：预览（占位图）+ 下载（演示提示） */
       mockFiles:function(n,kind){
