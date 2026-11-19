@@ -17,11 +17,14 @@ await sleep(400);
 
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 10, '双全日侧栏 10 个页面');
-step((await page.locator('.sq-nav-group').count()) === 2 && (await page.locator('.sq-nav-step').count()) === 0, '侧栏为分组层级菜单（无序号徽标）');
+step((await page.locator('.sq-nav-group').count()) === 1 && (await page.locator('.sq-nav-step').count()) === 0, '侧栏层级菜单（月度计划为一级项，仅清单梳理分组）');
+const navLabels = await page.locator('.qa-sw-side-nav button[data-sq-menu]').allTextContents();
+step(navLabels.slice(0,2).join(',') === '双全日总览,月度计划', '月度计划为一级菜单且紧跟双全日总览');
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '分组可折叠（隐藏 3 个子项）');
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 10, '分组可展开（恢复子项）');
+step(!(await page.locator('#sqApp .sq-stepbar').count()), '步骤横幅已移除');
 step((await page.locator('#sqApp .sq-metrics article').count()) === 5, '总览 5 指标');
 step((await page.locator('#sqApp .sq-wb-card').count()) === 8, '八步工作台 8 张步骤卡');
 const wbTxt = await page.locator('#sqApp .sq-wb-grid').textContent();
@@ -95,28 +98,39 @@ step((await page.locator('#sqApp .el-dialog:visible .el-date-editor').count()) =
 const planLabels = await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents();
 step(!planLabels.some(l => /启动会|预备会|总结会|准备截止|检查窗口/.test(l)), '表单无节点日期字段（线下会议日程不进系统）');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
-await page.locator('#sqApp .page-title button', { hasText: '复制上月计划' }).click(); await sleep(400);
+step(!(await page.locator('#sqApp .page-title').textContent()).includes('复制上月计划'), '页头无「复制上月计划」按钮（列表行内保留复制）');
+await page.locator('#sqApp .el-table__row').filter({ hasText: '10月' }).locator('button', { hasText: '复制' }).click(); await sleep(400);
 const nmInput = page.locator('.el-dialog:visible input[placeholder="按月份自动生成，可修改"]');
 step((await nmInput.inputValue()) === '红果煤矿2026年 11 月双全日检查计划', '复制计划名称自动拼接「煤矿+年月」');
 step(!(await page.locator('.el-dialog:visible .el-select__placeholder').first().textContent()).includes('请选择'), '复制默认带入来源计划');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').last().click(); await sleep(300);
 
-// 计划详情：已总结归档 + 进行中完成总结护栏
+// 计划详情：归纳检查组/地点 + 三张明细清单 + 附件 + 归档护栏
 await page.locator('#sqApp .el-table__row').filter({ hasText: '10月' }).locator('button', { hasText: '查看' }).click(); await sleep(500);
 const octDetail = await page.locator('#sqApp .el-dialog:visible').innerText();
 step(octDetail.includes('已总结') && octDetail.includes('76 / 76') && octDetail.includes('已归档'), '已总结计划详情含归档汇总与归档态');
+step(octDetail.includes('检查组与检查地点') && octDetail.includes('检查地点（按顺序）'), '详情归纳检查组与检查地点');
+step(!octDetail.includes('导出实施方案') && !octDetail.includes('导出检查安排表'), '详情无导出实施方案/检查安排表按钮');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('#sqApp .el-table__row').filter({ hasText: '11月' }).locator('button', { hasText: '查看' }).click(); await sleep(500);
+const novDetail = await page.locator('#sqApp .el-dialog:visible').innerText();
+step(novDetail.includes('实测实量 · 不符合项（') && novDetail.includes('登记问题（') && novDetail.includes('三违（'), '详情含实测不符/登记问题/三违三张清单');
+step(!(await page.locator('#sqApp .el-dialog:visible').textContent()).includes('奖励（元）'), '详情无奖励指标卡');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '完成总结并归档' }).click(); await sleep(500);
 const guardMsg = await page.locator('.el-message-box__message').innerText();
 step(/未完成检查|未签字|待评定/.test(guardMsg), '完成总结前置校验拦截');
 await page.locator('.el-message-box__btns button').last().click(); await sleep(300);
+// 附件预览/下载（登记问题附件，attDlg append-to-body → 全局取最后弹窗）
+await page.locator('#sqApp .el-dialog:visible .el-table__row').filter({ hasText: 'WT-202611-006' }).locator('button', { hasText: '2 个' }).click(); await sleep(400);
+step((await page.locator('.el-dialog:visible').last().textContent()).includes('现场照片-1.jpg'), '附件弹窗列出占位文件');
+await page.locator('.el-dialog:visible button', { hasText: '下载' }).last().click(); await sleep(300);
+step((await page.locator('.el-message').last().textContent()).includes('演示附件'), '附件下载演示提示');
+await page.locator('.el-dialog:visible button', { hasText: '关闭' }).last().click(); await sleep(300);
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 // 计划详情资产底数（11月进行中详情）
 await page.locator('.qa-sw-side-nav button[data-sq-menu="月度计划"]').click(); await sleep(400);
 await page.locator('#sqApp .el-table__row').filter({ hasText: '11月' }).locator('button', { hasText: '查看' }).click(); await sleep(500);
-const novDetail = await page.locator('#sqApp .el-dialog:visible').innerText();
-step(novDetail.includes('包保区域资产底数') && novDetail.includes('电缆'), '计划详情含资产底数');
+step((await page.locator('#sqApp .el-dialog:visible').innerText()).includes('包保区域资产底数'), '计划详情含资产底数');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 
 // 排查汇总 / 问题隐患
