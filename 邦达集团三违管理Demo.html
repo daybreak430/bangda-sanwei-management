@@ -3993,12 +3993,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <section class="page-card" style="margin-top:14px" v-if="monthPlan">
       <div class="sw-sub" style="margin:0 0 10px"><b>检查组进度</b></div>
       <el-table :data="groupProgress" style="width:100%">
-        <el-table-column prop="name" label="检查组" width="110"/>
-        <el-table-column prop="leader" label="组长" width="100"/>
-        <el-table-column label="地点进度" width="120"><template #default="s">{{s.row.done}} / {{s.row.total}}</template></el-table-column>
-        <el-table-column label="检查项" width="130"><template #default="s">{{s.row.itemsDone}} / {{s.row.items}}</template></el-table-column>
-        <el-table-column label="不符合" width="90"><template #default="s"><span :class="s.row.nc?'qa-danger':''">{{s.row.nc}}</span></template></el-table-column>
-        <el-table-column prop="status" label="状态" width="100"/>
+        <el-table-column prop="name" label="检查组" min-width="100"/>
+        <el-table-column prop="leader" label="组长" min-width="90"/>
+        <el-table-column label="组员" min-width="300" show-overflow-tooltip><template #default="s">{{(s.row.members||[]).join('、')||'—'}}</template></el-table-column>
+        <el-table-column label="地点进度" min-width="110"><template #default="s">{{s.row.done}} / {{s.row.total}}</template></el-table-column>
+        <el-table-column label="检查项" min-width="120"><template #default="s">{{s.row.itemsDone}} / {{s.row.items}}</template></el-table-column>
+        <el-table-column label="不符合" min-width="90"><template #default="s"><span :class="s.row.nc?'qa-danger':''">{{s.row.nc}}</span></template></el-table-column>
+        <el-table-column prop="status" label="状态" min-width="100"/>
       </el-table>
     </section>
     <section class="page-card" style="margin-top:14px" v-if="monthPlan" data-sq-guide="dyn">
@@ -4081,15 +4082,15 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           </div>
         </el-tab-pane>
         <el-tab-pane name="sw">
-          <template #label>三违<span style="margin-left:4px">· {{monthSanwei.length}} 起</span></template>
+          <template #label>三违（双全日来源）<span style="margin-left:4px">· {{monthSanwei.length}} 起</span></template>
           <div class="sq-dyn-sw" data-sq-guide="sanwei">
             <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">
-              <article><b>{{monthSanwei.length}}</b><span>本月三违（起）</span></article>
+              <article><b>{{monthSanwei.length}}</b><span>本月三违（双全日来源，起）</span></article>
               <article><b>{{monthSanweiAmount}}</b><span>考核金额（元）</span></article>
               <article class="warn"><b>{{monthSanweiOpen}}</b><span>未处置</span></article>
               <article><b>{{monthSanweiStop}}</b><span>停班学习</span></article>
             </div>
-            <div class="sw-sub" style="margin:0 0 10px"><b>三违台账（双全日来源汇总）</b>
+            <div class="sw-sub" style="margin:0 0 10px"><b>三违台账（双全日来源汇总，登记 / 开单 / 缴纳在三违管理模块）</b>
               <span style="margin-left:auto;display:flex;gap:8px">
                 <el-button size="small" @click="exportSanwei">导出</el-button>
                 <el-button v-if="!isGroup" size="small" type="primary" @click="goSanweiModule">去三违管理登记</el-button>
@@ -4116,12 +4117,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
                 <el-button v-if="s.row.media&&s.row.media.length" link type="primary" size="small" @click="attOpen(s.row.media,'三违附件 · '+s.row.person)">{{s.row.media.length}} 个</el-button>
                 <span v-else class="qa-dim">—</span>
               </template></el-table-column>
-              <el-table-column label="操作" width="150" fixed="right"><template #default="s">
-                <template v-if="!isGroup">
-                  <el-button link type="primary" size="small" :disabled="s.row.closed" @click="swDispose(s.row)">处置</el-button>
-                  <el-button link size="small" @click="goSanweiModule">去开单</el-button>
-                </template>
-                <span v-else class="qa-dim">只读</span>
+              <el-table-column label="操作" width="90" fixed="right"><template #default="s">
+                <el-button link type="primary" size="small" @click="goSanweiModule">去三违模块</el-button>
               </template></el-table-column>
             </el-table>
             <p class="qa-note">三违记录统一在三违管理模块登记 / 开单；此处为双全日来源的汇总视图，考核金额与处置状态从三违台账带出。</p>
@@ -5070,11 +5067,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           {no:1,name:'清单梳理',page:'检查表',owner:'安监 / 机电科',action:'进入检查表',
             metric:ST.standards.length+' 条标准 · '+configured+' 个地点已配表'},
           {no:2,name:'责任包保',page:'月度计划',owner:'安监 / 矿领导',action:'进入月度计划',
-            metric:p.groups.length+' 组 · '+cov.total+' 个地点 · '+(p.snapshot||'未发布')},
+            metric:p.groups.length+' 组 · '+cov.total+' 个地点'},
           {no:3,name:'实测排查',dyn:'nc',owner:'8 个检查组',action:'查看实测动态',
             metric:cov.done+' / '+cov.total+' 地点已检'},
           {no:4,name:'隐患整改',dyn:'iss',owner:'安监 / 责任科室',action:'查看问题隐患',
-            metric:pending?(pending+' 条待预备会评定'):(issueCount+' 条问题已闭环')},
+            metric:pending?(pending+' 条待评定'):(issueCount+' 条问题已闭环')},
           {no:5,name:'系统优化',owner:'矿领导 / 安监',
             desc:'预备会（每月 23 号前后，线下）逐条评定隐患并确定三张清单需修改项；清单与检查标准据此动态调整、更新留痕，下月按新版检查表执行。'},
           {no:6,name:'三违整治',dyn:'sw',owner:'安监',action:'查看三违动态',
@@ -5132,7 +5129,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
             itemsDone+=ex.length; nc+=ex.filter(function(e){return e.result==='不符合'}).length;
           });
           var done=Object.keys(donePlaces).length;
-          return {name:g.name,leader:g.leader,total:total,done:done,items:items,itemsDone:itemsDone,nc:nc,
+          return {name:g.name,leader:g.leader,members:g.members||[],total:total,done:done,items:items,itemsDone:itemsDone,nc:nc,
             status:complete>=total&&total>0?'已完成':(done>0?'进行中':'未开始')};
         });
       },
@@ -5305,9 +5302,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         ElMessageBox.prompt('对「'+row.place+' · '+row.desc.slice(0,20)+'」填写督办意见（留痕到问题记录，不改动矿端数据）。','集团督办',{confirmButtonText:'提交督办',cancelButtonText:'取消',inputPlaceholder:'如：请矿安监科 3 日内反馈整改情况'}).then(function(o){
           row.sup=(o.value||'').trim()||'已督办';ElMessage.success('督办意见已记录。');
         }).catch(function(){});
-      },
-      swDispose:function(row){
-        row.closed=true;row.status='已处置';ElMessage.success('三违已处置（演示，实际在三违管理模块开单/缴纳）。');
       },
       subName:subName,subSysName:subSysName,sysName:sysName,
       issueLabel:function(id){var x=ST.issues.filter(function(i){return i.id===id})[0];return x?(x.id+' · '+x.place+' · '+x.desc.slice(0,24)):id},
