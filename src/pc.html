@@ -3565,10 +3565,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-button type="primary" @click="stdAdd">新增标准</el-button>
         </template>
       </template>
-      <template v-else-if="page==='三违整治'">
-        <el-button @click="exportSanwei">导出</el-button>
-        <el-button v-if="!isGroup" type="primary" @click="goSanweiModule">去三违管理登记</el-button>
-      </template>
       <template v-else-if="page==='监督督查'">
         <el-button @click="exportSup">导出</el-button>
         <el-button type="primary" @click="supAdd">登记督查</el-button>
@@ -3577,14 +3573,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <template v-if="!isGroup">
           <el-button type="primary" @click="planAdd">新建计划</el-button>
         </template>
-      </template>
-      <template v-else-if="page==='排查汇总'">
-        <el-button @click="exportSummary">导出排查记录</el-button>
-        <el-button v-if="!isGroup" type="primary" @click="recAdd">补录排查记录</el-button>
-      </template>
-      <template v-else-if="page==='问题记录'">
-        <el-button @click="exportIssues">导出</el-button>
-        <el-button v-if="!isGroup" type="primary" @click="issAdd">登记问题</el-button>
       </template>
       <template v-else-if="page==='三大清单'">
         <template v-if="clTab==='system'">
@@ -3635,6 +3623,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             <el-table-column label="" width="120"><template #default="s"><el-button link type="primary" size="small" @click="go(s.row.page)">去查看 →</el-button></template></el-table-column>
           </el-table>
         </section>
+        <section class="page-card" style="margin-top:14px">
+          <div class="sw-sub" style="margin:0 0 10px"><b>跨矿问题隐患（{{issRows.length}}）</b><span class="qa-dim" style="margin-left:8px;font-size:12px">原问题隐患菜单并入总览，督办在此进行</span></div>
+          <el-table :data="issRows" size="small" style="width:100%">
+            <el-table-column prop="mine" label="煤矿" width="110"><template #default="s">{{s.row.mine||'红果煤矿'}}</template></el-table-column>
+            <el-table-column prop="date" label="日期" width="100"/>
+            <el-table-column prop="group" label="组" width="70"/>
+            <el-table-column prop="place" label="地点" width="140" show-overflow-tooltip/>
+            <el-table-column prop="desc" label="问题描述" min-width="200" show-overflow-tooltip/>
+            <el-table-column label="状态" width="90"><template #default="s"><el-tag size="small" :type="s.row.status==='已评定'?'success':'warning'">{{s.row.status}}</el-tag></template></el-table-column>
+            <el-table-column label="操作" width="110" fixed="right"><template #default="s">
+              <el-button link type="warning" size="small" @click="issSup(s.row)">{{s.row.sup?'督办已提交':'督办'}}</el-button>
+            </template></el-table-column>
+          </el-table>
+        </section>
       </section>
     </template>
     <template v-else>
@@ -3658,7 +3660,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-button size="small" @click="copyOpen()">复制上月生成</el-button>
       </section>
       <div class="sq-wb-grid">
-        <article v-for="s in workbench" :key="s.no" class="sq-wb-card" :class="{'is-static':!s.page}" @click="s.page&&go(s.page)">
+        <article v-for="s in workbench" :key="s.no" class="sq-wb-card" :class="{'is-static':!s.page&&!s.dyn}" @click="cardGo(s)">
           <div class="hd"><span class="no">{{s.no}}</span><b>{{s.name}}</b></div>
           <div class="mt" v-if="s.desc">{{s.desc}}</div>
           <div class="mt" v-else>{{s.metric}}</div>
@@ -3681,7 +3683,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </dl>
     </section>
     <section class="page-card" style="margin-top:14px" v-if="monthPlan">
-      <div class="sw-sub" style="margin:0 0 10px"><b>检查组进度</b><el-button link type="primary" @click="go('排查汇总')">进入排查汇总 →</el-button></div>
+      <div class="sw-sub" style="margin:0 0 10px"><b>检查组进度</b></div>
       <el-table :data="groupProgress" style="width:100%">
         <el-table-column prop="name" label="检查组" width="110"/>
         <el-table-column prop="leader" label="组长" width="100"/>
@@ -3691,26 +3693,133 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column prop="status" label="状态" width="100"/>
       </el-table>
     </section>
-    <section class="page-card" style="margin-top:14px">
-      <div class="sw-sub" style="margin:0 0 10px"><b>待评定问题（预备会评定后闭环）</b><el-button link type="primary" @click="go('问题记录')">进入问题隐患 →</el-button></div>
-      <el-table :data="pendingIssues.slice(0,5)" style="width:100%">
-        <el-table-column prop="date" label="日期" width="110"/>
-        <el-table-column prop="group" label="检查组" width="100"/>
-        <el-table-column prop="place" label="地点" width="170" show-overflow-tooltip/>
-        <el-table-column prop="desc" label="问题描述" show-overflow-tooltip/>
-        <el-table-column label="来源" width="100"><template #default="s">{{s.row.source}}</template></el-table-column>
-      </el-table>
-    </section>
-    <section class="page-card" style="margin-top:14px">
-      <div class="sw-sub" style="margin:0 0 10px"><b>最近排查记录</b><el-button link type="primary" @click="go('排查汇总')">查看全部 →</el-button></div>
-      <el-table :data="recentExecs" style="width:100%">
-        <el-table-column prop="time" label="时间" width="150"/>
-        <el-table-column prop="group" label="检查组" width="100"/>
-        <el-table-column prop="place" label="地点" width="160" show-overflow-tooltip/>
-        <el-table-column label="子系统" width="160" show-overflow-tooltip><template #default="s">{{subName(s.row.subId)}}</template></el-table-column>
-        <el-table-column label="结果" width="90"><template #default="s"><el-tag size="small" :type="s.row.result==='符合'?'success':'danger'">{{s.row.result}}</el-tag></template></el-table-column>
-        <el-table-column prop="inspector" label="检查人" width="100"/>
-      </el-table>
+    <section class="page-card" style="margin-top:14px" v-if="monthPlan" data-sq-guide="dyn">
+      <div class="sw-sub" style="margin:0 0 10px"><b>本月动态</b><span class="qa-dim" style="margin-left:8px;font-size:12px">当月实测实量、问题隐患与三违全过程记录（原排查汇总 / 问题隐患 / 三违整治三页并入）</span></div>
+      <el-tabs v-model="dynTab">
+        <el-tab-pane name="nc">
+          <template #label>实测实量<span class="qa-danger" style="margin-left:4px">{{dynNc.length?' · '+dynNc.length+' 不符':''}}</span></template>
+          <div class="sq-dyn-nc">
+            <div class="sw-filterbar">
+              <div class="sw-fitem"><span class="sw-flabel">检查组</span><el-select v-model="sumF.group" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></div>
+              <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="sumF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="未开始" value="未开始"/><el-option label="进行中" value="进行中"/><el-option label="已完成" value="已完成"/></el-select></div>
+              <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="sumF.kw" clearable placeholder="地点 / 子系统关键词"/></div>
+              <el-button @click="exportSummary">导出排查记录</el-button>
+            </div>
+            <el-table :data="sumRows" style="width:100%">
+              <el-table-column prop="group" label="检查组" width="100"/>
+              <el-table-column prop="place" label="地点" width="170" show-overflow-tooltip/>
+              <el-table-column prop="type" label="类型" width="100"/>
+              <el-table-column label="检查项进度" width="130"><template #default="s">{{s.row.done}} / {{s.row.items}}</template></el-table-column>
+              <el-table-column label="不符合" width="90"><template #default="s"><span :class="s.row.nc?'qa-danger':''">{{s.row.nc}}</span></template></el-table-column>
+              <el-table-column label="状态" width="100"><template #default="s"><el-tag size="small" :type="s.row.status==='已完成'?'success':(s.row.status==='进行中'?'primary':'info')">{{s.row.status}}</el-tag></template></el-table-column>
+              <el-table-column prop="inspector" label="检查人" width="110"/>
+              <el-table-column label="操作" width="90" fixed="right"><template #default="s">
+                <el-button link type="primary" size="small" @click="openSummary(s.row)">查看明细</el-button>
+              </template></el-table-column>
+            </el-table>
+            <div class="sw-sub" style="margin:14px 0 8px"><b>不符合项（{{dynNc.length}}）</b></div>
+            <el-table :data="dynNc" size="small" max-height="240" style="width:100%">
+              <el-table-column prop="date" label="日期" width="96"/>
+              <el-table-column prop="group" label="组" width="70"/>
+              <el-table-column prop="place" label="地点" width="140" show-overflow-tooltip/>
+              <el-table-column label="执行标准" min-width="180" show-overflow-tooltip><template #default="s">{{s.row.text}}</template></el-table-column>
+              <el-table-column label="现状描述" min-width="170" show-overflow-tooltip><template #default="s">{{s.row.desc}}</template></el-table-column>
+              <el-table-column prop="inspector" label="检查人" width="86"/>
+              <el-table-column label="附件" width="80"><template #default="s">
+                <el-button v-if="s.row.photos" link type="primary" size="small" @click="attOpen(mockFiles(s.row.photos,'img'),'实测附件 · '+s.row.place)">{{s.row.photos}} 个</el-button>
+                <span v-else class="qa-dim">—</span>
+              </template></el-table-column>
+            </el-table>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane name="iss">
+          <template #label>问题隐患<span class="qa-danger" style="margin-left:4px">{{pendingIssues.length?' · '+pendingIssues.length+' 待评定':''}}</span></template>
+          <div class="sq-dyn-iss">
+            <div class="sw-sub" style="margin:0 0 10px"><b>登记问题（{{issueCount}}）</b>
+              <span style="margin-left:auto;display:flex;gap:8px" v-if="!isGroup">
+                <el-button size="small" @click="exportIssues">导出</el-button>
+                <el-button size="small" type="primary" data-sq-guide="dyn-iss-add" @click="issAdd">登记问题</el-button>
+              </span>
+            </div>
+            <div class="sw-filterbar">
+              <div class="sw-fitem"><span class="sw-flabel">检查组</span><el-select v-model="issF.group" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></div>
+              <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="issF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待评定" value="待评定"/><el-option label="已评定" value="已评定"/></el-select></div>
+              <div class="sw-fitem"><span class="sw-flabel">来源</span><el-select v-model="issF.source" style="width:130px"><el-option label="全部" value="全部"/><el-option label="现场不符合" value="现场不符合"/><el-option label="手工登记" value="手工登记"/><el-option label="监管督查" value="监管督查"/></el-select></div>
+              <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="issF.kw" clearable placeholder="地点 / 问题描述关键词"/></div>
+            </div>
+            <el-table :data="issRows" style="width:100%">
+              <el-table-column prop="id" label="编号" width="126"/>
+              <el-table-column prop="date" label="日期" width="106"/>
+              <el-table-column prop="group" label="组" width="70"/>
+              <el-table-column prop="place" label="地点" width="128" show-overflow-tooltip/>
+              <el-table-column prop="desc" label="问题描述" min-width="180" show-overflow-tooltip/>
+              <el-table-column prop="source" label="来源" width="98"/>
+              <el-table-column label="定级" width="116"><template #default="s">{{s.row.level?(s.row.level+' · '+s.row.disposition):'待定级'}}</template></el-table-column>
+              <el-table-column label="状态" width="82"><template #default="s"><el-tag size="small" :type="s.row.status==='已评定'?'success':'warning'">{{s.row.status}}</el-tag></template></el-table-column>
+              <el-table-column label="附件" width="72"><template #default="s">
+                <el-button v-if="s.row.photos" link type="primary" size="small" @click="attOpen(mockFiles(s.row.photos,'img'),'问题附件 · '+s.row.id)">{{s.row.photos}} 个</el-button>
+                <span v-else class="qa-dim">—</span>
+              </template></el-table-column>
+              <el-table-column label="操作" width="176" fixed="right"><template #default="s">
+                <template v-if="!isGroup">
+                  <el-button link type="primary" size="small" @click="issEdit(s.row)">编辑</el-button>
+                  <el-button link type="success" size="small" :disabled="s.row.transferred" @click="transferIssue(s.row)">转隐患</el-button>
+                  <el-button v-if="s.row.status==='待评定'" link type="danger" size="small" @click="issDel(s.row)">删除</el-button>
+                </template>
+                <el-button v-else link type="warning" size="small" @click="issSup(s.row)">{{s.row.sup?'督办已提交':'督办'}}</el-button>
+              </template></el-table-column>
+            </el-table>
+            <p class="qa-note">问题登记不强制关联三大清单：现场发现问题先记录，预备会再对应条款、定级与处置。</p>
+          </div>
+        </el-tab-pane>
+        <el-tab-pane name="sw">
+          <template #label>三违<span style="margin-left:4px">· {{monthSanwei.length}} 起</span></template>
+          <div class="sq-dyn-sw" data-sq-guide="sanwei">
+            <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">
+              <article><b>{{monthSanwei.length}}</b><span>本月三违（起）</span></article>
+              <article><b>{{monthSanweiAmount}}</b><span>考核金额（元）</span></article>
+              <article class="warn"><b>{{monthSanweiOpen}}</b><span>未处置</span></article>
+              <article><b>{{monthSanweiStop}}</b><span>停班学习</span></article>
+            </div>
+            <div class="sw-sub" style="margin:0 0 10px"><b>三违台账（双全日来源汇总）</b>
+              <span style="margin-left:auto;display:flex;gap:8px">
+                <el-button size="small" @click="exportSanwei">导出</el-button>
+                <el-button v-if="!isGroup" size="small" type="primary" @click="goSanweiModule">去三违管理登记</el-button>
+              </span>
+            </div>
+            <div class="sw-filterbar">
+              <div class="sw-fitem"><span class="sw-flabel">类别</span><el-select v-model="swF.cat" style="width:140px"><el-option label="全部" value="全部"/><el-option label="工作失职" value="工作失职"/><el-option label="工程质量" value="工程质量"/><el-option label="违反劳动纪律" value="违反劳动纪律"/><el-option label="违章作业" value="违章作业"/></el-select></div>
+              <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="swF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="已缴" value="已缴"/><el-option label="未缴" value="未缴"/><el-option label="停班" value="停班"/><el-option label="已处置" value="已处置"/></el-select></div>
+              <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="swF.kw" clearable placeholder="人员 / 地点 / 类别"/></div>
+              <el-button type="primary" @click="swQuery">查询</el-button>
+              <el-button @click="swReset">重置</el-button>
+            </div>
+            <el-pagination v-model:current-page="swPage" :page-size="10" :total="swFiltered.length" layout="total, prev, pager, next" background style="margin:0 0 8px"/>
+            <el-table :data="swRows" style="width:100%">
+              <el-table-column prop="date" label="日期" width="106"/>
+              <el-table-column prop="group" label="检查组" width="90"/>
+              <el-table-column prop="place" label="地点" width="150" show-overflow-tooltip/>
+              <el-table-column prop="person" label="人员" width="90"/>
+              <el-table-column prop="cat" label="类别" width="110"/>
+              <el-table-column prop="amount" label="金额（元）" width="95"/>
+              <el-table-column prop="source" label="来源" width="80"/>
+              <el-table-column label="状态" width="90"><template #default="s"><el-tag size="small" :type="s.row.status==='已缴'||s.row.status==='已处置'?'success':(s.row.status==='停班'?'warning':'danger')">{{s.row.status}}</el-tag></template></el-table-column>
+              <el-table-column label="附件" width="72"><template #default="s">
+                <el-button v-if="s.row.media&&s.row.media.length" link type="primary" size="small" @click="attOpen(s.row.media,'三违附件 · '+s.row.person)">{{s.row.media.length}} 个</el-button>
+                <span v-else class="qa-dim">—</span>
+              </template></el-table-column>
+              <el-table-column label="操作" width="150" fixed="right"><template #default="s">
+                <template v-if="!isGroup">
+                  <el-button link type="primary" size="small" :disabled="s.row.closed" @click="swDispose(s.row)">处置</el-button>
+                  <el-button link size="small" @click="goSanweiModule">去开单</el-button>
+                </template>
+                <span v-else class="qa-dim">只读</span>
+              </template></el-table-column>
+            </el-table>
+            <p class="qa-note">三违记录统一在三违管理模块登记 / 开单；此处为双全日来源的汇总视图，考核金额与处置状态从三违台账带出。</p>
+          </div>
+        </el-tab-pane>
+      </el-tabs>
     </section>
     </template>
   </section>
@@ -3794,45 +3903,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   </section>
 
   <!-- 三违整治（⑥） -->
-  <section v-else-if="page==='三违整治'">
-    <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr)">
-      <article><b>{{monthSanwei.length}}</b><span>本月三违（起）</span></article>
-      <article><b>{{monthSanweiAmount}}</b><span>考核金额（元）</span></article>
-      <article class="warn"><b>{{monthSanweiOpen}}</b><span>未处置</span></article>
-      <article><b>{{monthSanweiStop}}</b><span>停班学习</span></article>
-    </div>
-    <section class="page-card sq-sanwei" style="margin-top:14px" data-sq-guide="sanwei">
-      <div class="sw-filterbar">
-        <div class="sw-fitem"><span class="sw-flabel">类别</span><el-select v-model="swF.cat" style="width:140px"><el-option label="全部" value="全部"/><el-option label="工作失职" value="工作失职"/><el-option label="工程质量" value="工程质量"/><el-option label="违反劳动纪律" value="违反劳动纪律"/><el-option label="违章作业" value="违章作业"/></el-select></div>
-        <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="swF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="已缴" value="已缴"/><el-option label="未缴" value="未缴"/><el-option label="停班" value="停班"/><el-option label="已处置" value="已处置"/></el-select></div>
-        <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="swF.kw" clearable placeholder="人员 / 地点 / 类别"/></div>
-        <el-button type="primary" @click="swQuery">查询</el-button>
-        <el-button @click="swReset">重置</el-button>
-      </div>
-      <el-pagination v-model:current-page="swPage" :page-size="10" :total="swFiltered.length" layout="total, prev, pager, next" background style="margin:0 0 8px"/>
-      <el-table :data="swRows" style="width:100%">
-        <el-table-column v-if="isGroup" label="煤矿" width="110"><template #default="s">{{s.row.mine||'红果煤矿'}}</template></el-table-column>
-        <el-table-column prop="date" label="日期" width="110"/>
-        <el-table-column prop="group" label="检查组" width="100"/>
-        <el-table-column prop="place" label="地点" width="160" show-overflow-tooltip/>
-        <el-table-column prop="person" label="人员" width="100"/>
-        <el-table-column prop="cat" label="类别" width="120"/>
-        <el-table-column prop="amount" label="金额（元）" width="100"/>
-        <el-table-column prop="source" label="来源" width="90"/>
-        <el-table-column label="状态" width="100"><template #default="s"><el-tag size="small" :type="s.row.status==='已缴'||s.row.status==='已处置'?'success':(s.row.status==='停班'?'warning':'danger')">{{s.row.status}}</el-tag></template></el-table-column>
-        <el-table-column label="操作" :width="isGroup?70:150" fixed="right"><template #default="s">
-          <template v-if="!isGroup">
-            <el-button link type="primary" size="small" :disabled="s.row.closed" @click="swDispose(s.row)">处置</el-button>
-            <el-button link size="small" @click="goSanweiModule">去开单</el-button>
-          </template>
-          <span v-else class="qa-dim">只读</span>
-        </template></el-table-column>
-      </el-table>
-      <p class="qa-note">三违记录统一在三违管理模块登记 / 开单；本页是双全日来源的汇总视图，考核金额与处置状态从三违台账带出。</p>
-    </section>
-  </section>
-
-  <!-- 监督督查（⑦） -->
   <section v-else-if="page==='监督督查'">
     <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr)">
       <article><b>{{monthSupervisions.length}}</b><span>本月督查（次）</span></article>
@@ -3887,67 +3957,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   </section>
 
   <!-- 排查汇总 -->
-  <section v-else-if="page==='排查汇总'">
-    <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr)">
-      <article><b>{{sumMetrics.places}}</b><span>应检地点</span></article>
-      <article><b>{{sumMetrics.done}}</b><span>已检地点</span></article>
-      <article class="ok"><b>{{sumMetrics.rate}}%</b><span>地点覆盖率</span></article>
-      <article class="warn"><b>{{sumMetrics.nc}}</b><span>不符合项</span></article>
-    </div>
-    <section class="page-card" style="margin-top:14px" data-sq-guide="summary">
-      <div class="sw-filterbar">
-        <div class="sw-fitem"><span class="sw-flabel">检查组</span><el-select v-model="sumF.group" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></div>
-        <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="sumF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="未开始" value="未开始"/><el-option label="进行中" value="进行中"/><el-option label="已完成" value="已完成"/></el-select></div>
-        <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="sumF.kw" clearable placeholder="地点 / 子系统关键词"/></div>
-      </div>
-      <el-table :data="sumRows" style="width:100%">
-        <el-table-column prop="group" label="检查组" width="100"/>
-        <el-table-column prop="place" label="地点" width="170" show-overflow-tooltip/>
-        <el-table-column prop="type" label="类型" width="100"/>
-        <el-table-column label="检查项进度" width="130"><template #default="s">{{s.row.done}} / {{s.row.items}}</template></el-table-column>
-        <el-table-column label="不符合" width="90"><template #default="s"><span :class="s.row.nc?'qa-danger':''">{{s.row.nc}}</span></template></el-table-column>
-        <el-table-column label="状态" width="100"><template #default="s"><el-tag size="small" :type="s.row.status==='已完成'?'success':(s.row.status==='进行中'?'primary':'info')">{{s.row.status}}</el-tag></template></el-table-column>
-        <el-table-column prop="inspector" label="检查人" width="110"/>
-        <el-table-column label="操作" width="130" fixed="right"><template #default="s">
-          <el-button link type="primary" size="small" @click="openSummary(s.row)">查看明细</el-button>
-        </template></el-table-column>
-      </el-table>
-    </section>
-  </section>
-
-  <!-- 问题记录 -->
-  <section v-else-if="page==='问题记录'">
-    <section class="page-card" data-sq-guide="issues">
-      <div class="sw-filterbar">
-        <div class="sw-fitem"><span class="sw-flabel">检查组</span><el-select v-model="issF.group" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></div>
-        <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="issF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待评定" value="待评定"/><el-option label="已评定" value="已评定"/></el-select></div>
-        <div class="sw-fitem"><span class="sw-flabel">来源</span><el-select v-model="issF.source" style="width:130px"><el-option label="全部" value="全部"/><el-option label="现场不符合" value="现场不符合"/><el-option label="手工登记" value="手工登记"/><el-option label="监管督查" value="监管督查"/></el-select></div>
-        <div class="sw-fitem" style="flex:1;min-width:200px"><el-input v-model="issF.kw" clearable placeholder="地点 / 问题描述关键词"/></div>
-      </div>
-      <el-table :data="issRows" style="width:100%">
-        <el-table-column v-if="isGroup" label="煤矿" width="110"><template #default="s">{{s.row.mine||'红果煤矿'}}</template></el-table-column>
-        <el-table-column prop="id" label="编号" width="126"/>
-        <el-table-column prop="date" label="日期" width="106"/>
-        <el-table-column prop="group" label="组" width="70"/>
-        <el-table-column prop="place" label="地点" width="128" show-overflow-tooltip/>
-        <el-table-column label="子系统" width="118" show-overflow-tooltip><template #default="s">{{subName(s.row.subId)}}</template></el-table-column>
-        <el-table-column prop="desc" label="问题描述" min-width="180" show-overflow-tooltip/>
-        <el-table-column prop="source" label="来源" width="98"/>
-        <el-table-column label="状态" width="82"><template #default="s"><el-tag size="small" :type="s.row.status==='已评定'?'success':'warning'">{{s.row.status}}</el-tag></template></el-table-column>
-        <el-table-column label="评定" width="116"><template #default="s">{{s.row.level?(s.row.level+' · '+s.row.disposition):'—'}}</template></el-table-column>
-        <el-table-column label="操作" :width="isGroup?96:176" fixed="right"><template #default="s">
-          <template v-if="!isGroup">
-            <el-button link type="primary" size="small" @click="issEdit(s.row)">编辑</el-button>
-            <el-button link type="success" size="small" :disabled="s.row.transferred" @click="transferIssue(s.row)">转隐患</el-button>
-            <el-button v-if="s.row.status==='待评定'" link type="danger" size="small" @click="issDel(s.row)">删除</el-button>
-          </template>
-          <el-button v-else link type="warning" size="small" @click="issSup(s.row)">{{s.row.sup?'督办已提交':'督办'}}</el-button>
-        </template></el-table-column>
-      </el-table>
-      <p class="qa-note">问题登记不强制关联三大清单：现场发现问题先记录，预备会再对应条款、定级与处置。</p>
-    </section>
-  </section>
-
   <!-- 三大清单 -->
   <section v-else-if="page==='三大清单'">
     <section class="page-card">
@@ -4413,19 +4422,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <template #footer><el-button @click="supDlg.visible=false">取消</el-button><el-button type="primary" @click="supSave">保存</el-button></template>
   </el-dialog>
 
-  <!-- 弹窗：补录排查记录 -->
-  <el-dialog v-model="recDlg.visible" title="补录排查记录" width="620px" :close-on-click-modal="false">
-    <el-form label-position="top">
-      <div class="sw-form-grid">
-        <el-form-item label="检查组" required><el-select v-model="recDlg.form.group" style="width:100%"><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></el-form-item>
-        <el-form-item label="地点" required><el-input v-model="recDlg.form.place" :maxlength="40"/></el-form-item>
-        <el-form-item label="子系统"><el-select v-model="recDlg.form.subId" filterable clearable style="width:100%"><el-option v-for="u in allSubs" :key="u.id" :label="u.name" :value="u.id"/></el-select></el-form-item>
-        <el-form-item label="结果"><el-select v-model="recDlg.form.result" style="width:100%"><el-option label="符合" value="符合"/><el-option label="不符合" value="不符合"/></el-select></el-form-item>
-      </div>
-      <el-form-item label="现状描述"><el-input v-model="recDlg.form.desc" type="textarea" :rows="2" :maxlength="120"/></el-form-item>
-    </el-form>
-    <template #footer><el-button @click="recDlg.visible=false">取消</el-button><el-button type="primary" @click="recSave">保存</el-button></template>
-  </el-dialog>
 </div>
 </script>
 
@@ -4751,6 +4747,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       placeTypes:PLACE_TYPES,
       ctType:'采面',ctKw:'',
       stdF:{sys:'',sub:'',kw:'',sp:''},stdPage:1,stdTreeOpen:{},
+      dynTab:'nc',
       sumF:{group:'全部',status:'全部',kw:''},
       issF:{group:'全部',status:'全部',source:'全部',kw:''},
       clTab:'system',clF:{kw:'',sys:'',place:''},
@@ -4773,7 +4770,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       ruleFilesView:{visible:false,name:'',files:[]},
       pkgDlg:{visible:false,mode:'add',form:{}},
       pkgViewDlg:{visible:false,p:null,rows:[]},
-      recDlg:{visible:false,form:{}}
     }},
     computed:{
       page:function(){return ST.ui.page},
@@ -4802,9 +4798,9 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         this.groupMines.forEach(function(m){
           if(!m.plan){out.push({mine:m.mine,item:'本月尚未建双全日检查计划',level:'高',page:'月度计划'});return}
           if(m.plan.status==='编制中')out.push({mine:m.mine,item:'计划编制中，未发布检查表快照',level:'高',page:'月度计划'});
-          if(m.plan.status==='进行中')out.push({mine:m.mine,item:'计划进行中，地点进度 '+m.done+'/'+m.places+'，检查项 '+m.itemsDone+'/'+m.items,level:'中',page:'排查汇总'});
+          if(m.plan.status==='进行中')out.push({mine:m.mine,item:'计划进行中，地点进度 '+m.done+'/'+m.places+'，检查项 '+m.itemsDone+'/'+m.items,level:'中',page:'双全日总览'});
           if(m.plan.status==='已总结'&&!m.archived)out.push({mine:m.mine,item:'已总结但未归档',level:'中',page:'月度计划'});
-          if(m.pending)out.push({mine:m.mine,item:m.pending+' 条问题待预备会评定',level:'中',page:'问题记录'});
+          if(m.pending)out.push({mine:m.mine,item:m.pending+' 条问题待预备会评定',level:'中',page:'双全日总览'});
         });
         return out;
       },
@@ -4823,13 +4819,13 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
             metric:ST.standards.length+' 条标准 · '+configured+' 个地点已配表'},
           {no:2,name:'责任包保',page:'月度计划',owner:'安监 / 矿领导',action:'进入月度计划',
             metric:p.groups.length+' 组 · '+cov.total+' 个地点 · '+(p.snapshot||'未发布')},
-          {no:3,name:'实测排查',page:'排查汇总',owner:'8 个检查组',action:'进入排查汇总',
+          {no:3,name:'实测排查',dyn:'nc',owner:'8 个检查组',action:'查看实测动态',
             metric:cov.done+' / '+cov.total+' 地点已检'},
-          {no:4,name:'隐患整改',page:'问题记录',owner:'安监 / 责任科室',action:'进入问题隐患',
+          {no:4,name:'隐患整改',dyn:'iss',owner:'安监 / 责任科室',action:'查看问题隐患',
             metric:pending?(pending+' 条待预备会评定'):(issueCount+' 条问题已闭环')},
           {no:5,name:'系统优化',owner:'矿领导 / 安监',
             desc:'预备会（每月 23 号前后，线下）逐条评定隐患并确定三张清单需修改项；清单与检查标准据此动态调整、更新留痕，下月按新版检查表执行。'},
-          {no:6,name:'三违整治',page:'三违整治',owner:'安监',action:'进入三违整治',
+          {no:6,name:'三违整治',dyn:'sw',owner:'安监',action:'查看三违动态',
             metric:sw?(sw+' 起 · '+swAmt+' 元'):'本月暂无三违'},
           {no:7,name:'监督督查',page:'监督督查',owner:'安监',action:'进入监督督查',
             metric:sup?(sup+' 次督查已登记'):'集团 / 能源局跟组待登记'},
@@ -5037,10 +5033,18 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         }).filter(Boolean);
       },
       transferredCount:function(){return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH&&x.transferred}).length},
-      recForm:function(){return this.recDlg.form}
+      dynNc:function(){
+        var p=this.monthPlan;if(!p)return [];
+        return ST.executions.filter(function(e){return e.planId===p.id&&e.result==='不符合'})
+          .sort(function(x,y){return (y.time||'').localeCompare(x.time||'')});
+      }
     },
     methods:{
       go:function(p){ST.ui.page=p;if(window.sqRenderSide)window.sqRenderSide();},
+      cardGo:function(s){
+        if(s.page){this.go(s.page);return}
+        if(s.dyn){this.dynTab=s.dyn;var el=document.querySelector('#sqApp [data-sq-guide="dyn"]');if(el&&el.scrollIntoView)el.scrollIntoView({behavior:'smooth',block:'start'});}
+      },
       goSanweiModule:function(){
         var t=document.querySelector('.pc-tab[data-tab="三违管理"]');
         if(t)t.click();else ElMessage.info('三违管理入口在顶部导航。');
@@ -5381,16 +5385,6 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           return {subId:t.u,text:t.t,result:e?e.result:'',inspector:e?e.inspector:'',issueId:e?e.issueId:''};
         });
         this.sumDlg={visible:true,group:row.group,place:row.place,items:items};
-      },
-      recAdd:function(){this.recDlg={visible:true,form:{group:this.groupNames[0]||'',place:'',subId:'',stdId:'',result:'符合',desc:''}};},
-      recSave:function(){
-        var f=this.recDlg.form;
-        if(!f.place){ElMessage.warning('请填写地点。');return}
-        var c=checkOf(f.place?this.placeTypeOf(f.place):'',f.place);
-        var subId=f.subId||(c&&c.subs[0])||'';
-        var std=f.stdId?stdById(f.stdId):(subId?stdBySub(subId)[0]:null);
-        ST.executions.unshift({id:execId(),planId:this.monthPlan.id,month:CUR_MONTH,group:f.group,type:this.placeTypeOf(f.place),place:f.place,subId:subId,stdId:std?std.id:'',text:std?std.t:'补录检查项',result:f.result,desc:f.desc,inspector:'补录',time:TODAY+' 补录',signed:true,issueId:''});
-        this.recDlg.visible=false;ElMessage.success('排查记录已补录。');
       },
       placeTypeOf:function(place){var t='其他巷道';PLACE_TYPES.forEach(function(x){if((PLACES[x]||[]).indexOf(place)>=0)t=x});return t;},
       issueFromExec:function(row){
@@ -6399,6 +6393,13 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   }
   function pageBtn(idx){var b=document.querySelectorAll('#sqApp .page-title button');return b[idx]||null}
   function pageBtnTxt(txt){var b=document.querySelectorAll('#sqApp .page-title button');for(var i=0;i<b.length;i++){if(b[i].textContent.indexOf(txt)>=0)return b[i]}return b[0]||null}
+  function tabBtnTxt(txt){
+    var b=document.querySelectorAll('#sqApp .el-tabs__item');
+    for(var i=0;i<b.length;i++){if(b[i].offsetParent!==null&&b[i].textContent.indexOf(txt)>=0)return b[i]}
+    return null;
+  }
+  function guideSel(sel){var e=document.querySelector('#sqApp '+sel);return e&&e.offsetParent!==null?e:null}
+  function dynPaneVisible(cls){var e=document.querySelector('#sqApp '+cls);return !!e&&e.offsetParent!==null}
   function rowBtn(txt){var b=document.querySelectorAll('#sqApp .el-table__row button');for(var i=0;i<b.length;i++){if(b[i].offsetParent!==null&&b[i].textContent.indexOf(txt)>=0)return b[i]}return null}
   function pcPage(page,ct){ ST.ui.page=page;if(ct)ST.ui.ct=ct;if(window.sqRenderSide)window.sqRenderSide(); }
   function pickAppRole(r){var b=document.querySelector('#appRoleSheet [data-app-role="'+r+'"]');if(b)b.click()}
@@ -6410,11 +6411,14 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return dlgBtn('关闭')},title:'检查表预览 · 纸质 8 列口径',desc:'预览按纸质口径直出：主系统 / 子系统 / 检查内容 / 执行标准 / 符合打√ / 现状描述 / 检查人。默认按检查内容抽代表项（单地点上限 80 条），配置里可切「全量条目」。看完点下方「关闭」继续。',wait:function(){return !dlgEl()}},
     {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'请点击右上角「新建计划」，打开计划表单（也可从列表行「复制」一键带入上月配置）。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'计划表单 · 关键字段',desc:'表单只填月份与检查组：计划名称随月份自动带出；启动会 / 预备会 / 总结会为线下会议，日程由矿方当月实施方案确定，系统不做节点日期登记。检查组里组长必选，记录员、工具携带员、防爆手机按组配置，监管跟组登记能源局；检查路线可上下移动排序。发布时锁定检查表快照。看完点「取消」退出。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'排查汇总',target:function(){return rowBtn('查看明细')},title:'③ 请点开「排查明细」',desc:'请点击第一行「1470回风大巷」的「查看明细」，看地点内的逐条检查结果。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'排查汇总',target:function(){return dlgBtn('关闭')},title:'排查明细 · 逐条结果与转问题',desc:'明细按地点列出每条检查项的执行标准、判定结果与检查人；不符合项可点「转问题」，直接进入第④步隐患整改。看完点「关闭」继续。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'问题记录',target:function(){return pageBtnTxt('登记问题')},title:'④ 请点开「登记问题」',desc:'请点击右上角「登记问题」，打开问题登记表单。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'问题记录',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'三违整治',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；点「处置」闭环记录，开单 / 缴纳 / 停班在三违管理模块完成（右上角「去三违管理登记」）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'排查汇总 / 问题隐患 / 三违整治已并入总览「本月动态」三个页签。请点开「实测实量」，看各地点进度与不符合项清单。',wait:function(){return dynPaneVisible('.sq-dyn-nc')}},
+    {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'请点击第一行「1470回风大巷」的「查看明细」，看地点内的逐条检查结果。',wait:function(){return !!dlgEl()}},
+    {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'排查明细 · 逐条结果与转问题',desc:'明细按地点列出每条检查项的执行标准、判定结果与检查人；不符合项可点「转问题」，直接进入第④步隐患整改。看完点「关闭」继续。',wait:function(){return !dlgEl()}},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「问题隐患」页签',desc:'切到「问题隐患」：当月登记问题的全过程台账，可就地登记、编辑、转隐患。',wait:function(){return dynPaneVisible('.sq-dyn-iss')}},
+    {mode:'pc',page:'双全日总览',target:function(){return guideSel('[data-sq-guide="dyn-iss-add"]')},title:'④ 请点开「登记问题」',desc:'请点击「登记问题」，打开问题登记表单。',wait:function(){return !!dlgEl()}},
+    {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',wait:function(){return !dlgEl()}},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'切到「三违」：双全日来源三违汇总视图。',wait:function(){return dynPaneVisible('.sq-dyn-sw')}},
+    {mode:'pc',page:'双全日总览',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；点「处置」闭环记录，开单 / 缴纳 / 停班在三违管理模块完成（「去三违管理登记」）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
     {mode:'pc',page:'监督督查',target:function(){return pageBtnTxt('登记督查')},title:'⑦ 请点开「登记督查」',desc:'请点击右上角「登记督查」，打开督查登记表单。',wait:function(){return !!dlgEl()}},
     {mode:'pc',page:'监督督查',fill:function(){setVal(fieldInput('参加组'),'第一组');setVal(fieldInput('检查人'),'李队')},target:function(){return dlgBtn('取消')},title:'监督督查 · 跟组与闭环',desc:'已模拟填写。登记集团 / 能源局跟组：日期、督查单位、文书号、发现问题数；保存后可「转问题」把督查隐患带入第④步整改，「归档」后纳入全套资料包。点「取消」退出。',wait:function(){return !dlgEl()}},
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},

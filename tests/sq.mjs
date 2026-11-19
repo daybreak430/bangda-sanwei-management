@@ -16,16 +16,16 @@ await page.waitForSelector('.sw-pc', { timeout: 15000 });
 await sleep(400);
 
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 10, '双全日侧栏 10 个页面');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '双全日侧栏 7 个页面（排查汇总/问题隐患/三违整治并入总览）');
 step((await page.locator('.sq-nav-group').count()) === 1 && (await page.locator('.sq-nav-step').count()) === 0, '侧栏层级菜单（月度计划为一级项，仅清单梳理分组）');
 const navLabels = await page.locator('.qa-sw-side-nav button[data-sq-menu]').allTextContents();
 step(navLabels.slice(0,2).join(',') === '双全日总览,月度计划', '月度计划为一级菜单且紧跟双全日总览');
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '分组可折叠（隐藏 3 个子项）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 4, '分组可折叠（隐藏 3 个子项）');
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 10, '分组可展开（恢复子项）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '分组可展开（恢复子项）');
 step(!(await page.locator('#sqApp .sq-stepbar').count()), '步骤横幅已移除');
-step((await page.locator('#sqApp .sq-metrics article').count()) === 5, '总览 5 指标');
+step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 5, '总览 5 指标');
 step((await page.locator('#sqApp .sq-wb-card').count()) === 8, '八步工作台 8 张步骤卡');
 const wbTxt = await page.locator('#sqApp .sq-wb-grid').textContent();
 step(!/已完成|进行中|有卡点|待开始/.test(wbTxt), '八步卡无状态文案（状态由线下决定）');
@@ -133,19 +133,40 @@ await page.locator('#sqApp .el-table__row').filter({ hasText: '11月' }).locator
 step(!(await page.locator('#sqApp .el-dialog:visible').innerText()).includes('包保区域资产底数'), '详情无包保区域资产底数模块');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 
-// 排查汇总 / 问题隐患
-await page.locator('.qa-sw-side-nav button[data-sq-menu="排查汇总"]').click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 14, '排查汇总 14 个应检地点');
-step((await page.locator('#sqApp').textContent()).includes('不符合项'), '汇总含不符合项统计');
-await page.locator('.qa-sw-side-nav button[data-sq-menu="问题记录"]').click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 6, '问题隐患 6 条（含状态/来源样例置顶）');
-step((await page.locator('#sqApp .el-table:visible .el-table__row').first().textContent()).includes('WT-202611-004'), '状态样例按日期倒序置顶');
-await page.locator('#sqApp .el-select').nth(1).click(); await sleep(300);
+// 本月动态（原排查汇总/问题隐患/三违整治三页并入总览三页签）
+await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
+step((await page.locator('#sqApp .el-tabs__item').allTextContents()).join('|').includes('实测实量') && (await page.locator('#sqApp .el-tabs__item').allTextContents()).join('|').includes('三违'), '总览含实测实量/问题隐患/三违三页签');
+// 实测实量页签：14 地点进度 + 明细 + 不符合项清单
+await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(400);
+step((await page.locator('#sqApp .sq-dyn-nc .el-table').first().locator('.el-table__row').count()) === 14, '实测页签 14 个应检地点');
+await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(500);
+const sumDlgTxt = await page.locator('#sqApp .el-dialog:visible').innerText();
+step(sumDlgTxt.includes('执行标准') && sumDlgTxt.includes('不符合'), '查看明细含逐条结果（不符合可转问题）');
+await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
+step((await page.locator('#sqApp .sq-dyn-nc .el-table').nth(1).locator('.el-table__row').count()) === 3, '实测页签不符合项清单 3 条');
+step((await page.locator('#sqApp .sq-dyn-nc').textContent()).includes('附件'), '实测页签含附件列');
+// 问题隐患页签
+await page.locator('#sqApp .el-tabs__item', { hasText: '问题隐患' }).click(); await sleep(400);
+step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').count()) === 6, '问题页签 6 条（含状态/来源样例置顶）');
+step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').first().textContent()).includes('WT-202611-004'), '状态样例按日期倒序置顶');
+step((await page.locator('#sqApp .sq-dyn-iss button', { hasText: '登记问题' }).count()) >= 1, '问题页签保留登记入口');
+await page.locator('#sqApp .sq-dyn-iss .el-select').nth(1).click(); await sleep(300);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '待评定' }).click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 4, '待评定筛选 4 条');
-await page.locator('#sqApp .el-select').nth(1).click(); await sleep(300);
+step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').count()) === 4, '待评定筛选 4 条');
+await page.locator('#sqApp .sq-dyn-iss .el-select').nth(1).click(); await sleep(300);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '全部' }).first().click(); await sleep(400);
-step(!(await page.locator('#sqApp').textContent()).includes('关联清单类别'), '问题登记不强制关联清单');
+step(!(await page.locator('#sqApp .sq-dyn-iss').textContent()).includes('关联清单类别'), '问题登记不强制关联清单');
+// 三违页签
+await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).click(); await sleep(400);
+const swPane = await page.locator('#sqApp .sq-dyn-sw').textContent();
+step(swPane.includes('29') && swPane.includes('7900'), '三违页签 29 起 / 7900 元');
+step((await page.locator('#sqApp .sq-dyn-sw .el-table__row').count()) === 10, '三违页签每页 10 行');
+step((await page.locator('#sqApp .sq-dyn-sw .el-table__row').first().textContent()).includes('未缴'), '三违按处置流程排序（未缴置顶）');
+step((await page.locator('#sqApp .sq-dyn-sw button', { hasText: '去三违管理登记' }).count()) >= 1, '三违页签保留去三违管理入口');
+await page.locator('#sqApp .sq-dyn-sw .el-select').nth(1).click(); await sleep(300);
+await page.locator('.el-select-dropdown__item:visible', { hasText: '已处置' }).click(); await sleep(400);
+step((await page.locator('#sqApp .sq-dyn-sw .el-table__row').count()) >= 1, '三违含已处置样例（可筛选）');
+await page.locator('#sqApp .sq-dyn-sw .sw-filterbar button', { hasText: '重置' }).click(); await sleep(300);
 
 // 三大清单 / 包保（预备会/版本/考核页面已移除：系统优化与考核激励为线下动作）
 await page.locator('.qa-sw-side-nav button[data-sq-menu="三大清单"]').click(); await sleep(400);
@@ -178,28 +199,20 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(400);
 step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系 11 条');
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('系统优化') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('考核与总结'), '侧栏无系统优化/考核与总结菜单');
-await page.locator('.qa-sw-side-nav button[data-sq-menu="三违整治"]').click(); await sleep(400);
-const swText = await page.locator('#sqApp').textContent();
-step(swText.includes('29') && swText.includes('7900'), '三违整治 29 起 / 7900 元');
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 10, '三违整治每页 10 行');
-step((await page.locator('#sqApp .el-table:visible .el-table__row').first().textContent()).includes('未缴'), '三违按处置流程排序（未缴置顶）');
-await page.locator('#sqApp .el-select').nth(1).click(); await sleep(300);
-await page.locator('.el-select-dropdown__item:visible', { hasText: '已处置' }).click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) >= 1, '三违含已处置样例（可筛选）');
-await page.locator('#sqApp .sw-filterbar button', { hasText: '重置' }).click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="监督督查"]').click(); await sleep(400);
 step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 2, '监督督查 2 条登记');
+step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('排查汇总') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('三违整治'), '侧栏无排查汇总/问题隐患/三违整治菜单');
 
-// 专项筛选 / 实测值已移除 / 资产底数
+// 专项筛选 / 实测值已移除
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查标准"]').click(); await sleep(500);
 await page.locator('#sqApp .sq-std-main .el-select').nth(0).click(); await sleep(300);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '密闭施工指南' }).click(); await sleep(400);
 step((await page.locator('#sqApp .sq-std-main .el-table__row').count()) > 0, '标准库按专项筛选（密闭施工指南）');
 await page.locator('#sqApp .sw-filterbar button', { hasText: '重置' }).click(); await sleep(300);
-await page.locator('.qa-sw-side-nav button[data-sq-menu="排查汇总"]').click(); await sleep(400);
-const sumText = await page.locator('#sqApp .sq-metrics').first().innerText();
-step(!sumText.includes('实测值已录') && (await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 4, '排查汇总无实测值指标卡（4 张）');
-await page.locator('#sqApp .el-table__row').first().locator('button', { hasText: '查看明细' }).click(); await sleep(400);
+await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
+await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(400);
+step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 5, '总览 5 指标（无实测值卡）');
+await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(400);
 step(!(await page.locator('#sqApp .el-dialog:visible').textContent()).includes('实测值'), '排查明细无实测值列');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 
@@ -325,15 +338,17 @@ step((await page.locator('#sqApp .sq-metrics article').first().textContent()).in
 const switchRole = async (role) => { await page.locator('#pcUser').click(); await sleep(250); await page.locator('.pc-user-item[data-role="' + role + '"]').click(); await sleep(700); };
 await switchRole('group');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '集团端双全日菜单 7 项（矿级作业页隐藏）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 4, '集团端双全日菜单 4 项（矿级作业页隐藏）');
 step((await page.locator('#sqApp .page-title h1').textContent()) === '集团总览', '集团工作台为集团总览');
 step((await page.locator('#sqApp .el-table:visible').first().locator('.el-table__row').count()) === 2, '集团总览各矿进度 2 行');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="月度计划"]').click(); await sleep(400);
 step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 5, '集团可见两矿计划 5 条');
 step((await page.locator('#sqApp .el-table:visible').textContent()).includes('昌兴煤矿'), '计划列表含昌兴煤矿');
-await page.locator('.qa-sw-side-nav button[data-sq-menu="问题记录"]').click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible').textContent()).includes('昌兴煤矿'), '问题隐患跨矿展示');
-await page.locator('#sqApp .el-table__row').first().locator('button', { hasText: '督办' }).click(); await sleep(400);
+await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
+step((await page.locator('#sqApp').textContent()).includes('跨矿问题隐患'), '集团总览含跨矿问题清单（原问题隐患菜单并入）');
+step((await page.locator('#sqApp').textContent()).includes('昌兴煤矿'), '问题隐患跨矿展示');
+const gIssCard = page.locator('#sqApp .page-card', { hasText: '跨矿问题隐患' });
+await gIssCard.locator('.el-table__row').filter({ hasText: '昌兴' }).first().locator('button', { hasText: '督办' }).click(); await sleep(400);
 step(await page.locator('.el-message-box').isVisible(), '集团可填写督办意见（留痕）');
 await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(); await sleep(300);
 await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(700);
@@ -358,7 +373,7 @@ step((await page.locator('#appPage').innerText()).includes('昌兴煤矿'), 'APP
 await page.locator('#toPc').click(); await sleep(500);
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
 await switchRole('mine');
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 10, '切回煤矿：双全日菜单恢复 10 项');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '切回煤矿：双全日菜单恢复 7 项');
 await page.locator('#toApp').click(); await sleep(600);
 step(await page.locator('#appRoleSheet').isVisible(), '再次进入 APP 重新选择身份');
 await page.locator('[data-app-role="member"]').click(); await sleep(300);
@@ -391,15 +406,21 @@ const filled = await page.evaluate(() => {
 });
 step(filled === '12月双全日检查计划', '计划表单模拟填写计划名称');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
-step((await tipT()).includes('排查明细'), '取消后自动进入排查明细');
-await page.locator('#sqApp .el-table__row').first().locator('button', { hasText: '查看明细' }).click(); await sleep(900);
+step((await tipT()).includes('实测实量」页签'), '取消后指示打开总览实测页签（三页已并入总览）');
+await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(900);
+step((await tipT()).includes('查看明细'), '指示打开查看明细');
+await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(900);
 step((await tipT()).includes('逐条结果与转问题'), '明细讲解（无实测值）');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '关闭' }).first().click(); await sleep(900);
-step((await tipT()).includes('登记问题'), '自动进入登记问题');
-await page.locator('#sqApp .page-title button', { hasText: '登记问题' }).click(); await sleep(1000);
+step((await tipT()).includes('问题隐患」页签'), '指示打开问题隐患页签');
+await page.locator('#sqApp .el-tabs__item', { hasText: '问题隐患' }).click(); await sleep(900);
+step((await tipT()).includes('登记问题」'), '指示打开登记问题');
+await page.locator('[data-sq-guide="dyn-iss-add"]').click(); await sleep(1000);
 step((await tipT()).includes('不强制关联清单'), '问题表单讲解');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
-step((await tipT()).includes('⑥ 三违整治'), '问题登记后自动进入三违整治（预备会/考核已改线下，引导跳过）');
+step((await tipT()).includes('三违」页签'), '指示打开三违页签');
+await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).click(); await sleep(900);
+step((await tipT()).includes('⑥ 三违整治'), '三违页签讲解（预备会/考核已改线下，引导跳过）');
 await gnext();
 step((await tipT()).includes('请点开「登记督查」'), '⑦ 指示打开登记督查');
 await page.locator('#sqApp .page-title button', { hasText: '登记督查' }).click(); await sleep(1000);

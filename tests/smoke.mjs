@@ -26,7 +26,7 @@ step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览�
 // 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 4, '台账收缴指标 4 项');
-step(/共 46 条/.test(await page.locator('.el-pagination__total').textContent()), '台账 46 条分页');
+step(/共 46 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '台账 46 条分页');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页 20 行');
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
 step(!(await page.locator('.sw-pc').textContent()).includes('补缴登记'), '台账无「补缴登记」操作');
@@ -47,7 +47,7 @@ step((await page.locator('.el-dialog:visible').count()) === 0, 'Escape 关闭登
 
 // 标准库 19 条
 await page.locator('.qa-sw-side-nav button', { hasText: '三违标准' }).click(); await sleep(600);
-step(/共 29 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 29 条');
+step(/共 29 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '标准库节选 29 条');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
 step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('范围'), '标准库「范围」列已移除');
 step(await page.locator('[data-sw="std-export"]').isVisible(), '三违标准导出按钮');
@@ -78,7 +78,7 @@ step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿管理
 
 // 停班学习 / 重复违规分页
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
-step(/共 12 条/.test(await page.locator('.el-pagination__total').textContent()), '停班学习 12 条分页');
+step(/共 12 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '停班学习 12 条分页');
 step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('培训签到'), '停班学习无「培训签到」列（最新考试成绩列）');
 step(await page.locator('[data-sw="study-export"]').isVisible(), '停班学习导出台账按钮');
 {
@@ -114,7 +114,7 @@ step(/el-button--success/.test(await page.locator('.el-dialog:visible .el-dialog
 await dualBtn.click(); await sleep(400);
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('.el-tag').first().textContent()) === '学习中', '不合格继续学习后仍学习中');
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
-step(/共 4 条/.test(await page.locator('.el-pagination__total:visible').textContent()), '重复违规引擎聚合 4 条（随台账实时计算）');
+step(/共 4 条/.test(await page.locator('.sw-pc .el-pagination__total:visible').first().textContent()), '重复违规引擎聚合 4 条（随台账实时计算）');
 step((await page.locator('.sw-pc').textContent()).includes('HX-05'), '重复违规页展示当前矿口径依据（昌兴 HX-05）');
 {
   const hd = await page.locator('.sw-pc .el-table__header').textContent();
@@ -187,7 +187,7 @@ step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
 
 // 双全日 · 包保管理（关系表维护 + 按包保人查看负责范围与考核动态）
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 10, '双全日侧栏 10 个页面（系统优化/考核与总结为线下步骤已移除）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '双全日侧栏 7 个页面（三菜单并入总览，系统优化/考核与总结为线下步骤）');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(600);
 step((await page.locator('#sqApp .sq-metrics article').count()) === 4, '包保管理指标 4 项');
 step((await page.locator('#sqApp .el-table__row').count()) === 10, '包保关系每页 10 行');
