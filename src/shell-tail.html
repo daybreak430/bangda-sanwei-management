@@ -248,7 +248,7 @@
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
   var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
-  var SQ_TABS=[['task','#i-list','实测实量'],['issue','#i-alert','问题隐患'],['sw','#i-repeat','三违记录']];
+  var SQ_TABS=[['task','#i-list','实测实量'],['record','#i-alert','问题汇总']];
   window.renderAppBottom=function(mode){
     appBottom.classList.toggle('sw-two',mode==='sq');
     if(mode==='sq'){
