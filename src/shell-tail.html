@@ -46,7 +46,7 @@
     {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'双全日'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
   ];
   var ROLES=[
-    {id:'mine',name:'安监部',sub:'红果煤矿 · 三违台账、开单与缴纳登记'},
+    {id:'mine',name:'煤矿管理员',sub:'红果煤矿 · 三违台账、开单与缴纳登记'},
     {id:'group',name:'集团管理员',sub:'贵州邦达能源 · 集团数据'}
   ];
 
@@ -58,7 +58,7 @@
       return '<button class="pc-tab '+(act?'active':'')+(x.off?' disabled':'')+'"'+(x.off?' disabled':'')+' data-tab="'+x.t+'" type="button">'+x.t+'</button>';
     }).join('');
   }
-  /* 顶部标签切换：三违管理 = 三违模块；双全日 = 功能占位页（后续在此开发）；其余禁用 */
+  /* 顶部标签切换：三违管理 = 三违模块；双全日 = 双全日模块；其余禁用 */
   function switchTab(t){
     if(t===curTab)return;
     curTab=t;renderPcNav();
@@ -84,7 +84,21 @@
   });
 
   /* 双全日侧栏（与三违侧栏同位互斥） */
-  var SQ_MENU=[['双全日总览','#i-dash'],['月度计划','#i-list'],['检查执行','#i-check'],['问题记录','#i-alert'],['预备会记录','#i-cap'],['三大清单','#i-book'],['包保管理','#i-user']];
+  /* 双全日侧栏：按八步组织的层级菜单——多页分组可折叠展开，单页分组直接作一级项；不带步骤序号 */
+  var SQ_NAV=[
+    {label:'双全日总览',icon:'#i-dash',page:'双全日总览'},
+    {label:'清单梳理',icon:'#i-book',children:[['检查表','#i-book','地点检查表'],['检查标准','#i-book'],['三大清单','#i-book']]},
+    {label:'责任包保',icon:'#i-list',children:[['月度计划','#i-list'],['包保管理','#i-user']]},
+    {label:'排查汇总',icon:'#i-check',page:'排查汇总'},
+    {label:'问题记录',icon:'#i-alert',page:'问题记录'},
+    {label:'系统优化',icon:'#i-cap',children:[['预备会记录','#i-cap'],['版本记录','#i-repeat']]},
+    {label:'三违整治',icon:'#i-alert',page:'三违整治'},
+    {label:'监督督查',icon:'#i-search',page:'监督督查'},
+    {label:'考核与总结',icon:'#i-chart',page:'考核与总结'}
+  ];
+  var SQ_NAV_OPEN={};
+  /* 集团端功能范围：矿级作业页面（地点检查表/三大清单/包保/预备会）不在集团菜单内 */
+  var SQ_GROUP_HIDE=['检查表','三大清单','包保管理','预备会记录'];
   var sqSideEl=null;
   function removeSqSide(){
     if(!sqSideEl)return;
@@ -97,18 +111,41 @@
     var sb=document.querySelector('.sidebar');if(!sb)return;
     if(!window.SQStore)return;
     sqSideEl=document.createElement('div');sqSideEl.className='qa-sw-side';
-    sqSideEl.innerHTML='<div class="qa-sw-side-title">双全日</div><ul class="qa-sw-side-nav">'
-      +SQ_MENU.map(function(m){
-        return '<li><button'+(m[0]===window.SQStore.ui.page?' class="active"':'')+' data-sq-menu="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>';
-      }).join('')+'</ul>';
+    var page=window.SQStore.ui.page;
+    var isGroup=window.SQStore.ui.role==='group';
+    var html='<div class="qa-sw-side-title">双全日</div><ul class="qa-sw-side-nav">';
+    SQ_NAV.forEach(function(g){
+      if(!g.children){
+        if(isGroup&&SQ_GROUP_HIDE.indexOf(g.page)>=0)return;
+        html+='<li class="sq-nav-leaf"><button'+(g.page===page?' class="active"':'')+' data-sq-menu="'+g.page+'"><svg class="icon"><use href="'+g.icon+'"/></svg><span>'+g.label+'</span></button></li>';
+        return;
+      }
+      var kids=g.children.filter(function(it){return !(isGroup&&SQ_GROUP_HIDE.indexOf(it[0])>=0)});
+      if(!kids.length)return;
+      var active=kids.some(function(it){return it[0]===page;});
+      var open=active||SQ_NAV_OPEN[g.label]!==false;
+      html+='<li class="sq-nav-group'+(active?' active':'')+'" data-sq-nav-group="'+g.label+'">'
+        +'<svg class="icon sq-nav-gicon"><use href="'+g.icon+'"/></svg><span>'+g.label+'</span>'
+        +'<svg class="icon sq-nav-caret'+(open?' open':'')+'"><use href="#i-chev-down"/></svg></li>';
+      if(open)kids.forEach(function(it){
+        var lbl=it[2]||it[0];
+        html+='<li class="sq-nav-leaf is-child"><button'+(it[0]===page?' class="active"':'')+' data-sq-menu="'+it[0]+'"><span>'+lbl+'</span></button></li>';
+      });
+    });
+    html+='</ul>';
+    sqSideEl.innerHTML=html;
     sb.appendChild(sqSideEl);
     sb.classList.add('sw-mode');
   }
   document.addEventListener('click',function(e){
+    var gb=e.target.closest('[data-sq-nav-group]');
+    if(gb){var lb=gb.getAttribute('data-sq-nav-group');SQ_NAV_OPEN[lb]=(SQ_NAV_OPEN[lb]===false);renderSqSide();return}
     var mb=e.target.closest('[data-sq-menu]');
     if(mb&&window.SQStore){window.SQStore.ui.page=mb.getAttribute('data-sq-menu');renderSqSide()}
   });
 
+  window.sqRenderSide=renderSqSide;
+  window.qaSetMode=function(m){setMode(m)};
   var userEl=document.getElementById('pcUser');
   function flow(){
     try{return JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}')}catch(e){return {}}
@@ -160,7 +197,7 @@
     }
     if(m==='pc'){
       /* 按当前顶部标签恢复侧栏：双全日=双全日侧栏，三违管理=三违侧栏 */
-      if(curTab==='双全日'){renderSqSide()}
+      if(curTab==='双全日'){renderSqSide();if(window.sqGuideShow)window.sqGuideShow(true);}
       else if(curTab==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
     }
     else{
@@ -172,8 +209,36 @@
       if(window.sqApp&&window.sqApp.reset)window.sqApp.reset();
       var sf=document.querySelector('.qa-sq-fab');if(sf)sf.style.display='none';
       renderApp('workbench');
+      /* 每次进入 APP 先选身份：煤矿（本矿作业）/ 集团（汇总只读+督办） */
+      window.QA_APP_ROLE='';
+      askAppRole();
     }
   }
+  /* ===== APP 进入身份选择（底部弹层） ===== */
+  window.QA_APP_ROLE='';
+  function askAppRole(){
+    var phone=document.querySelector('.phone');if(!phone)return;
+    var old=document.getElementById('appRoleSheet');if(old)old.remove();
+    var d=document.createElement('div');d.id='appRoleSheet';d.className='app-role-sheet';
+    d.innerHTML='<div class="ars-mask"></div><div class="ars-body"><h3>选择进入身份</h3>'
+      +'<button type="button" data-app-role="leader"><b>煤矿端检查组长</b><span>张大军 · 第一组组长：点检、提交、汇总核查与签字</span></button>'
+      +'<button type="button" data-app-role="member"><b>煤矿端检查组员</b><span>朱孔令 · 第一组组员：点检与离线保存、提交本组结果</span></button>'
+      +'<button type="button" data-app-role="group"><b>集团管理员</b><span>所辖煤矿汇总 · 只读与督办</span></button></div>';
+    phone.appendChild(d);
+  }
+  window.askAppRole=askAppRole;
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-app-role]');
+    if(b){
+      window.QA_APP_ROLE=b.getAttribute('data-app-role');
+      var sh=document.getElementById('appRoleSheet');if(sh)sh.remove();
+      if(window.swApp&&window.swApp.active)window.swApp.render();
+      /* 双全日按角色重新进入（重置点检/提交/核查阶段，避免跨角色残留） */
+      if(window.sqApp&&window.sqApp.active){window.sqApp.reset();window.sqApp.enter();}
+      return;
+    }
+    if(e.target.closest('[data-app-role-switch]')){askAppRole();return;}
+  });
   toPc.addEventListener('click',function(){setMode('pc')});
   toApp.addEventListener('click',function(){setMode('app')});
 
@@ -187,11 +252,11 @@
   }
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
   var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
-  var SQ_TABS=[['task','#i-list','任务'],['issue','#i-alert','问题'],['dash','#i-dash','看板']];
+  var SQ_TABS=[['task','#i-list','任务'],['record','#i-alert','记录']];
   window.renderAppBottom=function(mode){
     appBottom.classList.toggle('sw-three',mode==='sq');
     if(mode==='sq'){
-      var cur=(window.sqApp&&window.sqApp.tab)||'task';
+      var cur=(window.sqApp&&window.sqApp.tab)||'task';if(cur==='check')cur='task';
       appBottom.innerHTML=SQ_TABS.map(function(x){
         return '<button class="'+(cur===x[0]?'active':'')+'" data-sqapp-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>';
       }).join('');

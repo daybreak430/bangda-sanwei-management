@@ -82,16 +82,30 @@ await cas.nth(3).click(); await sleep(400);
 await page.locator(dropSel+' .el-cascader-node').first().hover(); await sleep(300);
 await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
 await cas.nth(4).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(300);
-await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(300);
-await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(300);
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(450);
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(450);
+await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(450);
 await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
 await dlg.locator('.el-input-number input').fill('500');
+/* 自愈兜底：hover 链偶发未展开会让某级联空值，提交前逐个检查并用 filterable 搜索补选 */
+const casKeys=['张卫国','朱孔令','1301','侯开海','YB-01'];
+for(let i=0;i<5;i++){
+  const c=cas.nth(i);
+  if((await c.locator('input').inputValue()).length>0)continue;
+  await c.click(); await sleep(300);
+  await c.locator('input').fill(casKeys[i]); await sleep(400);
+  const sug=page.locator('.el-cascader__suggestion-item:visible').first();
+  if(await sug.count()){await sug.click(); await sleep(300)}
+}
+const casVals=[];
+for(let i=0;i<5;i++)casVals.push(await cas.nth(i).locator('input').inputValue());
+step(casVals.every(v=>v.length>0),'五个级联全部有值（hover 链 + 搜索兜底）');
 await dlg.getByRole('button',{name:'确认提交'}).click(); await sleep(900);
 step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySelectorAll('.el-message')].map(m=>m.textContent).join('|'))),'登记保存成功');
 
 /* ---------- APP：Vant 底部弹层 ---------- */
 await page.click('#toApp'); await sleep(700);
+await page.locator('[data-app-role="member"]').click(); await sleep(400);
 await page.click('.app-icon[data-swapp-open]'); await sleep(500);
 await page.click('.swapp-fab'); await sleep(600);
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(450);

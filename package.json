@@ -8,7 +8,8 @@
     "serve": "node scripts/serve.mjs",
     "check": "npm run build:check && node scripts/check.mjs",
     "test:browser": "node tests/smoke.mjs",
-    "publish:axhub": "node scripts/publish-axhub.mjs"
+    "publish:axhub": "node scripts/publish-axhub.mjs",
+    "test:sq": "node tests/sq.mjs"
   },
   "devDependencies": {
     "playwright": "1.63.0"

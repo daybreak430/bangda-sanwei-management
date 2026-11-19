@@ -20,7 +20,7 @@ step((await page.locator('.pc-tab').count()) === 7, '顶部导航 7 项（含双
 step(await page.locator('.pc-tab.active').textContent() === '三违管理', '三违管理为当前模块');
 step((await page.locator('.pc-tab.disabled').count()) === 5, '其余 5 项禁用占位');
 step((await page.locator('.qa-sw-side-nav button').count()) === 5, '侧栏 5 菜单（罚款管理并入台账）');
-step((await page.locator('[data-user-name]').textContent()) === '安监部', '默认角色：安监部');
+step((await page.locator('[data-user-name]').textContent()) === '煤矿管理员', '默认角色：煤矿管理员');
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
 
 // 台账（收缴指标 + 上报人列 + 分页）
@@ -50,19 +50,19 @@ await page.locator('.qa-sw-side-nav button', { hasText: '三违标准' }).click(
 step(/共 29 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 29 条');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
 
-// 台账收缴：导出处罚台账 xlsx + 缴纳登记角色门禁（安监部可见，集团管理员隐藏）
+// 台账收缴：导出处罚台账 xlsx + 缴纳登记角色门禁（煤矿管理员可见，集团管理员隐藏）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step(await page.locator('[data-sw="export"]').isVisible(), '台账页头导出按钮');
 const dl = page.waitForEvent('download');
 await page.locator('[data-sw="export"]').click(); await sleep(400);
 step((await dl).suggestedFilename().indexOf('处罚台账.xlsx') >= 0, '导出处罚台账 xlsx');
-step((await page.locator('[data-sw="payreg"]').count()) > 0, '安监部角色可见缴纳登记');
+step((await page.locator('[data-sw="payreg"]').count()) > 0, '煤矿管理员角色可见缴纳登记');
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600);
 step((await page.locator('[data-sw="payreg"]').count()) === 0, '集团管理员无缴纳登记');
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(600);
-step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回安监部恢复缴纳登记');
+step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿管理员恢复缴纳登记');
 
 // 停班学习 / 重复违规分页
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
@@ -100,6 +100,7 @@ step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');
 
 // APP 端（原生 Vant 风格实现不受 Vue 重构影响）
 await page.locator('#toApp').click(); await sleep(700);
+await page.locator('[data-app-role="member"]').click(); await sleep(400);
 step(await page.locator('.phone').isVisible(), 'APP 手机壳显示');
 step((await page.locator('.app-bottom button').count()) === 4, 'APP 底部四页签');
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
@@ -147,14 +148,14 @@ step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
 
 // 双全日 · 包保管理（关系表维护 + 按包保人查看负责范围与考核动态）
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 7, '双全日侧栏 7 菜单（含包保管理）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 13, '双全日侧栏 13 个页面（八步分组）');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(600);
-step((await page.locator('#sqApp .sw-metrics article').count()) === 4, '包保管理指标 4 项');
+step((await page.locator('#sqApp .sq-metrics article').count()) === 4, '包保管理指标 4 项');
 step((await page.locator('#sqApp .el-table__row').count()) === 10, '包保关系每页 10 行');
-step(/共 15 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系共 15 条分页');
+step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系共 11 条分页');
 await page.locator('#sqApp .el-table__row .el-link', { hasText: '王守业' }).first().click(); await sleep(500);
 step((await page.locator('#sqApp .el-dialog:visible .el-table__row').count()) === 1, '按包保人查看：王守业负责范围 1 项');
-step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('1470 回风大巷'), '详情含包保对象');
+step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('1470回风大巷'), '详情含包保对象');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
 await page.locator('#sqApp .page-head button, #sqApp .page-title button', { hasText: '新增包保' }).first().click(); await sleep(500);
 step((await page.locator('#sqApp .el-dialog:visible .el-radio-button').count()) === 3, '新增包保表单三类对象类型');
