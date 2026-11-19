@@ -36,14 +36,15 @@ APP 的点击、筛选、展开、删除、保存草稿等局部操作后，不�
 - PC 加功能改 Vue 模板与 setup；APP 加页面改对应模块的业务层段。三违两端共用 `SWStore`，双全日两端共用 `SQStore`。
 - Element 全局：`Vue` / `ElementPlus` 命名空间（**ElMessage/ElMessageBox 需从 ElementPlus 解构，且每个 IIFE 各自解构**）/ `ElementPlusLocaleZhCn`；**新 Vue app mount 前必须 `app.use(ElementPlus,{locale})`**。
 - 只读控件白底（Element 规范）；图标一律 lucide 内联 symbols，勿用 unicode 字符。
+- **三违口径（2026-11-19 定稿）**：三违标准无「范围」字段（处罚原因级联=级别→行为类别→条款）；重复违规按人聚合（违反条款可同可不同，处置拆「处置时间/处置措施」）；停班学习与重复违规均支持导出台账（xlsx），三违标准支持导出 xlsx + 导入 CSV（列=条款编号,级别,行为类别,考核标准,条款内容；编号留空自动生成、已存在则更新）；**PC 端所有列表页分页组件统一在表格上方**。
 - 文档：双全日产品口径与实现说明见 `docs/双全日MVP方案-V0.1.md` 与 `docs/双全日产品功能说明.md`；**接手先读 `docs/交接文档-HANDOFF.md`**。
 
 ## 验证
 
 - 每次改动后全部跑绿才算完：
   - `npm run check`（拼装一致 + 脚本段语法 + 三违标记/29 条断言）；
-  - `npm run test:browser`（73 项三违 smoke：导航/台账/导出/角色门禁/分页/重复违规引擎/EP 表单/级联/停班·预警/引导/APP 链路/双端同步/包保）；
-  - `node tests/cascade.mjs`（27 项三违级联，含 hover 链空值搜索兜底自愈）；
+  - `npm run test:browser`（88 项三违 smoke：导航/台账/导出/角色门禁/分页位置（列表上方）/重复违规引擎与违反条款/EP 表单/级联/停班·预警导出/标准导入导出/引导/APP 链路/双端同步/包保）；
+  - `node tests/cascade.mjs`（25 项三违级联；保存链统一「逐列 hover 点选」函数规避无 filterable 级联的 fill 超时）；
   - `npm run test:sq`（**136 项双全日套件**：八步工作台/检查表/月度计划状态机与详情/排查汇总/问题/预备会/三违整治/监督督查/导出/APP 点检签字/21 步引导/空态与模拟数据/**角色权限（集团跨矿只读+督办、APP 进入选身份）**）。
 - 测试断言需限定作用域（`.sw-pc` / `#sqApp` + `:visible`）——双 Vue 应用并存时全局计数器会相加。
 - 本地预览：`npm run serve` → http://127.0.0.1:4181/

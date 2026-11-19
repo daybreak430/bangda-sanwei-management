@@ -49,6 +49,18 @@ step((await page.locator('.el-dialog:visible').count()) === 0, 'Escape 关闭登
 await page.locator('.qa-sw-side-nav button', { hasText: '三违标准' }).click(); await sleep(600);
 step(/共 29 条/.test(await page.locator('.el-pagination__total').textContent()), '标准库节选 29 条');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '标准库首页 20 行（29 条分页）');
+step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('范围'), '标准库「范围」列已移除');
+step(await page.locator('[data-sw="std-export"]').isVisible(), '三违标准导出按钮');
+step(await page.locator('[data-sw="std-import"]').isVisible(), '三违标准导入 CSV 按钮');
+{
+  const dlStd = page.waitForEvent('download');
+  await page.locator('[data-sw="std-export"]').click(); await sleep(400);
+  step((await dlStd).suggestedFilename().indexOf('三违标准条款.xlsx') >= 0, '导出三违标准 xlsx');
+}
+step(await page.evaluate(() => {
+  const ps=[...document.querySelectorAll('.sw-pc .el-pagination')];
+  return ps.length===1 && ps[0].nextElementSibling && ps[0].nextElementSibling.classList.contains('el-table');
+}), '标准库分页组件在表格上方');
 
 // 台账收缴：导出处罚台账 xlsx + 缴纳登记角色门禁（煤矿管理员可见，集团管理员隐藏）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
@@ -68,6 +80,16 @@ step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿管理
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
 step(/共 12 条/.test(await page.locator('.el-pagination__total').textContent()), '停班学习 12 条分页');
 step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('培训签到'), '停班学习无「培训签到」列（最新考试成绩列）');
+step(await page.locator('[data-sw="study-export"]').isVisible(), '停班学习导出台账按钮');
+{
+  const dlSt = page.waitForEvent('download');
+  await page.locator('[data-sw="study-export"]').click(); await sleep(400);
+  step((await dlSt).suggestedFilename().indexOf('停班学习台账.xlsx') >= 0, '导出停班学习台账 xlsx');
+}
+step(await page.evaluate(() => {
+  const p=document.querySelector('.sw-pc .el-pagination');
+  return !!p && p.nextElementSibling && p.nextElementSibling.classList.contains('el-table');
+}), '停班学习分页组件在表格上方');
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(5).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
 step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(5).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
 // 批量创建表单：违规逐条分行（同人合并单元格 + 级别列）+ 分页
@@ -94,6 +116,23 @@ step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).firs
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
 step(/共 4 条/.test(await page.locator('.el-pagination__total:visible').textContent()), '重复违规引擎聚合 4 条（随台账实时计算）');
 step((await page.locator('.sw-pc').textContent()).includes('HX-05'), '重复违规页展示当前矿口径依据（昌兴 HX-05）');
+{
+  const hd = await page.locator('.sw-pc .el-table__header').textContent();
+  step(hd.includes('违反条款') && !hd.includes('触发口径'), '重复违规列「违反条款」替代「触发口径」');
+  step(hd.includes('处置时间') && hd.includes('处置措施'), '处置情况拆分为「处置时间」「处置措施」');
+}
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().textContent()).includes('YB-04'), '同一人展示违反条款明细（同条款重复 YB-04）');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().textContent()).includes('YB-05'), '同一人可展示不同条款（YB-05）');
+step(await page.locator('[data-sw="warn-export"]').isVisible(), '重复违规导出台账按钮');
+{
+  const dlWn = page.waitForEvent('download');
+  await page.locator('[data-sw="warn-export"]').click(); await sleep(400);
+  step((await dlWn).suggestedFilename().indexOf('重复违规台账.xlsx') >= 0, '导出重复违规台账 xlsx');
+}
+step(await page.evaluate(() => {
+  const p=document.querySelector('.sw-pc .el-pagination');
+  return !!p && p.nextElementSibling && p.nextElementSibling.classList.contains('el-table');
+}), '重复违规分页组件在表格上方');
 
 // 引导按钮
 step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');

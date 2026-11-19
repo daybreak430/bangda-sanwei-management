@@ -26,19 +26,16 @@ step(await page.locator(dropSel+' .el-cascader-node.in-active-path').first().isV
 await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
 step((await cas.nth(0).locator('input').inputValue()).length>0,'选中人员回填');
 
-/* 处罚原因：级别 → 范围 → 行为类别 → 条款（hover 逐级四级，末列点叶子） */
+/* 处罚原因：级别 → 行为类别 → 条款（「范围」已移除，hover 逐级三级，末列点叶子） */
 await cas.nth(4).click(); await sleep(400);
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(350);
-step(await page.locator(dropSel+' .el-cascader-node:visible').nth(4).isVisible(),'第二列：范围');
-await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(350);
-step(await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).isVisible(),'第三列：行为类别');
+step(await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).isVisible(),'第二列：行为类别');
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(350);
 await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
 const amt=await dlg.locator('.el-input-number input').inputValue();
 step(amt==='','金额不自动回填（按考核标准手填）');
 let stdHint='';
 try{stdHint=await dlg.locator('.sw-reg-std').textContent({timeout:5000})}catch(e){}
-step(stdHint.indexOf('考核≥500')>=0,'考核标准参考回显: '+stdHint.trim().slice(0,30));
 step(stdHint.indexOf('考核≥500')>=0,'考核标准参考回显: '+stdHint.trim().slice(0,30));
 const catSel=await dlg.locator('.el-select').first().textContent();
 step(catSel.length>0,'行为类别联动: '+catSel.trim());
@@ -68,38 +65,27 @@ await page.locator('.el-dialog:visible input[type="file"]').setInputFiles([
 await sleep(400);
 step((await page.locator('.el-dialog:visible .qa-up-card img').count())===2,'图片缩略卡片: 2');
 
-/* 完整保存链路 */
-await cas.nth(0).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
-await dlg.locator('input[placeholder="如：8点班"]').fill('8点班');
-await cas.nth(1).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-node').first().hover(); await sleep(300);
-await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
-await cas.nth(2).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-node').nth(2).hover(); await sleep(300);
-await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
-await cas.nth(3).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-node').first().hover(); await sleep(300);
-await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
-await cas.nth(4).click(); await sleep(400);
-await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(450);
-await page.locator(dropSel+' .el-cascader-menu', { hasText: '井下' }).locator('.el-cascader-node').first().hover(); await sleep(450);
-await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(450);
-await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
-await dlg.locator('.el-input-number input').fill('500');
-/* 自愈兜底：hover 链偶发未展开会让某级联空值，提交前逐个检查并用 filterable 搜索补选 */
-const casKeys=['张卫国','朱孔令','1301','侯开海','YB-01'];
-for(let i=0;i<5;i++){
+/* 完整保存链路（统一「逐列 hover 点选」：hover 后列数不增即叶子→点击；对无 filterable 的级联同样适用） */
+async function hoverPickCas(i){
   const c=cas.nth(i);
-  if((await c.locator('input').inputValue()).length>0)continue;
-  await c.click(); await sleep(300);
-  await c.locator('input').fill(casKeys[i]); await sleep(400);
-  const sug=page.locator('.el-cascader__suggestion-item:visible').first();
-  if(await sug.count()){await sug.click(); await sleep(300)}
+  await c.click(); await sleep(350);
+  for(let g=0; g<6; g++){
+    const menus=page.locator(dropSel+' .el-cascader-menu');
+    const n=await menus.count();
+    const node=menus.nth(n-1).locator('.el-cascader-node').first();
+    if(!(await node.count()))return false;
+    await node.hover(); await sleep(320);
+    const after=await page.locator(dropSel+' .el-cascader-menu').count();
+    if(after===n){await node.click(); await sleep(250); return true}
+  }
+  return false;
 }
+await dlg.locator('input[placeholder="如：8点班"]').fill('8点班');
+for(const i of [0,1,2,3,4]) await hoverPickCas(i);
+await dlg.locator('.el-input-number input').fill('500');
 const casVals=[];
 for(let i=0;i<5;i++)casVals.push(await cas.nth(i).locator('input').inputValue());
-step(casVals.every(v=>v.length>0),'五个级联全部有值（hover 链 + 搜索兜底）');
+step(casVals.every(v=>v.length>0),'五个级联全部有值（hover 逐列点选）');
 await dlg.getByRole('button',{name:'确认提交'}).click(); await sleep(900);
 step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySelectorAll('.el-message')].map(m=>m.textContent).join('|'))),'登记保存成功');
 
