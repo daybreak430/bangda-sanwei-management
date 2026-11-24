@@ -101,6 +101,9 @@ main{max-width:1180px;margin:0 auto;padding:18px 24px 72px}
 .item.is-done{background:var(--surface-2);border-color:#e9eef4;box-shadow:none}
 .item.is-done::before{background:var(--accent)}
 .item.is-hide{display:none}
+.item.is-flash{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.16)}
+.xref{font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent-ink);text-decoration:none;border-bottom:1px dashed var(--accent-line);padding:0 1px;border-radius:2px}
+.xref:hover{background:var(--accent-soft);border-bottom-style:solid}
 
 .chk{flex:none;display:block;padding-top:1px;cursor:pointer}
 .chk input{position:absolute;opacity:0;width:1px;height:1px}
@@ -240,6 +243,8 @@ footer b{color:var(--ink-3);font-weight:600}
 
 <main>
   <div class="legend">
+    <span><b>编号</b> CM 跨模块 · SW 三违 · SQ 双全日 · YH 隐患；正文编号可点，直接跳到对应条</span>
+    <span class="sep"></span>
     <span><b>类型</b> 变更 / 新增</span>
     <span class="sep"></span>
     <span><b>现状</b> <span class="cur c-have">已具备</span><span class="cur c-part">部分具备</span><span class="cur c-need">需改造</span></span>
@@ -565,6 +570,18 @@ footer b{color:var(--ink-3);font-weight:600}
     });
   }
 
+  /* 把正文里的需求编号（CM-01 等）渲染成可点击引用 */
+  function linkifyRefs(text){
+    var s=String(text==null?'':text), re=/(CM|SW|SQ|YH)-\d{2}/g, out='', last=0, m;
+    while((m=re.exec(s))){
+      out+=esc(s.slice(last,m.index));
+      out+='<a class="xref" href="#'+m[0]+'" data-ref="'+m[0]+'">'+m[0]+'</a>';
+      last=m.index+m[0].length;
+    }
+    out+=esc(s.slice(last));
+    return out;
+  }
+
   /* 胶囊高亮同步（筛选不改列表骨架，只改 aria-pressed） */
   function syncChipUI(){
     Array.prototype.forEach.call(document.querySelectorAll('#modChips .chip'),function(b){
@@ -603,7 +620,7 @@ footer b{color:var(--ink-3);font-weight:600}
 
     var body=el('div','body');
     body.appendChild(l1);
-    body.appendChild(el('p','detail',esc(it.detail)));
+    body.appendChild(el('p','detail',linkifyRefs(it.detail)));
     var meta=el('div','meta');
     meta.appendChild(el('span','ref',REF_SVG+'<span>依据 '+esc(it.ref)+'</span>'));
     var c=CUR_LABEL[it.cur]||CUR_LABEL.info;
@@ -785,6 +802,21 @@ footer b{color:var(--ink-3);font-weight:600}
 
   /* ---------- 交互 ---------- */
   function sync(){ updateStats(); applyFilter(); }
+
+  document.addEventListener('click',function(e){
+    var a=e.target.closest('.xref'); if(!a) return;
+    e.preventDefault();
+    var id=a.getAttribute('data-ref');
+    var node=document.querySelector('.item[data-id="'+id+'"]');
+    var g=node&&node.closest('.group');
+    if(!node||node.classList.contains('is-hide')||(g&&g.hidden)){ resetFilters(); sync(); node=document.querySelector('.item[data-id="'+id+'"]'); }
+    if(!node) return;
+    node.classList.remove('is-hide');
+    var y=node.getBoundingClientRect().top+window.scrollY-topOffset()-6;
+    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+    node.classList.add('is-flash');
+    setTimeout(function(){ node.classList.remove('is-flash'); },1800);
+  });
 
   $('#q').addEventListener('input',function(){
     state.q=this.value.trim().toLowerCase();
