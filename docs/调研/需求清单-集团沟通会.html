@@ -1,0 +1,799 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-zcode-design>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>需求清单 · 集团沟通会（三违 / 双全日 / 隐患排查）</title>
+<style>
+:root{
+  --bg:#f4f6f8; --surface:#ffffff; --surface-2:#fbfcfd; --surface-3:#f7f9fb;
+  --line:#e4e9f0; --line-strong:#ccd6e2;
+  --ink:#101828; --ink-2:#475467; --ink-3:#667085; --ink-4:#98a2b3;
+  --accent:#0f766e; --accent-ink:#0b5f58; --accent-soft:#effcf9; --accent-line:#99e6db;
+  --p0:#b42318; --p0-bg:#fef3f2; --p0-line:#fecdca;
+  --p1:#b54708; --p1-bg:#fffaeb; --p1-line:#fedf89;
+  --p2:#475467; --p2-bg:#f2f4f7; --p2-line:#e4e7ec;
+  --ok:#067647; --ok-bg:#ecfdf3; --ok-line:#abefc6;
+  --radius:10px; --radius-sm:6px;
+  --shadow:0 1px 2px rgba(16,24,40,.04), 0 1px 3px rgba(16,24,40,.06);
+  --shadow-lift:0 4px 12px rgba(16,24,40,.08), 0 2px 4px rgba(16,24,40,.04);
+  --topbar-h:auto;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0; background:var(--bg); color:var(--ink);
+  font:400 15px/1.65 -apple-system,BlinkMacSystemFont,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,sans-serif;
+  font-variant-numeric:tabular-nums;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;cursor:pointer}
+input{font:inherit}
+
+/* ---------- 顶栏 ---------- */
+.topbar{position:sticky;top:0;z-index:30;background:#fff;border-bottom:1px solid var(--line);box-shadow:0 1px 0 rgba(16,24,40,.03)}
+.topbar-in{max-width:1180px;margin:0 auto;padding:14px 24px 10px}
+.hd{display:flex;align-items:flex-start;gap:24px;flex-wrap:wrap}
+.hd-l{min-width:0;flex:1 1 420px}
+.eyebrow{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--ink-3);letter-spacing:.02em}
+.eyebrow i{display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--accent)}
+h1{margin:6px 0 4px;font-size:21px;line-height:1.3;font-weight:650;letter-spacing:-.01em}
+.sub{margin:0;font-size:12.5px;color:var(--ink-3)}
+.sub b{color:var(--ink-2);font-weight:600}
+.hd-r{display:flex;align-items:center;gap:18px;flex:0 0 auto;padding-top:2px}
+.progress{min-width:236px}
+.progress-num{display:flex;align-items:baseline;gap:6px}
+.progress-num b{font-size:26px;font-weight:700;letter-spacing:-.02em;line-height:1}
+.progress-num span{font-size:12.5px;color:var(--ink-3)}
+.bar{position:relative;height:6px;border-radius:3px;background:#e9eef4;overflow:hidden;margin-top:8px}
+.bar>i{position:absolute;inset:0 auto 0 0;width:100%;border-radius:3px;background:linear-gradient(90deg,var(--accent),#14b8a6);transform:scaleX(0);transform-origin:left center;transition:transform .28s ease}
+.actions{display:flex;gap:8px}
+.btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:#fff;color:var(--ink-2);font-size:13px;font-weight:600;box-shadow:var(--shadow);transition:background .15s,border-color .15s,color .15s}
+.btn:hover{border-color:#b9c7d6;color:var(--ink)}
+.btn.primary{border-color:var(--accent);background:var(--accent);color:#fff}
+.btn.primary:hover{background:var(--accent-ink);border-color:var(--accent-ink)}
+.btn svg{width:15px;height:15px;flex:none}
+
+/* ---------- 工具条 ---------- */
+.toolbar{max-width:1180px;margin:0 auto;padding:4px 24px 12px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.search{position:relative;flex:1 1 220px;max-width:280px}
+.search svg{position:absolute;left:10px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--ink-4)}
+.search input{width:100%;height:34px;padding:0 10px 0 32px;border:1px solid var(--line-strong);border-radius:var(--radius-sm);background:#fff;color:var(--ink);font-size:13px;outline:none;transition:border-color .15s,box-shadow .15s}
+.search input::placeholder{color:#667085}
+.search input:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.12)}
+.divider{width:1px;height:20px;background:var(--line);margin:0 2px}
+.chips{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:6px;height:30px;padding:0 10px;border:1px solid var(--line-strong);border-radius:15px;background:#fff;color:var(--ink-2);font-size:12.5px;font-weight:600;transition:border-color .15s,background .15s,color .15s}
+.chip:hover{border-color:#b9c7d6}
+.chip[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-ink)}
+.chip em{font-style:normal;font-weight:600;color:var(--ink-3);font-size:12px}
+.chip[aria-pressed="true"] em{color:var(--accent)}
+.chip.p0[aria-pressed="true"]{border-color:var(--p0-line);background:var(--p0-bg);color:var(--p0)}
+.chip.p1[aria-pressed="true"]{border-color:var(--p1-line);background:var(--p1-bg);color:var(--p1)}
+.chip.p2[aria-pressed="true"]{border-color:var(--p2-line);background:var(--p2-bg);color:var(--p2)}
+.seg{display:inline-flex;border:1px solid var(--line-strong);border-radius:var(--radius-sm);overflow:hidden;background:#fff}
+.seg button{height:30px;padding:0 10px;border:0;background:transparent;color:var(--ink-3);font-size:12.5px;font-weight:600;border-right:1px solid var(--line)}
+.seg button:last-child{border-right:0}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff}
+
+/* ---------- 主体 ---------- */
+main{max-width:1180px;margin:0 auto;padding:18px 24px 72px}
+.legend{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px dashed var(--line-strong);border-radius:var(--radius);background:rgba(255,255,255,.6);font-size:12px;color:var(--ink-3)}
+.legend b{color:var(--ink-2);font-weight:600}
+.legend .sep{width:1px;height:12px;background:var(--line)}
+.legend .cur,.legend .prio{margin:0 2px}
+
+.group{margin-bottom:22px}
+.group-hd{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:2px 2px 8px;border-bottom:1px solid var(--line)}
+.group-hd h2{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.01em}
+.group-hd .cnt{padding:1px 7px;border-radius:10px;background:var(--surface-3);border:1px solid var(--line);color:var(--ink-3);font-size:12px;font-weight:600}
+.group-hd .gbar{flex:1;max-width:180px;height:4px;border-radius:2px;background:#e9eef4;overflow:hidden}
+.group-hd .gbar>i{display:block;height:100%;width:100%;background:var(--accent);transform:scaleX(0);transform-origin:left center;transition:transform .25s ease}
+.group-hd .gpct{font-size:12px;color:var(--ink-3);font-weight:600;min-width:44px;text-align:right}
+.group-hd .gact{margin-left:auto;display:flex;gap:6px}
+.gact .mini{height:26px;padding:0 9px;border:1px solid var(--line);border-radius:13px;background:#fff;color:var(--ink-3);font-size:12px;font-weight:600}
+.gact .mini:hover{border-color:var(--accent);color:var(--accent)}
+
+.items{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.item{position:relative;display:flex;gap:12px;padding:13px 15px 13px 13px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow);transition:border-color .15s,box-shadow .15s,background .15s}
+.item:hover{border-color:var(--line-strong);box-shadow:var(--shadow-lift)}
+.item::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:2px;border-radius:2px;background:transparent;transition:background .15s}
+.item.is-done{background:var(--surface-2);border-color:#e9eef4;box-shadow:none}
+.item.is-done::before{background:var(--accent)}
+.item.is-hide{display:none}
+
+.chk{flex:none;display:block;padding-top:1px;cursor:pointer}
+.chk input{position:absolute;opacity:0;width:1px;height:1px}
+.chk .box{display:grid;place-items:center;width:19px;height:19px;border:1.5px solid var(--line-strong);border-radius:5px;background:#fff;transition:background .15s,border-color .15s}
+.chk .box svg{width:12px;height:12px;color:#fff;opacity:0;transform:scale(.7);transition:opacity .15s,transform .15s}
+.chk:hover .box{border-color:var(--accent)}
+.chk input:focus-visible + .box{box-shadow:0 0 0 3px rgba(15,118,110,.18)}
+.chk input:checked + .box{background:var(--accent);border-color:var(--accent)}
+.chk input:checked + .box svg{opacity:1;transform:scale(1)}
+
+.body{min-width:0;flex:1}
+.line1{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.rid{font:600 12px/1 ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;letter-spacing:.03em;color:var(--ink-3);padding:3px 6px;border-radius:4px;background:var(--surface-3);border:1px solid var(--line)}
+.kind{font-size:12px;font-weight:600;padding:2px 6px;border-radius:4px;border:1px solid;line-height:1.4}
+.kind.k-add{color:var(--accent-ink);border-color:var(--accent-line);background:var(--accent-soft)}
+.kind.k-chg{color:#8a5a00;border-color:#f5ddb1;background:#fffaf0}
+.title{font-size:14.5px;font-weight:650;color:var(--ink);letter-spacing:-.005em}
+.done-tag{font-size:12px;font-weight:700;letter-spacing:.04em;color:var(--ok);border:1px solid var(--ok-line);background:var(--ok-bg);border-radius:4px;padding:1px 5px}
+.prio{margin-left:auto;flex:none;font:700 12px/1 ui-monospace,SFMono-Regular,Menlo,monospace;letter-spacing:.04em;padding:4px 6px;border-radius:4px;border:1px solid}
+.prio.p0{color:var(--p0);background:var(--p0-bg);border-color:var(--p0-line)}
+.prio.p1{color:var(--p1);background:var(--p1-bg);border-color:var(--p1-line)}
+.prio.p2{color:var(--p2);background:var(--p2-bg);border-color:var(--p2-line)}
+.prio.px{color:var(--ink-3);background:var(--surface-3);border-color:var(--line)}
+
+.detail{margin:6px 0 0;font-size:14px;line-height:1.7;color:var(--ink-2)}
+.item.is-done .detail{color:var(--ink-3)}
+.meta{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-top:7px;font-size:12px;color:var(--ink-3)}
+.meta .ref{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;background:var(--surface-3);border:1px solid var(--line)}
+.meta .ref svg{width:11px;height:11px;color:var(--ink-4)}
+.meta .cur{display:inline-flex;align-items:center;gap:4px;padding:2px 6px;border-radius:4px;border:1px solid;font-weight:600}
+.cur.c-have{color:var(--ok);background:var(--ok-bg);border-color:var(--ok-line)}
+.cur.c-part{color:var(--p1);background:var(--p1-bg);border-color:var(--p1-line)}
+.cur.c-need{color:var(--p0);background:var(--p0-bg);border-color:var(--p0-line)}
+.cur.c-info{color:var(--ink-2);background:var(--surface-3);border-color:var(--line);font-weight:500}
+
+.empty{padding:36px 16px;text-align:center;color:var(--ink-3);font-size:13.5px;border:1px dashed var(--line-strong);border-radius:var(--radius);background:#fff}
+
+/* 待确认 / 分批 */
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);box-shadow:var(--shadow)}
+.confirm-list{list-style:none;margin:0;padding:6px 4px}
+.confirm-list li{display:flex;gap:10px;align-items:flex-start;padding:9px 12px;border-bottom:1px dashed var(--line)}
+.confirm-list li:last-child{border-bottom:0}
+.confirm-list .chk{padding-top:4px}
+.confirm-list .q{font-size:13.5px;color:var(--ink-2);line-height:1.65}
+.confirm-list li.is-done .q{color:var(--ink-3);text-decoration:line-through;text-decoration-color:var(--ok-line)}
+
+.batches{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.batch{padding:14px 16px}
+.batch h3{margin:0 0 4px;font-size:13.5px;font-weight:700;display:flex;align-items:center;gap:7px}
+.batch .dot{width:7px;height:7px;border-radius:50%;flex:none}
+.batch.b1 .dot{background:var(--p0)} .batch.b2 .dot{background:var(--p1)} .batch.b3 .dot{background:var(--ink-3)}
+.batch p{margin:0 0 8px;font-size:12px;color:var(--ink-3)}
+.batch .ids{display:flex;flex-wrap:wrap;gap:4px}
+.batch .ids span{font:600 12px/1 ui-monospace,Menlo,monospace;padding:3px 5px;border-radius:4px;background:var(--surface-3);border:1px solid var(--line);color:var(--ink-2)}
+.batch .ids span.done{background:var(--ok-bg);border-color:var(--ok-line);color:var(--ok)}
+
+footer{max-width:1180px;margin:0 auto;padding:0 24px 48px;font-size:14px;color:var(--ink-3);line-height:1.7}
+footer b{color:var(--ink-3);font-weight:600}
+
+.toast{position:fixed;left:50%;bottom:28px;transform:translate(-50%,14px);z-index:60;display:flex;align-items:center;gap:8px;max-width:88vw;padding:10px 14px;border-radius:8px;background:#111827;color:#fff;font-size:13px;box-shadow:0 10px 26px rgba(16,24,40,.28);opacity:0;pointer-events:none;transition:opacity .2s,transform .2s}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast svg{width:15px;height:15px;color:#6ee7b7;flex:none}
+
+/* 模块跳转 */
+.secnav{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.secnav a{display:inline-flex;align-items:center;gap:7px;height:32px;padding:0 11px;border:1px solid var(--line);border-radius:8px;background:#fff;color:var(--ink-2);text-decoration:none;font-size:13px;font-weight:600;box-shadow:var(--shadow);transition:border-color .15s,color .15s}
+.secnav a:hover{border-color:var(--accent);color:var(--accent)}
+.secnav a em{font-style:normal;font:600 12px/1 ui-monospace,Menlo,monospace;color:var(--ink-3);background:var(--surface-3);border:1px solid var(--line);border-radius:4px;padding:3px 5px}
+.secnav a .p{font:700 12px/1 ui-monospace,Menlo,monospace;color:var(--accent)}
+
+@media (max-width:900px){
+  .topbar{position:static}
+  .topbar-in{padding:12px 16px 12px}
+  .toolbar{padding:4px 16px 10px}
+  main{padding:14px 16px 56px}
+  .hd-r{width:100%;justify-content:space-between;gap:12px}
+  .progress{min-width:0;flex:1}
+  .batches{grid-template-columns:1fr}
+  .toolbar{gap:8px}
+  .chips{flex-wrap:wrap;overflow:visible;padding-bottom:0}
+  .divider{display:none}
+  .search{max-width:none;flex:1 1 100%}
+}
+@media print{
+  .topbar{position:static;background:#fff;backdrop-filter:none}
+  .toolbar,.actions,.gact,.toast{display:none!important}
+  body{background:#fff}
+  .item{break-inside:avoid;box-shadow:none}
+}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="topbar-in">
+    <div class="hd">
+      <div class="hd-l">
+        <div class="eyebrow"><i></i>需求跟踪 · 集团沟通会 2026-11</div>
+        <h1>三违管理 / 双全日 / 隐患排查 · 需求清单</h1>
+        <p class="sub">来源：集团调研《煤矿安全系统功能沟通会》录音 · <b>45</b> 条需求 + <b>6</b> 项待确认 · 勾选即记「已设计」，存于本机</p>
+      </div>
+      <div class="hd-r">
+        <div class="progress">
+          <div class="progress-num"><b id="pn">0</b><span>/ <span id="pt">45</span> 已设计</span></div>
+          <div class="bar"><i id="pbar"></i></div>
+        </div>
+        <div class="actions">
+          <button class="btn" id="btnCopy" type="button" title="复制未完成需求为 Markdown">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
+            复制未完成
+          </button>
+          <button class="btn" id="btnReset" type="button" title="清空全部勾选">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            重置
+          </button>
+        </div>
+      </div>
+    </div>
+    <div class="toolbar">
+      <div class="search">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="q" type="search" placeholder="搜索编号 / 需求 / 依据" autocomplete="off">
+      </div>
+      <div class="divider"></div>
+      <div class="chips" id="modChips" role="group" aria-label="模块筛选"></div>
+      <div class="divider"></div>
+      <div class="chips" id="prioChips" role="group" aria-label="优先级筛选"></div>
+      <div class="divider"></div>
+      <div class="seg" id="stateSeg" role="group" aria-label="状态筛选">
+        <button type="button" data-state="all" aria-pressed="true">全部</button>
+        <button type="button" data-state="todo" aria-pressed="false">未设计</button>
+        <button type="button" data-state="done" aria-pressed="false">已设计</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main>
+  <div class="legend">
+    <span><b>类型</b> 变更 / 新增</span>
+    <span class="sep"></span>
+    <span><b>现状</b> <span class="cur c-have">已具备</span><span class="cur c-part">部分具备</span><span class="cur c-need">需改造</span></span>
+    <span class="sep"></span>
+    <span><b>优先级</b> <span class="prio p0">P0</span>当场点名 <span class="prio p1">P1</span>影响验收 <span class="prio p2">P2</span>增强</span>
+  </div>
+  <nav class="secnav" id="secNav" aria-label="模块跳转"></nav>
+
+  <div id="groups"></div>
+
+  <section class="group" id="secConfirm">
+    <div class="group-hd">
+      <h2>待确认事项</h2>
+      <span class="cnt" id="confirmCnt">0</span>
+      <span class="gpct" id="confirmPct">0%</span>
+      <div class="gact"><button class="mini" type="button" data-confirm-all>全部标记已确认</button></div>
+    </div>
+    <div class="card">
+      <ul class="confirm-list" id="confirmList"></ul>
+    </div>
+  </section>
+
+  <section class="group">
+    <div class="group-hd"><h2>建议分批</h2><span class="sub" style="margin:0;font-size:12px;color:var(--ink-3)">按领导当场态度与依赖关系</span></div>
+    <div class="batches" id="batches"></div>
+  </section>
+</main>
+
+<footer>
+  <b>说明</b> · 勾选状态仅保存在本机浏览器（localStorage），换浏览器/清缓存会丢失；「复制未完成」可把当前未勾选的需求复制成 Markdown 便于贴进需求文档或排期表。
+  录音依据标注为时间戳（mm:ss），可在 <b>docs/调研/集团公司调研/煤矿安全系统功能沟通会-转写清洗版.txt</b> 中检索原文；ASR 有同音错字，引用已按上下文校正。
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+  <span id="toastText"></span>
+</div>
+
+<script>
+(function(){
+  'use strict';
+
+  var STORE_KEY = 'bd-req-tracker-20261124';
+
+  /* ---------- 数据 ---------- */
+  var MODULES = [
+    { key:'CM', name:'跨模块共性', note:'三违 / 双全日 / 隐患排查都要落' },
+    { key:'SW', name:'三违管理', note:'PC + APP' },
+    { key:'SQ', name:'双全日', note:'PC + APP' },
+    { key:'YH', name:'隐患排查（转达）', note:'交隐患排查模块产品经理' }
+  ];
+
+  var ITEMS = [
+    /* 跨模块共性 */
+    { id:'CM-01', m:'CM', kind:'chg', title:'全端术语「处罚」→「考核」', prio:'P0', cur:'need',
+      detail:'处罚金额→考核金额、处罚台账→三违考核台账、处罚通知单→考核（通知）单、处罚人→考核人；「处罚」仅保留在引述监管执法文书时。',
+      ref:'00:37 处罚金额就是考核金额；00:38 我们不能处罚，但是可以考核' },
+    { id:'CM-02', m:'CM', kind:'chg', title:'权限口径：矿看本矿、集团看全部，集团可代矿录入', prio:'P0', cur:'part',
+      detail:'煤矿只能用本矿管理员/安监组录入，公司（集团）可看全部煤矿；集团代矿录入见 SW-09 / SQ-05 / YH-09。',
+      ref:'00:18 每个矿只能本矿管理员录，公司可以看全部煤矿' },
+    { id:'CM-03', m:'CM', kind:'chg', title:'主数据强约束：地点/人员只能选，不能自由输入', prio:'P0', cur:'have',
+      detail:'地点只能从「地点清单」选、人员从组织主数据选，禁止自由输入（自由输入会对不上台账）。',
+      ref:'00:44 你自己输入的话就对不上；01:28 地点从维护的地点清单拉下来' },
+    { id:'CM-04', m:'CM', kind:'add', title:'对外数据边界可控：内部全量、对外筛选导出', prio:'P1', cur:'info',
+      detail:'不做监管平台直连/自动同步；对外走筛选导出；外部可见名称可脱敏（如「人员管理」）。',
+      ref:'00:41 这是邦达自己的系统，和监管没关系；一旦通上去所有人都看得到' },
+    { id:'CM-05', m:'CM', kind:'add', title:'制度/清单版本 + 变更历史（作废/修改/新增）可导出', prio:'P1', cur:'part',
+      detail:'所有清单要有版本与版本历史；变更记录区分作废、修改、新增；可导出最新版与变更清单。',
+      ref:'01:17 所有清单要有个版本，要有个版本历史；01:19 变更记录要能体现作废、修改、新增' },
+    { id:'CM-06', m:'CM', kind:'chg', title:'离线优先：井下无网可登记/检查，联网自动上传', prio:'—', cur:'have',
+      detail:'现场多数地点没有网络，登记/检查先本地保存，恢复网络后自动上传。',
+      ref:'00:08 多数地点没有网络，要能自动去传' },
+    { id:'CM-07', m:'CM', kind:'add', title:'消息/提醒：重复违规、重复隐患、包保问题、待办', prio:'P1', cur:'need',
+      detail:'重复违规与重复隐患要主动提醒；包保问题要提醒到包保人；检查/整改待办可推送。',
+      ref:'00:39 重复违规监控；01:30 包保要在台账上提醒' },
+
+    /* 三违管理 */
+    { id:'SW-01', m:'SW', kind:'chg', title:'全端改「考核」，导出名「某矿 YYYY年M月三违考核台账」', prio:'P0', cur:'need',
+      detail:'页面标题、列名、弹窗、导出文件名统一为考核口径；导出标题为「矿名 + 年 + 月 + 三违考核台账」。',
+      ref:'00:37–00:38 处罚金额就是考核金额；不能处罚但可以考核' },
+    { id:'SW-02', m:'SW', kind:'chg', title:'字段「触发原因」→「考核依据」', prio:'P0', cur:'need',
+      detail:'登记表单与列表列名同步改为「考核依据」，语义指向所违反的制度条款。',
+      ref:'00:35 触发原因该改成考核依据' },
+    { id:'SW-03', m:'SW', kind:'chg', title:'拆「级别」与「三违性质」两列', prio:'P0', cur:'part',
+      detail:'级别 = 一般 / 严重 / 特别严重 / 红线；三违性质 = 人的不安全行为 / 物的不安全状态 / 环境上的不安全因素 / 管理上的缺陷。两者分列展示、分别筛选。',
+      ref:'00:30–00:33 三违级别要拆开；该为三违的性质' },
+    { id:'SW-04', m:'SW', kind:'add', title:'新增「专业」字段，可按专业统计归口', prio:'P0', cur:'need',
+      detail:'专业枚举可配置（通防 / 机运 / 采掘 / 地测 / 调度 / 安全管理等），支持按专业汇总与筛选，明确「谁的专业谁负责」。',
+      ref:'00:33–00:34 加个专业；这条三违属于哪个部门哪个专业' },
+    { id:'SW-05', m:'SW', kind:'chg', title:'发现途径拆两级：来源 + 查处方式', prio:'P0', cur:'need',
+      detail:'一级来源 = 矿自查 / 集团（公司）监管 / 上级监管 / 双全日检查；二级 = 查处方式（现场查处 / 视频查处 / 录音查处 / 电话查处）。视频倒查归矿自查。',
+      ref:'00:12–00:15 分三大类，里面再搞个二级；00:36 查处方式他自己填' },
+    { id:'SW-06', m:'SW', kind:'add', title:'「发生时间」与「考核/登记日期」分离', prio:'P0', cur:'need',
+      detail:'发生时间 = 发生日期 + 点班；考核日期可晚于发生日期（今天查出、明天考核）。两者都要能筛选与导出。',
+      ref:'00:10 我今天查出来，明天在那儿考核就触发了' },
+    { id:'SW-07', m:'SW', kind:'chg', title:'条款必须从标准库选，自动带出性质 + 建议考核金额', prio:'P0', cur:'part',
+      detail:'禁止手填依据；选条款后自动带出三违性质与建议考核金额（按级别档位，如 ≥1000），金额可调整但依据留痕。',
+      ref:'00:16 不能手填，不然没有依据' },
+    { id:'SW-08', m:'SW', kind:'chg', title:'三违标准：模板导入 + 逐条新增，按级别归类', prio:'P1', cur:'have',
+      detail:'矿端自行维护标准库：按模板导入，缺失条款逐条新增并归入对应级别；标准库是考核依据的唯一来源。',
+      ref:'00:38 三违标准就是煤矿自己维护一套规章制度' },
+    { id:'SW-09', m:'SW', kind:'add', title:'集团端代矿登记/考核（选矿→按该矿制度→开考核单）', prio:'P1', cur:'need',
+      detail:'集团用户选煤矿 → 选该矿制度条款 → 生成考核单，在集团平台留痕；支持补录往月。现集团端只读，需新增写权限。',
+      ref:'00:45–00:48 我公司平台就先选煤矿，再选这家煤矿的制度' },
+    { id:'SW-10', m:'SW', kind:'chg', title:'重复违规：处置留痕 + 可导出台账，与重复隐患共用引擎', prio:'P1', cur:'have',
+      detail:'按人聚合重复违规、处置措施留痕、列表可导出；判定规则与「重复隐患」共用同一套聚合逻辑（时间窗可配）。',
+      ref:'00:39 重复违规要监控、处置、导出台账' },
+    { id:'SW-11', m:'SW', kind:'add', title:'人员跨矿风险提示（调矿/其他单位可查历史三违）', prio:'P2', cur:'need',
+      detail:'人员调往其他矿或单位时提示其历史三违记录（集团内），支撑入职与调配风险判断。',
+      ref:'00:40 犯的事太多，想去其他矿，要提示' },
+    { id:'SW-12', m:'SW', kind:'chg', title:'台账/导出补齐新列（专业、性质、查处方式、发生时间、考核日期）', prio:'P1', cur:'need',
+      detail:'列表与导出同步扩展，保证新字段可统计、可上报；导出模板仍对齐矿方考核台账格式。',
+      ref:'综合 SW-03/04/05/06' },
+    { id:'SW-13', m:'SW', kind:'chg', title:'APP 人员/上报人搜索选择，离线草稿可续填', prio:'P1', cur:'part',
+      detail:'登记时人员、上报人从主数据搜索选择（不要逐个点或手打）；离线保存的草稿可回到草稿箱续填后提交。',
+      ref:'00:43 人员太多，不要一个个点；00:41–00:43 草稿箱离线保存' },
+    { id:'SW-14', m:'SW', kind:'add', title:'APP 身份含「集团」，可代矿上报', prio:'P1', cur:'part',
+      detail:'APP 进入时可选集团身份，集团人员选矿后登记/考核，与 SW-09 同一权限模型。',
+      ref:'01:14 公司也要参与，这是一个权限' },
+
+    /* 双全日 */
+    { id:'SQ-01', m:'SQ', kind:'chg', title:'双全日内文案统一为「考核」', prio:'P1', cur:'need',
+      detail:'三违来源视图、考核激励说明、导出标题中的「处罚」统一改为「考核」，与 CM-01 一致。',
+      ref:'00:37 处罚金额就是考核金额' },
+    { id:'SQ-02', m:'SQ', kind:'add', title:'包保分级固化：矿领导 / 队组（巷道、设备）/ 处级', prio:'P1', cur:'part',
+      detail:'包保分三级：矿领导大包保、队组包巷道与设备、处级包保；设备包保单独成类；每级可查、可维护、可考核。',
+      ref:'01:12–01:13 每一级都有这样的包保；单独包设备是有责任的' },
+    { id:'SQ-03', m:'SQ', kind:'add', title:'包保巡查次数：规定频次可登记/统计', prio:'P2', cur:'need',
+      detail:'按对象规定巡查频次（如采煤工作面每月带包保巡查 N 次），系统记录巡查次数并统计达标情况。',
+      ref:'01:13 采煤工作面要求带到包保去巡查次数' },
+    { id:'SQ-04', m:'SQ', kind:'add', title:'地点→设备→包保联动：检查巷道自动带出包保设备', prio:'P1', cur:'part',
+      detail:'检查某条巷道时，自动列出该巷道包保的设备设施；发现的问题自动落到包保人并在包保台账提醒。',
+      ref:'01:29–01:30 巷道包保上的设备自己就列出来；包保要在台账上提醒' },
+    { id:'SQ-05', m:'SQ', kind:'add', title:'集团参与双全日（参与检查 / 代录），作为权限项', prio:'P1', cur:'need',
+      detail:'集团人员可参与检查组、代矿录入排查与问题；权限可配置。现集团端只读，需新增写能力。',
+      ref:'01:14–01:16 公司要参与检查，这是一个权限' },
+    { id:'SQ-06', m:'SQ', kind:'add', title:'三大清单版本历史 + 变更记录（作废/修改/新增）', prio:'P1', cur:'part',
+      detail:'系统清单、设施设备清单、制度清单均保留版本与变更明细，历史版本可查，变更类型明确。',
+      ref:'01:17–01:20 所有清单要有版本和版本历史；变更记录体现作废、修改、新增' },
+    { id:'SQ-07', m:'SQ', kind:'add', title:'「制度变更」一键导出（给监管看改了什么）', prio:'P1', cur:'need',
+      detail:'导出最新版 + 本期变更清单，用于对外说明制度调整；不再靠微信传文档。',
+      ref:'01:20–01:21 我修改了哪些制度，导出直接给监管看' },
+    { id:'SQ-08', m:'SQ', kind:'chg', title:'检查类型扩展：一级/顶板/专项/临时接入同一排查流程', prio:'P2', cur:'need',
+      detail:'检查类型可配置、可临时命名；流程与双全日一致（计划→地点→问题），不为每类检查建一套页面。',
+      ref:'01:46–01:48 流程是一样的，检查类型不一样；可能临时写个名字' },
+    { id:'SQ-09', m:'SQ', kind:'chg', title:'双全日完整、其他检查轻量（不做检查表）', prio:'P1', cur:'need',
+      detail:'双全日保留检查表/点检/签字完整流程；其他检查只做「检查类型 + 隐患录入 + 整改」，与 YH-01 协同。',
+      ref:'01:49 肯定不搞检查表，存在隐患就输入' },
+    { id:'SQ-10', m:'SQ', kind:'chg', title:'计划支持随机/灵活形态（临时检查计划）', prio:'P2', cur:'need',
+      detail:'除月度八步计划外，支持临时/随机检查计划的轻量创建，不必走完整状态机。',
+      ref:'01:48 比较随机灵活的检查、比较灵活的计划' },
+    { id:'SQ-11', m:'SQ', kind:'chg', title:'现场取证在 APP 内闭环，不依赖微信传文件', prio:'P1', cur:'part',
+      detail:'拍照/录像/离线保存在 APP 内完成并随记录上传，避免「微信要打开才能过去」的传递方式。',
+      ref:'01:32–01:33 微信要打开才能过去' },
+    { id:'SQ-12', m:'SQ', kind:'chg', title:'地点从地点清单拉取', prio:'—', cur:'have',
+      detail:'双全日检查地点取自维护好的地点清单，与三违、隐患排查共用同一主数据。',
+      ref:'01:28 地点从地点清单拉下来' },
+
+    /* 隐患排查 */
+    { id:'YH-01', m:'YH', kind:'add', title:'轻量隐患登记：选检查类型 + 录隐患 + 闭环，不做检查表', prio:'P0', cur:'need',
+      detail:'隐患排查模块的默认形态是轻量登记；检查表/点检只属于双全日与质量标准化。',
+      ref:'01:49 肯定不搞检查表；直接录隐患，增加检查类型' },
+    { id:'YH-02', m:'YH', kind:'add', title:'检查类型可配置（含临时命名）', prio:'P0', cur:'need',
+      detail:'类型来源包括集团文件要求、上级部门要求、警示信息触发、临时专项；类型可自定义、可临时命名。',
+      ref:'01:46–01:48 检查类型那个不一样；可能临时写个名字' },
+    { id:'YH-03', m:'YH', kind:'add', title:'重复隐患识别 / 合并 / 统计', prio:'P0', cur:'need',
+      detail:'同地点 + 同条款（或同设备）反复出现的隐患要能识别、合并、按重复统计与导出，避免同一问题重复堆积。',
+      ref:'01:55 为什么这个隐患老是重复多次的数据' },
+    { id:'YH-04', m:'YH', kind:'chg', title:'地点必须来自地点清单', prio:'P0', cur:'part',
+      detail:'隐患地点从地点清单选择，禁止自由输入，便于与包保、检查、统计对齐。',
+      ref:'01:28；00:44 你自己输入就对不上' },
+    { id:'YH-05', m:'YH', kind:'add', title:'隐患关联设备/包保人（随巷道自动带出）并提醒', prio:'P1', cur:'need',
+      detail:'登记隐患时可关联具体设备；按巷道自动带出包保设备；问题落包保人并在台账提醒。',
+      ref:'01:29–01:30 巷道包保上的设备自己就列出来' },
+    { id:'YH-06', m:'YH', kind:'add', title:'外部来源同一表单（集团/监管/转办，仅区分来源）', prio:'P1', cur:'need',
+      detail:'集团检查、监管督查、上级转办产生的隐患走同一登记表单，字段一致，来源可分。',
+      ref:'01:31 公司查出来 30 条隐患；红果佐证' },
+    { id:'YH-07', m:'YH', kind:'add', title:'五定闭环：措施/责任人/时限/资金/预案 + 整改方案 + 复查销号', prio:'P1', cur:'need',
+      detail:'系统承接五定与整改方案、复查销号；线下会议与红头文件不被强制搬到线上。',
+      ref:'红果佐证：整改方案按五定落实、整改回头看闭环' },
+    { id:'YH-08', m:'YH', kind:'add', title:'隐患定级依据挂制度/清单（版本可追溯）+ 建议处置方式', prio:'P1', cur:'need',
+      detail:'什么是隐患、定几级、建议怎么处置，要有制度/清单依据并留版本；避免拍脑袋定级。',
+      ref:'01:18 制度清单要有版本；红果：怎么决定它为隐患' },
+    { id:'YH-09', m:'YH', kind:'add', title:'集团跨矿查看 + 督办留痕 + 代矿录入', prio:'P1', cur:'need',
+      detail:'集团可见各矿隐患、可督办并留痕，可代矿录入；与 SW-09/SQ-05 同一权限模型。',
+      ref:'01:31 集团看各矿隐患；01:14 公司要参与' },
+    { id:'YH-10', m:'YH', kind:'chg', title:'离线登记 + APP 内取证（拍照/录像/水印）', prio:'P1', cur:'part',
+      detail:'井下无网可登记，恢复网络自动上传；取证在 APP 内完成，不依赖微信。',
+      ref:'00:08 多数地点没网络；01:32 微信要打开才能过去' },
+    { id:'YH-11', m:'YH', kind:'chg', title:'隐患与三违分开登记，可互转留痕', prio:'P1', cur:'part',
+      detail:'有隐患登隐患、有三违登三违，来源同为检查；互转需留痕，避免混录。',
+      ref:'红果佐证：有隐患就登记隐患，有三违就登记三违' },
+    { id:'YH-12', m:'YH', kind:'chg', title:'对外筛选导出，不做监管直连', prio:'P1', cur:'info',
+      detail:'隐患台账按监管口径筛选导出，不建直连、不做全量同步。',
+      ref:'00:41 通不通报要注意，一旦通上去所有人都看得到' }
+  ];
+
+  var CONFIRMS = [
+    '「专业」字段的枚举清单与是否强制填写（会上讨论过「分专业就不争了」）。',
+    '「级别」与「三违性质」在列表中的列序与筛选组合。',
+    '集团代矿考核的冲突规则：集团与矿重复考核时以谁为准（红果口径「以集团为准」，需集团确认）。',
+    '重复违规 / 重复隐患的判定时间窗口（现三违用 30 天）。',
+    '包保巡查次数的具体频次与考核方式（线上算还是导出线下算）。',
+    '三大清单变更是否需要审批流（会上只要求「版本 + 变更留痕 + 可导出」）。'
+  ];
+
+  var BATCHES = [
+    { cls:'b1', name:'第一批 · P0', note:'领导当场点名、成本低，建议下个版本就改', ids:['CM-01','SW-02','SW-03','SW-05','SW-06','SW-07','SW-04','YH-01','YH-02','YH-03'] },
+    { cls:'b2', name:'第二批 · P1', note:'影响验收与跨矿管理', ids:['SW-09','SW-14','SQ-02','SQ-04','SQ-05','CM-05','SQ-06','SQ-07','CM-04','YH-05','YH-06','YH-07','YH-09'] },
+    { cls:'b3', name:'第三批 · P2', note:'增强项，可随迭代补', ids:['SW-11','SQ-03','SQ-08','SQ-09','SQ-10','CM-07'] }
+  ];
+
+  var CUR_LABEL = { have:['已具备','c-have'], part:['部分具备','c-part'], need:['需改造 / 需新增','c-need'], info:['方案层','c-info'] };
+  var PRIO_ORDER = { P0:0, P1:1, P2:2, '—':3 };
+
+  /* ---------- 状态 ---------- */
+  var state = { mod:'ALL', prio:'ALL', st:'all', q:'', done:{}, confirmed:{} };
+  try{
+    var raw = localStorage.getItem(STORE_KEY);
+    if(raw){
+      var saved = JSON.parse(raw);
+      if(saved && saved.done) state.done = saved.done;
+      if(saved && saved.confirmed) state.confirmed = saved.confirmed;
+    }
+  }catch(e){}
+  function persist(){
+    try{ localStorage.setItem(STORE_KEY, JSON.stringify({ done:state.done, confirmed:state.confirmed })); }catch(e){}
+  }
+
+  /* ---------- 工具 ---------- */
+  function $(s,r){ return (r||document).querySelector(s); }
+  function el(tag,cls,html){ var n=document.createElement(tag); if(cls)n.className=cls; if(html!=null)n.innerHTML=html; return n; }
+  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]}); }
+
+  var toastTimer=null;
+  function toast(msg){
+    var t=$('#toast'); $('#toastText').textContent=msg;
+    t.classList.add('show');
+    if(toastTimer) clearTimeout(toastTimer);
+    toastTimer=setTimeout(function(){ t.classList.remove('show'); },2200);
+  }
+
+  var CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+  var REF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
+
+  /* ---------- 渲染：筛选条 ---------- */
+  function countBy(fn){ return ITEMS.filter(fn).length; }
+
+  function renderChips(){
+    var mc=$('#modChips'); mc.innerHTML='';
+    var all=el('button','chip'); all.type='button';
+    all.setAttribute('aria-pressed', String(state.mod==='ALL'));
+    all.innerHTML='全部 <em>'+ITEMS.length+'</em>';
+    all.addEventListener('click',function(){ state.mod='ALL'; sync(); });
+    mc.appendChild(all);
+    MODULES.forEach(function(m){
+      var b=el('button','chip'); b.type='button';
+      b.setAttribute('aria-pressed', String(state.mod===m.key));
+      var n=countBy(function(i){return i.m===m.key});
+      b.innerHTML=esc(m.name)+' <em>'+n+'</em>';
+      b.addEventListener('click',function(){ state.mod=m.key; sync(); });
+      mc.appendChild(b);
+    });
+
+    var pc=$('#prioChips'); pc.innerHTML='';
+    [['ALL','全部优先级'],['P0','P0'],['P1','P1'],['P2','P2'],['—','不含优先级']].forEach(function(p){
+      var b=el('button','chip'+(p[0]==='P0'?' p0':p[0]==='P1'?' p1':p[0]==='P2'?' p2':'')); b.type='button';
+      b.setAttribute('aria-pressed', String(state.prio===p[0]));
+      var n=(p[0]==='ALL')?ITEMS.length:countBy(function(i){return i.prio===p[0]});
+      b.innerHTML=esc(p[1])+' <em>'+n+'</em>';
+      b.addEventListener('click',function(){ state.prio=p[0]; sync(); });
+      pc.appendChild(b);
+    });
+  }
+
+  /* ---------- 渲染：需求列表 ---------- */
+  function matches(it){
+    if(state.mod!=='ALL'&&it.m!==state.mod) return false;
+    if(state.prio!=='ALL'&&it.prio!==state.prio) return false;
+    var isDone=!!state.done[it.id];
+    if(state.st==='done'&&!isDone) return false;
+    if(state.st==='todo'&&isDone) return false;
+    if(state.q){
+      var hay=(it.id+' '+it.title+' '+it.detail+' '+(it.ref||'')).toLowerCase();
+      if(hay.indexOf(state.q)<0) return false;
+    }
+    return true;
+  }
+
+  function itemNode(it){
+    var done=!!state.done[it.id];
+    var li=el('li','item'+(done?' is-done':''));
+    li.setAttribute('data-id',it.id);
+    var l1=el('div','line1');
+    l1.appendChild(el('span','rid',esc(it.id)));
+    l1.appendChild(el('span','kind '+(it.kind==='add'?'k-add':'k-chg'), it.kind==='add'?'新增':'变更'));
+    l1.appendChild(el('span','title',esc(it.title)));
+    if(done) l1.appendChild(el('span','done-tag','已设计'));
+    var p=el('span','prio '+(it.prio==='P0'?'p0':it.prio==='P1'?'p1':it.prio==='P2'?'p2':'px'), it.prio==='—'?'—':it.prio);
+    l1.appendChild(p);
+
+    var body=el('div','body');
+    body.appendChild(l1);
+    body.appendChild(el('p','detail',esc(it.detail)));
+    var meta=el('div','meta');
+    meta.appendChild(el('span','ref',REF_SVG+'<span>依据 '+esc(it.ref)+'</span>'));
+    var c=CUR_LABEL[it.cur]||CUR_LABEL.info;
+    meta.appendChild(el('span','cur '+c[1],esc(c[0])));
+    body.appendChild(meta);
+
+    var label=el('label','chk');
+    var input=document.createElement('input');
+    input.type='checkbox'; input.checked=done;
+    input.setAttribute('aria-label','标记 '+it.id+' 已设计');
+    var box=el('span','box',CHECK_SVG);
+    label.appendChild(input); label.appendChild(box);
+    input.addEventListener('change',function(){
+      if(input.checked) state.done[it.id]=1; else delete state.done[it.id];
+      li.classList.toggle('is-done',input.checked);
+      var tag=l1.querySelector('.done-tag');
+      if(input.checked&&!tag) l1.insertBefore(el('span','done-tag','已设计'),l1.querySelector('.prio'));
+      if(!input.checked&&tag) tag.remove();
+      persist(); updateStats(); applyFilter();
+    });
+
+    li.appendChild(label); li.appendChild(body);
+    return li;
+  }
+
+  function renderGroups(){
+    var host=$('#groups'); host.innerHTML='';
+    MODULES.forEach(function(m){
+      var list=ITEMS.filter(function(i){return i.m===m.key});
+      var sec=el('section','group'); sec.setAttribute('data-module',m.key); sec.id='g-'+m.key;
+      var hd=el('div','group-hd');
+      hd.appendChild(el('h2',null,esc(m.name)));
+      hd.appendChild(el('span','cnt', String(list.length)));
+      var bar=el('span','gbar','<i></i>');
+      hd.appendChild(bar);
+      hd.appendChild(el('span','gpct','0%'));
+      var act=el('div','gact');
+      var bAll=el('button','mini','全选本组'); bAll.type='button';
+      var bNone=el('button','mini','取消本组'); bNone.type='button';
+      bAll.addEventListener('click',function(){
+        list.forEach(function(i){ state.done[i.id]=1 });
+        persist(); sync();
+      });
+      bNone.addEventListener('click',function(){
+        list.forEach(function(i){ delete state.done[i.id] });
+        persist(); sync();
+      });
+      act.appendChild(bAll); act.appendChild(bNone);
+      hd.appendChild(act);
+      sec.appendChild(hd);
+
+      var ul=el('ul','items');
+      list.sort(function(a,b){
+        var d=(!!state.done[b.id])-(!!state.done[a.id]);
+        if(d) return d;
+        return PRIO_ORDER[a.prio]-PRIO_ORDER[b.prio];
+      }).forEach(function(it){ ul.appendChild(itemNode(it)); });
+      sec.appendChild(ul);
+
+      var empty=el('div','empty','当前筛选下没有匹配的需求');
+      empty.hidden=true; empty.setAttribute('data-empty','1');
+      sec.appendChild(empty);
+
+      host.appendChild(sec);
+    });
+  }
+
+  /* ---------- 筛选应用 ---------- */
+  function applyFilter(){
+    var visibleTotal=0;
+    MODULES.forEach(function(m){
+      var sec=$('#groups [data-module="'+m.key+'"]'); if(!sec)return;
+      var shown=0,items=sec.querySelectorAll('.item');
+      for(var i=0;i<items.length;i++){
+        var it=ITEMS.filter(function(x){return x.id===items[i].getAttribute('data-id')})[0];
+        var ok=it&&matches(it);
+        items[i].classList.toggle('is-hide',!ok);
+        if(ok) shown++;
+      }
+      sec.querySelector('[data-empty]').hidden = shown>0;
+      sec.hidden = shown===0 && !!(state.mod!=='ALL'||state.prio!=='ALL'||state.q||state.st!=='all');
+      visibleTotal+=shown;
+      updateGroupStat(m,shown);
+    });
+    $('#secConfirm').hidden = !(state.mod==='ALL'&&state.prio==='ALL'&&!state.q&&state.st==='all');
+  }
+
+  function updateGroupStat(m,shown){
+    var sec=$('#groups [data-module="'+m.key+'"]'); if(!sec)return;
+    var list=ITEMS.filter(function(i){return i.m===m.key});
+    var done=list.filter(function(i){return state.done[i.id]}).length;
+    var pct=list.length?Math.round(done/list.length*100):0;
+    var bar=sec.querySelector('.gbar>i'); if(bar)bar.style.transform='scaleX('+(pct/100)+')';
+    sec.querySelector('.gpct').textContent=pct+'%';
+  }
+
+  /* ---------- 总进度 ---------- */
+  var TOTAL=ITEMS.length;
+  function updateStats(){
+    var done=ITEMS.filter(function(i){return state.done[i.id]}).length;
+    $('#pn').textContent=done; $('#pt').textContent=TOTAL;
+    $('#pbar').style.transform='scaleX('+(TOTAL?done/TOTAL:0)+')';
+    MODULES.forEach(function(m){ updateGroupStat(m); });
+    renderSecNav();
+    // 分批卡片的完成标记
+    var ids=document.querySelectorAll('#batches .ids span');
+    for(var i=0;i<ids.length;i++){
+      var id=ids[i].getAttribute('data-id');
+      if(id) ids[i].classList.toggle('done', !!state.done[id]);
+    }
+  }
+
+  /* ---------- 待确认 ---------- */
+  function renderConfirms(){
+    var ul=$('#confirmList'); ul.innerHTML='';
+    CONFIRMS.forEach(function(q,idx){
+      var key='Q'+(idx+1);
+      var li=el('li', state.confirmed[key]?'is-done':'');
+      li.setAttribute('data-q',key);
+      var label=el('label','chk');
+      var input=document.createElement('input');
+      input.type='checkbox'; input.checked=!!state.confirmed[key];
+      input.setAttribute('aria-label','标记待确认第 '+(idx+1)+' 项已确认');
+      label.appendChild(input); label.appendChild(el('span','box',CHECK_SVG));
+      input.addEventListener('change',function(){
+        if(input.checked) state.confirmed[key]=1; else delete state.confirmed[key];
+        li.classList.toggle('is-done',input.checked);
+        persist(); updateConfirmStats();
+      });
+      li.appendChild(label);
+      li.appendChild(el('div','q',(idx+1)+'. '+esc(q)));
+      ul.appendChild(li);
+    });
+    updateConfirmStats();
+  }
+  function updateConfirmStats(){
+    var done=CONFIRMS.filter(function(_,i){return state.confirmed['Q'+(i+1)]}).length;
+    $('#confirmCnt').textContent=done+'/'+CONFIRMS.length;
+    $('#confirmPct').textContent=(CONFIRMS.length?Math.round(done/CONFIRMS.length*100):0)+'%';
+  }
+
+  /* ---------- 分批 ---------- */
+  function renderBatches(){
+    var host=$('#batches'); host.innerHTML='';
+    BATCHES.forEach(function(b){
+      var card=el('div','card batch '+b.cls);
+      card.appendChild(el('h3',null,'<span class="dot"></span>'+esc(b.name)));
+      card.appendChild(el('p',null,esc(b.note)));
+      var ids=el('div','ids');
+      b.ids.forEach(function(id){
+        var s=el('span', state.done[id]?'done':'', esc(id));
+        s.setAttribute('data-id',id);
+        ids.appendChild(s);
+      });
+      card.appendChild(ids);
+      host.appendChild(card);
+    });
+  }
+
+  function renderSecNav(){
+    var nav=$('#secNav'); if(!nav)return;
+    nav.innerHTML='';
+    MODULES.forEach(function(m){
+      var list=ITEMS.filter(function(i){return i.m===m.key});
+      var done=list.filter(function(i){return state.done[i.id]}).length;
+      var a=document.createElement('a');
+      a.href='#g-'+m.key;
+      a.innerHTML='<span class="p">'+(list.length?Math.round(done/list.length*100):0)+'%</span>'+esc(m.name)+'<em>'+done+'/'+list.length+'</em>';
+      nav.appendChild(a);
+    });
+    var c=document.createElement('a');
+    c.href='#secConfirm';
+    var cd=CONFIRMS.filter(function(_,i){return state.confirmed['Q'+(i+1)]}).length;
+    c.innerHTML='<span class="p">'+cd+'/'+CONFIRMS.length+'</span>待确认';
+    nav.appendChild(c);
+  }
+
+  /* ---------- 交互 ---------- */
+  function sync(){ updateStats(); applyFilter(); }
+
+  $('#q').addEventListener('input',function(){
+    state.q=this.value.trim().toLowerCase();
+    applyFilter();
+  });
+  Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(b){
+    b.addEventListener('click',function(){
+      state.st=b.getAttribute('data-state');
+      Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(x){
+        x.setAttribute('aria-pressed', String(x===b));
+      });
+      applyFilter();
+    });
+  });
+  document.addEventListener('click',function(e){
+    var t=e.target.closest('[data-confirm-all]');
+    if(!t)return;
+    CONFIRMS.forEach(function(_,i){ state.confirmed['Q'+(i+1)]=1 });
+    persist(); renderConfirms(); toast('已把 6 项待确认全部标记为已确认');
+  });
+
+  $('#btnReset').addEventListener('click',function(){
+    if(!Object.keys(state.done).length&&!Object.keys(state.confirmed).length){ toast('当前没有勾选'); return; }
+    if(!window.confirm('确定清空全部勾选与待确认标记吗？此操作不可撤销。')) return;
+    state.done={}; state.confirmed={};
+    persist(); renderGroups(); renderConfirms(); renderBatches(); sync();
+    toast('已重置全部勾选');
+  });
+
+  $('#btnCopy').addEventListener('click',function(){
+    var lines=['# 需求清单 · 未完成项（'+new Date().toLocaleDateString('zh-CN')+'）',''];
+    MODULES.forEach(function(m){
+      var todo=ITEMS.filter(function(i){return i.m===m.key&&!state.done[i.id]});
+      if(!todo.length) return;
+      lines.push('## '+m.name+'（'+todo.length+' 项）');
+      todo.forEach(function(i){
+        lines.push('- [ ] **'+i.id+'** '+(i.kind==='add'?'【新增】':'【变更】')+i.title+'（'+i.prio+'）');
+        lines.push('  - 依据：'+i.ref);
+      });
+      lines.push('');
+    });
+    var text=lines.join('\n');
+    if(text.indexOf('- [ ]')<0){ toast('全部需求都已标记为已设计'); return; }
+    copyText(text).then(function(){ toast('已复制未完成清单（'+ITEMS.filter(function(i){return !state.done[i.id]}).length+' 项），可直接粘贴'); })
+      .catch(function(){ toast('复制失败：请手动选择页面文字复制'); });
+  });
+
+  function copyText(text){
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      return navigator.clipboard.writeText(text);
+    }
+    return new Promise(function(res,rej){
+      try{
+        var ta=document.createElement('textarea');
+        ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select();
+        var ok=document.execCommand('copy');
+        document.body.removeChild(ta);
+        ok?res():rej(new Error('execCommand failed'));
+      }catch(err){ rej(err); }
+    });
+  }
+
+  /* ---------- 初始化 ---------- */
+  renderChips();
+  renderGroups();
+  renderSecNav();
+  renderConfirms();
+  renderBatches();
+  sync();
+})();
+</script>
+</body>
+</html>
