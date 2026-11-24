@@ -101,6 +101,34 @@ main{max-width:1180px;margin:0 auto;padding:18px 24px 72px}
 .item.is-done{background:var(--surface-2);border-color:#e9eef4;box-shadow:none}
 .item.is-done::before{background:var(--accent)}
 .item.is-hide{display:none}
+.item.is-no{background:var(--surface-2);box-shadow:none}
+.item.is-no .title{text-decoration:line-through;text-decoration-color:var(--ink-4);color:var(--ink-3)}
+.item.is-no .detail{color:var(--ink-3)}
+.decbar{display:inline-flex;margin-top:8px;border:1px solid var(--line-strong);border-radius:6px;overflow:hidden;vertical-align:middle}
+.decbar button{height:26px;padding:0 11px;border:0;border-right:1px solid var(--line);background:#fff;color:var(--ink-3);font-size:12px;font-weight:600;line-height:1;transition:background .15s,color .15s}
+.decbar button:last-child{border-right:0}
+.decbar button:hover{background:var(--surface-3);color:var(--ink-2)}
+.decbar button[aria-pressed="true"][data-dec="do"]{background:var(--ok);color:#fff}
+.decbar button[aria-pressed="true"][data-dec="no"]{background:var(--p0);color:#fff}
+.decbar button[aria-pressed="true"][data-dec="und"]{background:#475467;color:#fff}
+.pstats{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px;font-size:12px;color:var(--ink-3)}
+.pstats b{color:var(--ink);font-weight:700}
+.pstats .k-do b{color:var(--ok)} .pstats .k-no b{color:var(--p0)} .pstats .k-und b{color:var(--p1)}
+.tools{margin-left:auto;display:inline-flex;align-items:center;gap:6px}
+.dtoggle{display:inline-flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-3);border:1px solid var(--line);border-radius:4px;padding:2px 6px;cursor:pointer;user-select:none}
+.dtoggle input{margin:0;accent-color:var(--accent)}
+.dtoggle.on{color:var(--ok);border-color:var(--ok-line);background:var(--ok-bg)}
+.linkbtn{border:0;background:none;color:var(--ink-3);font-size:12px;padding:2px 5px;border-radius:4px;font-weight:600}
+.linkbtn:hover{color:var(--accent);background:var(--accent-soft)}
+.linkbtn.del:hover{color:var(--p0);background:var(--p0-bg)}
+.edit-form{display:grid;gap:8px;margin-top:8px}
+.edit-form label{display:block;margin-bottom:3px;font-size:12px;color:var(--ink-3);font-weight:600}
+.edit-form input,.edit-form textarea,.edit-form select{width:100%;border:1px solid var(--line-strong);border-radius:6px;padding:6px 8px;font-size:13px;font-family:inherit;line-height:1.5;background:#fff;color:var(--ink)}
+.edit-form textarea{resize:vertical}
+.edit-row{display:flex;gap:8px}
+.edit-row>*{flex:1;min-width:0}
+.edit-actions{display:flex;gap:8px;justify-content:flex-end}
+.btn.sm{height:28px;padding:0 10px;font-size:12px;box-shadow:none}
 .item.is-flash{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.16)}
 .xref{font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent-ink);text-decoration:none;border-bottom:1px dashed var(--accent-line);padding:0 1px;border-radius:2px}
 .xref:hover{background:var(--accent-soft);border-bottom-style:solid}
@@ -175,6 +203,15 @@ footer b{color:var(--ink-3);font-weight:600}
 .secnav a .p{font:700 12px/1 ui-monospace,Menlo,monospace;color:var(--accent)}
 
 @media (max-width:900px){
+  .item{flex-wrap:wrap;gap:10px}
+  .decbar{display:flex;width:100%;margin-top:9px}
+  .decbar button{flex:1;height:32px;font-size:13px}
+  .dtoggle{min-height:32px;padding:4px 8px}
+  .dtoggle input{width:24px;height:24px}
+  .linkbtn{min-height:32px;padding:4px 8px}
+  .chk .box{width:22px;height:22px}
+  .chk{padding:5px 2px}
+  .confirm-list .chk{padding:6px 2px}
   .topbar{position:static}
   .topbar-in{padding:12px 16px 12px}
   .toolbar{padding:4px 16px 10px}
@@ -207,13 +244,18 @@ footer b{color:var(--ink-3);font-weight:600}
       </div>
       <div class="hd-r">
         <div class="progress">
-          <div class="progress-num"><b id="pn">0</b><span>/ <span id="pt">45</span> 已设计</span></div>
+          <div class="progress-num"><b id="pn">0</b><span>/ <span id="pt">45</span> 已决定</span></div>
           <div class="bar"><i id="pbar"></i></div>
+          <div class="pstats" id="pstats"></div>
         </div>
         <div class="actions">
           <button class="btn" id="btnCopy" type="button" title="复制未完成需求为 Markdown">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
-            复制未完成
+            复制未决
+          </button>
+          <button class="btn" id="btnRestore" type="button" hidden title="恢复本机删除的需求">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
+            恢复已删除 <em id="delCnt">0</em>
           </button>
           <button class="btn" id="btnReset" type="button" title="清空全部勾选">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v5h5"/></svg>
@@ -232,11 +274,13 @@ footer b{color:var(--ink-3);font-weight:600}
       <div class="divider"></div>
       <div class="chips" id="prioChips" role="group" aria-label="优先级筛选"></div>
       <div class="divider"></div>
-      <div class="seg" id="stateSeg" role="group" aria-label="状态筛选">
-        <button type="button" data-state="all" aria-pressed="true">全部</button>
-        <button type="button" data-state="todo" aria-pressed="false">未设计</button>
-        <button type="button" data-state="done" aria-pressed="false">已设计</button>
+      <div class="seg" id="stateSeg" role="group" aria-label="决策筛选">
+        <button type="button" data-dec="all" aria-pressed="true">全部</button>
+        <button type="button" data-dec="und" aria-pressed="false">待定</button>
+        <button type="button" data-dec="do" aria-pressed="false">要做</button>
+        <button type="button" data-dec="no" aria-pressed="false">不做</button>
       </div>
+      <button class="chip" id="onlyDesigned" type="button" aria-pressed="false">仅看已设计 <em id="desCnt">0</em></button>
     </div>
   </div>
 </header>
@@ -244,6 +288,8 @@ footer b{color:var(--ink-3);font-weight:600}
 <main>
   <div class="legend">
     <span><b>编号</b> CM 跨模块 · SW 三违 · SQ 双全日 · YH 隐患；正文编号可点，直接跳到对应条</span>
+    <span class="sep"></span>
+    <span><b>决策</b> 每条单选 要做 / 不做 / 待定（默认待定）</span>
     <span class="sep"></span>
     <span><b>类型</b> 变更 / 新增</span>
     <span class="sep"></span>
@@ -459,39 +505,45 @@ footer b{color:var(--ink-3);font-weight:600}
 
   var CUR_LABEL = { have:['已具备','c-have'], part:['部分具备','c-part'], need:['需改造 / 需新增','c-need'], info:['方案层','c-info'] };
   var PRIO_ORDER = { P0:0, P1:1, P2:2, '—':3 };
+  var DEC_RANK = { und:0, do:1, no:2 };
+  var IDX = {}; ITEMS.forEach(function(it,i){ IDX[it.id]=i; });  /* 稳定排序：同优先级按原始顺序 */
 
-  /* ---------- 状态 ---------- */
-  var state = { mod:'ALL', prio:'ALL', st:'all', q:'', done:{}, confirmed:{} };
+  /* ---------- 状态（决策 / 已设计 / 编辑 / 删除 均存本机） ---------- */
+  var state = { mod:'ALL', prio:'ALL', dec:'all', onlyDesigned:false, q:'',
+                decMap:{}, designed:{}, edits:{}, del:{}, confirmed:{}, editId:'' };
   try{
     var raw = localStorage.getItem(STORE_KEY);
     if(raw){
-      var saved = JSON.parse(raw);
-      if(saved && saved.done) state.done = saved.done;
-      if(saved && saved.confirmed) state.confirmed = saved.confirmed;
+      var sv = JSON.parse(raw) || {};
+      state.decMap = sv.decMap || {};
+      state.designed = sv.designed || sv.done || {};   /* 兼容旧版"已设计"勾选 */
+      state.edits = sv.edits || {};
+      state.del = sv.del || {};
+      state.confirmed = sv.confirmed || {};
     }
   }catch(e){}
   function persist(){
-    try{ localStorage.setItem(STORE_KEY, JSON.stringify({ done:state.done, confirmed:state.confirmed })); }catch(e){}
+    try{
+      localStorage.setItem(STORE_KEY, JSON.stringify({
+        decMap:state.decMap, designed:state.designed, edits:state.edits,
+        del:state.del, confirmed:state.confirmed
+      }));
+    }catch(e){}
   }
 
   /* ---------- 工具 ---------- */
   function $(s,r){ return (r||document).querySelector(s); }
   function el(tag,cls,html){ var n=document.createElement(tag); if(cls)n.className=cls; if(html!=null)n.innerHTML=html; return n; }
-  function esc(s){ return String(s==null?'':s).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]}); }
-
+  function esc(v){ return String(v==null?'':v).replace(/[&<>"]/g,function(c){return({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'})[c]}); }
   var toastTimer=null;
   function toast(msg){
-    var t=$('#toast'); $('#toastText').textContent=msg;
-    t.classList.add('show');
+    var t=$('#toast'); $('#toastText').textContent=msg; t.classList.add('show');
     if(toastTimer) clearTimeout(toastTimer);
     toastTimer=setTimeout(function(){ t.classList.remove('show'); },2200);
   }
-
-  /* ---------- 定位：筛选后把视口带到结果 ---------- */
   function topOffset(){
     var tb=document.querySelector('.topbar');
     var h=tb?tb.getBoundingClientRect().height:0;
-    /* 移动端顶栏不吸顶，不需要让位 */
     if(window.matchMedia('(max-width:900px)').matches) h=0;
     return h+14;
   }
@@ -499,61 +551,54 @@ footer b{color:var(--ink-3);font-weight:600}
     var tb=document.querySelector('.topbar');
     document.documentElement.style.setProperty('--top-h',(tb?tb.getBoundingClientRect().height:0)+'px');
   }
-  function scrollToY(y){
-    window.scrollTo({ top:Math.max(0,y), behavior:'smooth' });
-  }
+  function scrollToY(y){ window.scrollTo({ top:Math.max(0,y), behavior:'smooth' }); }
   function scrollToGroup(key){
-    if(key==='CONFIRM'){
-      var c=$('#secConfirm'); if(!c)return;
-      scrollToY(c.getBoundingClientRect().top+window.scrollY-topOffset());
-      return;
-    }
+    if(key==='CONFIRM'){ var c=$('#secConfirm'); if(c) scrollToY(c.getBoundingClientRect().top+window.scrollY-topOffset()); return; }
     var t=$('#g-'+key);
     if(t){ scrollToY(t.getBoundingClientRect().top+window.scrollY-topOffset()); return; }
-    var g=$('#groups');
-    if(g) scrollToY(g.getBoundingClientRect().top+window.scrollY-topOffset());
+    var g=$('#groups'); if(g) scrollToY(g.getBoundingClientRect().top+window.scrollY-topOffset());
   }
-  /* 筛选后：若第一条结果不在视口内，滚到第一条 */
   function ensureFirstVisible(){
-    var first=document.querySelector('.item:not(.is-hide)');
-    if(!first) return;
-    var r=first.getBoundingClientRect();
-    var top=topOffset();
-    if(r.top<top-4 || r.top>window.innerHeight-120){
-      scrollToY(r.top+window.scrollY-top-6);
+    var first=document.querySelector('.item:not(.is-hide)'); if(!first) return;
+    var r=first.getBoundingClientRect(), top=topOffset();
+    if(r.top<top-4 || r.top>window.innerHeight-140) scrollToY(r.top+window.scrollY-top-6);
+  }
+  function linkifyRefs(text){
+    var s=String(text==null?'':text), re=/(CM|SW|SQ|YH)-\d{2}/g, out='', last=0, m;
+    while((m=re.exec(s))){
+      out+=esc(s.slice(last,m.index));
+      out+='<a class="xref" href="#'+m[0]+'" data-ref="'+m[0]+'">'+m[0]+'</a>';
+      last=m.index+m[0].length;
     }
+    return out+esc(s.slice(last));
   }
-
-  /* 跳转前清空筛选，保证目标分组可见 */
-  function resetFilters(){
-    state.mod='ALL'; state.prio='ALL'; state.st='all'; state.q='';
-    var q=$('#q'); if(q) q.value='';
-    renderChips();
-    Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(x){
-      x.setAttribute('aria-pressed', String(x.getAttribute('data-state')==='all'));
-    });
-  }
-
   var CHECK_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
   var REF_SVG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>';
 
-  /* ---------- 渲染：筛选条 ---------- */
-  function countBy(fn){ return ITEMS.filter(fn).length; }
+  /* ---------- 取值 ---------- */
+  function decOf(id){ return state.decMap[id] || 'und'; }
+  function eff(it){
+    var e=state.edits[it.id]; if(!e) return it;
+    var o={}, k;
+    for(k in it) o[k]=it[k];
+    for(k in e) o[k]=e[k];
+    return o;
+  }
+  function aliveItems(){ return ITEMS.filter(function(i){return !state.del[i.id]}).map(eff); }
+  function countBy(fn){ return aliveItems().filter(fn).length; }
 
+  /* ---------- 渲染：筛选条 ---------- */
   function renderChips(){
     var mc=$('#modChips'); mc.innerHTML='';
-    var all=el('button','chip'); all.type='button';
-    all.setAttribute('data-key','ALL');
+    var all=el('button','chip'); all.type='button'; all.setAttribute('data-key','ALL');
     all.setAttribute('aria-pressed', String(state.mod==='ALL'));
-    all.innerHTML='全部 <em>'+ITEMS.length+'</em>';
+    all.innerHTML='全部 <em>'+aliveItems().length+'</em>';
     all.addEventListener('click',function(){ state.mod='ALL'; syncChipUI(); sync(); scrollToGroup('ALL'); });
     mc.appendChild(all);
     MODULES.forEach(function(m){
-      var b=el('button','chip'); b.type='button';
-      b.setAttribute('data-key',m.key);
+      var b=el('button','chip'); b.type='button'; b.setAttribute('data-key',m.key);
       b.setAttribute('aria-pressed', String(state.mod===m.key));
-      var n=countBy(function(i){return i.m===m.key});
-      b.innerHTML=esc(m.name)+' <em>'+n+'</em>';
+      b.innerHTML=esc(m.name)+' <em>'+countBy(function(i){return i.m===m.key})+'</em>';
       b.addEventListener('click',function(){ state.mod=m.key; syncChipUI(); sync(); scrollToGroup(m.key); });
       mc.appendChild(b);
     });
@@ -563,26 +608,13 @@ footer b{color:var(--ink-3);font-weight:600}
       var b=el('button','chip'+(p[0]==='P0'?' p0':p[0]==='P1'?' p1':p[0]==='P2'?' p2':'')); b.type='button';
       b.setAttribute('data-key',p[0]);
       b.setAttribute('aria-pressed', String(state.prio===p[0]));
-      var n=(p[0]==='ALL')?ITEMS.length:countBy(function(i){return i.prio===p[0]});
+      var n=(p[0]==='ALL')?aliveItems().length:countBy(function(i){return i.prio===p[0]});
       b.innerHTML=esc(p[1])+' <em>'+n+'</em>';
       b.addEventListener('click',function(){ state.prio=p[0]; syncChipUI(); sync(); ensureFirstVisible(); });
       pc.appendChild(b);
     });
+    syncChipUI();
   }
-
-  /* 把正文里的需求编号（CM-01 等）渲染成可点击引用 */
-  function linkifyRefs(text){
-    var s=String(text==null?'':text), re=/(CM|SW|SQ|YH)-\d{2}/g, out='', last=0, m;
-    while((m=re.exec(s))){
-      out+=esc(s.slice(last,m.index));
-      out+='<a class="xref" href="#'+m[0]+'" data-ref="'+m[0]+'">'+m[0]+'</a>';
-      last=m.index+m[0].length;
-    }
-    out+=esc(s.slice(last));
-    return out;
-  }
-
-  /* 胶囊高亮同步（筛选不改列表骨架，只改 aria-pressed） */
   function syncChipUI(){
     Array.prototype.forEach.call(document.querySelectorAll('#modChips .chip'),function(b){
       b.setAttribute('aria-pressed', String(state.mod===b.getAttribute('data-key')));
@@ -590,147 +622,237 @@ footer b{color:var(--ink-3);font-weight:600}
     Array.prototype.forEach.call(document.querySelectorAll('#prioChips .chip'),function(b){
       b.setAttribute('aria-pressed', String(state.prio===b.getAttribute('data-key')));
     });
+    var od=$('#onlyDesigned'); if(od) od.setAttribute('aria-pressed', String(state.onlyDesigned));
   }
 
-  /* ---------- 渲染：需求列表 ---------- */
+  /* ---------- 渲染：单条需求 ---------- */
+  function itemNode(it){
+    var dec=decOf(it.id), isNo=dec==='no', designed=!!state.designed[it.id], editing=state.editId===it.id;
+    var li=el('li','item'+(isNo?' is-no':'')+(designed&&!isNo?' is-done':''));
+    li.setAttribute('data-id',it.id);
+
+    var body=el('div','body');
+
+    if(editing){
+      var head=el('div','line1');
+      head.appendChild(el('span','rid',esc(it.id)));
+      head.appendChild(el('span','title','编辑需求'));
+      body.appendChild(head);
+      var form=el('div','edit-form');
+      form.innerHTML=
+        '<div><label>标题</label><input data-f="title" value="'+esc(it.title)+'"></div>'+
+        '<div class="edit-row"><div><label>类型</label><select data-f="kind">'+
+          '<option value="chg"'+(it.kind==='chg'?' selected':'')+'>变更</option>'+
+          '<option value="add"'+(it.kind==='add'?' selected':'')+'>新增</option></select></div>'+
+        '<div><label>优先级</label><select data-f="prio">'+
+          ['P0','P1','P2','—'].map(function(x){return '<option value="'+x+'"'+(it.prio===x?' selected':'')+'>'+x+'</option>'}).join('')+
+        '</select></div></div>'+
+        '<div><label>做法说明</label><textarea data-f="detail" rows="3">'+esc(it.detail)+'</textarea></div>'+
+        '<div><label>依据（时间戳 / 原话）</label><input data-f="ref" value="'+esc(it.ref||'')+'"></div>'+
+        '<div class="edit-actions"><button class="btn sm" type="button" data-act="cancel">取消</button>'+
+        '<button class="btn sm primary" type="button" data-act="save">保存</button></div>';
+      form.querySelector('[data-act="cancel"]').addEventListener('click',function(){ state.editId=''; renderGroups(); sync(); });
+      form.querySelector('[data-act="save"]').addEventListener('click',function(){
+        var v=function(k){ var n=form.querySelector('[data-f="'+k+'"]'); return n?n.value:''; };
+        var title=v('title').trim(), detail=v('detail').trim();
+        if(!title||!detail){ toast('标题与做法说明不能为空'); return; }
+        state.edits[it.id]={ title:title, kind:v('kind'), prio:v('prio'), detail:detail, ref:v('ref').trim() };
+        state.editId=''; persist(); renderGroups(); sync(); toast(it.id+' 已保存修改');
+      });
+      body.appendChild(form);
+      li.appendChild(body);
+      return li;
+    }
+
+    var l1=el('div','line1');
+    l1.appendChild(el('span','rid',esc(it.id)));
+    l1.appendChild(el('span','kind '+(it.kind==='add'?'k-add':'k-chg'), it.kind==='add'?'新增':'变更'));
+    l1.appendChild(el('span','title',esc(it.title)));
+    if(designed&&!isNo) l1.appendChild(el('span','done-tag','已设计'));
+    l1.appendChild(el('span','prio '+(it.prio==='P0'?'p0':it.prio==='P1'?'p1':it.prio==='P2'?'p2':'px'), it.prio==='—'?'—':it.prio));
+    body.appendChild(l1);
+
+    /* 决策三态（横向分段） */
+    var decbar=el('div','decbar');
+    decbar.setAttribute('role','group'); decbar.setAttribute('aria-label',it.id+' 决策');
+    [['do','要做'],['no','不做'],['und','待定']].forEach(function(k){
+      var b=el('button',null,k[1]); b.type='button'; b.setAttribute('data-dec',k[0]);
+      b.setAttribute('aria-pressed', String(dec===k[0]));
+      b.addEventListener('click',function(ev){ ev.stopPropagation(); setDec(it.id,k[0]); });
+      decbar.appendChild(b);
+    });
+    body.appendChild(decbar);
+    body.appendChild(el('p','detail',linkifyRefs(it.detail)));
+
+    var meta=el('div','meta');
+    meta.appendChild(el('span','ref',REF_SVG+'<span>依据 '+esc(it.ref||'—')+'</span>'));
+    var c=CUR_LABEL[it.cur]||CUR_LABEL.info;
+    meta.appendChild(el('span','cur '+c[1],esc(c[0])));
+
+    var tools=el('span','tools');
+    var dtLabel=el('label','dtoggle'+(designed?' on':''));
+    var dtInput=document.createElement('input'); dtInput.type='checkbox'; dtInput.checked=designed;
+    dtInput.setAttribute('aria-label','标记 '+it.id+' 已设计');
+    dtInput.addEventListener('change',function(){
+      if(dtInput.checked) state.designed[it.id]=1; else delete state.designed[it.id];
+      persist(); li.classList.toggle('is-done',dtInput.checked&&!isNo);
+      dtLabel.classList.toggle('on',dtInput.checked);
+      var tag=l1.querySelector('.done-tag');
+      if(dtInput.checked&&!isNo&&!tag) l1.insertBefore(el('span','done-tag','已设计'),l1.querySelector('.prio'));
+      if((!dtInput.checked||isNo)&&tag) tag.remove();
+      updateStats();
+    });
+    dtLabel.appendChild(dtInput); dtLabel.appendChild(el('span',null,'已设计'));
+    tools.appendChild(dtLabel);
+
+    var eb=el('button','linkbtn','编辑'); eb.type='button';
+    eb.addEventListener('click',function(){ state.editId=it.id; renderGroups(); sync(); var n=document.querySelector('.item[data-id="'+it.id+'"]'); if(n) n.scrollIntoView({block:'center',behavior:'smooth'}); });
+    tools.appendChild(eb);
+
+    var db=el('button','linkbtn del','删除'); db.type='button';
+    db.addEventListener('click',function(){
+      if(!window.confirm('删除「'+it.id+' '+it.title+'」？\n仅在本机隐藏，可随时用「恢复已删除」找回。')) return;
+      state.del[it.id]=1; persist(); renderGroups(); sync(); toast('已删除 '+it.id+'，可用右上角「恢复已删除」找回');
+    });
+    tools.appendChild(db);
+    meta.appendChild(tools);
+    body.appendChild(meta);
+    li.appendChild(body);
+    return li;
+  }
+
+  function setDec(id,val){
+    state.decMap[id]=val; persist();
+    var li=document.querySelector('.item[data-id="'+id+'"]');
+    if(li){
+      Array.prototype.forEach.call(li.querySelectorAll('.decbar button'),function(b){
+        b.setAttribute('aria-pressed', String(b.getAttribute('data-dec')===val));
+      });
+      li.classList.toggle('is-no',val==='no');
+      var tag=li.querySelector('.done-tag');
+      if(val==='no'&&tag) tag.remove();
+      else if(val!=='no'&&state.designed[id]&&!tag){
+        var l1=li.querySelector('.line1'), pr=l1.querySelector('.prio');
+        if(l1&&pr) l1.insertBefore(el('span','done-tag','已设计'),pr);
+      }
+      li.classList.toggle('is-done',val!=='no'&&!!state.designed[id]);
+    }
+    updateStats(); applyFilter();
+  }
+
+  /* ---------- 渲染：分组 ---------- */
+  function renderGroups(){
+    var host=$('#groups'); host.innerHTML='';
+    var items=aliveItems();
+    MODULES.forEach(function(m){
+      var list=items.filter(function(i){return i.m===m.key});
+      var sec=el('section','group'); sec.setAttribute('data-module',m.key); sec.id='g-'+m.key;
+      var hd=el('div','group-hd');
+      hd.appendChild(el('h2',null,esc(m.name)));
+      hd.appendChild(el('span','cnt', String(list.length)));
+      hd.appendChild(el('span','gbar','<i></i>'));
+      hd.appendChild(el('span','gpct','0%'));
+      var act=el('div','gact');
+      var bAll=el('button','mini','全组要做'); bAll.type='button';
+      var bNone=el('button','mini','全组待定'); bNone.type='button';
+      bAll.addEventListener('click',function(){ list.forEach(function(i){ state.decMap[i.id]='do' }); persist(); renderGroups(); sync(); });
+      bNone.addEventListener('click',function(){ list.forEach(function(i){ state.decMap[i.id]='und' }); persist(); renderGroups(); sync(); });
+      act.appendChild(bAll); act.appendChild(bNone);
+      hd.appendChild(act);
+      sec.appendChild(hd);
+
+      list.sort(function(a,b){
+        return (PRIO_ORDER[a.prio]-PRIO_ORDER[b.prio]) || (IDX[a.id]-IDX[b.id]);
+      }).forEach(function(it){ sec.appendChild(itemNode(it)) });
+
+      if(!list.length) sec.appendChild(el('div','empty','该分组暂无需求（可能已被删除）'));
+      host.appendChild(sec);
+    });
+  }
+
+  /* ---------- 筛选 ---------- */
   function matches(it){
     if(state.mod!=='ALL'&&it.m!==state.mod) return false;
     if(state.prio!=='ALL'&&it.prio!==state.prio) return false;
-    var isDone=!!state.done[it.id];
-    if(state.st==='done'&&!isDone) return false;
-    if(state.st==='todo'&&isDone) return false;
+    if(state.dec!=='all'&&decOf(it.id)!==state.dec) return false;
+    if(state.onlyDesigned&&!state.designed[it.id]) return false;
     if(state.q){
       var hay=(it.id+' '+it.title+' '+it.detail+' '+(it.ref||'')).toLowerCase();
       if(hay.indexOf(state.q)<0) return false;
     }
     return true;
   }
-
-  function itemNode(it){
-    var done=!!state.done[it.id];
-    var li=el('li','item'+(done?' is-done':''));
-    li.setAttribute('data-id',it.id);
-    var l1=el('div','line1');
-    l1.appendChild(el('span','rid',esc(it.id)));
-    l1.appendChild(el('span','kind '+(it.kind==='add'?'k-add':'k-chg'), it.kind==='add'?'新增':'变更'));
-    l1.appendChild(el('span','title',esc(it.title)));
-    if(done) l1.appendChild(el('span','done-tag','已设计'));
-    var p=el('span','prio '+(it.prio==='P0'?'p0':it.prio==='P1'?'p1':it.prio==='P2'?'p2':'px'), it.prio==='—'?'—':it.prio);
-    l1.appendChild(p);
-
-    var body=el('div','body');
-    body.appendChild(l1);
-    body.appendChild(el('p','detail',linkifyRefs(it.detail)));
-    var meta=el('div','meta');
-    meta.appendChild(el('span','ref',REF_SVG+'<span>依据 '+esc(it.ref)+'</span>'));
-    var c=CUR_LABEL[it.cur]||CUR_LABEL.info;
-    meta.appendChild(el('span','cur '+c[1],esc(c[0])));
-    body.appendChild(meta);
-
-    var label=el('label','chk');
-    var input=document.createElement('input');
-    input.type='checkbox'; input.checked=done;
-    input.setAttribute('aria-label','标记 '+it.id+' 已设计');
-    var box=el('span','box',CHECK_SVG);
-    label.appendChild(input); label.appendChild(box);
-    input.addEventListener('change',function(){
-      if(input.checked) state.done[it.id]=1; else delete state.done[it.id];
-      li.classList.toggle('is-done',input.checked);
-      var tag=l1.querySelector('.done-tag');
-      if(input.checked&&!tag) l1.insertBefore(el('span','done-tag','已设计'),l1.querySelector('.prio'));
-      if(!input.checked&&tag) tag.remove();
-      persist(); updateStats(); applyFilter();
-    });
-
-    li.appendChild(label); li.appendChild(body);
-    return li;
-  }
-
-  function renderGroups(){
-    var host=$('#groups'); host.innerHTML='';
-    MODULES.forEach(function(m){
-      var list=ITEMS.filter(function(i){return i.m===m.key});
-      var sec=el('section','group'); sec.setAttribute('data-module',m.key); sec.id='g-'+m.key;
-      var hd=el('div','group-hd');
-      hd.appendChild(el('h2',null,esc(m.name)));
-      hd.appendChild(el('span','cnt', String(list.length)));
-      var bar=el('span','gbar','<i></i>');
-      hd.appendChild(bar);
-      hd.appendChild(el('span','gpct','0%'));
-      var act=el('div','gact');
-      var bAll=el('button','mini','全选本组'); bAll.type='button';
-      var bNone=el('button','mini','取消本组'); bNone.type='button';
-      bAll.addEventListener('click',function(){
-        list.forEach(function(i){ state.done[i.id]=1 });
-        persist(); sync();
-      });
-      bNone.addEventListener('click',function(){
-        list.forEach(function(i){ delete state.done[i.id] });
-        persist(); sync();
-      });
-      act.appendChild(bAll); act.appendChild(bNone);
-      hd.appendChild(act);
-      sec.appendChild(hd);
-
-      var ul=el('ul','items');
-      list.sort(function(a,b){
-        var d=(!!state.done[b.id])-(!!state.done[a.id]);
-        if(d) return d;
-        return PRIO_ORDER[a.prio]-PRIO_ORDER[b.prio];
-      }).forEach(function(it){ ul.appendChild(itemNode(it)); });
-      sec.appendChild(ul);
-
-      var empty=el('div','empty','当前筛选下没有匹配的需求');
-      empty.hidden=true; empty.setAttribute('data-empty','1');
-      sec.appendChild(empty);
-
-      host.appendChild(sec);
-    });
-  }
-
-  /* ---------- 筛选应用 ---------- */
   function applyFilter(){
-    var visibleTotal=0;
     MODULES.forEach(function(m){
-      var sec=$('#groups [data-module="'+m.key+'"]'); if(!sec)return;
-      var shown=0,items=sec.querySelectorAll('.item');
-      for(var i=0;i<items.length;i++){
-        var it=ITEMS.filter(function(x){return x.id===items[i].getAttribute('data-id')})[0];
-        var ok=it&&matches(it);
-        items[i].classList.toggle('is-hide',!ok);
+      var sec=$('#groups [data-module="'+m.key+'"]'); if(!sec) return;
+      var shown=0, rows=sec.querySelectorAll('.item');
+      for(var i=0;i<rows.length;i++){
+        var it=ITEMS.filter(function(x){return x.id===rows[i].getAttribute('data-id')})[0];
+        var target=it?eff(it):null;
+        var ok=target&&matches(target);
+        rows[i].classList.toggle('is-hide',!ok);
         if(ok) shown++;
       }
-      sec.querySelector('[data-empty]').hidden = shown>0;
-      sec.hidden = shown===0 && !!(state.mod!=='ALL'||state.prio!=='ALL'||state.q||state.st!=='all');
-      visibleTotal+=shown;
+      var empty=sec.querySelector('.empty'); if(empty) empty.hidden=shown>0;
+      sec.hidden = shown===0 && (state.mod!=='ALL'||state.prio!=='ALL'||state.dec!=='all'||state.q||state.onlyDesigned);
       updateGroupStat(m,shown);
     });
-    $('#secConfirm').hidden = !(state.mod==='ALL'&&state.prio==='ALL'&&!state.q&&state.st==='all');
+    var cf=$('#secConfirm');
+    if(cf) cf.hidden = !(state.mod==='ALL'&&state.prio==='ALL'&&state.dec==='all'&&!state.q&&!state.onlyDesigned);
+  }
+  function updateGroupStat(m){
+    var sec=$('#groups [data-module="'+m.key+'"]'); if(!sec) return;
+    var list=aliveItems().filter(function(i){return i.m===m.key});
+    var decided=list.filter(function(i){var d=decOf(i.id);return d==='do'||d==='no'}).length;
+    var pct=list.length?Math.round(decided/list.length*100):0;
+    var bar=sec.querySelector('.gbar>i'); if(bar) bar.style.transform='scaleX('+(pct/100)+')';
+    var p=sec.querySelector('.gpct'); if(p) p.textContent=pct+'%';
   }
 
-  function updateGroupStat(m,shown){
-    var sec=$('#groups [data-module="'+m.key+'"]'); if(!sec)return;
-    var list=ITEMS.filter(function(i){return i.m===m.key});
-    var done=list.filter(function(i){return state.done[i.id]}).length;
-    var pct=list.length?Math.round(done/list.length*100):0;
-    var bar=sec.querySelector('.gbar>i'); if(bar)bar.style.transform='scaleX('+(pct/100)+')';
-    sec.querySelector('.gpct').textContent=pct+'%';
-  }
-
-  /* ---------- 总进度 ---------- */
-  var TOTAL=ITEMS.length;
+  /* ---------- 统计 ---------- */
   function updateStats(){
-    var done=ITEMS.filter(function(i){return state.done[i.id]}).length;
-    $('#pn').textContent=done; $('#pt').textContent=TOTAL;
-    $('#pbar').style.transform='scaleX('+(TOTAL?done/TOTAL:0)+')';
-    MODULES.forEach(function(m){ updateGroupStat(m); });
+    var items=aliveItems();
+    var total=items.length;
+    var doN=0,noN=0,undN=0,desN=0;
+    items.forEach(function(i){
+      var d=decOf(i.id);
+      if(d==='do') doN++; else if(d==='no') noN++; else undN++;
+      if(state.designed[i.id]) desN++;
+    });
+    var decided=doN+noN;
+    $('#pn').textContent=decided;
+    $('#pt').textContent=total;
+    $('#pbar').style.transform='scaleX('+(total?decided/total:0)+')';
+    var ps=$('#pstats');
+    if(ps) ps.innerHTML='<span class="k-do">要做 <b>'+doN+'</b></span><span class="k-no">不做 <b>'+noN+'</b></span>'+
+      '<span class="k-und">待定 <b>'+undN+'</b></span>';
+    var dc=$('#desCnt'); if(dc) dc.textContent=desN;
+    var delN=Object.keys(state.del).length;
+    var rb=$('#btnRestore'); if(rb){ rb.hidden=delN===0; var c=$('#delCnt'); if(c) c.textContent=delN; }
+    MODULES.forEach(function(m){ updateGroupStat(m) });
     renderSecNav();
-    // 分批卡片的完成标记
     var ids=document.querySelectorAll('#batches .ids span');
     for(var i=0;i<ids.length;i++){
-      var id=ids[i].getAttribute('data-id');
-      if(id) ids[i].classList.toggle('done', !!state.done[id]);
+      var id=ids[i].getAttribute('data-id'); if(id) ids[i].classList.toggle('done',!!state.designed[id]);
     }
+  }
+
+  /* ---------- 模块跳转 ---------- */
+  function renderSecNav(){
+    var nav=$('#secNav'); if(!nav) return; nav.innerHTML='';
+    MODULES.forEach(function(m){
+      var list=aliveItems().filter(function(i){return i.m===m.key});
+      var decided=list.filter(function(i){var d=decOf(i.id);return d==='do'||d==='no'}).length;
+      var a=document.createElement('a'); a.href='#g-'+m.key;
+      a.innerHTML='<span class="p">'+(list.length?Math.round(decided/list.length*100):0)+'%</span>'+esc(m.name)+'<em>'+decided+'/'+list.length+'</em>';
+      a.addEventListener('click',function(ev){ ev.preventDefault(); resetFilters(); sync(); scrollToGroup(m.key); });
+      nav.appendChild(a);
+    });
+    var c=document.createElement('a'); c.href='#secConfirm';
+    var cd=CONFIRMS.filter(function(_,i){return state.confirmed['Q'+(i+1)]}).length;
+    c.innerHTML='<span class="p">'+cd+'/'+CONFIRMS.length+'</span>待确认';
+    c.addEventListener('click',function(ev){ ev.preventDefault(); resetFilters(); sync(); scrollToGroup('CONFIRM'); });
+    nav.appendChild(c);
   }
 
   /* ---------- 待确认 ---------- */
@@ -739,16 +861,13 @@ footer b{color:var(--ink-3);font-weight:600}
     CONFIRMS.forEach(function(q,idx){
       var key='Q'+(idx+1);
       var li=el('li', state.confirmed[key]?'is-done':'');
-      li.setAttribute('data-q',key);
       var label=el('label','chk');
-      var input=document.createElement('input');
-      input.type='checkbox'; input.checked=!!state.confirmed[key];
+      var input=document.createElement('input'); input.type='checkbox'; input.checked=!!state.confirmed[key];
       input.setAttribute('aria-label','标记待确认第 '+(idx+1)+' 项已确认');
       label.appendChild(input); label.appendChild(el('span','box',CHECK_SVG));
       input.addEventListener('change',function(){
         if(input.checked) state.confirmed[key]=1; else delete state.confirmed[key];
-        li.classList.toggle('is-done',input.checked);
-        persist(); updateConfirmStats();
+        li.classList.toggle('is-done',input.checked); persist(); updateConfirmStats();
       });
       li.appendChild(label);
       li.appendChild(el('div','q',(idx+1)+'. '+esc(q)));
@@ -771,7 +890,7 @@ footer b{color:var(--ink-3);font-weight:600}
       card.appendChild(el('p',null,esc(b.note)));
       var ids=el('div','ids');
       b.ids.forEach(function(id){
-        var s=el('span', state.done[id]?'done':'', esc(id));
+        var s=el('span', state.designed[id]?'done':(state.del[id]?'gone':''), esc(id));
         s.setAttribute('data-id',id);
         ids.appendChild(s);
       });
@@ -780,29 +899,17 @@ footer b{color:var(--ink-3);font-weight:600}
     });
   }
 
-  function renderSecNav(){
-    var nav=$('#secNav'); if(!nav)return;
-    nav.innerHTML='';
-    MODULES.forEach(function(m){
-      var list=ITEMS.filter(function(i){return i.m===m.key});
-      var done=list.filter(function(i){return state.done[i.id]}).length;
-      var a=document.createElement('a');
-      a.href='#g-'+m.key;
-      a.innerHTML='<span class="p">'+(list.length?Math.round(done/list.length*100):0)+'%</span>'+esc(m.name)+'<em>'+done+'/'+list.length+'</em>';
-      a.addEventListener('click',function(ev){ ev.preventDefault(); resetFilters(); sync(); scrollToGroup(m.key); });
-      nav.appendChild(a);
+  function resetFilters(){
+    state.mod='ALL'; state.prio='ALL'; state.dec='all'; state.onlyDesigned=false; state.q='';
+    var q=$('#q'); if(q) q.value='';
+    renderChips();
+    Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(x){
+      x.setAttribute('aria-pressed', String(x.getAttribute('data-dec')==='all'));
     });
-    var c=document.createElement('a');
-    c.href='#secConfirm';
-    var cd=CONFIRMS.filter(function(_,i){return state.confirmed['Q'+(i+1)]}).length;
-    c.innerHTML='<span class="p">'+cd+'/'+CONFIRMS.length+'</span>待确认';
-    c.addEventListener('click',function(ev){ ev.preventDefault(); resetFilters(); sync(); scrollToGroup('CONFIRM'); });
-    nav.appendChild(c);
   }
-
-  /* ---------- 交互 ---------- */
   function sync(){ updateStats(); applyFilter(); }
 
+  /* ---------- 事件 ---------- */
   document.addEventListener('click',function(e){
     var a=e.target.closest('.xref'); if(!a) return;
     e.preventDefault();
@@ -810,47 +917,52 @@ footer b{color:var(--ink-3);font-weight:600}
     var node=document.querySelector('.item[data-id="'+id+'"]');
     var g=node&&node.closest('.group');
     if(!node||node.classList.contains('is-hide')||(g&&g.hidden)){ resetFilters(); sync(); node=document.querySelector('.item[data-id="'+id+'"]'); }
-    if(!node) return;
+    if(!node){ toast('该需求已被删除，可用「恢复已删除」找回'); return; }
     node.classList.remove('is-hide');
-    var y=node.getBoundingClientRect().top+window.scrollY-topOffset()-6;
-    window.scrollTo({top:Math.max(0,y),behavior:'smooth'});
+    scrollToY(node.getBoundingClientRect().top+window.scrollY-topOffset()-6);
     node.classList.add('is-flash');
     setTimeout(function(){ node.classList.remove('is-flash'); },1800);
   });
 
-  $('#q').addEventListener('input',function(){
-    state.q=this.value.trim().toLowerCase();
-    applyFilter();
-  });
+  $('#q').addEventListener('input',function(){ state.q=this.value.trim().toLowerCase(); applyFilter(); });
+
   Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(b){
     b.addEventListener('click',function(){
-      state.st=b.getAttribute('data-state');
-      Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(x){
-        x.setAttribute('aria-pressed', String(x===b));
-      });
+      state.dec=b.getAttribute('data-dec');
+      Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(x){ x.setAttribute('aria-pressed', String(x===b)); });
       applyFilter(); ensureFirstVisible();
     });
   });
+
+  $('#onlyDesigned').addEventListener('click',function(){
+    state.onlyDesigned=!state.onlyDesigned; syncChipUI(); applyFilter(); ensureFirstVisible();
+  });
+
   document.addEventListener('click',function(e){
-    var t=e.target.closest('[data-confirm-all]');
-    if(!t)return;
-    CONFIRMS.forEach(function(_,i){ state.confirmed['Q'+(i+1)]=1 });
-    persist(); renderConfirms(); toast('已把 6 项待确认全部标记为已确认');
+    if(e.target.closest('[data-confirm-all]')){
+      CONFIRMS.forEach(function(_,i){ state.confirmed['Q'+(i+1)]=1 });
+      persist(); renderConfirms(); toast('已把 6 项待确认全部标记为已确认');
+    }
+  });
+
+  $('#btnRestore').addEventListener('click',function(){
+    var n=Object.keys(state.del).length; if(!n) return;
+    state.del={}; persist(); renderGroups(); sync(); toast('已恢复 '+n+' 条被删除的需求');
   });
 
   $('#btnReset').addEventListener('click',function(){
-    if(!Object.keys(state.done).length&&!Object.keys(state.confirmed).length){ toast('当前没有勾选'); return; }
-    if(!window.confirm('确定清空全部勾选与待确认标记吗？此操作不可撤销。')) return;
-    state.done={}; state.confirmed={};
-    persist(); renderGroups(); renderConfirms(); renderBatches(); sync();
-    toast('已重置全部勾选');
+    if(!Object.keys(state.decMap).length&&!Object.keys(state.designed).length&&!Object.keys(state.edits).length&&!Object.keys(state.del).length&&!Object.keys(state.confirmed).length){ toast('当前没有可清空的记录'); return; }
+    if(!window.confirm('清空全部决策、已设计、编辑与删除记录吗？此操作不可撤销。')) return;
+    state.decMap={}; state.designed={}; state.edits={}; state.del={}; state.confirmed={}; state.editId='';
+    persist(); renderGroups(); renderConfirms(); renderBatches(); sync(); toast('已重置全部记录');
   });
 
   $('#btnCopy').addEventListener('click',function(){
-    var lines=['# 需求清单 · 未完成项（'+new Date().toLocaleDateString('zh-CN')+'）',''];
+    var und=aliveItems().filter(function(i){return decOf(i.id)==='und'});
+    if(!und.length){ toast('没有待定需求（全部已决策）'); return; }
+    var lines=['# 需求清单 · 待定项（'+new Date().toLocaleDateString('zh-CN')+'）',''];
     MODULES.forEach(function(m){
-      var todo=ITEMS.filter(function(i){return i.m===m.key&&!state.done[i.id]});
-      if(!todo.length) return;
+      var todo=und.filter(function(i){return i.m===m.key}); if(!todo.length) return;
       lines.push('## '+m.name+'（'+todo.length+' 项）');
       todo.forEach(function(i){
         lines.push('- [ ] **'+i.id+'** '+(i.kind==='add'?'【新增】':'【变更】')+i.title+'（'+i.prio+'）');
@@ -858,24 +970,16 @@ footer b{color:var(--ink-3);font-weight:600}
       });
       lines.push('');
     });
-    var text=lines.join('\n');
-    if(text.indexOf('- [ ]')<0){ toast('全部需求都已标记为已设计'); return; }
-    copyText(text).then(function(){ toast('已复制未完成清单（'+ITEMS.filter(function(i){return !state.done[i.id]}).length+' 项），可直接粘贴'); })
+    copyText(lines.join('\n')).then(function(){ toast('已复制待定清单（'+und.length+' 项）'); })
       .catch(function(){ toast('复制失败：请手动选择页面文字复制'); });
   });
-
   function copyText(text){
-    if(navigator.clipboard&&navigator.clipboard.writeText){
-      return navigator.clipboard.writeText(text);
-    }
+    if(navigator.clipboard&&navigator.clipboard.writeText) return navigator.clipboard.writeText(text);
     return new Promise(function(res,rej){
       try{
-        var ta=document.createElement('textarea');
-        ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
-        document.body.appendChild(ta); ta.select();
-        var ok=document.execCommand('copy');
-        document.body.removeChild(ta);
-        ok?res():rej(new Error('execCommand failed'));
+        var ta=document.createElement('textarea'); ta.value=text; ta.style.position='fixed'; ta.style.opacity='0';
+        document.body.appendChild(ta); ta.select(); var ok=document.execCommand('copy'); document.body.removeChild(ta);
+        ok?res():rej(new Error('copy failed'));
       }catch(err){ rej(err); }
     });
   }
@@ -883,11 +987,11 @@ footer b{color:var(--ink-3);font-weight:600}
   /* ---------- 初始化 ---------- */
   renderChips();
   renderGroups();
+  renderConfirms();
+  renderBatches();
   renderSecNav();
   syncTopH();
   window.addEventListener('resize',syncTopH);
-  renderConfirms();
-  renderBatches();
   sync();
 })();
 </script>
