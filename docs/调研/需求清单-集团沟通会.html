@@ -647,6 +647,9 @@ footer b{color:var(--ink-3);font-weight:600}
         '<div><label>优先级</label><select data-f="prio">'+
           ['P0','P1','P2','—'].map(function(x){return '<option value="'+x+'"'+(it.prio===x?' selected':'')+'>'+x+'</option>'}).join('')+
         '</select></div></div>'+
+        '<div><label>需求归属（移到其他模块）</label><select data-f="mod">'+
+          MODULES.map(function(m){return '<option value="'+m.key+'"'+(it.m===m.key?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+
+        '</select></div>'+
         '<div><label>做法说明</label><textarea data-f="detail" rows="3">'+esc(it.detail)+'</textarea></div>'+
         '<div><label>依据（时间戳 / 原话）</label><input data-f="ref" value="'+esc(it.ref||'')+'"></div>'+
         '<div class="edit-actions"><button class="btn sm" type="button" data-act="cancel">取消</button>'+
@@ -656,8 +659,8 @@ footer b{color:var(--ink-3);font-weight:600}
         var v=function(k){ var n=form.querySelector('[data-f="'+k+'"]'); return n?n.value:''; };
         var title=v('title').trim(), detail=v('detail').trim();
         if(!title||!detail){ toast('标题与做法说明不能为空'); return; }
-        state.edits[it.id]={ title:title, kind:v('kind'), prio:v('prio'), detail:detail, ref:v('ref').trim() };
-        state.editId=''; persist(); renderGroups(); sync(); toast(it.id+' 已保存修改');
+        state.edits[it.id]={ title:title, kind:v('kind'), prio:v('prio'), m:v('mod'), detail:detail, ref:v('ref').trim() };
+        state.editId=''; persist(); renderGroups(); sync(); toast(it.id+' 已保存修改'+(v('mod')!==it.m?'（归属已改为 '+v('mod')+'）':''));
       });
       body.appendChild(form);
       li.appendChild(body);
