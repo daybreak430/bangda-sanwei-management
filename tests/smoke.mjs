@@ -72,6 +72,11 @@ step((await page.locator('[data-sw="payreg"]').count()) > 0, '煤矿管理员角
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600);
 step((await page.locator('[data-sw="payreg"]').count()) === 0, '集团管理员无缴纳登记');
+// 集团代矿登记（SW-09）：先选煤矿再按该矿条款开考核单
+await page.locator('[data-sw="register-group"]').first().click(); await sleep(700);
+step((await page.locator('.el-dialog:visible').textContent()).includes('集团代矿登记'), '集团代矿登记弹窗含口径说明');
+step((await page.locator('.el-dialog:visible .el-form-item', { hasText: '煤矿（代矿登记）' }).count()) === 1, '代矿登记含煤矿选择');
+await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(600);
 step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿管理员恢复缴纳登记');

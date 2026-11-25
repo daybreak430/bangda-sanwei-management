@@ -94,6 +94,12 @@ await page.locator('#sqApp .el-table__row').filter({ hasText: '11月' }).locator
 step((await page.locator('#sqApp .el-dialog:visible .el-tabs__item').count()) === 8, '计划表单 8 个检查组');
 const gLabels = await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents();
 step(!gLabels.some(l => /组名|记录员|工具携带员|防爆手机|监管跟组/.test(l)), '检查组仅组长/组员（组名自动编号，其余 4 字段已移除）');
+const cascAll = await page.locator('#sqApp .el-dialog:visible .el-cascader').count();
+step(cascAll === 16, '8 组×组长/组员共 16 个级联（SQ-C05），当前 '+cascAll);
+await page.locator('#sqApp .el-dialog:visible .el-form-item', { hasText: '组员' }).locator('.el-cascader').first().click(); await sleep(500);
+const cascFirst = await page.locator('.el-cascader__dropdown:not([style*="display: none"]) .el-cascader-node').allTextContents();
+step(cascFirst.some(t => t.includes('集团公司')) && cascFirst.some(t => t.includes('红果煤矿')), '级联一级=红果煤矿/集团公司');
+await page.keyboard.press('Escape'); await sleep(300);
 step((await page.locator('#sqApp .el-dialog:visible .el-date-editor').count()) === 1, '计划表单仅月份一个日期控件（节点日期字段已移除）');
 const planLabels = await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents();
 step(!planLabels.some(l => /启动会|预备会|总结会|准备截止|检查窗口/.test(l)), '表单无节点日期字段（线下会议日程不进系统）');
@@ -380,7 +386,7 @@ step((await page.locator('#appPage').innerText()).includes('两矿合计'), 'APP
 step((await page.locator('.swapp-role').first().textContent()).includes('集团'), 'APP 模块内角色胶囊显示集团');
 await page.locator('.app-bottom [data-swapp-tab="ledger"]').click(); await sleep(400);
 step((await page.locator('#appPage').innerText()).includes('56 条'), 'APP 集团台账 56 条');
-step((await page.locator('.swapp-fab').count()) === 0, '集团 APP 无上报入口');
+step((await page.locator('.swapp-fab').textContent()).includes('代矿登记'), '集团 APP 为代矿登记入口（SW-14）');
 await page.locator('[data-swapp="exit"]').click(); await sleep(300);
 await page.locator('[data-sqapp-open]').click(); await sleep(500);
 step((await page.locator('#appPage').innerText()).includes('各矿进度'), 'APP 集团双全日为各矿进度');

@@ -828,7 +828,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 (function(){
   var store=window.SWStore,S=window.SWH;
   var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun,AMT_BY_LV=store.amt,DRAFTS=store.drafts,LMETA=store.lmeta,
-      PROFS=store.profs,SRC_TYPES=store.srcTypes,METHODS=store.methods,STYPES=store.stypes;
+      PROFS=store.profs,SRC_TYPES=store.srcTypes,METHODS=store.methods,STYPES=store.stypes,RECORDS_HG=store.recordsHG;
   var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['停班学习','#i-cap'],['重复违规','#i-bell']];
   function esc(v){return S.esc(v)}
   function fmtMoney(n){return S.fmtMoney(n)}
@@ -896,6 +896,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(act==='page'){setPage(a.getAttribute('data-sw-page'));return}
     if(SWAPP.active||(window.SQAPP&&window.SQAPP.active)){
       if(act==='register')openRegister();
+      else if(act==='register-group')openRegister(null,true);
       else if(act==='detail')openDetail(id);
       else if(act==='ticket')openTicket(id);
       else if(act==='study-new')openStudyNew();
@@ -1117,16 +1118,22 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }).filter(function(g){return g.children.length})};
     }).filter(function(l){return l.children.length});
   }
-  function openRegister(draft){
+  function openRegister(draft,groupMode){
     F={};MEDIA=(draft&&draft.media?draft.media.slice():[]);
-    openModal('上报三违',
+    groupMode=!!groupMode||(appGroupMode()&&!draft);
+    var mineField=groupMode?fItem({key:'mine',label:'煤矿（代矿登记）',required:true,err:'请选择煤矿',control:'<select data-sw-f="mine" aria-label="煤矿"><option>昌兴煤矿</option><option>红果煤矿</option></select>'})+'<div class="swapp-note">集团代矿登记：先选煤矿，再按该矿制度条款开考核单，集团平台留痕；与矿端重复考核时以集团为准。</div>':'';
+    var reporterField=groupMode
+      ?fItem({key:'reporter',label:'登记人（集团）',control:'<input data-sw-f="reporter" value="集团管理员" readonly aria-label="登记人">'})
+      :fItem({key:'reporter',label:'上报人（本人自动带入，有效上报按制度奖励）',control:'<input data-sw-f="reporter" value="张卫国" readonly aria-label="上报人">'});
+    openModal(groupMode?'代矿登记（三违考核）':'上报三违',
       '<div class="sw-form-grid">'
+      +mineField
       +swCascadeField('person','被考核人',true,'请选择被考核人',false,'点击选择（按部门级联）')
       +swCascadeField('punisher','考核人',true,'请选择考核人',false,'点击选择（按部门级联）')
       +fItem({key:'time',label:'考核日期',required:true,err:'请选择考核日期（不能晚于当前日期）',control:'<input data-sw-f="date" type="text" readonly placeholder="请选择日期" aria-label="考核日期">'})
       +fItem({key:'happen',label:'发生时间',required:true,err:'请选择发生时间',control:'<input data-sw-f="time" type="time" aria-label="发生时间">'})
       +swCascadeField('place','发生地点',true,'请选择发生地点',false,'点击选择（地点类型 → 地点）')
-      +fItem({key:'reporter',label:'上报人（本人自动带入，有效上报按制度奖励）',control:'<input data-sw-f="reporter" value="张卫国" readonly aria-label="上报人">'})
+      +reporterField
       +fItem({key:'source',label:'发现来源',required:true,err:'请选择发现来源',control:'<select data-sw-f="source" aria-label="发现来源">'+SRC_TYPES.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
       +fItem({key:'method',label:'查处方式',required:true,err:'请选择查处方式',control:'<select data-sw-f="method" aria-label="查处方式">'+METHODS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
       +fItem({key:'prof',label:'专业',required:true,err:'请选择专业',control:'<select data-sw-f="prof" aria-label="专业"><option value="">请选择</option>'+PROFS.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
@@ -1161,13 +1168,22 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var w=WORKERS.filter(function(x){return x[0]===person})[0]||['',person,''];
         var s=findStd(code);
         var dk=date.replace(/-/g,''),n=1;
-        while(RECORDS.some(function(x){return x.id==='SW-'+dk+'-'+String(n).padStart(3,'0')}))n++;
-        var rid='SW-'+dk+'-'+String(n).padStart(3,'0');
-        var rec={id:rid,date:date,time:time,person:person,duty:w[1]||'',team:w[2]||'',prof:prof,stype:stype,place:place,content:s.text,code:code,
-          level:s.lv,cat:swCat,punisher:punisher,amount:swAmt,reporter:v('reporter'),source:source,method:method,coach:coach,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:v('remark'),media:MEDIA.slice()};
-        RECORDS.unshift(rec);
+        var gMine=groupMode?(v('mine')||'红果煤矿'):'';
+        if(gMine==='红果煤矿'){
+          /* 集团代矿考核（红果）：入红果档案留痕，与矿端重复考核以集团为准 */
+          while(RECORDS_HG.some(function(x){return x.id==='HG-'+dk+'-'+String(n).padStart(3,'0')}))n++;
+          RECORDS_HG.unshift({id:'HG-'+dk+'-'+String(n).padStart(3,'0'),mine:'红果煤矿',byGroup:'集团代录',date:date,time:time,person:person,duty:w[1]||'',team:w[2]||'',prof:prof,stype:stype,place:place,content:s.text,code:code,
+            level:s.lv,cat:swCat,punisher:punisher,amount:swAmt,reporter:v('reporter'),source:source,method:method,coach:coach,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:v('remark'),media:MEDIA.slice()});
+        }else{
+          while(RECORDS.some(function(x){return x.id==='SW-'+dk+'-'+String(n).padStart(3,'0')}))n++;
+          var rid='SW-'+dk+'-'+String(n).padStart(3,'0');
+          var rec={id:rid,date:date,time:time,person:person,duty:w[1]||'',team:w[2]||'',prof:prof,stype:stype,place:place,content:s.text,code:code,
+            level:s.lv,cat:swCat,punisher:punisher,amount:swAmt,reporter:v('reporter'),source:source,method:method,coach:coach,pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:v('remark'),media:MEDIA.slice()};
+          if(groupMode){rec.mine='昌兴煤矿';rec.byGroup='集团代录'}
+          RECORDS.unshift(rec);
+        }
         if(draft){var di=DRAFTS.indexOf(draft);if(di>=0)DRAFTS.splice(di,1)}
-        closeModal();refreshView();showToast('已上报三违，待安监部核实登记。');
+        closeModal();refreshView();showToast(groupMode?'集团代矿考核已留痕（'+(gMine||'昌兴煤矿')+'，未开单）；与矿端重复考核时以集团为准。':'已上报三违，待安监部核实登记。');
       });
     var dsel=document.querySelector('.modal-body [data-sw-f="date"]');
     if(dsel&&!dsel.value)dsel.value=new Date().toISOString().slice(0,10);
@@ -1930,7 +1946,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         +'<div class="swapp-sec"><div class="swapp-card"><h4>发现来源占比（本月）</h4>'+SWH.donutSvg(SWH.pieItems(a.bySrc,'src'),a.cur.length)+'</div></div>'
         +'<div class="swapp-sec"><div class="swapp-sec-t">最近登记</div>'
         +(a.recent.length?a.recent.map(function(r){return swRecentCard(r,false)}).join(''):'<div class="swapp-empty">暂无登记记录</div>')
-        +'</div><div style="height:20px"></div>';
+        +'</div>'
+        +'<button class="swapp-fab" data-sw="register-group" aria-label="代矿登记"><svg class="icon"><use href="#i-plus"/></svg>代矿登记</button>'
+        +'<div style="height:52px"></div>';
     }
     return '<div class="swapp-metrics">'
       +'<article class="full"><b>'+a.cur.length+'</b><span>本月三违（上月 '+a.prev.length+'）</span></article>'
@@ -2012,7 +2030,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +'</div>'
       +'<div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t" id="swLedgerCount">三违台账（'+swLedgerRows().length+' 条）</div>'
       +'<div class="swapp-led-list">'+swLedgerListHtml()+'</div></div>'
-      +(appGroupMode()?'':'<button class="swapp-fab'+(DRAFTS.length?' lift':'')+'" data-sw="register" aria-label="上报三违"><svg class="icon"><use href="#i-plus"/></svg>上报三违</button>'
+      +(appGroupMode()?'<button class="swapp-fab" data-sw="register-group" aria-label="代矿登记"><svg class="icon"><use href="#i-plus"/></svg>代矿登记</button>'
+        :'<button class="swapp-fab'+(DRAFTS.length?' lift':'')+'" data-sw="register" aria-label="上报三违"><svg class="icon"><use href="#i-plus"/></svg>上报三违</button>'
         +(DRAFTS.length?'<button class="swapp-draft" data-swapp="drafts">草稿箱<em>'+DRAFTS.length+'</em></button>':''))
       +'<div style="height:52px"></div>';
   }
@@ -2215,6 +2234,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <template v-if="page==='三违台账'">
         <el-button data-sw="export">导出考核台账</el-button>
         <el-button v-if="!isGroup" type="primary" data-sw="register">登记三违</el-button>
+        <el-button v-else type="primary" data-sw="register-group">代矿登记</el-button>
       </template>
       <template v-else-if="page==='三违标准'">
         <template v-if="!isGroup">
@@ -2448,10 +2468,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </section>
   </section>
 
-  <!-- 弹窗：登记三违 -->
-  <el-dialog v-model="reg.visible" title="登记三违" width="680px" :close-on-click-modal="false">
+  <!-- 弹窗：登记三违 / 集团代矿登记 -->
+  <el-dialog v-model="reg.visible" :title="reg.groupMode?'代矿登记（三违考核）':'登记三违'" width="680px" :close-on-click-modal="false">
     <el-form ref="regFormRef" :model="reg.form" :rules="regRules" label-position="top">
       <div class="sw-form-grid">
+        <el-form-item v-if="reg.groupMode" label="煤矿（代矿登记）" prop="mine"><el-select v-model="reg.form.mine" style="width:100%"><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></el-form-item>
+        <el-alert v-if="reg.groupMode" type="info" :closable="false" class="full" title="集团代矿登记：先选煤矿，再按该矿制度条款开考核单，记录在集团平台留痕；与矿端重复考核时以集团为准。" style="margin-bottom:4px"/>
         <el-form-item label="被考核人" prop="person"><el-cascader v-model="reg.form.person" :options="personOpts" :props="cascProps" placeholder="点击选择（按部门级联）" style="width:100%" clearable/></el-form-item>
         <el-form-item label="考核人" prop="punisher"><el-cascader v-model="reg.form.punisher" :options="punisherOpts" :props="cascProps" placeholder="点击选择（按部门级联）" style="width:100%" clearable/></el-form-item>
         <el-form-item label="考核日期" prop="date"><el-date-picker v-model="reg.form.date" type="date" value-format="YYYY-MM-DD" placeholder="选择考核日期" style="width:100%"/></el-form-item>
@@ -2942,8 +2964,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function studyQuery(){stA.kw=stF.kw.trim();stA.status=stF.status;stF.num=1}
       function studyReset(){stF.kw='';stF.status='全部';studyQuery()}
 
-      /* 弹窗：登记三违 */
-      var reg=reactive({visible:false,form:{},media:[]});
+      /* 弹窗：登记三违（集团角色=代矿登记：先选煤矿，按该矿条款开考核单并留痕） */
+      var reg=reactive({visible:false,form:{},media:[],groupMode:false});
       var regFormRef=ref(null);
       var regRules={
         person:{required:true,message:'请选择被考核人',trigger:'change'},
@@ -2958,10 +2980,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         source:{required:true,message:'请选择发现来源',trigger:'change'},
         method:{required:true,message:'请选择查处方式',trigger:'change'},
         prof:{required:true,message:'请选择专业',trigger:'change'},
-        stype:{required:true,message:'请选择三违类型',trigger:'change'}
+        stype:{required:true,message:'请选择三违类型',trigger:'change'},
+        mine:{required:true,message:'请选择煤矿',trigger:'change'}
       };
-      function resetForm(){return {person:'',punisher:'',time:'',date:today(),place:'',reporter:'',code:'',amount:null,cat:store.cats[0],source:sourceList[0],method:store.methods[0],prof:'',stype:'',coach:'',remark:''}}
-      function openReg(){
+      function resetForm(){return {mine:'红果煤矿',person:'',punisher:'',time:'',date:today(),place:'',reporter:'',code:'',amount:null,cat:store.cats[0],source:sourceList[0],method:store.methods[0],prof:'',stype:'',coach:'',remark:''}}
+      function openReg(groupMode){
+        reg.groupMode=!!groupMode;
         reg.form=resetForm();reg.media=[];
         reg.visible=true;
         nextTick(function(){if(regFormRef.value)regFormRef.value.clearValidate()});
@@ -2991,13 +3015,25 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           var w=store.workers.filter(function(x){return x[0]===f.person})[0]||['','',f.person];
           var s=S.findStd(f.code);
           var dk=f.date.replace(/-/g,''),n=1;
+          if(reg.groupMode&&f.mine==='红果煤矿'){
+            /* 集团代矿考核（红果）：记录入红果档案并留痕；与矿端重复考核时以集团为准 */
+            while(store.recordsHG.some(function(x){return x.id==='HG-'+dk+'-'+String(n).padStart(3,'0')}))n++;
+            store.recordsHG.unshift({id:'HG-'+dk+'-'+String(n).padStart(3,'0'),mine:'红果煤矿',byGroup:'集团代录',date:f.date,time:f.time,person:f.person,duty:w[1]||'',team:w[2]||'',prof:f.prof,stype:f.stype,place:f.place,content:s.text,code:f.code,
+              level:s.lv,cat:f.cat,punisher:f.punisher,amount:f.amount,reporter:f.reporter||'集团管理员',source:f.source,method:f.method,coach:f.coach||'',pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:f.remark,
+              media:reg.media.map(function(m){return {type:m.video?'video':'img',name:m.name,url:m.url}})});
+            reg.visible=false;
+            ElMessage.success('集团代矿考核已留痕（红果煤矿，未开单）；与矿端重复考核时以集团为准。');
+            return;
+          }
           while(store.records.some(function(x){return x.id==='SW-'+dk+'-'+String(n).padStart(3,'0')}))n++;
           var rid='SW-'+dk+'-'+String(n).padStart(3,'0');
-          store.records.unshift({id:rid,date:f.date,time:f.time,person:f.person,duty:w[1]||'',team:w[2]||'',prof:f.prof,stype:f.stype,place:f.place,content:s.text,code:f.code,
+          var newRec={id:rid,date:f.date,time:f.time,person:f.person,duty:w[1]||'',team:w[2]||'',prof:f.prof,stype:f.stype,place:f.place,content:s.text,code:f.code,
             level:s.lv,cat:f.cat,punisher:f.punisher,amount:f.amount,reporter:f.reporter,source:f.source,method:f.method,coach:f.coach||'',pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:f.remark,
-            media:reg.media.map(function(m){return {type:m.video?'video':'img',name:m.name,url:m.url}})});
+            media:reg.media.map(function(m){return {type:m.video?'video':'img',name:m.name,url:m.url}})};
+          if(reg.groupMode){newRec.mine='昌兴煤矿';newRec.byGroup='集团代录'}
+          store.records.unshift(newRec);
           reg.visible=false;
-          ElMessage.success('已登记三违记录（未开单）。');
+          ElMessage.success(reg.groupMode?'集团代矿考核已留痕（昌兴煤矿，未开单）。':'已登记三违记录（未开单）。');
         });
       }
 
@@ -3390,7 +3426,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
       /* 动作路由（PC 端 document 委托进入） */
       function action(act,id,code){
-        if(act==='register')openReg();
+        if(act==='register')openReg(false);
+        else if(act==='register-group')openReg(true);
         else if(act==='detail')openDetailDlg(id);
         else if(act==='ticket')openTicketDlg(id);
         else if(act==='payreg')openPayDlg(id);
@@ -3712,7 +3749,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           </el-table>
         </section>
         <section class="page-card" style="margin-top:14px">
-          <div class="sw-sub" style="margin:0 0 10px"><b>跨矿问题隐患（{{issRows.length}}）</b><span class="qa-dim" style="margin-left:8px;font-size:12px">原问题隐患菜单并入总览，督办在此进行</span></div>
+          <div class="sw-sub" style="margin:0 0 10px"><b>跨矿问题隐患（{{issRows.length}}）</b><span class="qa-dim" style="margin-left:8px;font-size:12px">原问题隐患菜单并入总览，督办在此进行</span><el-button size="small" type="primary" style="margin-left:auto" @click="issAddGroup">代矿登记问题</el-button></div>
           <el-table :data="issRows" size="small" style="width:100%">
             <el-table-column prop="mine" label="煤矿" width="110"><template #default="s">{{s.row.mine||'红果煤矿'}}</template></el-table-column>
             <el-table-column prop="date" label="日期" width="100"/>
@@ -4175,8 +4212,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-tabs v-model="planDlg.gIdx" type="card" closable @tab-remove="removeGroup" style="margin-top:2px">
         <el-tab-pane v-for="(g,gi) in planDlg.form.groups" :key="gi" :name="'g'+gi" :label="'第'+(gi+1)+'组'">
           <div class="sw-form-grid">
-            <el-form-item label="组长" required><el-select v-model="g.leader" filterable style="width:100%"><el-option v-for="p in people" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
-            <el-form-item label="组员（可多选）" class="full"><el-select v-model="g.members" multiple :multiple-limit="14" style="width:100%"><el-option v-for="p in people" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
+            <el-form-item label="组长" required><el-cascader v-model="g.leader" :options="memberTree" :props="{expandTrigger:'hover',emitPath:false}" placeholder="点击选择（矿/集团 → 部门 → 人员）" style="width:100%" filterable clearable/></el-form-item>
+            <el-form-item label="组员（可多选，含集团人员）" class="full"><el-cascader v-model="g.members" :options="memberTree" :props="{expandTrigger:'hover',emitPath:false,multiple:true}" placeholder="点击选择（矿/集团 → 部门 → 人员，最多 14 人）" style="width:100%" filterable clearable :max-collapse-tags="3" collapse-tags/></el-form-item>
           </div>
           <div class="sw-sub" style="margin:2px 0 8px"><b>检查路线（按顺序）</b></div>
           <div style="display:flex;gap:8px;margin-bottom:8px">
@@ -4229,6 +4266,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <el-dialog v-model="issDlg.visible" :title="issDlg.mode==='add'?'登记问题':'编辑问题'" width="720px" :close-on-click-modal="false">
     <el-form label-position="top">
       <div class="sw-form-grid">
+        <el-form-item label="煤矿" required v-if="isGroup"><el-select v-model="issDlg.form.mine" style="width:100%"><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></el-form-item>
         <el-form-item label="检查组" required><el-select v-model="issDlg.form.group" style="width:100%"><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></el-form-item>
         <el-form-item label="排查日期" required><el-date-picker v-model="issDlg.form.date" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
         <el-form-item label="地点" required><el-input v-model="issDlg.form.place" :maxlength="40"/></el-form-item>
@@ -4546,6 +4584,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {name:'蔡波',dept:'总工办'},{name:'何盼盼',dept:'安全科'},{name:'梁鹏',dept:'机电科'},{name:'王成奎',dept:'地测科'},
     {name:'王云锋',dept:'通防科'},{name:'袁志亮',dept:'通防科'},{name:'敖显文',dept:'运输科'},{name:'陆航',dept:'调度室'}
   ];
+  /* 集团公司人员（SQ-C05 2026-11-24）：月度计划配置检查组时可选，参与矿端检查（级联一级=集团公司） */
+  var GROUP_PEOPLE=[
+    {name:'雷明远',dept:'集团安监部'},{name:'郭永年',dept:'集团生产技术部'},{name:'华春林',dept:'集团通防部'},
+    {name:'白俊杰',dept:'集团机电部'},{name:'姚立诚',dept:'集团调度中心'}
+  ];
 
   /* ---------- Store ---------- */
   var checks=[];
@@ -4802,6 +4845,14 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     computed:{
       page:function(){return ST.ui.page},
       planLocked:function(){return !!(this.planDlg.form&&this.planDlg.form.status==='进行中')},
+      /* 检查组人员级联（SQ-C05）：一级=红果煤矿 / 集团公司，二级=部门，三级=人员；组长单选、组员多选 */
+      memberTree:function(){
+        function tree(list,root){
+          var g={};list.forEach(function(p){(g[p.dept]=g[p.dept]||[]).push({value:p.name,label:p.name})});
+          return {value:root,label:root,children:Object.keys(g).map(function(d){return {value:d,label:d,children:g[d]}})};
+        }
+        return [tree(PEOPLE,'红果煤矿'),tree(GROUP_PEOPLE,'集团公司')];
+      },
       pageTitle:function(){var p=ST.ui.page;if(p==='双全日总览')return ST.ui.role==='group'?'集团总览':'八步工作台';if(p==='检查表')return '地点检查表';if(p==='问题记录')return '问题隐患';return p},
       nextStep:function(){return this.workbench.filter(function(x){return x.status!=='已完成'})[0]||null},
       isGroup:function(){return ST.ui.role==='group'},
@@ -5387,7 +5438,9 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         row.issueId=id;ElMessage.success('已转入问题隐患。');
       },
       /* 问题 */
-      issAdd:function(){this.issDlg={visible:true,mode:'add',form:{group:this.groupNames[0]||'',date:TODAY,place:'',subId:'',stdId:'',source:'手工登记',level:'',desc:'',suggest:''}};},
+      issAdd:function(){this.issDlg={visible:true,mode:'add',form:{mine:'红果煤矿',group:this.groupNames[0]||'',date:TODAY,place:'',subId:'',stdId:'',source:'手工登记',level:'',desc:'',suggest:''}};},
+      /* SQ-05 集团参与：集团代矿录入排查问题（选煤矿，权限项） */
+      issAddGroup:function(){this.issDlg={visible:true,mode:'add',form:{mine:'红果煤矿',group:this.groupNames[0]||'',date:TODAY,place:'',subId:'',stdId:'',source:'手工登记',level:'',desc:'',suggest:''}};},
       issEdit:function(row){this.issDlg={visible:true,mode:'edit',form:JSON.parse(JSON.stringify(row))};},
       issSave:function(){
         var f=this.issDlg.form;
