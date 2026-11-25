@@ -3776,6 +3776,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-place .mini-btn.primary{flex:none;height:36px;padding:0 16px;border-radius:18px}
 .sq-place .done{flex:none;color:#0f8a5f;font-size:13px;font-weight:600;display:flex;align-items:center;gap:2px;cursor:pointer}
 .sq-issue-act{display:flex;gap:8px;margin:0 0 12px}
+.sq-filter-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;height:34px;padding:0 12px;border:1px solid #e2e6ee;border-radius:17px;background:#fff;color:#4e5969;font-size:12.5px;cursor:pointer;overflow:hidden}
+.sq-filter-btn .icon{width:14px;height:14px;color:#8e95a2;flex:none}
 .sq-issue-act .mini-btn{flex:1;height:38px;font-size:13px;border-radius:10px}
 .sq-issue-act .mini-btn.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
 .sq-iss-card{background:#fff;border:0;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
@@ -6372,13 +6374,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       var n=t==='全部'?(nc.length+iss.length):(t==='不符合项'?nc.length:iss.length);
       return '<button class="swapp-chip'+(type===t?' active':'')+'" data-sqapp-rec-type="'+t+'">'+t+' '+n+'</button>';
     }).join('')+'</div>';
+    var rgLabel=SQAPP.recGroup==='本组'?('本组（'+g.name+'）'):(SQAPP.recGroup==='全部'?'全部检查组':SQAPP.recGroup);
     html+='<div style="display:flex;gap:8px;align-items:center;margin:10px 0 12px">'
       +'<span style="font-size:12px;color:#8a97a8;flex:none">检查组</span>'
-      +'<select data-sqapp-rec-group aria-label="按检查组筛选" style="flex:1;min-width:0;height:34px;border:1px solid #e2e6ee;border-radius:17px;background:#fff;padding:0 12px;font-size:12.5px;color:#4e5969;outline:none">'
-      +'<option value="本组"'+(SQAPP.recGroup==='本组'?' selected':'')+'>本组（'+esc(g.name)+'）</option>'
-      +'<option value="全部"'+(SQAPP.recGroup==='全部'?' selected':'')+'>全部检查组</option>'
-      +groups.map(function(n){return '<option value="'+esc(n)+'"'+(SQAPP.recGroup===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')
-      +'</select>'
+      /* W6：原生 select 换 van-picker 弹层（移动端统一选择形态） */
+      +'<button class="sq-filter-btn" data-sqapp-rec-group-pick aria-label="按检查组筛选">'+esc(rgLabel)+'<svg class="icon"><use href="#i-chev-down"/></svg></button>'
       +'<button data-sqapp="drafts" style="flex:none;height:34px;padding:0 12px;border:1px solid #d7e1f5;border-radius:17px;background:#fff;color:'+(ds.length?'#d47806':'#1668fa')+';font-size:12.5px;font-weight:600">草稿箱'+(ds.length?' '+ds.length:'')+'</button>'
       +'</div>';
     if(type!=='登记问题'){
@@ -6799,9 +6799,22 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       });
     }
   });
-  document.addEventListener('change',function(e){
-    var sg=e.target.closest('[data-sqapp-rec-group]');
-    if(sg&&SQAPP.active){SQAPP.recGroup=sg.value;render();return}
+  document.addEventListener('click',function(e){
+    var pk=e.target.closest('[data-sqapp-rec-group-pick]');
+    if(pk&&SQAPP.active&&window.vb&&window.vb.picker){
+      var p=curPlan(),g=curGroup();
+      var groups=(p&&p.groups)?p.groups.map(function(x){return x.name}):[];
+      var vals=['本组','全部'].concat(groups);
+      var opts=vals.map(function(v){
+        return {text:v==='本组'?('本组（'+(g?g.name:'')+'）'):(v==='全部'?'全部检查组':v),value:v};
+      });
+      window.vb.picker({title:'按检查组筛选',columns:opts}).then(function(r){
+        if(!r)return;
+        SQAPP.recGroup=r.value;
+        render();
+      });
+      return;
+    }
   });
 
   /* ---------- 双端模拟演示引导 ---------- */

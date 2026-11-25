@@ -118,11 +118,16 @@ tbody tr:last-child td{border-bottom:0}
 .modal-mask.open{display:block}
 .modal-shell{position:relative;z-index:90}
 .modal-shell .van-overlay{z-index:90}
-.modal-shell .van-popup{z-index:91;max-height:88vh}
-body.app-on .modal-shell .van-popup{max-height:86%}
+/* PC：popup 原地在 .modal-shell 内，vh 上限生效 */
+.modal-shell .van-popup{z-index:91;max-height:82vh;overflow:hidden}
+/* APP：teleport 到 .phone 后 .modal-shell 选择器失配，须用跟随 DOM 的 class（78% 相对 .phone，顶部露遮罩） */
+.phone>.van-popup.app-modal-pop{z-index:91;max-height:78%;overflow:hidden}
+.phone>.van-popup.app-modal-pop .modal{max-height:100%;border-radius:18px 18px 0 0;box-shadow:none}
+/* 遮罩加深，保证「带遮罩的接近全屏」抽屉观感 */
+.modal-shell .van-overlay,.phone>.app-modal-pop.van-overlay{background:rgba(8,14,30,.6)}
 .modal-shell .modal{width:100%;max-height:none;border:0;border-radius:0;box-shadow:none}
 body:not(.app-on) .modal-shell .van-popup{width:min(760px,94vw);border:1px solid var(--bd-border-strong);border-radius:var(--bd-r-lg);box-shadow:0 12px 36px rgba(15,23,42,.18)}
-.modal{display:flex;flex-direction:column;width:min(760px,94vw);max-height:88vh;overflow:hidden;background:#fff;border:1px solid var(--bd-border-strong);border-radius:var(--bd-r-lg);box-shadow:0 12px 36px rgba(15,23,42,.18)}
+.modal{display:flex;flex-direction:column;width:min(760px,94vw);max-height:100%;overflow:hidden;background:#fff;border-radius:var(--bd-r-lg)}
 .modal-head{flex:0 0 auto;height:56px;padding:0 20px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--bd-split);font-size:16px;font-weight:600;color:var(--bd-text)}
 .modal-body{flex:1 1 auto;min-height:0;overflow-y:auto;padding:20px}
 .modal-foot{flex:0 0 auto;padding:14px 20px;display:flex;justify-content:flex-end;gap:10px;border-top:1px solid var(--bd-split)}
@@ -159,7 +164,7 @@ body:not(.app-on) .modal-shell .van-popup{width:min(760px,94vw);border:1px solid
 
 /* ===== APP 模式弹层（body.app-on：弹窗/轻提示挂入手机壳，弹窗贴底抽屉化） ===== */
 body.app-on .modal-mask{align-items:flex-end;justify-content:center;padding:0}
-body.app-on .modal{width:100%;max-width:none;max-height:86%;border:0;border-radius:18px 18px 0 0;box-shadow:0 -12px 40px rgba(9,20,48,.32);animation:bdSheetUp .2s var(--bd-ease)}
+body.app-on .modal{width:100%;max-width:none;max-height:100%;border:0;border-radius:18px 18px 0 0;box-shadow:none;animation:bdSheetUp .2s var(--bd-ease)}
 body.app-on .modal-head{height:52px;padding:0 16px;font-size:15px}
 body.app-on .modal-body{padding:14px 16px}
 body.app-on .modal-foot{padding:12px 16px 16px}
@@ -4150,6 +4155,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-place .mini-btn.primary{flex:none;height:36px;padding:0 16px;border-radius:18px}
 .sq-place .done{flex:none;color:#0f8a5f;font-size:13px;font-weight:600;display:flex;align-items:center;gap:2px;cursor:pointer}
 .sq-issue-act{display:flex;gap:8px;margin:0 0 12px}
+.sq-filter-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;height:34px;padding:0 12px;border:1px solid #e2e6ee;border-radius:17px;background:#fff;color:#4e5969;font-size:12.5px;cursor:pointer;overflow:hidden}
+.sq-filter-btn .icon{width:14px;height:14px;color:#8e95a2;flex:none}
 .sq-issue-act .mini-btn{flex:1;height:38px;font-size:13px;border-radius:10px}
 .sq-issue-act .mini-btn.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
 .sq-iss-card{background:#fff;border:0;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
@@ -6746,13 +6753,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       var n=t==='全部'?(nc.length+iss.length):(t==='不符合项'?nc.length:iss.length);
       return '<button class="swapp-chip'+(type===t?' active':'')+'" data-sqapp-rec-type="'+t+'">'+t+' '+n+'</button>';
     }).join('')+'</div>';
+    var rgLabel=SQAPP.recGroup==='本组'?('本组（'+g.name+'）'):(SQAPP.recGroup==='全部'?'全部检查组':SQAPP.recGroup);
     html+='<div style="display:flex;gap:8px;align-items:center;margin:10px 0 12px">'
       +'<span style="font-size:12px;color:#8a97a8;flex:none">检查组</span>'
-      +'<select data-sqapp-rec-group aria-label="按检查组筛选" style="flex:1;min-width:0;height:34px;border:1px solid #e2e6ee;border-radius:17px;background:#fff;padding:0 12px;font-size:12.5px;color:#4e5969;outline:none">'
-      +'<option value="本组"'+(SQAPP.recGroup==='本组'?' selected':'')+'>本组（'+esc(g.name)+'）</option>'
-      +'<option value="全部"'+(SQAPP.recGroup==='全部'?' selected':'')+'>全部检查组</option>'
-      +groups.map(function(n){return '<option value="'+esc(n)+'"'+(SQAPP.recGroup===n?' selected':'')+'>'+esc(n)+'</option>'}).join('')
-      +'</select>'
+      /* W6：原生 select 换 van-picker 弹层（移动端统一选择形态） */
+      +'<button class="sq-filter-btn" data-sqapp-rec-group-pick aria-label="按检查组筛选">'+esc(rgLabel)+'<svg class="icon"><use href="#i-chev-down"/></svg></button>'
       +'<button data-sqapp="drafts" style="flex:none;height:34px;padding:0 12px;border:1px solid #d7e1f5;border-radius:17px;background:#fff;color:'+(ds.length?'#d47806':'#1668fa')+';font-size:12.5px;font-weight:600">草稿箱'+(ds.length?' '+ds.length:'')+'</button>'
       +'</div>';
     if(type!=='登记问题'){
@@ -7173,9 +7178,22 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       });
     }
   });
-  document.addEventListener('change',function(e){
-    var sg=e.target.closest('[data-sqapp-rec-group]');
-    if(sg&&SQAPP.active){SQAPP.recGroup=sg.value;render();return}
+  document.addEventListener('click',function(e){
+    var pk=e.target.closest('[data-sqapp-rec-group-pick]');
+    if(pk&&SQAPP.active&&window.vb&&window.vb.picker){
+      var p=curPlan(),g=curGroup();
+      var groups=(p&&p.groups)?p.groups.map(function(x){return x.name}):[];
+      var vals=['本组','全部'].concat(groups);
+      var opts=vals.map(function(v){
+        return {text:v==='本组'?('本组（'+(g?g.name:'')+'）'):(v==='全部'?'全部检查组':v),value:v};
+      });
+      window.vb.picker({title:'按检查组筛选',columns:opts}).then(function(r){
+        if(!r)return;
+        SQAPP.recGroup=r.value;
+        render();
+      });
+      return;
+    }
   });
 
   /* ---------- 双端模拟演示引导 ---------- */
@@ -7871,7 +7889,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       template:
         '<div class="modal-shell">'
-        +'<van-popup :show="M.show" :position="M.pos" round :lazy-render="false" :teleport="M.tel" :close-on-click-overlay="false" @update:show="hide">'
+        +'<van-popup :show="M.show" :position="M.pos" round :lazy-render="false" :teleport="M.tel" class="app-modal-pop" :close-on-click-overlay="false" @update:show="hide">'
         +'<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">'
         +'<section class="modal">'
         +'<div class="modal-head"><strong id="modalTitle">操作</strong><button class="close" data-modal-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div>'
@@ -7914,6 +7932,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     SHELL.barItems=items;SHELL.barActive=active;SHELL.barAttr=attr;
   }
   function renderBottom(){
+    appBottom.style.display='';
     setBar(G_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
       Math.max(0,G_TABS.map(function(x){return x[0]}).indexOf(appTab)),'data-tab');
   }
@@ -7921,11 +7940,15 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   window.renderAppBottom=function(mode){
     if(mode==='sq'){
       var cur=(window.sqApp&&window.sqApp.tab)||'task';if(cur==='check')cur='task';
+      /* 历史检查为工作台独立入口页，不属于双全日模块内页——不显示模块底部 tab */
+      if(cur==='history'||cur==='histResult'){appBottom.style.display='none';return}
+      appBottom.style.display='';
       setBar(SQ_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
         Math.max(0,SQ_TABS.map(function(x){return x[0]}).indexOf(cur)),'data-sqapp-tab');
       return;
     }
     if(mode==='sanwei'){
+      appBottom.style.display='';
       var cur2=(window.swApp&&window.swApp.tab)||'overview';
       setBar(SW_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
         Math.max(0,SW_TABS.map(function(x){return x[0]}).indexOf(cur2)),'data-swapp-tab');
