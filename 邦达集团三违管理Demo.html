@@ -177,13 +177,7 @@ body.app-on #toast.show{transform:translate(-50%,0)}
 .app-icon .glyph{display:grid;place-items:center;width:48px;height:48px;margin:0 auto 8px;border-radius:14px;background:linear-gradient(135deg,#eaf2ff,#dbe9ff);color:#1668fa;transition:transform .12s}
 .app-icon .glyph .icon{width:23px;height:23px}
 .app-icon-t{display:block;font-size:12.5px;color:#1f2328;line-height:1.3;white-space:nowrap}
-/* 工作台「本月概览」：四宫格指标 */
-.app-ov-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
-.app-ov-i{padding:12px;border-radius:10px;background:#f7f9fc}
-.app-ov-i b{display:block;font-size:20px;font-weight:650;color:#1f2328;line-height:1.2;font-variant-numeric:tabular-nums}
-.app-ov-i b em{font-style:normal;font-size:13px;font-weight:500;color:#8e95a2}
-.app-ov-i span{display:block;margin-top:4px;font-size:12px;color:#8e95a2}
-.app-ov-i.warn b{color:#e34d59}
+
 /* 我的页：消息角标（右对齐在箭头前） */
 .my-badge{display:inline-grid;place-items:center;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#ee0a24;color:#fff;font-size:11px;font-weight:700;line-height:1;margin-right:6px}
 /* 我的页 cell 组：与头部/底部留白节奏一致 */
@@ -1647,7 +1641,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +swCascadeField('person','被考核人',true,'请选择被考核人',false,'点击选择（按部门级联）')
       +swCascadeField('punisher','考核人',true,'请选择考核人',false,'点击选择（按部门级联）')
       +fItem({key:'time',label:'考核日期',required:true,err:'请选择考核日期（不能晚于当前日期）',control:'<input data-sw-f="date" type="text" readonly placeholder="请选择日期" aria-label="考核日期">'})
-      +fItem({key:'happen',label:'发生时间',required:true,err:'请选择发生时间',control:'<input data-sw-f="time" type="time" aria-label="发生时间">'})
+      +fItem({key:'happen',label:'发生时间',required:true,err:'请选择发生时间',control:'<input data-sw-f="time" type="text" readonly placeholder="选择发生时间" aria-label="发生时间" data-sw-time-pick>'})
       +swCascadeField('place','发生地点',true,'请选择发生地点',false,'点击选择（地点类型 → 地点）')
       +reporterField
       +fItem({key:'source',label:'发现来源',required:true,err:'请选择发现来源',control:'<select data-sw-f="source" aria-label="发现来源">'+SRC_TYPES.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
@@ -1824,6 +1818,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       clearErrs(document.querySelector('.modal-body'));
     };
     bindCounters(document.querySelector('.modal-body'));
+    /* 发生时间：van-picker 时:分选择（W5，替换 PC 形式 input[type=time]） */
+    var tEl2=document.querySelector('#modalBody [data-sw-time-pick]');
+    if(tEl2){
+      tEl2.addEventListener('click',function(){
+        if(!(window.vb&&window.vb.time))return;
+        window.vb.time({title:'选择发生时间',value:tEl2.value}).then(function(v){if(v)tEl2.value=v});
+      });
+    }
     /* 附件上传：van-uploader 真组件（2026-11-25 V1b），MEDIA 双向桥接（≤6 图 / ≤3 视频限制在桥内执行） */
     var mBox2=document.querySelector('#modalBody [data-sw-media]');
     if(mBox2&&window.vb&&window.vb.mountUploader){
@@ -7641,16 +7643,21 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       pick:{show:false,title:'',columns:[],resolve:null},
       sheet:{show:false,title:'',actions:[],resolve:null},
       casc:{show:false,title:'',options:[],value:'',resolve:null},
-      date:{show:false,title:'',value:null,resolve:null}
+      date:{show:false,title:'',value:null,resolve:null},
+      time:{show:false,title:'',cols:[],value:[],resolve:null}
     });
     function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
     function closeSheet(v){B.sheet.show=false;var r=B.sheet.resolve;B.sheet.resolve=null;if(r)r(v)}
     function closeCasc(v){B.casc.show=false;var r=B.casc.resolve;B.casc.resolve=null;if(r)r(v)}
     function closeDate(v){B.date.show=false;var r=B.date.resolve;B.date.resolve=null;if(r)r(v)}
+    function closeTime(v){B.time.show=false;var r=B.time.resolve;B.time.resolve=null;if(r)r(v)}
     var app=Vue.createApp({
       setup:function(){
         return {
           B:B,
+          closePick:closePick,closeSheet:closeSheet,closeCasc:closeCasc,closeDate:closeDate,closeTime:closeTime,
+          timeOk:function(e){closeTime((e.selectedValues||[]).join(':'))},
+          timeHide:function(v){if(!v)closeTime(null)},
           minD:new Date(2020,0,1),
           maxD:new Date(2035,11,31),
           pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?o.text:null)},
@@ -7676,11 +7683,37 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         +'<div class="vb-date"><van-popup :show="B.date.show" position="bottom" round @update:show="dateHide">'
         +'<van-date-picker v-model="B.date.value" :title="B.date.title" :min-date="minD" :max-date="maxD" @confirm="dateOk" @cancel="dateCancel"/>'
         +'</van-popup></div>'
+        +'<div class="vb-time"><van-popup :show="B.time.show" position="bottom" round @update:show="timeHide">'
+        +'<van-picker v-model="B.time.value" :title="B.time.title" :columns="B.time.cols" @confirm="timeOk" @cancel="closeTime(null)"/>'
+        +'</van-popup></div>'
         +'</div>'
     });
     app.use(window.vant);
     app.mount(host);
     /* ---- vb.* 命令式 API（promise；取消/遮罩=null）---- */
+    /* 桌面拖拽适配（2026-11-25 用户反馈滚轮拖不动）：vant picker 只监听 touch 事件，
+       把 mousedown/move/up 合成为 TouchEvent 派发到原目标，仅作用于滚轮区域 */
+    document.addEventListener('mousedown',function(e){
+      var cols=e.target.closest('.van-picker__columns');
+      if(!cols)return;
+      var t=e.target;
+      function fire(type,cx,cy){
+        try{
+          var tc=new Touch({identifier:1,target:t,clientX:cx,clientY:cy});
+          t.dispatchEvent(new TouchEvent(type,{touches:[tc],targetTouches:[tc],changedTouches:[tc],bubbles:true,cancelable:true}));
+        }catch(err){}
+      }
+      fire('touchstart',e.clientX,e.clientY);
+      e.preventDefault();
+      function mv(ev){fire('touchmove',ev.clientX,ev.clientY)}
+      function up(ev){
+        fire('touchend',ev.clientX,ev.clientY);
+        window.removeEventListener('mousemove',mv);
+        window.removeEventListener('mouseup',up);
+      }
+      window.addEventListener('mousemove',mv);
+      window.addEventListener('mouseup',up);
+    },true);
     window.vb={
       /* 单选弹层（van-picker）：字符串列统一映射 {text,value}——vant 4.10 不接受裸字符串列 */
       picker:function(o){
@@ -7743,6 +7776,22 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           B.date.value=[y,mo,d];
           B.date.resolve=res;
           B.date.show=true;
+        });
+      },
+      /* 时间选择（van-picker 时:分两列，W5）：value 'HH:mm'（非法回落当前时间），resolve 'HH:mm' 或 null */
+      time:function(o){
+        return new Promise(function(res){
+          var m=/^(\d{2}):(\d{2})$/.exec(o.value||''),t=new Date();
+          var h=m?m[1]:String(t.getHours()).padStart(2,'0');
+          var mi=m?m[2]:String(t.getMinutes()).padStart(2,'0');
+          var hs=[],ms=[];
+          for(var i=0;i<24;i++)hs.push({text:String(i).padStart(2,'0'),value:String(i).padStart(2,'0')});
+          for(var j=0;j<60;j++)ms.push({text:String(j).padStart(2,'0'),value:String(j).padStart(2,'0')});
+          B.time.title=o.title||'选择时间';
+          B.time.cols=[hs,ms];
+          B.time.value=[h,mi];
+          B.time.resolve=res;
+          B.time.show=true;
         });
       },
       /* 附件上传（van-uploader）：挂到 el（openModal 表单内容器），onchange 回传 [{type,name,url}] */
@@ -7893,48 +7942,25 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           var text='';try{var x=st.std.filter(function(t2){return t2.code===r.code})[0];text=x?x.text:''}catch(e){}
           return {r:r,text:text,st:payState(r)};
         });
-        var ov=Vue.computed(function(){
-          var out={sw:0,unpaid:0,warn:0,sqDone:0,sqTotal:0};
-          try{
-            var sw=window.SWStore;
-            if(sw&&sw.records){
-              var cur=sw.records.filter(function(r){return r.date.slice(0,7)==='2026-11'&&!r.invalid});
-              out.sw=cur.length;
-              out.unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
-            }
-            if(window.SWH&&window.SWH.rvList)out.warn=window.SWH.rvList().filter(function(w){return w.status==='待处置'}).length;
-            var sq=window.SQStore;
-            if(sq&&sq.plans){
-              var p11=sq.plans.filter(function(x){return x.month==='2026-11'})[0];
-              if(p11&&p11.stat){out.sqDone=p11.stat.done||0;out.sqTotal=p11.stat.total||0}
-            }
-          }catch(e){}
-          return out;
-        });
-        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays,ov:ov};
+        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays};
       },
       template:
         '<div>'
         +'<template v-if="S.page===\'workbench\'">'
         +'<div class="app-head">工作台</div><div class="app-content">'
-        +'<section class="app-section"><h2>业务模块</h2>'
+        +'<section class="app-section"><h2>三违管理</h2>'
         +'<van-grid :column-num="4" :border="false" :gutter="4">'
         +'<van-grid-item class="app-icon" v-bind="{\'data-swapp-open\':\'\'}">'
         +'<template #default><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span><span class="app-icon-t">三违管理</span></template>'
-        +'</van-grid-item>'
+        +'</van-grid-item></van-grid></section>'
+        +'<section class="app-section"><h2>双全日</h2>'
+        +'<van-grid :column-num="4" :border="false" :gutter="4">'
         +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-open\':\'\'}">'
         +'<template #default><span class="glyph"><svg class="icon"><use href="#i-dash"/></svg></span><span class="app-icon-t">双全日</span></template>'
         +'</van-grid-item>'
         +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-history\':\'\'}">'
         +'<template #default><span class="glyph"><svg class="icon"><use href="#i-list"/></svg></span><span class="app-icon-t">历史检查</span></template>'
         +'</van-grid-item></van-grid></section>'
-        +'<section class="app-section app-ov"><h2>本月概览</h2>'
-        +'<div class="app-ov-grid">'
-        +'<div class="app-ov-i"><b>{{ov.sw}}</b><span>本月三违</span></div>'
-        +'<div class="app-ov-i" :class="{warn:ov.unpaid}"><b>{{ov.unpaid}}</b><span>未缴考核</span></div>'
-        +'<div class="app-ov-i" :class="{warn:ov.warn}"><b>{{ov.warn}}</b><span>待处置预警</span></div>'
-        +'<div class="app-ov-i"><b>{{ov.sqDone}}<em v-if="ov.sqTotal">/{{ov.sqTotal}}</em></b><span>双全日地点</span></div>'
-        +'</div></section>'
         +'</div></template>'
         +'<template v-else-if="S.page===\'stats\'"><div class="app-head">统计</div><div class="app-content app-sec-pad"><van-empty description="统计数据请进入「工作台 → 三违管理」查看"/></div></template>'
         +'<template v-else-if="S.page===\'contacts\'"><div class="app-head">通讯录</div><div class="app-content app-sec-pad"><van-empty description="演示占位，后续随 APP 版接入组织主数据"/></div></template>'

@@ -1267,7 +1267,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       +swCascadeField('person','被考核人',true,'请选择被考核人',false,'点击选择（按部门级联）')
       +swCascadeField('punisher','考核人',true,'请选择考核人',false,'点击选择（按部门级联）')
       +fItem({key:'time',label:'考核日期',required:true,err:'请选择考核日期（不能晚于当前日期）',control:'<input data-sw-f="date" type="text" readonly placeholder="请选择日期" aria-label="考核日期">'})
-      +fItem({key:'happen',label:'发生时间',required:true,err:'请选择发生时间',control:'<input data-sw-f="time" type="time" aria-label="发生时间">'})
+      +fItem({key:'happen',label:'发生时间',required:true,err:'请选择发生时间',control:'<input data-sw-f="time" type="text" readonly placeholder="选择发生时间" aria-label="发生时间" data-sw-time-pick>'})
       +swCascadeField('place','发生地点',true,'请选择发生地点',false,'点击选择（地点类型 → 地点）')
       +reporterField
       +fItem({key:'source',label:'发现来源',required:true,err:'请选择发现来源',control:'<select data-sw-f="source" aria-label="发现来源">'+SRC_TYPES.map(function(s){return '<option>'+s+'</option>'}).join('')+'</select>'})
@@ -1444,6 +1444,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       clearErrs(document.querySelector('.modal-body'));
     };
     bindCounters(document.querySelector('.modal-body'));
+    /* 发生时间：van-picker 时:分选择（W5，替换 PC 形式 input[type=time]） */
+    var tEl2=document.querySelector('#modalBody [data-sw-time-pick]');
+    if(tEl2){
+      tEl2.addEventListener('click',function(){
+        if(!(window.vb&&window.vb.time))return;
+        window.vb.time({title:'选择发生时间',value:tEl2.value}).then(function(v){if(v)tEl2.value=v});
+      });
+    }
     /* 附件上传：van-uploader 真组件（2026-11-25 V1b），MEDIA 双向桥接（≤6 图 / ≤3 视频限制在桥内执行） */
     var mBox2=document.querySelector('#modalBody [data-sw-media]');
     if(mBox2&&window.vb&&window.vb.mountUploader){

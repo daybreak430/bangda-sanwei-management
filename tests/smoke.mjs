@@ -192,7 +192,9 @@ step((await page.locator('.app-bottom [data-tab]').count()) === 4, '返回工作
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(400);
 await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sleep(400);
 await page.locator('.swapp-fab').click(); await sleep(600);
-await page.locator('.modal-body input[data-sw-f="time"]').fill('08:00');
+// 发生时间已改为 van-picker 时:分选择（W5）：弹起并确认回填
+await page.locator('.modal-body [data-sw-time-pick]').click(); await sleep(600);
+await page.locator('.vb-time .van-picker__confirm').click(); await sleep(500);
 await page.locator('#modalConfirm').click(); await sleep(700);
 step(/请完善|必填/.test(await page.locator('.van-toast').textContent()), 'APP 表单校验提示（van-toast）');
 await page.keyboard.press('Escape'); await sleep(400);

@@ -324,16 +324,21 @@
       pick:{show:false,title:'',columns:[],resolve:null},
       sheet:{show:false,title:'',actions:[],resolve:null},
       casc:{show:false,title:'',options:[],value:'',resolve:null},
-      date:{show:false,title:'',value:null,resolve:null}
+      date:{show:false,title:'',value:null,resolve:null},
+      time:{show:false,title:'',cols:[],value:[],resolve:null}
     });
     function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
     function closeSheet(v){B.sheet.show=false;var r=B.sheet.resolve;B.sheet.resolve=null;if(r)r(v)}
     function closeCasc(v){B.casc.show=false;var r=B.casc.resolve;B.casc.resolve=null;if(r)r(v)}
     function closeDate(v){B.date.show=false;var r=B.date.resolve;B.date.resolve=null;if(r)r(v)}
+    function closeTime(v){B.time.show=false;var r=B.time.resolve;B.time.resolve=null;if(r)r(v)}
     var app=Vue.createApp({
       setup:function(){
         return {
           B:B,
+          closePick:closePick,closeSheet:closeSheet,closeCasc:closeCasc,closeDate:closeDate,closeTime:closeTime,
+          timeOk:function(e){closeTime((e.selectedValues||[]).join(':'))},
+          timeHide:function(v){if(!v)closeTime(null)},
           minD:new Date(2020,0,1),
           maxD:new Date(2035,11,31),
           pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?o.text:null)},
@@ -359,11 +364,37 @@
         +'<div class="vb-date"><van-popup :show="B.date.show" position="bottom" round @update:show="dateHide">'
         +'<van-date-picker v-model="B.date.value" :title="B.date.title" :min-date="minD" :max-date="maxD" @confirm="dateOk" @cancel="dateCancel"/>'
         +'</van-popup></div>'
+        +'<div class="vb-time"><van-popup :show="B.time.show" position="bottom" round @update:show="timeHide">'
+        +'<van-picker v-model="B.time.value" :title="B.time.title" :columns="B.time.cols" @confirm="timeOk" @cancel="closeTime(null)"/>'
+        +'</van-popup></div>'
         +'</div>'
     });
     app.use(window.vant);
     app.mount(host);
     /* ---- vb.* 命令式 API（promise；取消/遮罩=null）---- */
+    /* 桌面拖拽适配（2026-11-25 用户反馈滚轮拖不动）：vant picker 只监听 touch 事件，
+       把 mousedown/move/up 合成为 TouchEvent 派发到原目标，仅作用于滚轮区域 */
+    document.addEventListener('mousedown',function(e){
+      var cols=e.target.closest('.van-picker__columns');
+      if(!cols)return;
+      var t=e.target;
+      function fire(type,cx,cy){
+        try{
+          var tc=new Touch({identifier:1,target:t,clientX:cx,clientY:cy});
+          t.dispatchEvent(new TouchEvent(type,{touches:[tc],targetTouches:[tc],changedTouches:[tc],bubbles:true,cancelable:true}));
+        }catch(err){}
+      }
+      fire('touchstart',e.clientX,e.clientY);
+      e.preventDefault();
+      function mv(ev){fire('touchmove',ev.clientX,ev.clientY)}
+      function up(ev){
+        fire('touchend',ev.clientX,ev.clientY);
+        window.removeEventListener('mousemove',mv);
+        window.removeEventListener('mouseup',up);
+      }
+      window.addEventListener('mousemove',mv);
+      window.addEventListener('mouseup',up);
+    },true);
     window.vb={
       /* 单选弹层（van-picker）：字符串列统一映射 {text,value}——vant 4.10 不接受裸字符串列 */
       picker:function(o){
@@ -426,6 +457,22 @@
           B.date.value=[y,mo,d];
           B.date.resolve=res;
           B.date.show=true;
+        });
+      },
+      /* 时间选择（van-picker 时:分两列，W5）：value 'HH:mm'（非法回落当前时间），resolve 'HH:mm' 或 null */
+      time:function(o){
+        return new Promise(function(res){
+          var m=/^(\d{2}):(\d{2})$/.exec(o.value||''),t=new Date();
+          var h=m?m[1]:String(t.getHours()).padStart(2,'0');
+          var mi=m?m[2]:String(t.getMinutes()).padStart(2,'0');
+          var hs=[],ms=[];
+          for(var i=0;i<24;i++)hs.push({text:String(i).padStart(2,'0'),value:String(i).padStart(2,'0')});
+          for(var j=0;j<60;j++)ms.push({text:String(j).padStart(2,'0'),value:String(j).padStart(2,'0')});
+          B.time.title=o.title||'选择时间';
+          B.time.cols=[hs,ms];
+          B.time.value=[h,mi];
+          B.time.resolve=res;
+          B.time.show=true;
         });
       },
       /* 附件上传（van-uploader）：挂到 el（openModal 表单内容器），onchange 回传 [{type,name,url}] */
@@ -576,48 +623,25 @@
           var text='';try{var x=st.std.filter(function(t2){return t2.code===r.code})[0];text=x?x.text:''}catch(e){}
           return {r:r,text:text,st:payState(r)};
         });
-        var ov=Vue.computed(function(){
-          var out={sw:0,unpaid:0,warn:0,sqDone:0,sqTotal:0};
-          try{
-            var sw=window.SWStore;
-            if(sw&&sw.records){
-              var cur=sw.records.filter(function(r){return r.date.slice(0,7)==='2026-11'&&!r.invalid});
-              out.sw=cur.length;
-              out.unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
-            }
-            if(window.SWH&&window.SWH.rvList)out.warn=window.SWH.rvList().filter(function(w){return w.status==='待处置'}).length;
-            var sq=window.SQStore;
-            if(sq&&sq.plans){
-              var p11=sq.plans.filter(function(x){return x.month==='2026-11'})[0];
-              if(p11&&p11.stat){out.sqDone=p11.stat.done||0;out.sqTotal=p11.stat.total||0}
-            }
-          }catch(e){}
-          return out;
-        });
-        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays,ov:ov};
+        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays};
       },
       template:
         '<div>'
         +'<template v-if="S.page===\'workbench\'">'
         +'<div class="app-head">工作台</div><div class="app-content">'
-        +'<section class="app-section"><h2>业务模块</h2>'
+        +'<section class="app-section"><h2>三违管理</h2>'
         +'<van-grid :column-num="4" :border="false" :gutter="4">'
         +'<van-grid-item class="app-icon" v-bind="{\'data-swapp-open\':\'\'}">'
         +'<template #default><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span><span class="app-icon-t">三违管理</span></template>'
-        +'</van-grid-item>'
+        +'</van-grid-item></van-grid></section>'
+        +'<section class="app-section"><h2>双全日</h2>'
+        +'<van-grid :column-num="4" :border="false" :gutter="4">'
         +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-open\':\'\'}">'
         +'<template #default><span class="glyph"><svg class="icon"><use href="#i-dash"/></svg></span><span class="app-icon-t">双全日</span></template>'
         +'</van-grid-item>'
         +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-history\':\'\'}">'
         +'<template #default><span class="glyph"><svg class="icon"><use href="#i-list"/></svg></span><span class="app-icon-t">历史检查</span></template>'
         +'</van-grid-item></van-grid></section>'
-        +'<section class="app-section app-ov"><h2>本月概览</h2>'
-        +'<div class="app-ov-grid">'
-        +'<div class="app-ov-i"><b>{{ov.sw}}</b><span>本月三违</span></div>'
-        +'<div class="app-ov-i" :class="{warn:ov.unpaid}"><b>{{ov.unpaid}}</b><span>未缴考核</span></div>'
-        +'<div class="app-ov-i" :class="{warn:ov.warn}"><b>{{ov.warn}}</b><span>待处置预警</span></div>'
-        +'<div class="app-ov-i"><b>{{ov.sqDone}}<em v-if="ov.sqTotal">/{{ov.sqTotal}}</em></b><span>双全日地点</span></div>'
-        +'</div></section>'
         +'</div></template>'
         +'<template v-else-if="S.page===\'stats\'"><div class="app-head">统计</div><div class="app-content app-sec-pad"><van-empty description="统计数据请进入「工作台 → 三违管理」查看"/></div></template>'
         +'<template v-else-if="S.page===\'contacts\'"><div class="app-head">通讯录</div><div class="app-content app-sec-pad"><van-empty description="演示占位，后续随 APP 版接入组织主数据"/></div></template>'
