@@ -293,6 +293,110 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sw-ds-opt.sel{background:rgba(22,104,250,.08);color:#1668fa;font-weight:600}
 .sw-ds-foot{display:flex;gap:10px;padding:12px 16px 16px;border-top:1px solid #f0f2f6;margin-top:12px}
 .sw-ds-foot .mini-btn{flex:1;height:38px;font-size:14px}
+/* ===== APP 端设计令牌与统一规范（2026-11-25 视觉整改） =====
+   层级：页面(16px 边距 + 底距) → 卡片(12px 圆角/白底) → 组件(币种/标签/按钮) → 元素(字号 17/14/13.5/12.5)
+   原则：同一类元素全 APP 只有一种形态；触控目标 ≥36px */
+body.app-on{
+  --app-primary:#1668fa; --app-primary-soft:rgba(22,104,250,.08);
+  --app-t1:#1f2328; --app-t2:#4a5160; --app-t3:#8e95a2; --app-line:#eef0f4; --app-bg:#f4f6fa;
+  --app-r-card:12px; --app-r-field:8px; --app-gap:10px;
+}
+/* —— 页面层 —— */
+body.app-on .app-page{background:var(--app-bg)}
+body.app-on .app-head{font-size:17px;font-weight:600;color:var(--app-t1);border-bottom:1px solid var(--app-line)}
+body.app-on .app-content{padding:16px}
+body.app-on .app-section{border-radius:var(--app-r-card);padding:16px 14px}
+body.app-on .app-section h2{font-size:14px;font-weight:600;color:var(--app-t2);margin:0 0 14px}
+/* 三违二级页：正文统一 16px 边距，底部为 FAB/tabbar 让位 */
+body.app-on .swapp-body{padding:16px 16px 20px;font-size:13.5px}
+body.app-on .swapp-body:has(.swapp-fab){padding-bottom:104px}
+body.app-on .swapp-head{border-bottom:1px solid var(--app-line)}
+body.app-on .swapp-head b{font-size:17px;font-weight:600;color:var(--app-t1)}
+body.app-on .swapp-role{height:26px;padding:0 10px;border:0;border-radius:13px;background:var(--app-primary-soft);color:var(--app-primary);font-size:12px;font-weight:600}
+/* —— 卡片组件层 —— */
+body.app-on .swapp-item{margin-bottom:var(--app-gap);padding:14px;border-radius:var(--app-r-card);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+body.app-on .swapp-item .who{font-size:15px}
+body.app-on .swapp-item .reason{margin-top:6px;font-size:13px;color:var(--app-t2)}
+body.app-on .swapp-item .meta{font-size:12.5px;color:var(--app-t3)}
+body.app-on .swapp-item .foot{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid #f2f4f7}
+body.app-on .swapp-item .foot .ops{display:flex;gap:8px;margin-left:auto}
+body.app-on .swapp-item .foot .amt{font-size:16px}
+body.app-on .swapp-item .foot .score{margin-left:auto;padding:2px 8px;border-radius:8px;font-size:12px;font-weight:600}
+body.app-on .swapp-item .foot .score.ok{background:rgba(7,160,110,.1);color:#07905f}
+body.app-on .swapp-item .foot .score.no{background:rgba(238,10,36,.08);color:#ee0a24}
+body.app-on .swapp-item .foot .score.wait{background:rgba(255,141,0,.1);color:#c96a00}
+body.app-on .swapp-item .foot .score.na{background:#f2f4f8;color:#8e95a2}
+body.app-on .swapp-item .ops{margin-top:10px;padding-top:10px}
+body.app-on .swapp-item .ops .mini-btn{height:32px;padding:0 14px;font-size:12.5px;border-radius:16px}
+body.app-on .swapp-sec{margin-bottom:16px}
+body.app-on .swapp-sec-t{font-size:13.5px;font-weight:600;color:var(--app-t2);margin:0 2px 10px}
+/* 指标卡：整卡数值更大，标签弱化 */
+body.app-on .swapp-metrics{gap:var(--app-gap)}
+body.app-on .swapp-metrics article{padding:14px;border-radius:var(--app-r-card);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+body.app-on .swapp-metrics article b{font-size:22px;font-weight:650;color:var(--app-t1)}
+body.app-on .swapp-metrics .full b{font-size:28px}
+body.app-on .swapp-metrics article span{margin-top:6px;font-size:12.5px;color:var(--app-t3)}
+/* 图表卡 */
+body.app-on .swapp-card{padding:14px;border-radius:var(--app-r-card);box-shadow:0 1px 2px rgba(16,24,40,.04)}
+body.app-on .swapp-card>h4{margin:0 0 12px;font-size:13.5px;font-weight:600;color:var(--app-t2)}
+body.app-on .swapp-rank .n{font-size:13px;color:var(--app-t1)}
+body.app-on .swapp-rank .c{font-size:12.5px;color:var(--app-t3)}
+/* 搜索：去掉双层灰底，与卡片同圆角 */
+body.app-on .swapp-filter{margin:0 0 12px;display:flex;align-items:center;gap:8px}
+body.app-on .swapp-filter .swapp-reset{flex:none;height:38px;padding:0 14px;border:1px solid #dcdfe6;border-radius:10px;background:#fff;color:var(--app-t2);font-size:12.5px}
+body.app-on .swapp-filter .van-search{flex:1;min-width:0}
+body.app-on .swapp-filter .van-search,
+body.app-on .van-search{padding:0;background:transparent}
+body.app-on .van-search__content{background:#eef1f6;border-radius:10px;padding-left:10px}
+body.app-on .van-search__field{height:38px;background:transparent;padding:0 8px 0 6px}
+body.app-on .van-search__field .van-field__left-icon{margin-right:6px;color:#969799}
+body.app-on .van-search .van-cell{background:transparent;padding:0}
+body.app-on .van-search__field .van-field__control{font-size:13.5px}
+/* 筛选下拉：统一 38px 高、12.5px 字 */
+body.app-on .swapp-ddrow{gap:8px;margin:0 0 12px}
+body.app-on .swapp-dd{height:38px;border-radius:10px;font-size:12.5px}
+body.app-on .swapp-ddrow .swapp-reset{height:38px;border-radius:10px;font-size:12.5px;border:1px solid #dcdfe6;background:#fff;color:var(--app-t2)}
+/* FAB / 草稿箱：与 tabbar(72) 保持 12px 视觉间距，草稿箱在下、FAB 在上 */
+body.app-on .swapp-fab{right:16px;bottom:84px;height:44px;border-radius:22px;font-size:14px;z-index:21}
+body.app-on .swapp-fab.lift{bottom:134px}
+body.app-on .swapp-draft{right:16px;bottom:84px;height:34px;padding:0 12px;border-radius:17px;font-size:12.5px;z-index:20}
+/* 空态 */
+body.app-on .swapp-empty{padding:32px 0;font-size:13px;color:var(--app-t3)}
+body.app-on .van-empty{padding:28px 0}
+body.app-on .van-empty__description{font-size:13px;color:var(--app-t3)}
+/* —— 表单层：van-field 视觉规范（白底 + 底部分割线，聚焦高亮）—— */
+body.app-on .sw-form-item{gap:8px}
+body.app-on .sw-form-item>label{font-size:13px;color:#646566;font-weight:400}
+body.app-on .sw-form-item>label .req{color:#ee0a24}
+body.app-on .sw-form-item input,
+body.app-on .sw-form-item select,
+body.app-on .sw-form-item textarea{
+  height:44px;border:1px solid #dfe3e8;border-radius:var(--app-r-field);background:#fafbfc;
+  color:var(--app-t1);font-size:14px;padding:0 12px;transition:border-color .15s,background .15s;
+  -webkit-appearance:none;appearance:none;
+}
+body.app-on .sw-form-item select{background-image:none}
+body.app-on .sw-form-item input[type="time"],
+body.app-on .sw-form-item input[type="date"]{display:flex;align-items:center}
+body.app-on .sw-form-item textarea{min-height:84px;padding:10px 12px;line-height:1.6}
+body.app-on .sw-form-item input::placeholder,
+body.app-on .sw-form-item textarea::placeholder{color:#c8c9cc}
+body.app-on .sw-form-item input:focus,
+body.app-on .sw-form-item select:focus,
+body.app-on .sw-form-item textarea:focus{border-color:var(--app-primary);background:#fff}
+body.app-on .sw-form-item input[readonly]{background:#fff;color:var(--app-t1);cursor:default}
+body.app-on .sw-form-item.invalid>input,
+body.app-on .sw-form-item.invalid>select,
+body.app-on .sw-form-item.invalid>textarea{border-color:#ee0a24!important}
+body.app-on .sw-form-item .sw-err{font-size:12px;color:#ee0a24}
+body.app-on .sw-form-grid{gap:16px}
+body.app-on .sw-reg-std{font-size:12px;color:var(--app-t3);background:#f7f8fa;border-radius:6px;padding:6px 8px;margin-top:6px}
+/* 弹窗内表单：底部操作区与内容留白 */
+body.app-on .modal-body{padding:16px 16px 8px}
+body.app-on .modal-head{height:52px;font-size:16px;font-weight:600}
+/* 弹窗底部按钮：统一 44px 高、圆角 8 */
+body.app-on .modal-foot .btn{height:44px;border-radius:8px;font-size:15px;font-weight:600}
+body.app-on .modal-foot .btn.plain{border:1px solid #dcdfe6;background:#fff;color:var(--app-t2)}
 /* PC 弹窗：高度不超屏、内容区滚动、footer 吸底常显 */
 .sw-pc .el-dialog,.sq-pc .el-dialog{max-height:86vh;margin-top:7vh;display:flex;flex-direction:column}
 .sw-pc .el-dialog__header,.sq-pc .el-dialog__header{flex:none}
@@ -320,8 +424,9 @@ body.app-on .modal-foot .sw-void-btn{height:38px}
 .sq-tag-x:hover{color:#f56c6c}
 .swapp-chips .swapp-chip{flex:none}
 .swapp-chip{border:0;background:#eff5ff;color:#52657f;border-radius:15px;padding:7px 14px;font-size:12px;cursor:pointer}
-.swapp-chip.active{background:#e5f6ef;color:#00885f;font-weight:700}
-.swapp-dates{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding:8px 10px;border-radius:8px;background:#f7f9fb;font-size:12px;color:#4e5969}
+.swapp-chip.active{background:var(--app-primary,#1668fa);color:#fff;font-weight:600}
+.swapp-dates{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.swapp-dates span{padding:3px 8px;border-radius:6px;background:#f2f4f8;font-size:12px;color:#4a5160;font-variant-numeric:tabular-nums}
 .swapp-card{padding:12px 14px;border-radius:12px;background:#fff}
 .swapp-card h4{margin:0 0 10px;font-size:14px;color:#343940;font-weight:600}
 .swapp .sw-bar-row{grid-template-columns:92px 1fr 40px;margin:8px 0}
@@ -361,19 +466,24 @@ body.app-on .modal-foot .sw-void-btn{height:38px}
 .sw-up-add .icon{width:20px;height:20px}
 /* APP 模式下弹窗内容移动适配（单列表单 / 紧凑 kv / 触控目标增大） */
 body.app-on .sw-form-grid{grid-template-columns:1fr;gap:14px 0}
-body.app-on .sw-form-item input,body.app-on .sw-form-item select{height:38px;font-size:14px}
+body.app-on .sw-form-item input,body.app-on .sw-form-item select{height:44px;font-size:14px}
 body.app-on .sw-form-item textarea{font-size:14px}
 body.app-on .sw-kv{grid-template-columns:auto minmax(0,1fr);border:0;border-radius:0;background:transparent;font-size:14px}
 body.app-on .sw-kv dt{white-space:nowrap;background:transparent;border:0;padding:11px 16px 11px 0;color:#8a97a8;font-size:13px}
 body.app-on .sw-kv dd{padding:11px 0;color:#1f2328;font-weight:500}
 body.app-on .sw-kv dt:nth-of-type(n+2),body.app-on .sw-kv dd:nth-of-type(n+2){border-top:1px solid #f0f2f6}
 body.app-on .sw-dlg-title{margin:16px 0 2px;font-size:13px;color:#8a97a8;font-weight:600}
-body.app-on .sw-form-item input,body.app-on .sw-form-item select,body.app-on .sw-form-item textarea{background:#f7f8fa;border-color:transparent;border-radius:8px}
-body.app-on .sw-form-item input:focus,body.app-on .sw-form-item select:focus,body.app-on .sw-form-item textarea:focus{background:#fff;border-color:var(--bd-primary)}
+body.app-on .sw-form-item input,body.app-on .sw-form-item select,body.app-on .sw-form-item textarea{background:#fafbfc;border:1px solid #dfe3e8;border-radius:8px}
+body.app-on .sw-form-item input:focus,body.app-on .sw-form-item select:focus,body.app-on .sw-form-item textarea:focus{background:#fff;border-color:var(--app-primary,#1668fa);box-shadow:0 0 0 3px rgba(22,104,250,.1)}
 body.app-on input[type=number]{-moz-appearance:textfield;appearance:textfield}
 body.app-on input[type=number]::-webkit-outer-spin-button,body.app-on input[type=number]::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 body.app-on .modal-foot .btn{height:44px;font-size:15px;border-radius:10px}
 body.app-on .modal-foot{flex-wrap:wrap;gap:10px}
+/* 三按钮弹窗（保存并转隐患/转三违 + 取消/确认）：附加按钮占一整行两等分，主次操作落第二行 */
+body.app-on .modal-foot .sw-extra-btn{order:-1;flex:1 0 calc(50% - 5px);height:42px;border:1px solid #dcdfe6;border-radius:8px;background:#fff;color:var(--app-t2);font-size:14px;font-weight:600}
+body.app-on .modal-foot .sw-extra-btn:active{background:#f5f7fb}
+body.app-on .modal-foot .btn.plain,
+body.app-on .modal-foot #modalConfirm{flex:1 0 calc(50% - 5px);margin:0}
 body.app-on .modal-foot .sw-op-btn{flex:1;height:40px;margin:0;border:1px solid #dcdfe6;border-radius:10px;background:#fff;color:#1f2328;font-size:14px;font-weight:600}
 body.app-on .modal-foot .sw-op-btn.primary{border:0;background:var(--bd-primary);color:#fff}
 /* 停岗培训双按钮语义色：不合格红 / 合格绿（覆盖 sw-op-btn 白底） */
@@ -2104,8 +2214,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'          <div class="row1"><span class="who">{{r.person}}<small>{{r.team}} · {{r.duty}}</small></span><span v-html="levelChip(r.level)"></span></div>'
     +'          <div class="reason">{{r.content}}</div>'
     +'          <div class="meta"><span>{{r.date}} · {{r.time||\'\'}}</span><span>{{r.place}}</span></div>'
-    +'          <div class="row1" style="margin-top:8px"><span class="amt">{{r.amount}} 元</span><span v-html="payChip(r)"></span></div>'
-    +'          <div class="ops" v-if="ops(r).length"><button v-for="o in ops(r)" :key="o.act" class="mini-btn" :class="{primary:o.primary}" :data-sw="o.act" :data-sw-id="r.id">{{o.label}}</button></div>'
+    +'          <div class="foot"><span class="amt">{{r.amount}} 元</span><span v-html="payChip(r)"></span>'
+    +'            <span class="ops" v-if="ops(r).length"><button v-for="o in ops(r)" :key="o.act" class="mini-btn" :class="{primary:o.primary}" :data-sw="o.act" :data-sw-id="r.id">{{o.label}}</button></span>'
+    +'          </div>'
     +'        </div>'
     +'      </div>'
     +'      <button class="swapp-fab" :class="{lift:draftsN}" data-sw-fab aria-label="上报三违" @click="fabClick"><svg class="icon"><use href="#i-plus"/></svg>上报三违</button>'
@@ -2129,7 +2240,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'          <div class="row1"><span class="who">{{r.person}}<small>{{r.team}} · {{r.duty}}</small></span><span v-html="levelChip(r.level)"></span></div>'
     +'          <div class="reason">{{r.content}}</div>'
     +'          <div class="meta"><span>{{r.mine||\'昌兴煤矿\'}} · {{r.date}} · {{r.time||\'\'}}</span><span>{{r.place}}</span></div>'
-    +'          <div class="row1" style="margin-top:8px"><span class="amt">{{r.amount}} 元</span><span v-html="payChip(r)"></span></div>'
+    +'          <div class="foot"><span class="amt">{{r.amount}} 元</span><span v-html="payChip(r)"></span></div>'
     +'        </div>'
     +'      </div>'
     +'      <button class="swapp-fab" data-sw-fab aria-label="代矿登记" @click="fabClick"><svg class="icon"><use href="#i-plus"/></svg>代矿登记</button>'
@@ -2148,8 +2259,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'            <div class="row1"><span class="who">{{r.person}}<small>{{r.team}} · {{r.duty}}</small></span><span v-html="levelChip(r.level)"></span></div>'
     +'            <div class="reason">{{r.content}}</div>'
     +'            <div class="meta"><span>{{appGroupMode()?(r.mine||\'昌兴煤矿\')+\' · \':\'\'}}{{r.date}} · {{r.time||\'\'}}</span><span>{{r.place}}</span></div>'
-    +'            <div class="row1" style="margin-top:8px"><span class="amt">{{r.amount}} 元</span><span v-html="payChip(r)"></span></div>'
-    +'            <div class="ops" v-if="ops(r).length"><button v-for="o in ops(r)" :key="o.act" class="mini-btn" :class="{primary:o.primary}" :data-sw="o.act" :data-sw-id="r.id">{{o.label}}</button></div>'
+    +'            <div class="foot"><span class="amt">{{r.amount}} 元</span><span v-html="payChip(r)"></span>'
+    +'              <span class="ops" v-if="ops(r).length"><button v-for="o in ops(r)" :key="o.act" class="mini-btn" :class="{primary:o.primary}" :data-sw="o.act" :data-sw-id="r.id">{{o.label}}</button></span>'
+    +'            </div>'
     +'          </div>'
     +'          <div v-if="!ledRows.length" class="swapp-empty">当前筛选条件下暂无记录</div>'
     +'        </div></div>'
@@ -2163,11 +2275,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'        <div class="swapp-item" v-for="s2 in studies" :key="s2.id" :data-sw="appGroupMode()?null:\'study\'" :data-sw-id="s2.id" role="button">'
     +'          <div class="row1"><span class="who">{{s2.person}}<small>{{s2.team}}</small></span><span v-html="statusChip(s2.status)"></span></div>'
     +'          <div class="reason">{{s2.reason}}</div>'
-    +'          <div class="meta"><span>{{s2.days===7?\'7 天培训\':\'3 天培训\'}}</span><span>{{s2.start}} ~ {{s2.end}}</span></div>'
-    +'          <div class="meta"><span>帮教人：{{s2.coach}}</span>'
-    +'            <span v-if="s2.exam&&s2.score!==\'\'" :style="{color:s2.status===\'已复岗\'?\'#0f8a5f\':\'#f56c6c\'}">最新成绩 {{s2.score}} 分{{s2.status===\'已复岗\'?\'（合格）\':\'（不合格）\'}}</span>'
-    +'            <span v-else-if="s2.exam">待考试</span>'
-    +'            <span v-else>帮教任务，无需考试</span></div>'
+    +'          <div class="meta"><span>培训时长 {{s2.days===7?\'7 天\':\'3 天\'}}</span><span>{{s2.start}} ~ {{s2.end}}</span></div>'
+    +'          <div class="foot"><span class="meta" style="margin:0">帮教人 {{s2.coach}}</span>'
+    +'            <span class="score" v-if="s2.exam&&s2.score!==\'\'" :class="s2.status===\'已复岗\'?\'ok\':\'no\'">成绩 {{s2.score}} 分</span>'
+    +'            <span class="score wait" v-else-if="s2.exam">待考试</span><span class="score na" v-else>无需考试</span></div>'
     +'        </div>'
     +'        <div v-if="!studies.length" class="swapp-empty">暂无停班学习任务</div>'
     +'      </div>'
@@ -2185,8 +2296,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'          <div class="swapp-item" v-for="w in warnRows" :key="w.id">'
     +'            <div class="row1"><span class="who">{{w.person}}<small>{{w.team}}</small></span>'
     +'              <span class="sw-chip" :class="warnState(w)===\'待处置\'?\'payNo\':(warnState(w)===\'已忽略\'?\'payVoid\':\'payOk\')">{{warnState(w)}}</span></div>'
-    +'            <div class="reason"><span v-for="(c,i) in w.codes" :key="i">{{stdBrief(c.code)}}{{c.count>1?\' ×\'+c.count:\'\'}}<template v-if="i<w.codes.length-1">；</template></span> · 共 <b style="color:#e34d59">{{w.count}}</b> 次</div>'
-    +'            <div class="meta"><span>发生记录</span></div>'
+    +'            <div class="reason"><span v-for="(c,i) in w.codes" :key="i">{{stdBrief(c.code)}}{{c.count>1?\' ×\'+c.count:\'\'}}<template v-if="i<w.codes.length-1">；</template></span></div>'
+    +'            <div class="meta"><span>共 <b style="color:#e34d59;font-weight:600">{{w.count}}</b> 次 · 发生记录</span></div>'
     +'            <div class="swapp-dates"><span v-for="(d,i) in w.times.split(\' · \')" :key="i">{{d}}</span></div>'
     +'            <template v-if="w.status===\'待处置\'">'
     +'              <div class="meta" v-if="appGroupMode()"><span>待矿端处置</span></div>'
@@ -3623,19 +3734,19 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 /* APP */
 .app-bottom.sw-three{grid-template-columns:repeat(3,1fr)}
 .app-bottom.sw-two{grid-template-columns:repeat(2,1fr)}
-.sq-offline{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:#eef1f6;color:#5b6472;font-size:12.5px;margin-bottom:12px}
+.sq-offline{display:flex;align-items:center;gap:8px;padding:10px 14px;border-radius:10px;background:#f2f4f8;color:#4a5160;font-size:12.5px;margin-bottom:12px}
 .sq-offline .dot{width:8px;height:8px;border-radius:50%;background:#e5484d;flex:none}
 .sq-offline.online .dot{background:#0f8a5f}
 .sq-offline .sq-off-toggle{margin-left:auto;border:0;background:transparent;color:#1668fa;font-size:12.5px;font-weight:600;cursor:pointer;padding:8px 10px;min-height:36px}
-.sq-taskcard{padding:16px;background:#fff;border:1px solid #eef0f4;border-radius:12px;box-shadow:0 3px 12px rgba(18,42,76,.045)}
-.sq-taskcard .nm{font-size:16px;font-weight:700;color:#1f2328;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sq-taskcard{padding:16px 14px;background:#fff;border:0;border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.sq-taskcard .nm{font-size:15.5px;font-weight:600;color:#1f2328;display:flex;align-items:center;justify-content:space-between;gap:8px}
 .sq-taskcard .sub{margin-top:8px;color:#8a97a8;font-size:12.5px}
-.sq-taskcard .pg{margin-top:10px;height:8px;border-radius:4px;background:#eef1f6;overflow:hidden}
-.sq-taskcard .pg i{display:block;height:100%;background:#0f8a5f;border-radius:4px;transition:width .3s}
+.sq-taskcard .pg{margin-top:10px;height:6px;border-radius:3px;background:#eef1f6;overflow:hidden}
+.sq-taskcard .pg i{display:block;height:100%;background:#0f8a5f;border-radius:3px;transition:width .3s}
 .sq-taskcard .pgt{margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:#8a97a8}
-.sq-adjust{width:100%;height:42px;margin:12px 0 14px;border:1px solid #d7e1f5;border-radius:10px;background:#fff;color:#1668fa;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
+.sq-adjust{width:100%;height:42px;margin:12px 0 14px;border:1px solid rgba(22,104,250,.35);border-radius:10px;background:rgba(22,104,250,.04);color:#1668fa;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .sq-sec-t{margin:0 0 10px;font-size:15px;font-weight:700;color:#1f2328}
-.sq-place{display:flex;align-items:center;gap:12px;padding:13px 14px;background:#fff;border:1px solid #eef0f4;border-radius:12px;margin-bottom:10px;box-shadow:0 3px 12px rgba(18,42,76,.04)}
+.sq-place{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:0;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .sq-place .ic{flex:none;width:44px;height:44px;border-radius:10px;background:#eaf2ff;color:#1668fa;display:grid;place-items:center}
 .sq-place .ic .icon{width:20px;height:20px}
 .sq-place .bd{flex:1;min-width:0}
@@ -3648,7 +3759,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-issue-act{display:flex;gap:8px;margin:0 0 12px}
 .sq-issue-act .mini-btn{flex:1;height:38px;font-size:13px;border-radius:10px}
 .sq-issue-act .mini-btn.primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
-.sq-iss-card{background:#fff;border:1px solid #eef0f4;border-radius:12px;padding:13px 14px;margin-bottom:10px;box-shadow:0 3px 12px rgba(18,42,76,.04)}
+.sq-iss-card{background:#fff;border:0;border-radius:12px;padding:14px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .sq-iss-card .r1{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
 .sq-iss-card .who{font-size:14px;font-weight:700;color:#1f2328}
 .sq-iss-card .who small{font-weight:400;color:#8a97a8;margin-left:6px;font-size:12px}
@@ -3662,9 +3773,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-check-prog .bar i{display:block;height:100%;background:#0f8a5f;border-radius:4px}
 .sq-check-prog b{font-size:13px;color:#0f8a5f}
 .sq-sub-card{background:#fff;border:1px solid #eef0f4;border-radius:12px;margin-bottom:10px;overflow:hidden}
-.sq-sub-hd{display:flex;align-items:center;gap:8px;padding:12px 14px;cursor:pointer}
-.sq-sub-hd .nm{flex:1;font-size:14px;font-weight:700;color:#1f2328}
-.sq-sub-hd .cnt{font-size:11.5px;color:#8a97a8}
+.sq-sub-hd{display:flex;align-items:center;gap:10px;padding:12px 14px;cursor:pointer}
+.sq-sub-hd .nm{flex:1;font-size:14px;font-weight:600;color:#1f2328}
+.sq-sub-hd .cnt{font-size:12px;color:#8e95a2;font-variant-numeric:tabular-nums}
 .sq-sub-hd .all{border:0;background:#e8f3ee;color:#0f8a5f;border-radius:16px;height:32px;padding:0 14px;font-size:12.5px;font-weight:600;cursor:pointer}
 .sq-item{padding:10px 14px;border-top:1px solid #f2f4f8}
 .sq-item .tx{font-size:12.5px;color:#303133;line-height:1.6}
@@ -3692,7 +3803,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-res-metrics b{display:block;font-size:18px;color:#1f2328;font-variant-numeric:tabular-nums}
 .sq-res-metrics span{font-size:11.5px;color:#8a97a8}
 .sq-check-foot button{flex:1;height:42px;border-radius:10px;border:1px solid #dcdfe6;background:#fff;color:#4e5969;font-size:13.5px;font-weight:600;cursor:pointer}
-.sq-check-foot button.primary{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
+.sq-check-foot button.primary{background:var(--bd-primary,#1668fa);border-color:var(--bd-primary,#1668fa);color:#fff}
 .sq-sign-wrap{background:#fff;border:1px solid #eef0f4;border-radius:12px;padding:12px;margin-bottom:10px}
 .sq-sign-wrap canvas{width:100%;height:180px;border:1px dashed #c7d2e3;border-radius:8px;background:#fbfcfe;touch-action:none}
 /* 横屏签字板：整层顺时针旋转 90° 铺满手机壳（布局宽=壳高、高=壳宽），视觉即横向签字页 */

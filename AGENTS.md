@@ -2,6 +2,13 @@
 
 从质量标准化主 Demo 拆出的专项原型（2026-11-13 拆分）。**PC 端为 Vue 3 + Element Plus 真组件应用；APP 端为「真 Vant 控件层 + 手写页面结构」混合实现（2026-11-25 起接入 vant@4 UMD，与 Element Plus 共用同一 Vue 实例）**，两端共用 reactive 数据层。现含两大模块：**三违管理**（台账高频流水线）与**双全日**（八步工作法月度闭环，2026-11-18 起全量落地）。
 
+## 开发原则（2026-11-25 用户明确）
+
+1. **PC 端一律用 Element Plus 组件**（el-table / el-form / el-dialog / el-cascader…），不手写 PC 表单控件与列表。
+2. **移动端一律用 Vant 4 组件**（van-tabbar / van-popup / van-picker / van-field / van-cell…），不手写移动端控件；确需自定义时只做布局容器，控件本体用 van-*。
+3. **UI 与交互保持标准、规范、一致**：同一类操作在同一端只有一种形态（如移动端所有底部选择=van-picker，所有确认=van-dialog，所有表单抽屉=van-popup）。
+4. 视觉统一走设计令牌（见「界面要求」节），不逐页硬编码颜色/圆角/字号。
+
 ## 代码边界
 
 - `邦达集团三违管理Demo.html` 为**构建产物**：`scripts/build.mjs` 按 shell-head → **vendor 内联（vue.global.prod + element-plus dist + zh-cn 语言包 + index.css + vant/lib/vant.min.js + vant/lib/index.css，来自 node_modules，单文件自包含不依赖 CDN）** → pc → shell-tail 拼装；禁止手改产物；改动进片段后 `npm run build`。依赖 `npm i vue element-plus vant`。
@@ -24,6 +31,20 @@
 APP 的点击、筛选、展开、删除、保存草稿等局部操作后，不得无故回到页面顶部；重渲染时应恢复滚动位置。设计移动端 UI 时请使用规范的移动端组件，不要误用 PC 形式的组件与交互。
 固定底部操作栏必须避让内容区，最后一张卡片不得被遮挡，并检查安全区和按钮点击区域（触控目标 ≥36px）。
 涉及弹窗或步骤按钮时，至少验证打开、确认/应用、关闭、返回上一级四个动作。
+
+### 移动端设计规范（2026-11-25 建立，改 APP 界面必读）
+
+**层级：页面 → 表单 → 组件 → 元素**，每层只用一套值，禁止逐页硬编码。
+
+| 层 | 规范 |
+|---|---|
+| 页面 | 页头 `.app-head` 52px / 17px 600，返回键绝对定位左侧（标题恒居中）；内容边距 16px；页底为 tabbar(72px) 与 FAB 让位（含 FAB 的页面 padding-bottom ≥104px） |
+| 卡片 | 圆角 12px、无边框、`box-shadow:0 1px 2px rgba(16,24,40,.04)`、内边距 14px、间距 10px |
+| 表单 | 字段高 44px、圆角 8px、白底 `#fafbfc` + 1px `#dfe3e8` 边框、聚焦主色+3px 光晕；label 13px `#646566`、必填红 `#ee0a24`；字段间距 16px |
+| 组件 | 搜索=van-search（浅灰底 10px 圆角，38px）；单选=van-picker；确认=van-dialog；抽屉=van-popup（底部圆角）；上传=van-uploader；吸底=van-action-bar；空态=van-empty |
+| 元素 | 数值 20–28px/650 主色文字、标题 15px/600、正文 13px、辅助 12.5px `#8e95a2`；标签胶囊 8–9px 圆角；状态色：主色 #1668fa / 成功 #07905f / 警告 #c96a00 / 危险 #ee0a24；触控目标 ≥36px（主按钮 42–44px） |
+
+**术语与状态色**：绿色只用于「成功/已完成/符合」，主操作按钮一律品牌蓝（如「离线保存」「确认提交」），不得用绿色当主按钮。
 
 ### 界面要求
 

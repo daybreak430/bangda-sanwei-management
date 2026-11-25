@@ -21,14 +21,14 @@
 .crud-mobile-link span{display:block;margin-top:4px;color:#8a97a8;font-size:12px}
 .qa-msg-badge{display:inline-flex;align-items:center;justify-content:center;min-width:18px;height:18px;margin-left:8px;padding:0 6px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;line-height:1;vertical-align:middle;box-sizing:border-box}
 .qa-msg-wrap{padding:16px}
-.qa-msg-item{position:relative;padding:15px;margin-bottom:12px;background:#fff;border:1px solid #edf0f4;border-radius:12px;box-shadow:0 3px 12px rgba(18,42,76,.045);cursor:pointer}
-.qa-msg-item h3{margin:0 0 6px;font-size:15px;color:#1f2328}
-.qa-msg-item p{margin:4px 0 0;color:#8a97a8;font-size:12px}
-.qa-msg-item.unread{border-left:4px solid #e5484d}
+.qa-msg-item{position:relative;padding:14px;margin-bottom:10px;background:#fff;border:1px solid transparent;border-radius:12px;box-shadow:0 1px 2px rgba(16,24,40,.04);cursor:pointer}
+.qa-msg-item h3{margin:0 0 6px;font-size:14.5px;font-weight:600;color:#1f2328;padding-right:16px}
+.qa-msg-item p{margin:4px 0 0;color:#8e95a2;font-size:12.5px;line-height:1.55}
+.qa-msg-item.unread{border-left:3px solid #ee0a24}
 .qa-msg-item .qa-msg-dot{display:none}
 .qa-msg-item.unread .qa-msg-dot{display:block;position:absolute;top:18px;right:15px;width:8px;height:8px;border-radius:50%;background:#e5484d}
-.qa-msg-state{display:inline-block;margin-left:6px;padding:2px 7px;border-radius:10px;background:#f3f6fa;color:#8a97a8;font-size:11px}
-.qa-msg-state.ok{background:#eaf8f1;color:#078052}
+.qa-msg-state{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:9px;background:#f2f4f8;color:#8e95a2;font-size:11.5px}
+.qa-msg-state.ok{background:rgba(7,160,110,.1);color:#07905f}
 .qa-msg-detail{padding:16px;background:#fff;border:1px solid #edf0f4;border-radius:12px}
 .qa-msg-detail .tag{display:inline-block;padding:3px 8px;border-radius:12px;background:#eaf2ff;color:#2469da;font-size:11px;font-weight:700}
 .qa-msg-detail h3{margin:10px 0 12px;font-size:17px;color:#1f2328}
@@ -576,35 +576,58 @@
           var text='';try{var x=st.std.filter(function(t2){return t2.code===r.code})[0];text=x?x.text:''}catch(e){}
           return {r:r,text:text,st:payState(r)};
         });
-        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays};
+        var ov=Vue.computed(function(){
+          var out={sw:0,unpaid:0,warn:0,sqDone:0,sqTotal:0};
+          try{
+            var sw=window.SWStore;
+            if(sw&&sw.records){
+              var cur=sw.records.filter(function(r){return r.date.slice(0,7)==='2026-11'&&!r.invalid});
+              out.sw=cur.length;
+              out.unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
+            }
+            if(window.SWH&&window.SWH.rvList)out.warn=window.SWH.rvList().filter(function(w){return w.status==='待处置'}).length;
+            var sq=window.SQStore;
+            if(sq&&sq.plans){
+              var p11=sq.plans.filter(function(x){return x.month==='2026-11'})[0];
+              if(p11&&p11.stat){out.sqDone=p11.stat.done||0;out.sqTotal=p11.stat.total||0}
+            }
+          }catch(e){}
+          return out;
+        });
+        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays,ov:ov};
       },
       template:
         '<div>'
         +'<template v-if="S.page===\'workbench\'">'
         +'<div class="app-head">工作台</div><div class="app-content">'
-        +'<section class="app-section"><h2>三违管理</h2>'
-        +'<van-grid :column-num="3" :border="false">'
+        +'<section class="app-section"><h2>业务模块</h2>'
+        +'<van-grid :column-num="4" :border="false" :gutter="4">'
         +'<van-grid-item class="app-icon" v-bind="{\'data-swapp-open\':\'\'}">'
-        +'<template #default><svg class="icon glyph"><use href="#i-alert"/></svg><span class="app-icon-t">三违管理</span></template>'
-        +'</van-grid-item></van-grid></section>'
-        +'<section class="app-section"><h2>双全日</h2>'
-        +'<van-grid :column-num="3" :border="false">'
+        +'<template #default><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span><span class="app-icon-t">三违管理</span></template>'
+        +'</van-grid-item>'
         +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-open\':\'\'}">'
-        +'<template #default><svg class="icon glyph"><use href="#i-dash"/></svg><span class="app-icon-t">双全日</span></template>'
+        +'<template #default><span class="glyph"><svg class="icon"><use href="#i-dash"/></svg></span><span class="app-icon-t">双全日</span></template>'
         +'</van-grid-item>'
         +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-history\':\'\'}">'
-        +'<template #default><svg class="icon glyph"><use href="#i-list"/></svg><span class="app-icon-t">历史检查</span></template>'
+        +'<template #default><span class="glyph"><svg class="icon"><use href="#i-list"/></svg></span><span class="app-icon-t">历史检查</span></template>'
         +'</van-grid-item></van-grid></section>'
+        +'<section class="app-section app-ov"><h2>本月概览</h2>'
+        +'<div class="app-ov-grid">'
+        +'<div class="app-ov-i"><b>{{ov.sw}}</b><span>本月三违</span></div>'
+        +'<div class="app-ov-i" :class="{warn:ov.unpaid}"><b>{{ov.unpaid}}</b><span>未缴考核</span></div>'
+        +'<div class="app-ov-i" :class="{warn:ov.warn}"><b>{{ov.warn}}</b><span>待处置预警</span></div>'
+        +'<div class="app-ov-i"><b>{{ov.sqDone}}<em v-if="ov.sqTotal">/{{ov.sqTotal}}</em></b><span>双全日地点</span></div>'
+        +'</div></section>'
         +'</div></template>'
         +'<template v-else-if="S.page===\'stats\'"><div class="app-head">统计</div><div class="app-content app-sec-pad"><van-empty description="统计数据请进入「工作台 → 三违管理」查看"/></div></template>'
         +'<template v-else-if="S.page===\'contacts\'"><div class="app-head">通讯录</div><div class="app-content app-sec-pad"><van-empty description="演示占位，后续随 APP 版接入组织主数据"/></div></template>'
         +'<template v-else-if="S.page===\'my\'">'
         +'<div class="app-head">我的</div><div class="qa-profile"><div class="qa-profile-top"><span class="qa-profile-avatar">{{swMe().name.slice(0,1)}}</span><div><h2>{{swMe().name}}</h2><p>红果煤矿 · {{swMe().team}} · {{swMe().duty}}</p></div></div></div>'
-        +'<van-cell-group inset style="margin:0 16px 12px">'
+        +'<van-cell-group inset style="margin:12px 16px">'
         +'<van-cell title="消息中心" label="三违考核单推送提醒" is-link data-app-msgs>'
-        +'<template #value><van-badge v-if="swMyUnread()" :content="swMyUnread()"/></template>'
+        +'<template #value><span class="my-badge" v-if="swMyUnread()">{{swMyUnread()}}</span></template>'
         +'</van-cell></van-cell-group>'
-        +'<van-cell-group inset style="margin:0 16px 16px">'
+        +'<van-cell-group inset style="margin:0 16px">'
         +'<van-cell title="修改密码" is-link/><van-cell title="清除缓存" value="68.91K" is-link/>'
         +'<van-cell title="关于" value="版本号：1.8.39" is-link/>'
         +'</van-cell-group></template>'
