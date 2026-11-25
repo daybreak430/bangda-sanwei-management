@@ -8,7 +8,10 @@
 2. **移动端一律用 Vant 4 组件**（van-tabbar / van-popup / van-picker / van-field / van-cell…），不手写移动端控件；确需自定义时只做布局容器，控件本体用 van-*。
 3. **UI 与交互保持标准、规范、一致**：同一类操作在同一端只有一种形态（如移动端所有底部选择=van-picker，所有确认=van-dialog，所有表单抽屉=van-popup）。
 4. 视觉统一走设计令牌（见「界面要求」节），不逐页硬编码颜色/圆角/字号。
-5. **改样式时删根规则，不叠覆盖层**：同一选择器的旧规则（有无 body.app-on 前缀两套）必须一起清理，否则新旧 border/margin 互相叠加出「幽灵线」之类的问题（2026-11-25 卡片短横线翻车教训：改了 3 处覆盖层、漏了根规则 `.swapp-item .ops` 的 border-top）。
+5. **APP 禁用原生控件**：原生 `<select>` / `input[type=date|time]` 一律不得出现在 APP 端（select 走 appPickSelect→vb.picker 镜像、时间走 vb.time、日期走 vb.date）；改完用 `grep -n "<select\|type=\"date\"\|type=\"time\"" src/pc.html` 核对（PC 端 el-* 不受限）。
+6. **弹窗滚动链铁律**：`.van-popup → .modal-mask → .modal → .modal-body` **每一层都必须 `display:flex; flex-direction:column; min-height:0`**（popup 再给 max-height），高度约束才能传到 `.modal-body{overflow-y:auto}`。缺任何一层（尤其 `.modal` 丢 `display:flex` 或某层 `max-height:none`），长表单就「能看不能滚」——2026-11-25 抖动修复时改 popup 高度，连带砸掉 `.modal` 的 flex 定义，导致全部表单不可滑动。**改弹窗尺寸相关 CSS 后，必须用探针断言 `modalBody.scrollHeight > clientHeight` 时 `scrollTop=300` 能生效**。
+7. **弹窗外壳（W4）关键约束**：teleport='.phone' 后弹窗 DOM 移出 .modal-shell——`.modal-shell .van-popup` 高度规则在 APP 失效，必须用跟随 DOM 的 `.phone>.van-popup.app-modal-pop`（78% 高）；`__modalCtl.tel` 只由 setMode 改；#modalBody 内容由 openModal 直写（Vue 只渲染空壳）。
+7. **改样式时删根规则，不叠覆盖层**：同一选择器的旧规则（有无 body.app-on 前缀两套）必须一起清理，否则新旧 border/margin 互相叠加出「幽灵线」之类的问题（2026-11-25 卡片短横线翻车教训：改了 3 处覆盖层、漏了根规则 `.swapp-item .ops` 的 border-top）。
 6. **不要在未经用户允许的情况下加功能**（2026-11-25「本月概览」卡被点名移除的教训）。
 
 ## 代码边界
