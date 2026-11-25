@@ -4020,7 +4020,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <div><h1>{{pageTitle}}</h1></div>
     <div class="sq-actions">
       <template v-if="page==='检查表'">
-        <el-button type="primary" @click="batchGen">批量生成检查表</el-button>
+        <el-button v-if="!isGroup" type="primary" @click="batchGen">批量生成检查表</el-button>
       </template>
       <template v-else-if="page==='检查标准'">
         <template v-if="!isGroup">
@@ -4035,16 +4035,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </template>
       <template v-else-if="page==='三大清单'">
         <template v-if="clTab==='system'">
-          <el-button @click="importSysCsv">导入 CSV</el-button>
+          <el-button v-if="!isGroup" @click="importSysCsv">导入 CSV</el-button>
           <el-button @click="exportSystems">导出</el-button>
-          <el-button type="primary" @click="sysAddSys">新增大系统</el-button>
+          <el-button v-if="!isGroup" type="primary" @click="sysAddSys">新增大系统</el-button>
         </template>
         <el-button v-if="clTab==='equipment'" @click="exportEquip">导出</el-button>
-        <el-button v-if="clTab!=='system'" type="primary" @click="clAdd">新增{{clTab==='equipment'?'设备设施':'制度'}}</el-button>
+        <el-button v-if="clTab!=='system'&&!isGroup" type="primary" @click="clAdd">新增{{clTab==='equipment'?'设备设施':'制度'}}</el-button>
       </template>
       <template v-else-if="page==='包保管理'">
         <el-button @click="exportPkg">导出划分表</el-button>
-        <el-button type="primary" @click="pkgAdd">新增包保</el-button>
+        <el-button v-if="!isGroup" type="primary" @click="pkgAdd">新增包保</el-button>
       </template>
     </div>
   </div>
@@ -4290,9 +4290,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="状态" width="110"><template #default="s"><el-tag size="small" :type="s.row.status==='已配置'?'success':(s.row.status==='有变更'?'warning':'info')">{{s.row.status}}</el-tag></template></el-table-column>
         <el-table-column prop="updated" label="更新月份" width="110"/>
         <el-table-column label="操作" width="190" fixed="right"><template #default="s">
-          <el-button link type="primary" size="small" @click="openCheck(s.row)">配置</el-button>
+          <el-button v-if="!isGroup" link type="primary" size="small" @click="openCheck(s.row)">配置</el-button>
           <el-button link size="small" @click="previewCheck(s.row)">预览</el-button>
-          <el-button link size="small" @click="copyCheck(s.row)">复制到同类型</el-button>
+          <el-button v-if="!isGroup" link size="small" @click="copyCheck(s.row)">复制到同类型</el-button>
         </template></el-table-column>
       </el-table>
     </section>
@@ -4389,14 +4389,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             <el-table-column label="操作" width="270" fixed="right"><template #default="s">
               <template v-if="s.row.kind==='大系统'">
                 <el-button link type="primary" size="small" @click="openStdOfSys(s.row.id)">查看标准</el-button>
-                <el-button link type="primary" size="small" @click="sysAddSub(s.row.id)">新增子系统</el-button>
-                <el-button link size="small" @click="sysEdit(s.row)">编辑</el-button>
-                <el-button link type="danger" size="small" @click="sysDel(s.row)">删除</el-button>
+                <template v-if="!isGroup">
+                  <el-button link type="primary" size="small" @click="sysAddSub(s.row.id)">新增子系统</el-button>
+                  <el-button link size="small" @click="sysEdit(s.row)">编辑</el-button>
+                  <el-button link type="danger" size="small" @click="sysDel(s.row)">删除</el-button>
+                </template>
               </template>
               <template v-else>
                 <el-button link type="primary" size="small" @click="openStdOfSub(s.row.id)">查看标准</el-button>
-                <el-button link type="primary" size="small" @click="sysEdit(s.row)">编辑</el-button>
-                <el-button link type="danger" size="small" @click="sysDel(s.row)">删除</el-button>
+                <template v-if="!isGroup">
+                  <el-button link type="primary" size="small" @click="sysEdit(s.row)">编辑</el-button>
+                  <el-button link type="danger" size="small" @click="sysDel(s.row)">删除</el-button>
+                </template>
               </template>
             </template></el-table-column>
           </el-table>
@@ -4417,8 +4421,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             <el-table-column prop="owner" label="责任人" width="100"/>
             <el-table-column prop="assess" label="考核" width="90"/>
             <el-table-column label="操作" width="120" fixed="right"><template #default="s">
-              <el-button link type="primary" size="small" @click="eqEdit(s.row)">编辑</el-button>
-              <el-button link type="danger" size="small" @click="eqDel(s.row)">删除</el-button>
+              <template v-if="!isGroup">
+                <el-button link type="primary" size="small" @click="eqEdit(s.row)">编辑</el-button>
+                <el-button link type="danger" size="small" @click="eqDel(s.row)">删除</el-button>
+              </template>
+              <span v-else class="qa-dim">只读</span>
             </template></el-table-column>
           </el-table>
         </el-tab-pane>
@@ -4440,8 +4447,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
               <span v-else class="qa-dim">—</span>
             </template></el-table-column>
             <el-table-column label="操作" width="120" fixed="right"><template #default="s">
-              <el-button link type="primary" size="small" @click="ruleEdit(s.row)">编辑</el-button>
-              <el-button link type="danger" size="small" @click="ruleDel(s.row)">删除</el-button>
+              <template v-if="!isGroup">
+                <el-button link type="primary" size="small" @click="ruleEdit(s.row)">编辑</el-button>
+                <el-button link type="danger" size="small" @click="ruleDel(s.row)">删除</el-button>
+              </template>
+              <span v-else class="qa-dim">只读</span>
             </template></el-table-column>
           </el-table>
         </el-tab-pane>
@@ -4478,8 +4488,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="本月动态" width="200"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
         <el-table-column prop="month" label="更新月份" width="100"/>
         <el-table-column label="操作" width="130" fixed="right"><template #default="s">
-          <el-button link type="primary" size="small" @click="pkgEdit(s.row)">编辑</el-button>
-          <el-button link type="danger" size="small" @click="pkgDel(s.row)">删除</el-button>
+          <template v-if="!isGroup">
+            <el-button link type="primary" size="small" @click="pkgEdit(s.row)">编辑</el-button>
+            <el-button link type="danger" size="small" @click="pkgDel(s.row)">删除</el-button>
+          </template>
+          <span v-else class="qa-dim">只读</span>
         </template></el-table-column>
       </el-table>
       <p class="qa-note">包保责任=对象到人：巷道 / 设备 / 网格区域逐项落实到包保人；包保对象本月被查出问题或登记三违，按制度关联考核包保人。</p>
@@ -7150,8 +7163,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {label:'包保管理',icon:'#i-user',page:'包保管理'}
   ];
   var SQ_NAV_OPEN={};
-  /* 集团端功能范围：矿级作业页面（地点检查表/三大清单/包保）不在集团菜单内 */
-  var SQ_GROUP_HIDE=['检查表','三大清单','包保管理'];
+  /* 2026-11-25 用户拍板：集团端找回全部菜单（旧「隐藏矿级作业页」口径随 SQ-05 集团参与双全日作废）；
+     矿级维护按钮仍按页面内 isGroup 守卫收敛（浏览全量、维护留矿端、代录走既有入口） */
   var sqSideEl=null;
   function removeSqSide(){
     if(!sqSideEl)return;
@@ -7169,11 +7182,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     var html='<div class="qa-sw-side-title">双全日</div><ul class="qa-sw-side-nav">';
     SQ_NAV.forEach(function(g){
       if(!g.children){
-        if(isGroup&&SQ_GROUP_HIDE.indexOf(g.page)>=0)return;
         html+='<li class="sq-nav-leaf"><button'+(g.page===page?' class="active"':'')+' data-sq-menu="'+g.page+'"><svg class="icon"><use href="'+g.icon+'"/></svg><span>'+(g.label2||g.label)+'</span></button></li>';
         return;
       }
-      var kids=g.children.filter(function(it){return !(isGroup&&SQ_GROUP_HIDE.indexOf(it[0])>=0)});
+      var kids=g.children;
       if(!kids.length)return;
       var active=kids.some(function(it){return it[0]===page;});
       var open=active||SQ_NAV_OPEN[g.label]!==false;

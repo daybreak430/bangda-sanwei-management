@@ -92,8 +92,8 @@
     {label:'包保管理',icon:'#i-user',page:'包保管理'}
   ];
   var SQ_NAV_OPEN={};
-  /* 集团端功能范围：矿级作业页面（地点检查表/三大清单/包保）不在集团菜单内 */
-  var SQ_GROUP_HIDE=['检查表','三大清单','包保管理'];
+  /* 2026-11-25 用户拍板：集团端找回全部菜单（旧「隐藏矿级作业页」口径随 SQ-05 集团参与双全日作废）；
+     矿级维护按钮仍按页面内 isGroup 守卫收敛（浏览全量、维护留矿端、代录走既有入口） */
   var sqSideEl=null;
   function removeSqSide(){
     if(!sqSideEl)return;
@@ -111,11 +111,10 @@
     var html='<div class="qa-sw-side-title">双全日</div><ul class="qa-sw-side-nav">';
     SQ_NAV.forEach(function(g){
       if(!g.children){
-        if(isGroup&&SQ_GROUP_HIDE.indexOf(g.page)>=0)return;
         html+='<li class="sq-nav-leaf"><button'+(g.page===page?' class="active"':'')+' data-sq-menu="'+g.page+'"><svg class="icon"><use href="'+g.icon+'"/></svg><span>'+(g.label2||g.label)+'</span></button></li>';
         return;
       }
-      var kids=g.children.filter(function(it){return !(isGroup&&SQ_GROUP_HIDE.indexOf(it[0])>=0)});
+      var kids=g.children;
       if(!kids.length)return;
       var active=kids.some(function(it){return it[0]===page;});
       var open=active||SQ_NAV_OPEN[g.label]!==false;

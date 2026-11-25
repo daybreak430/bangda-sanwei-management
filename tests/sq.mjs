@@ -385,7 +385,7 @@ step((await page.locator('#sqApp .sq-metrics article').first().textContent()).in
 const switchRole = async (role) => { await page.locator('#pcUser').click(); await sleep(250); await page.locator('.pc-user-item[data-role="' + role + '"]').click(); await sleep(700); };
 await switchRole('group');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
-step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 3, '集团端双全日菜单 3 项（矿级作业页隐藏）');
+step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '集团端双全日菜单 6 项（2026-11-25 找回：地点检查表/三大清单/包保管理对集团可见，页面写操作按 isGroup 只读）');
 step((await page.locator('#sqApp .page-title h1').textContent()) === '集团总览', '集团工作台为集团总览');
 step((await page.locator('#sqApp .el-table:visible').first().locator('.el-table__row').count()) === 2, '集团总览各矿进度 2 行');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="月度计划"]').click(); await sleep(400);
@@ -431,6 +431,17 @@ await page.locator('#toPc').click(); await sleep(500);
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
 await switchRole('mine');
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '切回煤矿：双全日菜单恢复 6 项');
+// 集团找回菜单回归（2026-11-25）：集团端进入包保/三大清单为只读浏览
+await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
+await page.locator('#pcUser').click(); await sleep(300);
+await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600);
+await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(500);
+step((await page.locator('#sqApp .page-title button', { hasText: '新增包保' }).count()) === 0, '集团端包保页无新增包保按钮（只读）');
+step((await page.locator('#sqApp .el-table:visible .el-table__row').first().textContent()).includes('只读'), '集团端包保行内操作显示只读');
+await page.locator('.qa-sw-side-nav button[data-sq-menu="三大清单"]').click(); await sleep(500);
+step((await page.locator('#sqApp .page-title button', { hasText: '新增' }).count()) === 0, '集团端三大清单无新增入口（只读）');
+await page.locator('#pcUser').click(); await sleep(300);
+await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(500);
 await page.locator('#toApp').click(); await sleep(600);
 step(await page.locator('#appRoleSheet').isVisible(), '再次进入 APP 重新选择身份');
 await page.locator('[data-app-role="member"]').click(); await sleep(300);
