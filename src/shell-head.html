@@ -161,6 +161,15 @@ body.app-on #toast.show{transform:translate(-50%,0)}
 .demo-switch{position:fixed;z-index:60;top:12px;left:calc(50% + 120px);transform:translateX(-50%);display:flex;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(12px)}
 #appMode.active ~ .demo-switch{border-color:rgba(0,0,0,.12);background:rgba(255,255,255,.7)}
 .demo-switch button{padding:6px 14px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.9);font-size:12px;font-weight:500;line-height:1}
+/* Vant 外壳皮肤（W1 全量重写）：工作台栅格 / 底部 tabbar / 空态 */
+.app-section .van-grid-item__content{background:transparent;padding:14px 6px}
+.app-icon .glyph{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 8px;border-radius:12px;background:#eaf2ff;color:#1668fa}
+.app-icon .glyph .icon{width:22px;height:22px}
+.app-icon-t{font-size:12.5px;color:#1f2328}
+.app-sec-pad{padding:16px}
+.app-bottom .van-tabbar{background:#fff;height:52px}
+.app-bottom .van-tabbar-item--active{color:#1668fa}
+.app-bottom .van-tabbar-item .icon{width:20px;height:20px}
 .demo-switch button.active{background:#fff;color:#0d54d6;font-weight:600}
 #appMode.active ~ .demo-switch button{color:#4e5969}
 #appMode.active ~ .demo-switch button.active{color:#1668fa}

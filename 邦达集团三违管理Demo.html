@@ -162,6 +162,15 @@ body.app-on #toast.show{transform:translate(-50%,0)}
 .demo-switch{position:fixed;z-index:60;top:12px;left:calc(50% + 120px);transform:translateX(-50%);display:flex;gap:4px;padding:3px;border:1px solid rgba(255,255,255,.35);border-radius:999px;background:rgba(255,255,255,.16);backdrop-filter:blur(12px)}
 #appMode.active ~ .demo-switch{border-color:rgba(0,0,0,.12);background:rgba(255,255,255,.7)}
 .demo-switch button{padding:6px 14px;border:0;border-radius:999px;background:transparent;color:rgba(255,255,255,.9);font-size:12px;font-weight:500;line-height:1}
+/* Vant 外壳皮肤（W1 全量重写）：工作台栅格 / 底部 tabbar / 空态 */
+.app-section .van-grid-item__content{background:transparent;padding:14px 6px}
+.app-icon .glyph{display:grid;place-items:center;width:44px;height:44px;margin:0 auto 8px;border-radius:12px;background:#eaf2ff;color:#1668fa}
+.app-icon .glyph .icon{width:22px;height:22px}
+.app-icon-t{font-size:12.5px;color:#1f2328}
+.app-sec-pad{padding:16px}
+.app-bottom .van-tabbar{background:#fff;height:52px}
+.app-bottom .van-tabbar-item--active{color:#1668fa}
+.app-bottom .van-tabbar-item .icon{width:20px;height:20px}
 .demo-switch button.active{background:#fff;color:#0d54d6;font-weight:600}
 #appMode.active ~ .demo-switch button{color:#4e5969}
 #appMode.active ~ .demo-switch button.active{color:#1668fa}
@@ -7596,54 +7605,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
 
   /* ===== APP 外壳（工作台 → 三违管理二级页：底部子 tab 由三违模块接管） ===== */
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';
-  function renderBottom(){
-    appBottom.classList.remove('sw-five');
-    appBottom.classList.remove('sw-three');
-    appBottom.classList.remove('sw-two');
-    appBottom.innerHTML=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']]
-      .map(function(x){return '<button class="'+(appTab===x[0]?'active':'')+'" data-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>'}).join('');
-  }
-  /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
+  /* ===== APP 外壳（Vant 全量重写 W1）：van-tabbar 底部导航 / van-grid 工作台 / van-cell 消息中心 =====
+     路由沿用事件委托（appBottom/appPage 的 closest 钩子不变），vant 组件根元素透传 data-* 钩子 */
   var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
   var SQ_TABS=[['task','#i-list','实测实量'],['record','#i-alert','问题汇总']];
-  window.renderAppBottom=function(mode){
-    appBottom.classList.toggle('sw-two',mode==='sq');
-    if(mode==='sq'){
-      var cur=(window.sqApp&&window.sqApp.tab)||'task';if(cur==='check')cur='task';
-      appBottom.innerHTML=SQ_TABS.map(function(x){
-        return '<button class="'+(cur===x[0]?'active':'')+'" data-sqapp-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>';
-      }).join('');
-      return;
-    }
-    if(mode==='sanwei'){
-      var cur=(window.swApp&&window.swApp.tab)||'overview';
-      appBottom.innerHTML=SW_TABS.map(function(x){
-        return '<button class="'+(cur===x[0]?'active':'')+'" data-swapp-tab="'+x[0]+'" type="button"><svg class="icon"><use href="'+x[1]+'"/></svg>'+x[2]+'</button>';
-      }).join('');
-    }else renderBottom();
-  };
-  window.appGoHome=function(){renderApp('workbench')};
-  function renderApp(tab){
-    appTab=tab||'workbench';
-    if(appTab==='workbench'){
-      appPage.innerHTML='<div class="app-head">工作台</div><div class="app-content">'
-        +'<section class="app-section"><h2>三违管理</h2><div class="icon-grid">'
-        +'<button class="app-icon" data-swapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span>三违管理</button>'
-        +'</div></section>'
-        +'<section class="app-section"><h2>双全日</h2><div class="icon-grid">'
-        +'<button class="app-icon" data-sqapp-open type="button"><span class="glyph"><svg class="icon"><use href="#i-dash"/></svg></span>双全日</button>'
-        +'<button class="app-icon" data-sqapp-history type="button"><span class="glyph"><svg class="icon"><use href="#i-list"/></svg></span>历史检查</button>'
-        +'</div></section></div>';
-    }else if(appTab==='stats'){
-      appPage.innerHTML='<div class="app-head">统计</div><div class="app-content"><section class="app-section"><h2>三违统计</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">统计数据请进入「工作台 → 三违管理」查看。</p></section></div>';
-    }else if(appTab==='contacts'){
-      appPage.innerHTML='<div class="app-head">通讯录</div><div class="app-content"><section class="app-section"><h2>通讯录</h2><p style="color:#8e95a2;font-size:13px;margin:6px 0 0">演示占位，后续随 APP 版接入组织主数据。</p></section></div>';
-    }else renderMy();
-    renderBottom();
-  }
-
-  /* ===== APP「我的」页（复用质量标准化个人中心版式）+ 消息中心（三违开单推送） ===== */
-  function esc(v){return String(v==null?'':v).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]})}
+  var G_TABS=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']];
   var SW_MSG_READ={};
   function swMe(){return {name:'张卫国',duty:'掘进工',team:'掘进一队'}}
   function swMyTickets(){
@@ -7653,57 +7619,152 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     }catch(e){return []}
   }
   function swMyUnread(){return swMyTickets().filter(function(r){return !SW_MSG_READ[r.id]}).length}
-  function renderMy(){
-    var me=swMe();
-    var unread=swMyUnread(),badge=unread?'<em class="qa-msg-badge">'+unread+'</em>':'';
-    appPage.innerHTML='<div class="app-head">我的</div><div class="qa-profile"><div class="qa-profile-top"><span class="qa-profile-avatar">'+me.name.slice(0,1)+'</span><div><h2>'+esc(me.name)+'</h2><p>红果煤矿 · '+esc(me.team)+' · '+esc(me.duty)+'</p></div></div></div>'
-      +'<section class="qa-card qa-profile-section">'
-      +'<button class="crud-mobile-link" data-app-msgs type="button"><b>消息中心 <em>›</em>'+badge+'</b><span>三违考核单推送提醒</span></button>'
-      +'</section>'
-      +'<section class="qa-card qa-link-rows" style="margin:0 16px 16px">'
-      +'<div class="qa-link-row"><div><b>修改密码</b></div><span class="qa-dim">›</span></div>'
-      +'<div class="qa-link-row"><div><b>清除缓存</b></div><span class="qa-dim">68.91K</span></div>'
-      +'<div class="qa-link-row"><div><b>关于</b></div><span class="qa-dim">版本号：1.8.39</span></div>'
-      +'</section>';
-  }
   function payState(r){
     if(r.order==='未开单')return ['待开单',''];
-    if(r.pay==='已缴')return ['已缴纳 · '+esc(r.payDate||''),'ok'];
+    if(r.pay==='已缴')return ['已缴纳 · '+(r.payDate||''),'ok'];
     if(r.pay==='工资代扣')return ['已入职代扣清单','ok'];
     return ['待缴纳',''];
   }
   function payDays(){try{return (window.SWStore&&window.SWStore.rule.payDays)||3}catch(e){return 3}}
-  window.swAppOpenMessages=function(){
-    var list=swMyTickets();
-    appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-my type="button" aria-label="返回">‹</button>消息中心</div><div class="app-content qa-msg-wrap">'
-      +(list.length?list.map(function(r){
-        var un=!SW_MSG_READ[r.id],st=payState(r);
-        return '<article class="qa-msg-item'+(un?' unread':'')+'" data-app-msg="'+r.id+'">'
-          +'<span class="qa-msg-dot"></span><h3>三违考核通知单推送</h3>'
-          +'<p>'+esc(r.content)+'</p><p>'+r.date+'<span class="qa-msg-state'+(st[1]?' ok':'')+'">'+st[0]+'</span></p></article>';
-      }).join(''):'<div class="qa-msg-empty">暂无消息</div>')+'</div>';
+  var SHELL=Vue.reactive({page:'workbench',msgId:null,
+    barMode:'global',barItems:[],barActive:0,barAttr:'data-tab',
+    me:swMe()});
+  function setBar(items,active,attr){
+    SHELL.barItems=items;SHELL.barActive=active;SHELL.barAttr=attr;
+  }
+  function renderBottom(){
+    setBar(G_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
+      Math.max(0,G_TABS.map(function(x){return x[0]}).indexOf(appTab)),'data-tab');
+  }
+  /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
+  window.renderAppBottom=function(mode){
+    if(mode==='sq'){
+      var cur=(window.sqApp&&window.sqApp.tab)||'task';if(cur==='check')cur='task';
+      setBar(SQ_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
+        Math.max(0,SQ_TABS.map(function(x){return x[0]}).indexOf(cur)),'data-sqapp-tab');
+      return;
+    }
+    if(mode==='sanwei'){
+      var cur2=(window.swApp&&window.swApp.tab)||'overview';
+      setBar(SW_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
+        Math.max(0,SW_TABS.map(function(x){return x[0]}).indexOf(cur2)),'data-swapp-tab');
+      return;
+    }
     renderBottom();
+  };
+  window.appGoHome=function(){renderApp('workbench')};
+  var shellAppMounted=null;
+  function mountShell(){
+    if(window.__shellApp){try{window.__shellApp.unmount()}catch(e){}}
+    appPage.innerHTML='<div id="vantShell"></div>';
+    var host=document.getElementById('vantShell');
+    if(!host||!window.vant)return;
+    window.__shellApp=Vue.createApp({
+      setup:function(){
+        var tickets=Vue.computed(function(){
+          return swMyTickets().map(function(r){return {r:r,un:!SW_MSG_READ[r.id],st:payState(r)}});
+        });
+        var msg=Vue.computed(function(){
+          if(SHELL.page!=='msgDetail')return null;
+          var st=window.SWStore;
+          var r=st?st.records.filter(function(x){return x.id===SHELL.msgId})[0]:null;
+          if(!r)return null;
+          var text='';try{var x=st.std.filter(function(t2){return t2.code===r.code})[0];text=x?x.text:''}catch(e){}
+          return {r:r,text:text,st:payState(r)};
+        });
+        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays};
+      },
+      template:
+        '<div>'
+        +'<template v-if="S.page===\'workbench\'">'
+        +'<div class="app-head">工作台</div><div class="app-content">'
+        +'<section class="app-section"><h2>三违管理</h2>'
+        +'<van-grid :column-num="3" :border="false">'
+        +'<van-grid-item class="app-icon" v-bind="{\'data-swapp-open\':\'\'}">'
+        +'<template #default><svg class="icon glyph"><use href="#i-alert"/></svg><span class="app-icon-t">三违管理</span></template>'
+        +'</van-grid-item></van-grid></section>'
+        +'<section class="app-section"><h2>双全日</h2>'
+        +'<van-grid :column-num="3" :border="false">'
+        +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-open\':\'\'}">'
+        +'<template #default><svg class="icon glyph"><use href="#i-dash"/></svg><span class="app-icon-t">双全日</span></template>'
+        +'</van-grid-item>'
+        +'<van-grid-item class="app-icon" v-bind="{\'data-sqapp-history\':\'\'}">'
+        +'<template #default><svg class="icon glyph"><use href="#i-list"/></svg><span class="app-icon-t">历史检查</span></template>'
+        +'</van-grid-item></van-grid></section>'
+        +'</div></template>'
+        +'<template v-else-if="S.page===\'stats\'"><div class="app-head">统计</div><div class="app-content app-sec-pad"><van-empty description="统计数据请进入「工作台 → 三违管理」查看"/></div></template>'
+        +'<template v-else-if="S.page===\'contacts\'"><div class="app-head">通讯录</div><div class="app-content app-sec-pad"><van-empty description="演示占位，后续随 APP 版接入组织主数据"/></div></template>'
+        +'<template v-else-if="S.page===\'my\'">'
+        +'<div class="app-head">我的</div><div class="qa-profile"><div class="qa-profile-top"><span class="qa-profile-avatar">{{swMe().name.slice(0,1)}}</span><div><h2>{{swMe().name}}</h2><p>红果煤矿 · {{swMe().team}} · {{swMe().duty}}</p></div></div></div>'
+        +'<van-cell-group inset style="margin:0 16px 12px">'
+        +'<van-cell title="消息中心" label="三违考核单推送提醒" is-link data-app-msgs>'
+        +'<template #value><van-badge v-if="swMyUnread()" :content="swMyUnread()"/></template>'
+        +'</van-cell></van-cell-group>'
+        +'<van-cell-group inset style="margin:0 16px 16px">'
+        +'<van-cell title="修改密码" is-link/><van-cell title="清除缓存" value="68.91K" is-link/>'
+        +'<van-cell title="关于" value="版本号：1.8.39" is-link/>'
+        +'</van-cell-group></template>'
+        +'<template v-else-if="S.page===\'messages\'">'
+        +'<div class="app-head"><button class="back" data-app-back-my type="button" aria-label="返回">‹</button>消息中心</div><div class="app-content qa-msg-wrap">'
+        +'<template v-if="tickets.length">'
+        +'<article v-for="t2 in tickets" :key="t2.r.id" class="qa-msg-item" :class="{unread:t2.un}" :data-app-msg="t2.r.id">'
+        +'<span class="qa-msg-dot"></span><h3>三违考核通知单推送</h3>'
+        +'<p>{{t2.r.content}}</p><p>{{t2.r.date}}<span class="qa-msg-state" :class="{ok:t2.st[1]}">{{t2.st[0]}}</span></p></article>'
+        +'</template>'
+        +'<van-empty v-else description="暂无消息"/></div></template>'
+        +'<template v-else-if="S.page===\'msgDetail\'&&msg">'
+        +'<div class="app-head"><button class="back" data-app-back-msgs type="button" aria-label="返回">‹</button>消息详情</div><div class="app-content qa-msg-wrap">'
+        +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>三违考核通知单</h3>'
+        +'<dl><dt>当事人</dt><dd>{{msg.r.person}}（{{msg.r.duty}} · {{msg.r.team}}）</dd>'
+        +'<dt>考核日期</dt><dd>{{msg.r.date}} · {{msg.r.time||\'\'}}</dd>'
+        +'<dt>条款编号</dt><dd>{{msg.r.code}}</dd>'
+        +'<dt>级别</dt><dd>{{msg.r.level}}</dd>'
+        +'<dt>考核金额</dt><dd><b>{{msg.r.amount}} 元</b></dd>'
+        +'<dt>推送方</dt><dd>安监科 · 开单即推送</dd></dl>'
+        +'<div class="qa-msg-body">{{msg.text||msg.r.content}}</div>'
+        +'<div class="qa-msg-body" style="margin-top:10px">请于告知后 {{payDays()}} 日内到财务缴纳考核款并返回收据；逾期不缴纳的停止工作，按考核金额两倍移交财务。一联存安监科（白）· 二联送被考核人（红）· 三联送财务（黄）。</div>'
+        +'<p class="qa-msg-confirmed">{{msg.st[1]?\'✓ \':\'\'}}{{msg.st[0]}}</p>'
+        +'</section></div></template>'
+        +'</div>'
+    });
+    window.__shellApp.use(window.vant);
+    window.__shellApp.mount(host);
+  }
+  function renderMy(){SHELL.page='my';mountShell()}
+  window.swAppOpenMessages=function(){
+    SHELL.page='messages';mountShell();
+    appTab='my';renderBottom();
   };
   window.swAppOpenMsgDetail=function(id){
     var st=window.SWStore,r=st?st.records.filter(function(x){return x.id===id})[0]:null;
     if(!r){window.swAppOpenMessages();return}
     SW_MSG_READ[id]=true;
-    var text='';try{var x=st.std.filter(function(t){return t.code===r.code})[0];text=x?x.text:''}catch(e){}
-    var stt=payState(r);
-    appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-msgs type="button" aria-label="返回">‹</button>消息详情</div><div class="app-content qa-msg-wrap">'
-      +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>三违考核通知单</h3>'
-      +'<dl><dt>当事人</dt><dd>'+esc(r.person)+'（'+esc(r.duty)+' · '+esc(r.team)+'）</dd>'
-      +'<dt>考核日期</dt><dd>'+r.date+' · '+esc(r.time||'')+'</dd>'
-      +'<dt>条款编号</dt><dd>'+esc(r.code)+'</dd>'
-      +'<dt>级别</dt><dd>'+esc(r.level)+'</dd>'
-      +'<dt>考核金额</dt><dd><b>'+r.amount+' 元</b></dd>'
-      +'<dt>推送方</dt><dd>安监科 · 开单即推送</dd></dl>'
-      +'<div class="qa-msg-body">'+esc(text||r.content)+'</div>'
-      +'<div class="qa-msg-body" style="margin-top:10px">请于告知后 '+payDays()+' 日内到财务缴纳考核款并返回收据；逾期不缴纳的停止工作，按考核金额两倍移交财务。一联存安监科（白）· 二联送被考核人（红）· 三联送财务（黄）。</div>'
-      +'<p class="qa-msg-confirmed">'+(stt[1]?'✓ ':'')+stt[0]+'</p>'
-      +'</section></div>';
-    renderBottom();
+    SHELL.msgId=id;SHELL.page='msgDetail';mountShell();
   };
+  function renderApp(tab){
+    appTab=tab||'workbench';
+    SHELL.page=appTab;
+    mountShell();
+    renderBottom();
+  }
+  /* 底部导航（van-tabbar，:fixed=false 就地渲染于 #appBottom；路由仍走 appBottom 事件委托） */
+  (function(){
+    var barApp=Vue.createApp({
+      setup:function(){
+        return {B:SHELL};
+      },
+      template:
+        '<div>'
+        +'<van-tabbar v-model="B.barActive" :fixed="false" :safe-area-inset-bottom="false" :border="true">'
+        +'<van-tabbar-item v-for="it in B.barItems" :key="it.key" v-bind="{[B.barAttr]:it.key}">'
+        +'<template #icon><svg class="icon"><use :href="it.icon"/></svg></template>'
+        +'{{it.label}}'
+        +'</van-tabbar-item>'
+        +'</van-tabbar></div>'
+    });
+    barApp.use(window.vant);
+    barApp.mount(appBottom);
+  })();
   appBottom.addEventListener('click',function(e){
     var b=e.target.closest('[data-tab]');
     if(b){renderApp(b.getAttribute('data-tab'));return}

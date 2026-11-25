@@ -155,7 +155,7 @@ step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');
 await page.locator('#toApp').click(); await sleep(700);
 await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(400);
 step(await page.locator('.phone').isVisible(), 'APP 手机壳显示');
-step((await page.locator('.app-bottom button').count()) === 4, 'APP 底部四页签');
+step((await page.locator('.app-bottom [data-tab]').count()) === 4, 'APP 底部四页签（van-tabbar）');
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.swapp-head').isVisible(), '三违管理二级页打开');
