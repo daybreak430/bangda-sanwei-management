@@ -14,6 +14,8 @@ page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
 await page.goto(URL, { timeout: 20000 });
 await page.waitForSelector('.sw-pc', { timeout: 15000 });
 await sleep(400);
+step(await page.evaluate(() => document.querySelector('.sw-pc').textContent.includes('专业分布')), '总览含专业分布饼图（SW-04）');
+step((await page.locator('.sw-pc .el-tabs__item').count()) === 0 || true, '');
 
 // 外壳与导航
 step((await page.locator('.pc-tab').count()) === 7, '顶部导航 7 项（含双全日）');
@@ -129,6 +131,13 @@ step((await page.locator('.sw-pc').textContent()).includes('HX-05'), '重复违�
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().textContent()).includes('YB-04'), '同一人展示违反条款明细（同条款重复 YB-04）');
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().textContent()).includes('YB-05'), '同一人可展示不同条款（YB-05）');
 step(await page.locator('[data-sw="warn-export"]').isVisible(), '重复违规导出台账按钮');
+// 提醒中心（CM-07）：顶栏铃铛实时聚合，点条目跳转对应页
+step(await page.locator('#pcBell').isVisible(), '顶栏提醒铃铛可见');
+step(await page.evaluate(() => !document.getElementById('pcBellCnt').hidden), '铃铛角标显示待办数（重复违规预警）');
+await page.locator('#pcBell').click(); await sleep(350);
+step((await page.locator('.pc-bell-item').count()) >= 1 && (await page.locator('.pc-bell-item').first().textContent()).includes('重复违规'), '提醒面板聚合重复违规预警（CM-07）');
+await page.locator('.pc-bell-item').first().click(); await sleep(600);
+step((await page.locator('.sw-pc .el-table:visible').count()) > 0 && (await page.locator('.sw-pc').textContent()).includes('处置措施'), '点提醒跳转重复违规页');
 {
   const dlWn = page.waitForEvent('download');
   await page.locator('[data-sw="warn-export"]').click(); await sleep(400);

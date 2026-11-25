@@ -173,6 +173,87 @@
   });
   document.addEventListener('click',function(e){if(!userEl.contains(e.target)){userEl.classList.remove('open');userEl.setAttribute('aria-expanded','false')}});
 
+  /* ===== 提醒中心（CM-07 2026-11-24）：顶栏铃铛聚合 重复违规预警 / 包保问题 / 双全日待办，点条目跳转 =====
+     口径：实时聚合不存已读（演示层）；重复隐患提醒属隐患排查模块不在本 Demo；APP 端由各页预警卡/集团待办承担 */
+  var bell=document.getElementById('pcBell');
+  function collectReminders(){
+    var out=[];
+    try{
+      var SWH=window.SWH,SW=window.SWStore;
+      if(SWH&&SW&&SWH.rvList){
+        SWH.rvList().filter(function(w){return w.status==='待处置'}).slice(0,3).forEach(function(w){
+          out.push({tag:'重复违规',cls:'pi-red',t:w.person+' · '+w.team,
+            d:'30 天内 '+(w.codes||[]).length+' 项条款 / 共 '+w.count+' 次，请核实处置',
+            tab:'三违管理',page:'重复违规'});
+        });
+      }
+      var SQ=window.SQStore;
+      if(SQ){
+        var plans=SQ.plans||[];
+        var p11=plans.filter(function(p){return p.month==='2026-11'})[0];
+        if(p11&&p11.status==='编制中'){
+          out.push({tag:'双全日待办',cls:'pi-orange',t:'本月计划编制中',
+            d:'发布前需确认全部地点已配置检查表',tab:'双全日',page:'月度计划'});
+        }else if(p11&&p11.status==='进行中'&&p11.stat&&p11.stat.total&&p11.stat.done<p11.stat.total){
+          out.push({tag:'双全日待办',cls:'pi-orange',t:'本月检查进行中',
+            d:'地点进度 '+p11.stat.done+' / '+p11.stat.total+'，未完成地点请按排班推进',tab:'双全日',page:'月度计划'});
+        }
+        var pk={};
+        (SQ.issues||[]).forEach(function(x){
+          if(x.month!=='2026-11')return;
+          if(x.pkgOwner)pk[x.pkgOwner]=(pk[x.pkgOwner]||0)+1;
+          if(x.pkgLane)pk[x.pkgLane]=(pk[x.pkgLane]||0)+1;
+        });
+        Object.keys(pk).sort(function(a,b){return pk[b]-pk[a]}).slice(0,2).forEach(function(n){
+          out.push({tag:'包保提醒',cls:'pi-blue',t:n+' 的包保对象本月有新问题',
+            d:pk[n]+' 条问题已落到包保人，请在包保台账跟进',tab:'双全日',page:'包保管理'});
+        });
+      }
+    }catch(e){}
+    return out;
+  }
+  function renderBell(){
+    if(!bell)return;
+    var list=collectReminders();
+    var cnt=document.getElementById('pcBellCnt');
+    cnt.hidden=!list.length;cnt.textContent=list.length>9?'9+':String(list.length);
+    var panel=document.getElementById('pcBellPanel');
+    panel.innerHTML=list.length
+      ?('<div class="pc-bell-hd">提醒（'+list.length+'）</div>'+list.map(function(r,i){
+          return '<button class="pc-bell-item" type="button" data-bell-idx="'+i+'"><b><i class="'+r.cls+'">'+r.tag+'</i>'+r.t+'</b><p>'+r.d+'</p></button>';
+        }).join(''))
+      :'<div class="pc-bell-empty">暂无提醒：重复违规、包保问题与双全日待办将在此聚合</div>';
+    panel.__n=list.length;
+  }
+  if(bell){
+    bell.addEventListener('click',function(e){
+      var it=e.target.closest('.pc-bell-item');
+      if(it){
+        var r=(collectReminders())[Number(it.getAttribute('data-bell-idx'))||0];
+        if(!r)return;
+        bell.classList.remove('open');bell.setAttribute('aria-expanded','false');
+        var tb=document.querySelector('.pc-tab[data-tab="'+r.tab+'"]');
+        if(tb)tb.click();
+        setTimeout(function(){
+          if(r.tab==='三违管理'&&window.SWStore){
+            window.SWStore.ui.page=r.page;
+            if(window.qaEnterSanwei)window.qaEnterSanwei(); /* 重绘三违侧栏高亮（与双全日侧栏互斥，勿双挂） */
+          }else if(window.SQStore){
+            window.SQStore.ui.page=r.page;
+            if(window.sqRenderSide)window.sqRenderSide();
+          }
+        },90);
+        return;
+      }
+      bell.classList.toggle('open');
+      bell.setAttribute('aria-expanded',bell.classList.contains('open')?'true':'false');
+      if(bell.classList.contains('open'))renderBell();
+    });
+    document.addEventListener('click',function(e){if(!bell.contains(e.target)){bell.classList.remove('open');bell.setAttribute('aria-expanded','false')}});
+    renderBell();
+    window.setInterval(renderBell,10000);
+  }
+
   /* ===== PC / APP 切换 ===== */
   var pcMode=document.getElementById('pcMode'),appMode=document.getElementById('appMode'),
       toPc=document.getElementById('toPc'),toApp=document.getElementById('toApp');

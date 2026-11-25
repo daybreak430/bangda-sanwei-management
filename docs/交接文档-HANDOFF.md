@@ -103,6 +103,12 @@
 - **SQ-04**：issDlg 加 pkgLink computed（地点↔equip.place↔pkg 设备 + 巷道 target 包含匹配）显示包保设备/包保人；issSave 存 pkgOwner/pkgLane。
 - **SQ-C06**：rules 种子加 scope（55号/171号=公司制度，其余煤矿制度）；三大清单制度 tab 归属 radio（全部/公司制度/煤矿制度）+归属列+表单 radio 必选；clRows 过滤用 self。
 
+### 5.2 集团沟通会批4落地（2026-11-24 提醒中心 CM-07）
+
+- 顶栏铃铛（shell-head `#pcBell` 标记与样式 + shell-tail 行为）：collectReminders() 聚合 ①重复违规预警（SWH.rvList status=待处置，前 3 条）②双全日待办（2026-11 计划 编制中/进行中+stat.done<total）③包保提醒（SQ.issues pkgOwner/pkgLane 按人聚合前 2）；角标=条数（>9 显示 9+），10s 轮询+打开时刷新，实时聚合不存已读。
+- 点条目跳转：click `.pc-tab[data-tab]` 切模块（switchTab 有 curTab 幂等守卫）→ 延时 90ms 设 `SWStore/SQStore.ui.page` 并重绘对应侧栏（三违=qaEnterSanwei / 双全日=sqRenderSide）。**坑**：两侧栏 UL 同用 `.qa-sw-side-nav` 类，跨模块跳转时只重绘目标侧栏，勿无脑双调（曾致侧栏双挂、smoke 侧栏断言 strict violation）。
+- 重复隐患提醒属隐患排查模块（YH 域），不在本 Demo；APP 端提醒由三违总览预警卡与双全日集团待办承担。
+
 ## 5.5 角色与数据权限（2026-11-19 落地）
 
 **两档角色**（顶部胶囊 / APP 进入身份）：煤矿管理员（默认，本矿）、集团管理员（所辖红果+昌兴两矿）。
