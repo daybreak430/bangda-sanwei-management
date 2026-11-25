@@ -95,6 +95,14 @@
 - **三违整治（2026-11-20 只读化定稿）**：总览「本月动态 → 三违（双全日来源）」页签=纯只读汇总视图（29 起/7900 元对齐第 5 组 PPT）——「处置」按钮与 swDispose 已删（假闭环），操作列只剩「去三违模块」跳转；页签/指标标注「双全日来源」口径；登记/开单/缴纳/停班全部归三违管理模块（反三违=25 号–次月 24 号全月日常动作，双全日那 4 天只是来源之一，依据矿方 10 月实施方案）。
 - **系统清单可维护**：新增大系统/子系统、编辑、删除护栏（被引用禁删）、导出 xlsx、CSV 导入；数据来源=50 份检查表解析初始化（页面有说明 note）。系统清单支持按系统/子系统/专家搜索（`sysRows` 不改原树）；设施设备按使用地点 + 关键词筛选（`clF.place`）；制度清单支持附件（`ruleDlg.form.files`、列表「N 个」→ 附件弹窗、`dlFile` 演示期提示无原文，本会话上传的文件可真实下载）。
 
+### 5.1 集团沟通会批3落地（2026-11-24 双全日交互）
+
+- **SQ-C04**：APP「登记不符合项」弹窗（openIssueFor）抽出 saveNcIssue()，footer 注入「保存并转隐患」（建 issue→openTransferIssue）/「保存并转三违」（SW_DRAFT_OPEN 预填 place+source=双全日检查+method=现场查处）；dockHtml record 分支已删（dock 隐藏）；openModal 通用清理 .sw-extra-btn。
+- **SQ-C07**：data-sqapp-set「符合」→openOkFor()：标准文本含数字（正则 \d）→弹「实测实量值」表单（现状描述预填标准原文 blankNum 把数字挖空 ____，含 ____ 拦截保存），execution.val 存实测值；无数字直接符合；confirmSub/confirmPlace「模拟符合」批量捷径保持直通（演示辅助）。
+- **SQ-02**：pkgs seed 后处理挂 subType（采面/掘进面/其他巷道）+patrolPlan=2+patrolDone（1301采面=1）；pkgDlg 巷道类别 radio+巡查次数 input-number（采面/掘进面显示）；列表「本月巡查」列+行内「巡查登记」+1（pkgPatrol）；导出划分表 11 列。
+- **SQ-04**：issDlg 加 pkgLink computed（地点↔equip.place↔pkg 设备 + 巷道 target 包含匹配）显示包保设备/包保人；issSave 存 pkgOwner/pkgLane。
+- **SQ-C06**：rules 种子加 scope（55号/171号=公司制度，其余煤矿制度）；三大清单制度 tab 归属 radio（全部/公司制度/煤矿制度）+归属列+表单 radio 必选；clRows 过滤用 self。
+
 ## 5.5 角色与数据权限（2026-11-19 落地）
 
 **两档角色**（顶部胶囊 / APP 进入身份）：煤矿管理员（默认，本矿）、集团管理员（所辖红果+昌兴两矿）。

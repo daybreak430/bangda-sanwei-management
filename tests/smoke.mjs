@@ -196,13 +196,15 @@ step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6,
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(600);
 step((await page.locator('#sqApp .sq-metrics article').count()) === 4, '包保管理指标 4 项');
 step((await page.locator('#sqApp .el-table__row').count()) === 10, '包保关系每页 10 行');
+step((await page.locator('#sqApp .el-table__header').textContent()).includes('本月巡查'), '包保列表含本月巡查列（SQ-02）');
 step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系共 11 条分页');
 await page.locator('#sqApp .el-table__row .el-link', { hasText: '王守业' }).first().click(); await sleep(500);
 step((await page.locator('#sqApp .el-dialog:visible .el-table__row').count()) === 1, '按包保人查看：王守业负责范围 1 项');
 step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('1470回风大巷'), '详情含包保对象');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
 await page.locator('#sqApp .page-head button, #sqApp .page-title button', { hasText: '新增包保' }).first().click(); await sleep(500);
-step((await page.locator('#sqApp .el-dialog:visible .el-radio-button').count()) === 3, '新增包保表单三类对象类型');
+const pkgRbs = (await page.locator('#sqApp .el-dialog:visible .el-radio-button').allTextContents()).map(t=>t.trim());
+step(pkgRbs.filter(t=>['巷道','设备','网格区域'].includes(t)).length === 3 && pkgRbs.includes('采面') && pkgRbs.includes('掘进面'), '新增包保：对象类型三类 + 巷道类别（采面/掘进面/其他巷道，SQ-02）');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(500);
 

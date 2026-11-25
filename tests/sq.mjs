@@ -162,6 +162,11 @@ step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').count()) === 4, '�
 await page.locator('#sqApp .sq-dyn-iss .el-select').nth(1).click(); await sleep(300);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '全部' }).first().click(); await sleep(400);
 step(!(await page.locator('#sqApp .sq-dyn-iss').textContent()).includes('关联清单类别'), '问题登记不强制关联清单');
+// SQ-04：地点→设备→包保联动（登记问题填 1301采面 → 带出巷道包保人李振华）
+await page.locator('#sqApp .sq-dyn-iss button', { hasText: '登记问题' }).first().click(); await sleep(500);
+await page.locator('#sqApp .el-dialog:visible .el-form-item', { hasText: '地点' }).locator('input').fill('1301采面'); await sleep(500);
+step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('巷道包保人') && (await page.locator('#sqApp .el-dialog:visible').textContent()).includes('李振华'), 'SQ-04：地点联动带出包保人');
+await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 // 三违页签
 await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).click(); await sleep(400);
 const swPane = await page.locator('#sqApp .sq-dyn-sw').textContent();
@@ -194,6 +199,11 @@ step(eqPlacesShown.length > 0 && eqPlacesShown.every(p => p.trim() === eqPlace),
 await page.locator('#sqApp .el-tab-pane:visible .sw-filterbar button', { hasText: '重置' }).click(); await sleep(300);
 await page.locator('#sqApp .el-tabs__item', { hasText: '制度清单' }).click(); await sleep(400);
 step((await page.locator('#sqApp .el-tab-pane:visible .el-table__row').filter({ hasText: '煤矿安全规程' }).textContent()).includes('1 个'), '制度清单显示附件数');
+const scopeBtns = (await page.locator('#sqApp .el-tab-pane:visible .el-radio-button').allTextContents()).map(t=>t.trim());
+step(scopeBtns.join('/') === '全部/公司制度/煤矿制度', 'SQ-C06：制度清单归属二级筛选');
+await page.locator('#sqApp .el-tab-pane:visible .el-radio-button', { hasText: '公司制度' }).first().click(); await sleep(400);
+step((await page.locator('#sqApp .el-tab-pane:visible .el-table__row').count()) === 2, 'SQ-C06：公司制度筛选（55号/171号）');
+await page.locator('#sqApp .el-tab-pane:visible .el-radio-button', { hasText: '全部' }).first().click(); await sleep(300);
 await page.locator('#sqApp .el-table__row').filter({ hasText: '煤矿安全规程' }).locator('button', { hasText: '1 个' }).click(); await sleep(400);
 step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('煤矿安全规程（2025版）.pdf'), '制度附件列表含文件名');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '下载' }).click(); await sleep(400);
@@ -228,7 +238,21 @@ step((await page.locator('.app-bottom [data-sqapp-tab]').allTextContents()).join
 step((await page.locator('#appPage').textContent()).includes('预下载本组检查表'), '任务页含预下载');
 await page.locator('[data-sqapp-place]').nth(1).click(); await sleep(500);
 step((await page.locator('.sq-check-prog').textContent()).includes('0/80'), '地点检查从 0/80 开始');
-step((await page.locator('[data-sq-mv]').count()) === 0, 'APP 检查项无实测值输入框（模板无此列）');
+step((await page.locator('[data-sq-mv]').count()) === 0, 'APP 检查项无固定实测值输入框（SQ-C07：符合时按需弹出）');
+// SQ-C07：含数字标准点「符合」→ 弹实测实量值表单（现状描述预填标准原文、数字挖空）
+const okBtnIdx = await page.evaluate(() => {
+  const btns=[...document.querySelectorAll('[data-sqapp-set$="|符合"]')];
+  return btns.findIndex(b=>{var t=window.SQH.stdById(b.getAttribute('data-sqapp-set').split('|')[0]);return t&&/\d/.test(t.t)});
+});
+if (okBtnIdx >= 0) {
+  await page.locator('[data-sqapp-set$="|符合"]').nth(okBtnIdx).click(); await sleep(500);
+  step((await page.locator('#modalBody').textContent()).includes('把实测数值填入'), 'SQ-C07：含数字标准点「符合」弹实测值表单');
+  const v = await page.locator('#modalBody textarea[data-sq-f="desc"]').inputValue();
+  step(v.includes('____'), 'SQ-C07：现状描述预填标准原文并挖空数字');
+  await page.locator('#modalBody textarea[data-sq-f="desc"]').fill(v.replace(/____/g, '12'));
+  await page.locator('#modalConfirm').click(); await sleep(450);
+  step((await page.locator('#toast').textContent()).includes('实测值已记录'), 'SQ-C07：实测值保存提示');
+} else { step(true, 'SQ-C07：当前地点无含数字标准（跳过）'); }
 await page.locator('[data-sqapp-all-place]').click(); await sleep(500);
 step(await page.locator('.modal-mask.open').isVisible(), '地点级全部符合需二次确认');
 await page.locator('#modalConfirm').click(); await sleep(500);
@@ -238,6 +262,13 @@ await page.locator('[data-sqapp-set$="|不符合"]').first().click(); await slee
 await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('跑偏距超标，需立即整改');
 await page.locator('#modalConfirm').click(); await sleep(450);
 step((await page.locator('.sq-check-prog').textContent()).includes('80/80'), '不符合项登记后检查项仍完整');
+// SQ-C04：实测实量过程中就地转三违——「保存并转三违」预填地点/来源（双全日检查）
+await page.locator('[data-sqapp-set$="|不符合"]').nth(1).click(); await sleep(450);
+await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('支护间距超限，就地转三违验证');
+await page.locator('#modalMask .modal-foot button', { hasText: '保存并转三违' }).click(); await sleep(800);
+step((await page.locator('#modalBody [data-sw-f="source"]').inputValue()) === '双全日检查', 'SQ-C04：转三违表单来源=双全日检查');
+step((await page.locator('#modalBody [data-sw-cascade="place"] [data-sw-cv]').inputValue()).length > 0, 'SQ-C04：转三违表单地点已带入');
+await page.keyboard.press('Escape'); await sleep(300);
 await page.locator('[data-sqapp="save"]').click(); await sleep(500);
 step((await page.locator('#appPage').textContent()).includes('已离线保存'), '离线保存后回任务页并标记已保存');
 const pNames = (await page.locator('[data-sqapp-place]').allTextContents()).map(t => t.replace(/›/g, '').trim());
@@ -261,14 +292,9 @@ const recTxt = await page.locator('#appPage').textContent();
 step(recTxt.includes('不符合项（') && recTxt.includes('登记问题（'), '问题汇总按不符合项/登记问题分类');
 step(!recTxt.includes('登记隐患'), '问题汇总不再有「登记隐患」按钮');
 step(recTxt.includes('草稿箱'), '问题汇总含草稿箱入口');
-// 登记问题保存草稿
-await page.locator('[data-sqapp="add-issue"]').click(); await sleep(400);
-await page.fill('#modalBody [data-sq-f="place"]', '1470回风大巷');
-await page.fill('#modalBody [data-sq-f="desc"]', '测试草稿：管线吊挂不规范');
-await page.locator('.sw-draft-btn').click(); await sleep(500);
-await page.locator('[data-sqapp="drafts"]').click(); await sleep(400);
-step((await page.locator('.sw-draft-sheet').textContent()).includes('测试草稿：管线吊挂不规范'), '登记问题可保存草稿进入草稿箱');
-await page.locator('.sw-casc-x').click(); await sleep(300);
+// SQ-C04：问题汇总 dock 登记问题/登记三违按钮已移除（就地转换入口在「登记不符合项」弹窗）
+step(!(await page.locator('#sqDock').isVisible()), 'SQ-C04：dock 登记问题/登记三违按钮已移除');
+step(recTxt.includes('转隐患'), 'SQ-C04：登记问题卡保留转隐患');
 // 转隐患（复用隐患排查模块表单）
 await page.locator('[data-sqapp="transfer"]').first().click(); await sleep(400);
 step((await page.locator('#modalBody').textContent()).includes('复用「隐患排查」模块'), '转隐患表单提示复用隐患排查模块表单');

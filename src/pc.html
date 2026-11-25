@@ -14,7 +14,7 @@
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
-    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc){mc.style.display=(opts&&opts.hideConfirm)?'none':'';mc.classList.remove('sw-btn-green')}mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
+    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();mf.querySelectorAll('.sw-extra-btn').forEach(function(x){x.remove()});var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc){mc.style.display=(opts&&opts.hideConfirm)?'none':'';mc.classList.remove('sw-btn-green')}mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
     /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
     if(window.appModalInit)window.appModalInit();
     modalMask.classList.add('open');
@@ -4090,11 +4090,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </el-tab-pane>
         <el-tab-pane label="制度清单" name="rule">
           <div class="sw-filterbar">
+            <div class="sw-fitem"><span class="sw-flabel">归属</span><el-radio-group v-model="ruleScope" size="small"><el-radio-button label="全部"/><el-radio-button label="公司制度"/><el-radio-button label="煤矿制度"/></el-radio-group></div>
             <div class="sw-fitem" style="flex:1;min-width:220px"><el-input v-model="clF.kw" clearable placeholder="制度名称 / 文号 / 责任科室"/></div>
             <el-button @click="clReset">重置</el-button>
           </div>
           <el-table :data="clRows" style="width:100%">
-            <el-table-column prop="name" label="制度名称" min-width="260" show-overflow-tooltip/>
+            <el-table-column prop="name" label="制度名称" min-width="240" show-overflow-tooltip/>
+            <el-table-column prop="scope" label="归属" width="100"><template #default="s"><el-tag size="small" :type="s.row.scope==='公司制度'?'warning':'primary'" effect="plain">{{s.row.scope||'煤矿制度'}}</el-tag></template></el-table-column>
             <el-table-column prop="code" label="文号" width="180"/>
             <el-table-column prop="dept" label="责任科室" width="120"/>
             <el-table-column prop="upd" label="更新月份" width="110"/>
@@ -4132,9 +4134,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-pagination v-model:current-page="pkgF.num" :page-size="10" :total="pkgRows.length" layout="total, prev, pager, next" background style="margin:0 0 8px"/>
       <el-table :data="pkgPage" style="width:100%">
         <el-table-column label="包保人" width="170"><template #default="s"><div><el-link type="primary" :underline="false" @click="pkgOpenView(s.row)">{{s.row.person}}</el-link></div><div class="qa-cell-sub">{{s.row.dept}}</div></template></el-table-column>
-        <el-table-column label="对象类型" width="110"><template #default="s"><el-tag size="small" :type="s.row.type==='巷道'?'primary':(s.row.type==='设备'?'warning':'success')">{{s.row.type}}</el-tag></template></el-table-column>
+        <el-table-column label="对象类型" width="150"><template #default="s"><el-tag size="small" :type="s.row.type==='巷道'?'primary':(s.row.type==='设备'?'warning':'success')">{{s.row.type}}</el-tag><el-tag v-if="s.row.subType" size="small" style="margin-left:4px" effect="plain">{{s.row.subType}}</el-tag></template></el-table-column>
         <el-table-column prop="target" label="包保对象" show-overflow-tooltip/>
         <el-table-column prop="level" label="包保层级" width="100"/>
+        <el-table-column label="本月巡查" width="150"><template #default="s">
+          <template v-if="s.row.patrolPlan"><span class="qa-num">{{s.row.patrolDone||0}} / {{s.row.patrolPlan}} 次</span><el-button v-if="!isGroup" link type="primary" size="small" style="margin-left:6px" @click="pkgPatrol(s.row)">巡查登记</el-button></template>
+          <span v-else class="qa-dim">—</span>
+        </template></el-table-column>
         <el-table-column label="本月动态" width="200"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
         <el-table-column prop="month" label="更新月份" width="100"/>
         <el-table-column label="操作" width="130" fixed="right"><template #default="s">
@@ -4270,6 +4276,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-form-item label="检查组" required><el-select v-model="issDlg.form.group" style="width:100%"><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></el-form-item>
         <el-form-item label="排查日期" required><el-date-picker v-model="issDlg.form.date" type="date" value-format="YYYY-MM-DD" style="width:100%"/></el-form-item>
         <el-form-item label="地点" required><el-input v-model="issDlg.form.place" :maxlength="40"/></el-form-item>
+        <el-form-item v-if="pkgLink.devices.length||pkgLink.laneOwner" label="包保联动"><div style="font-size:12.5px;line-height:1.7">
+          <div v-if="pkgLink.devices.length">该地点包保设备：<b>{{pkgLink.devices.join('、')}}</b></div>
+          <div v-if="pkgLink.owner">设备包保人：<b>{{pkgLink.owner}}</b>（问题将落到包保人并在包保台账提醒）</div>
+          <div v-if="pkgLink.laneOwner">巷道包保人：<b>{{pkgLink.laneOwner}}</b></div>
+        </div></el-form-item>
         <el-form-item label="子系统"><el-select v-model="issDlg.form.subId" filterable clearable style="width:100%"><el-option v-for="u in allSubs" :key="u.id" :label="u.name" :value="u.id"/></el-select></el-form-item>
         <el-form-item label="来源" required><el-select v-model="issDlg.form.source" style="width:100%"><el-option label="现场不符合" value="现场不符合"/><el-option label="手工登记" value="手工登记"/><el-option label="监管督查" value="监管督查"/></el-select></el-form-item>
         <el-form-item label="初判等级"><el-select v-model="issDlg.form.level" style="width:100%"><el-option label="一般隐患" value="一般隐患"/><el-option label="重大隐患" value="重大隐患"/></el-select></el-form-item>
@@ -4317,6 +4328,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <el-dialog v-model="ruleDlg.visible" :title="ruleDlg.mode==='add'?'新增制度':'编辑制度'" width="560px" :close-on-click-modal="false">
     <el-form label-position="top">
       <el-form-item label="制度名称" required><el-input v-model="ruleDlg.form.name" :maxlength="80"/></el-form-item>
+      <el-form-item label="制度归属" required><el-radio-group v-model="ruleDlg.form.scope"><el-radio-button label="公司制度"/><el-radio-button label="煤矿制度"/></el-radio-group></el-form-item>
       <div class="sw-form-grid">
         <el-form-item label="文号"><el-input v-model="ruleDlg.form.code" :maxlength="30"/></el-form-item>
         <el-form-item label="责任科室"><el-input v-model="ruleDlg.form.dept" :maxlength="20"/></el-form-item>
@@ -4353,7 +4365,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <el-dialog v-model="pkgDlg.visible" :title="pkgDlg.mode==='add'?'新增包保':'编辑包保'" width="520px" :close-on-click-modal="false">
     <el-form label-position="top">
       <el-form-item label="包保人" required><el-select v-model="pkgDlg.form.person" filterable style="width:100%" @change="pkgDlg.form.dept=pkgDept($event)"><el-option v-for="p in people" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
-      <el-form-item label="对象类型" required><el-radio-group v-model="pkgDlg.form.type" @change="pkgDlg.form.target=''"><el-radio-button label="巷道"/><el-radio-button label="设备"/><el-radio-button label="网格区域"/></el-radio-group></el-form-item>
+      <el-form-item label="对象类型（网格区域 → 巷道 → 设备 逐级包保）" required><el-radio-group v-model="pkgDlg.form.type" @change="onPkgType"><el-radio-button label="巷道"/><el-radio-button label="设备"/><el-radio-button label="网格区域"/></el-radio-group></el-form-item>
+      <el-form-item v-if="pkgDlg.form.type==='巷道'" label="巷道类别" required><el-radio-group v-model="pkgDlg.form.subType"><el-radio-button label="采面"/><el-radio-button label="掘进面"/><el-radio-button label="其他巷道"/></el-radio-group></el-form-item>
+      <el-form-item v-if="pkgDlg.form.type==='巷道'&&(pkgDlg.form.subType==='采面'||pkgDlg.form.subType==='掘进面')" label="包保巡查次数（次/月）"><el-input-number v-model="pkgDlg.form.patrolPlan" :min="0" :max="31" :controls="false" placeholder="规定频次，如 2" style="width:140px"/></el-form-item>
       <el-form-item label="包保对象" required><el-select v-model="pkgDlg.form.target" filterable allow-create default-first-option style="width:100%"><el-option v-for="t in pkgTargets[pkgDlg.form.type]" :key="t" :label="t" :value="t"/></el-select></el-form-item>
       <div class="sw-form-grid">
         <el-form-item label="包保层级"><el-select v-model="pkgDlg.form.level" style="width:100%"><el-option label="一级包保" value="一级"/><el-option label="二级包保" value="二级"/></el-select></el-form-item>
@@ -4767,12 +4781,13 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {id:'EQ-07',place:'瓦斯泵房',name:'瓦斯抽采泵',model:'2BEC-50',status:'完好',qty:'2 台',owner:'袁志亮',assess:'',remark:''},
     {id:'EQ-08',place:'洗煤厂',name:'振动筛',model:'ZKX2460',status:'待修',qty:'1 台',owner:'孙福全',assess:'',remark:''}
   ];
+  /* SQ-C06（2026-11-24）：制度归属二级 tab——公司制度（集团口径）/ 煤矿制度 */
   var rules=[
-    {id:'ZD-01',name:'《煤矿安全规程》（2025 版）',code:'应急管理部令',dept:'安监科',upd:'2026-11',remark:'标准依据主库',files:[{name:'煤矿安全规程（2025版）.pdf',size:8493465}]},
-    {id:'ZD-02',name:'“双全日”工作八步工作法',code:'邦达能源〔2025〕55号',dept:'安监科',upd:'2026-11',remark:'',files:[{name:'邦达能源〔2025〕55号-八步工作法.pdf',size:2202009}]},
-    {id:'ZD-03',name:'安全生产考核制度',code:'邦达能源〔2025〕171号',dept:'安监科',upd:'2026-11',remark:''},
-    {id:'ZD-04',name:'岗位安全生产责任制',code:'红矿发〔2026〕30号',dept:'安监科',upd:'2026-10',remark:''},
-    {id:'ZD-05',name:'隐患排查治理管理制度',code:'红矿发〔2026〕18号',dept:'安监科',upd:'2026-10',remark:'',files:[{name:'红矿发〔2026〕18号-隐患排查治理管理制度.docx',size:184320}]}
+    {id:'ZD-01',name:'《煤矿安全规程》（2025 版）',code:'应急管理部令',dept:'安监科',upd:'2026-11',scope:'煤矿制度',remark:'标准依据主库',files:[{name:'煤矿安全规程（2025版）.pdf',size:8493465}]},
+    {id:'ZD-02',name:'“双全日”工作八步工作法',code:'邦达能源〔2025〕55号',dept:'安监科',upd:'2026-11',scope:'公司制度',remark:'集团发文',files:[{name:'邦达能源〔2025〕55号-八步工作法.pdf',size:2202009}]},
+    {id:'ZD-03',name:'安全生产考核制度',code:'邦达能源〔2025〕171号',dept:'安监科',upd:'2026-11',scope:'公司制度',remark:'集团发文'},
+    {id:'ZD-04',name:'岗位安全生产责任制',code:'红矿发〔2026〕30号',dept:'安监科',upd:'2026-10',scope:'煤矿制度',remark:''},
+    {id:'ZD-05',name:'隐患排查治理管理制度',code:'红矿发〔2026〕18号',dept:'安监科',upd:'2026-10',scope:'煤矿制度',remark:'',files:[{name:'红矿发〔2026〕18号-隐患排查治理管理制度.docx',size:184320}]}
   ];
   var pkgs=[
     {id:'PKG-01',person:'杨宏斌',dept:'掘进二队',type:'巷道',target:'1280掘进工作面',level:'一级',month:'2026-11'},
@@ -4787,6 +4802,13 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     {id:'PKG-10',person:'侯开海',dept:'安监科',type:'网格区域',target:'炸药库',level:'一级',month:'2026-11'},
     {id:'PKG-11',person:'孙福全',dept:'安监科',type:'网格区域',target:'洗煤厂',level:'二级',month:'2026-11'}
   ];
+  /* SQ-02 包保三级（2026-11-24）：网格区域→巷道（分采面/掘进面）→设备逐级包保；
+     巷道细分「采面/掘进面/其他巷道」，采面与掘进面挂包保区域巡查次数（规定频次/月 + 本月已巡，可登记） */
+  pkgs.forEach(function(p){
+    if(p.type!=='巷道')return;
+    p.subType=/采面/.test(p.target)?'采面':(/掘进/.test(p.target)?'掘进面':'其他巷道');
+    if(p.subType!=='其他巷道'){p.patrolPlan=2;p.patrolDone=(p.target.indexOf('1301')>=0?1:0)}
+  });
 
   window.SQStore=Vue.reactive({
     ui:{page:'双全日总览',ct:'地点检查表',role:'mine'},
@@ -4822,7 +4844,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       dynTab:'nc',
       sumF:{group:'全部',kw:''},
       issF:{group:'全部',status:'全部',source:'全部',kw:''},
-      clTab:'system',clF:{kw:'',sys:'',place:''},
+      clTab:'system',clF:{kw:'',sys:'',place:''},ruleScope:'全部',
       pkgF:{person:'全部',type:'全部',kw:'',num:1},
       checkDlg:{visible:false,type:'',place:'',subs:[],full:false,kw:''},
       checkSysOpen:{},checkSubOpen:{},
@@ -4846,6 +4868,18 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       page:function(){return ST.ui.page},
       planLocked:function(){return !!(this.planDlg.form&&this.planDlg.form.status==='进行中')},
       /* 检查组人员级联（SQ-C05）：一级=红果煤矿 / 集团公司，二级=部门，三级=人员；组长单选、组员多选 */
+      /* SQ-04 地点→设备→包保联动：按地点匹配设备清单（使用地点）→ 设备包保人；同时匹配巷道包保人 */
+      pkgLink:function(){
+        var pl=(this.issDlg.form&&this.issDlg.form.place||'').trim();
+        var out={devices:[],owner:'',laneOwner:''};
+        if(!pl)return out;
+        var devs=ST.equip.filter(function(e){return e.place&&(pl.indexOf(e.place)>=0||e.place.indexOf(pl)>=0)}).map(function(e){return e.name});
+        ST.pkgs.forEach(function(p){
+          if(p.type==='设备'&&devs.indexOf(p.target)>=0){out.devices.push(p.target);out.owner=out.owner?(out.owner+'、'+p.person):p.person}
+          if(p.type==='巷道'&&(pl.indexOf(p.target)>=0||p.target.indexOf(pl)>=0))out.laneOwner=out.laneOwner?(out.laneOwner+'、'+p.person):p.person;
+        });
+        return out;
+      },
       memberTree:function(){
         function tree(list,root){
           var g={};list.forEach(function(p){(g[p.dept]=g[p.dept]||[]).push({value:p.name,label:p.name})});
@@ -5078,12 +5112,16 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         return {巷道:lanes,设备:ST.equip.map(function(e){return e.name}),网格区域:(PLACES['地面区域']||[]).concat(['井底车场片区','风井场地'])};
       },
       clRows:function(){
+        var self=this;
         var kw=(this.clF.kw||'').trim(),pl=this.clF.place||'';
         if(this.clTab==='equipment')return ST.equip.filter(function(e){
           if(pl&&e.place!==pl)return false;
           return !kw||e.name.indexOf(kw)>=0||(e.model||'').indexOf(kw)>=0||(e.owner||'').indexOf(kw)>=0;
         });
-        return ST.rules.filter(function(r){return !kw||r.name.indexOf(kw)>=0||(r.code||'').indexOf(kw)>=0||r.dept.indexOf(kw)>=0});
+        return ST.rules.filter(function(r){
+          if(self.ruleScope!=='全部'&&(r.scope||'煤矿制度')!==self.ruleScope)return false;
+          return !kw||r.name.indexOf(kw)>=0||(r.code||'').indexOf(kw)>=0||r.dept.indexOf(kw)>=0;
+        });
       },
       eqPlaces:function(){
         var out=[],seen={};
@@ -5445,6 +5483,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       issSave:function(){
         var f=this.issDlg.form;
         if(!f.place||!f.desc){ElMessage.warning('请填写地点与问题描述。');return}
+        if(this.pkgLink.owner&&!f.pkgOwner)f.pkgOwner=this.pkgLink.owner;
+        if(this.pkgLink.laneOwner&&!f.pkgLane)f.pkgLane=this.pkgLink.laneOwner;
         if(this.issDlg.mode==='add'){
           f.id=issId();f.month=CUR_MONTH;f.status='待评定';f.disposition='';f.transferred=false;f.createdAt=TODAY;f.type=this.placeTypeOf(f.place);ST.issues.unshift(f);
         }else{
@@ -5475,7 +5515,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           var i=ST.equip.indexOf(row);if(i>=0)ST.equip.splice(i,1);ElMessage.success('设备设施已删除。');
         }).catch(function(){});
       },
-      ruleAdd:function(){this.ruleDlg={visible:true,mode:'add',form:{name:'',code:'',dept:'安监科',upd:CUR_MONTH,remark:'',files:[]}};},
+      ruleAdd:function(){this.ruleDlg={visible:true,mode:'add',form:{name:'',code:'',dept:'安监科',upd:CUR_MONTH,scope:'煤矿制度',remark:'',files:[]}};},
       ruleEdit:function(row){var f=JSON.parse(JSON.stringify(row));f.files=f.files||[];this.ruleDlg={visible:true,mode:'edit',form:f};},
       ruleFileAdd:function(file){
         var f=this.ruleDlg.form;f.files=f.files||[];
@@ -5495,7 +5535,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         return n+' B';
       },
       ruleSave:function(){
-        var f=this.ruleDlg.form;if(!f.name){ElMessage.warning('请填写制度名称。');return}f.files=f.files||[];
+        var f=this.ruleDlg.form;if(!f.name){ElMessage.warning('请填写制度名称。');return}if(!f.scope)f.scope='煤矿制度';f.files=f.files||[];
         if(this.ruleDlg.mode==='add'){f.id='ZD-'+(ST.rules.length+1);ST.rules.push(f);}
         else{var x=ST.rules.filter(function(r){return r.id===f.id})[0];if(x)Object.keys(f).forEach(function(k){x[k]=f[k]});}
         this.ruleDlg.visible=false;ElMessage.success('制度已保存。');
@@ -5506,10 +5546,14 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         }).catch(function(){});
       },
       /* 包保 */
-      pkgAdd:function(){this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:'巷道',target:'',level:'一级',month:CUR_MONTH}};},
+      pkgAdd:function(){this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:'巷道',subType:'采面',patrolPlan:2,patrolDone:0,target:'',level:'一级',month:CUR_MONTH}};},
+      onPkgType:function(){var f=this.pkgDlg.form;f.target='';if(f.type==='巷道'&&!f.subType){f.subType='采面';f.patrolPlan=2;f.patrolDone=0}},
+      /* SQ-02 巡查登记：包保区域巡查次数 +1（采面/掘进面），包保台账留痕 */
+      pkgPatrol:function(row){row.patrolDone=(row.patrolDone||0)+1;var done=row.patrolDone>=row.patrolPlan;ElMessage.success(row.target+' 巡查登记 +1（本月 '+row.patrolDone+'/'+row.patrolPlan+' 次）'+(done?'，已达规定频次。':'。'));},
       pkgEdit:function(row){this.pkgDlg={visible:true,mode:'edit',form:JSON.parse(JSON.stringify(row))};},
       pkgSave:function(){
         var f=this.pkgDlg.form;if(!f.person||!f.target){ElMessage.warning('请选择包保人与包保对象。');return}
+        if(f.type==='巷道'){if(!f.subType)f.subType='其他巷道';if(f.subType==='其他巷道'){f.patrolPlan=0;f.patrolDone=0}}
         if(this.pkgDlg.mode==='add'){f.id='PKG-'+(ST.pkgs.length+1);ST.pkgs.push(f);}
         else{var x=ST.pkgs.filter(function(p){return p.id===f.id})[0];if(x)Object.keys(f).forEach(function(k){x[k]=f[k]});}
         this.pkgDlg.visible=false;ElMessage.success('包保关系已保存。');
@@ -5624,8 +5668,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         inp.click();
       },
       exportPkg:function(){
-        var self=this,rows=this.pkgRows.map(function(p,i){return [i+1+'','—',p.type,p.target,p.level+'包保',p.person,p.dept,p.month,self.pkgAct(p)||'本月无']});
-        window.SWH.downloadXlsx('双全日包保责任划分表.xlsx',CUR_MONTH+' 包保责任划分表',['序号','区域','对象类型','包保对象','包保层级','包保人','所在科室','更新月份','本月动态'],rows,[6,10,10,22,10,10,10,10,14]);
+        var self=this,rows=this.pkgRows.map(function(p,i){return [i+1+'','—',p.type,p.subType||'',p.target,p.level+'包保',p.person,p.dept,(p.patrolPlan?((p.patrolDone||0)+'/'+p.patrolPlan+' 次'):'—'),p.month,self.pkgAct(p)||'本月无']});
+        window.SWH.downloadXlsx('双全日包保责任划分表.xlsx',CUR_MONTH+' 包保责任划分表',['序号','区域','对象类型','巷道类别','包保对象','包保层级','包保人','所在科室','巡查(已巡/规定)','更新月份','本月动态'],rows,[6,10,10,10,20,10,10,10,14,10,14]);
         ElMessage.success('包保责任划分表已导出（Excel）。');
       },
       /* 流程导出（xlsx 真导出复用 SWH.downloadXlsx） */
@@ -5961,7 +6005,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       if(allPlacesSaved())return '<button class="primary" data-sqapp="submit-check">提交检查结果</button>';
       return '<button class="primary" disabled>提交检查结果（'+pr.donePlaces+'/'+pr.places+' 地点已保存）</button>';
     }
-    if(SQAPP.tab==='record')return '<button class="primary" data-sqapp="add-issue">登记问题</button><button class="ghost" data-sw="register">登记三违</button>';
+    /* SQ-C04（2026-11-24）：问题汇总页「登记问题/登记三违」按钮移除——不符项就地转隐患/转三违（见记录卡操作） */
     return '';
   }
   function renderDock(){
@@ -6119,6 +6163,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         return '<div class="sq-iss-card"><div class="r1"><span class="who">'+esc(e.group)+'<small>'+esc(e.place)+' · '+esc(e.time||'')+'</small></span><span class="sw-chip payNo">不符合</span></div>'
           +'<div class="ds">'+esc(e.desc||e.text||'')+'</div>'
           +'<div class="mt"><span>'+esc(window.SQH.subName(e.subId))+'</span><span>'+esc(e.inspector||'')+'</span></div>'
+          +(e.issueId?'':'<div class="ops"><button class="mini-btn primary" data-sqapp="nc-transfer" data-id="'+esc(e.id)+'">转隐患</button><button class="mini-btn" data-sqapp="nc-to-sw" data-id="'+esc(e.id)+'">转三违</button></div>')
           +'</div>';
       }).join(''):'<div class="swapp-empty">本组暂无不符合项</div>';
     }
@@ -6169,6 +6214,32 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     }
     SQAPP.signed[place]=false;
   }
+  /* SQ-C07（2026-11-24 口径，覆盖 11-19「实测值移除」）：执行标准文本含数字时，「符合」也须填实测值——
+     现状描述预填标准原文并把数字挖空（____），填入实测值后保存；无数字标准直接符合。
+     「模拟符合」批量捷径保持直通（演示辅助）。 */
+  function hasNum(t){return /\d/.test(t||'')}
+  function blankNum(t){return String(t||'').replace(/\d+(?:\.\d+)?/g,'____')}
+  function openOkFor(place,stdId){
+    var t=window.SQH.stdById(stdId);
+    if(!t||!hasNum(t.t)){
+      setResult(place,stdId,'符合','');
+      render();
+      return;
+    }
+    window.openModal('实测实量值',
+      '<div class="sw-form-grid">'
+      +'<div class="sw-form-item full"><label>执行标准</label><div class="qa-dim" style="font-size:12px;line-height:1.5">'+esc(t.t)+'</div></div>'
+      +'<div class="sw-form-item full"><label>现状描述（把实测数值填入 ____ 空位）<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="160" rows="3">'+esc(blankNum(t.t))+'</textarea></div>'
+      +'</div>','保存实测值',
+      function(){
+        var root=document.querySelector('#modalBody');
+        var desc=((root.querySelector('[data-sq-f="desc"]')||{}).value||'').trim();
+        if(!desc||desc.indexOf('____')>=0){sqToast('请把实测数值填入 ____ 空位后再保存。');return}
+        setResult(place,stdId,'符合','');
+        var ex=execOf(place,stdId);if(ex)ex.val=desc;
+        window.closeModal();render();sqToast('实测值已记录（符合）。');
+      });
+  }
   function confirmSub(place,uid){
     var its=itemsFor(place).filter(function(t){return t.u===uid}),n=0;
     its.forEach(function(t){var e=execOf(place,t.id);if(e&&e.result==='不符合')return;setResult(place,t.id,'符合','');n++;});
@@ -6183,6 +6254,18 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   }
   function openIssueFor(place,stdId){
     var t=window.SQH.stdById(stdId);if(!t)return;
+    /* 保存不符合项（返回问题 id；校验不过返回 ''）：登记与「就地转隐患/转三违」共用 */
+    function saveNcIssue(){
+      var root=document.querySelector('#modalBody');
+      var desc=(root.querySelector('[data-sq-f="desc"]')||{}).value||'';
+      var suggest=(root.querySelector('[data-sq-f="suggest"]')||{}).value||'';
+      if(!desc.trim()){sqToast('请填写现状描述。');return ''}
+      setResult(place,stdId,'不符合',desc);
+      var id=issueId();
+      ST.issues.unshift({id:id,month:curPlan().month,group:curGroup().name,date:new Date().toISOString().slice(0,10),place:place,type:checkFor(place).type,subId:t.u,stdId:t.id,desc:desc.trim(),suggest:suggest.trim(),source:'现场不符合',level:'',status:'待评定',disposition:'',note:'',person:'',due:'',transferred:false,photos:1,createdAt:new Date().toLocaleString('zh-CN',{hour12:false})});
+      var e=execOf(place,stdId);if(e)e.issueId=id;
+      return id;
+    }
     window.openModal('登记不符合项',
       '<div class="sw-form-grid">'
       +'<div class="sw-form-item full"><label>执行标准</label><div class="qa-dim" style="font-size:12px;line-height:1.5">'+esc(t.t)+'</div></div>'
@@ -6191,16 +6274,26 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       +'<div class="sw-form-item full"><label>取证</label><div class="qa-dim" style="font-size:12px">已附加水印照片 1 张（演示）</div></div>'
       +'</div>','保存不符合项',
       function(){
-        var root=document.querySelector('#modalBody');
-        var desc=(root.querySelector('[data-sq-f="desc"]')||{}).value||'';
-        var suggest=(root.querySelector('[data-sq-f="suggest"]')||{}).value||'';
-        if(!desc.trim()){sqToast('请填写现状描述。');return}
-        setResult(place,stdId,'不符合',desc);
-        var id=issueId();
-        ST.issues.unshift({id:id,month:curPlan().month,group:curGroup().name,date:new Date().toISOString().slice(0,10),place:place,type:checkFor(place).type,subId:t.u,stdId:t.id,desc:desc.trim(),suggest:suggest.trim(),source:'现场不符合',level:'',status:'待评定',disposition:'',note:'',person:'',due:'',transferred:false,photos:1,createdAt:new Date().toLocaleString('zh-CN',{hour12:false})});
-        var e=execOf(place,stdId);if(e)e.issueId=id;
+        if(!saveNcIssue())return;
         window.closeModal();render();sqToast('不符合项已记录，待预备会评定。');
       });
+    /* SQ-C04（2026-11-24）：实测实量过程中就地转换——保存并转隐患 / 保存并转三违（归属双全日来源） */
+    var mf=document.querySelector('#modalMask .modal-foot');
+    if(mf){
+      var mk=function(txt,fn){var bb=document.createElement('button');bb.type='button';bb.className='btn plain sw-extra-btn';bb.textContent=txt;bb.addEventListener('click',fn);mf.insertBefore(bb,mf.querySelector('#modalConfirm'));return bb};
+      mk('保存并转隐患',function(){
+        var id2=saveNcIssue();if(!id2)return;
+        window.closeModal();render();
+        openTransferIssue(id2);
+      });
+      mk('保存并转三违',function(){
+        var place2=place;
+        if(!saveNcIssue())return;
+        window.closeModal();render();
+        if(window.SW_DRAFT_OPEN)window.SW_DRAFT_OPEN({place:place2,source:'双全日检查',method:'现场查处',date:new Date().toISOString().slice(0,10),time:'08:00'});
+        sqToast('已带入地点与来源（双全日检查），请在表单补全条款与考核金额。');
+      });
+    }
   }
   function openPlace(typePlace){
     var parts=String(typePlace).split('|'),place=parts[1]||parts[0];
@@ -6423,16 +6516,32 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     if(st){
       var v=st.getAttribute('data-sqapp-set').split('|');
       if(v[1]==='不符合')openIssueFor(SQAPP.place,v[0]);
-      else{
-        setResult(SQAPP.place,v[0],'符合','');
-        render();
-      }
+      else openOkFor(SQAPP.place,v[0]);
       return;
     }
     var b=e.target.closest('[data-sqapp]');
     if(!b)return;
     var act=b.getAttribute('data-sqapp');
     if(act==='exit')exit();
+    else if(act==='nc-transfer'){
+      /* SQ-C04：不符项 → 问题记录 → 转隐患（复用隐患排查表单） */
+      var e2=ST.executions.filter(function(x){return x.id===b.getAttribute('data-id')})[0];
+      if(!e2||e2.issueId)return;
+      var iid=issueId();
+      ST.issues.unshift({id:iid,month:curPlan().month,group:e2.group||curGroup().name,date:new Date().toISOString().slice(0,10),place:e2.place,type:checkFor(e2.place).type,subId:e2.subId,stdId:e2.stdId,desc:e2.desc||e2.text||'',suggest:'按执行标准整改',source:'现场不符合',level:'',status:'待评定',disposition:'',note:'',person:'',due:'',transferred:false,photos:0,createdAt:new Date().toLocaleString('zh-CN',{hour12:false})});
+      e2.issueId=iid;
+      render();
+      openTransferIssue(iid);
+    }
+    else if(act==='nc-to-sw'){
+      /* SQ-C04：不符项 → 三违（归属双全日=发现来源「双全日检查」）：地点/来源/查处方式预填，条款与金额在三违表单补全 */
+      var e3=ST.executions.filter(function(x){return x.id===b.getAttribute('data-id')})[0];
+      if(!e3)return;
+      if(e3.swFlag){sqToast('该不符项已转过三违。');return}
+      e3.swFlag=true;
+      if(window.SW_DRAFT_OPEN)window.SW_DRAFT_OPEN({place:e3.place,source:'双全日检查',method:'现场查处',date:new Date().toISOString().slice(0,10),time:'08:00'});
+      sqToast('已带入地点与来源（双全日检查），请在表单补全条款与考核金额。');
+    }
     else if(act==='back'){if(SQAPP.tab==='histResult'){SQAPP.tab='history';render()}else{SQAPP.tab='task';SQAPP.place=null;render()}}
     else if(act==='offline'){SQAPP.offline=!SQAPP.offline;render()}
     else if(act==='prefetch')prefetch();
