@@ -352,7 +352,14 @@ body.app-on .van-search__field .van-field__left-icon{margin-right:6px;color:#969
 body.app-on .van-search .van-cell{background:transparent;padding:0}
 body.app-on .van-search__field .van-field__control{font-size:13.5px}
 /* 筛选下拉：统一 38px 高、12.5px 字 */
-body.app-on .swapp-ddrow{gap:8px;margin:0 0 12px}
+body.app-on .swapp-filter-row{display:flex;align-items:center;gap:8px;margin:0 0 12px}
+body.app-on .swapp-filter-row .swapp-reset{flex:none;height:40px;padding:0 12px;border:0;border-radius:10px;background:#fff;color:var(--app-primary);font-size:12.5px;font-weight:600;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+body.app-on .sw-ddmenu{flex:1;min-width:0;border-radius:10px;background:#fff;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+body.app-on .sw-ddmenu .van-dropdown-menu__bar{background:#fff;border-radius:10px;box-shadow:none;height:40px}
+body.app-on .sw-ddmenu .van-dropdown-menu__item{background:#fff}
+body.app-on .sw-ddmenu .van-dropdown-menu__title{font-size:12.5px;color:var(--app-t2)}
+body.app-on .sw-ddmenu .van-dropdown-menu__title--down::after,
+body.app-on .sw-ddmenu .van-dropdown-menu__title--up::after{border-color:transparent transparent currentColor currentColor}
 body.app-on .swapp-dd{height:38px;border-radius:10px;font-size:12.5px}
 body.app-on .swapp-ddrow .swapp-reset{height:38px;border-radius:10px;font-size:12.5px;border:1px solid #dcdfe6;background:#fff;color:var(--app-t2)}
 /* FAB / 草稿箱：与 tabbar(72) 保持 12px 视觉间距，草稿箱在下、FAB 在上 */
@@ -2256,8 +2263,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     /* 三违台账 */
     +'    <template v-else-if="SWAPP.tab===\'ledger\'">'
     +'      <van-search v-model="SWAPP.led.kw" placeholder="编号 / 姓名 / 地点 / 内容搜索"/>'
-    +'      <div class="swapp-ddrow">'
-    +'        <button v-for="dd in ledDds" :key="dd.k" class="swapp-dd" :class="{on:SWAPP.led[dd.k]!==\'全部\'}" @click="pickDd(dd)">{{dd.label}}：{{SWAPP.led[dd.k]}}<svg class="icon"><use href="#i-chev-down"/></svg></button>'
+    /* 筛选：van-dropdown-menu（W6，vant 标准筛选形态）——标题=维度名，选中非「全部」时显示当前值 */
+    +'      <div class="swapp-filter-row">'
+    +'        <van-dropdown-menu class="sw-ddmenu" :close-on-click-overlay="true">'
+    +'          <van-dropdown-item v-model="SWAPP.led.lv" :options="ledOpts.lv" :title="ddTitle(\'级别\',SWAPP.led.lv)"/>'
+    +'          <van-dropdown-item v-model="SWAPP.led.src" :options="ledOpts.src" :title="ddTitle(\'来源\',SWAPP.led.src)"/>'
+    +'          <van-dropdown-item v-model="SWAPP.led.method" :options="ledOpts.method" :title="ddTitle(\'查处\',SWAPP.led.method)"/>'
+    +'          <van-dropdown-item v-model="SWAPP.led.pay" :options="ledOpts.pay" :title="ddTitle(\'缴纳\',SWAPP.led.pay)"/>'
+    +'        </van-dropdown-menu>'
     +'        <button class="swapp-reset" @click="ledClear">重置</button>'
     +'      </div>'
     +'      <div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">三违台账（{{ledRows.length}} 条）</div>'
@@ -2338,25 +2351,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     function warnTag(w){return w.status==='待处置'?'warning':(/^忽略：/.test(w.disposeAct)?'info':'success')}
     function rvLabel(){return S.rvKeyLabel()}
     function rvProfile(){return S.rvProfile()}
-    function pickDd(dd){
-      var cur=SWAPP.led[dd.k]!==undefined?SWAPP.led[dd.k]:'全部';
-      openPickSheet(cur,dd.opts,function(t){SWAPP.led[dd.k]=t});
-    }
     function ledClear(){SWAPP.led={kw:'',lv:'全部',src:'全部',method:'全部',pay:'全部'}}
     function warnClear(){SWAPP.warn={status:'全部',kw:''}}
     function fabClick(){openRegister(null,appGroupMode())}
-    var ledDds=[
-      {k:'lv',label:'级别',opts:['全部'].concat(LEVELS)},
-      {k:'src',label:'来源',opts:['全部'].concat(SRC_TYPES)},
-      {k:'method',label:'查处',opts:['全部'].concat(METHODS)},
-      {k:'pay',label:'缴纳',opts:['全部','未缴','已缴','代扣']}
-    ];
+    /* dropdown 选项（text=显示，value=写入 SWAPP.led 的值；「代扣」为筛选键，显示工资代扣） */
+    function optsOf(arr){return arr.map(function(x){return {text:x,value:x}})}
+    var ledOpts={
+      lv:optsOf(['全部'].concat(LEVELS)),
+      src:optsOf(['全部'].concat(SRC_TYPES)),
+      method:optsOf(['全部'].concat(METHODS)),
+      pay:[{text:'全部',value:'全部'},{text:'未缴',value:'未缴'},{text:'工资代扣',value:'代扣'},{text:'已缴',value:'已缴'}]
+    };
+    function ddTitle(label,cur){return cur==='全部'?label:cur}
     return {SWAPP:SWAPP,T:SWAPP_TITLES,ov:ov,ledRows:ledRows,warnRows:warnRows,warnTop:warnTop,
       srcPie:srcPie,profPie:profPie,lvPie:lvPie,studies:studies,draftsN:draftsN,
       mineMetrics:mineMetrics,recentRows:recentRows,mineCompare:mineCompare,ops:ops,
       levelChip:levelChip,payChip:payChip,srcChip:srcChip,statusChip:statusChip,stdBrief:stdBrief,
       warnState:warnState,warnTag:warnTag,rvLabel:rvLabel,rvProfile:rvProfile,
-      pickDd:pickDd,ledClear:ledClear,warnClear:warnClear,fabClick:fabClick,ledDds:ledDds,
+      ledClear:ledClear,warnClear:warnClear,fabClick:fabClick,ledOpts:ledOpts,ddTitle:ddTitle,
       appGroupMode:appGroupMode,esc:esc};
   }
 
