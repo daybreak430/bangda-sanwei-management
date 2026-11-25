@@ -129,6 +129,17 @@ main{max-width:1180px;margin:0 auto;padding:18px 24px 72px}
 .edit-row>*{flex:1;min-width:0}
 .edit-actions{display:flex;gap:8px;justify-content:flex-end}
 .btn.sm{height:28px;padding:0 10px;font-size:12px;box-shadow:none}
+.add-mask{position:fixed;inset:0;z-index:50;background:rgba(16,24,40,.45);display:flex;align-items:flex-start;justify-content:center;padding:6vh 16px;overflow:auto}
+.add-box{width:min(680px,100%);background:#fff;border-radius:12px;box-shadow:0 18px 48px rgba(16,24,40,.22);padding:18px 20px 16px}
+.add-box h3{margin:0 0 12px;font-size:16px;font-weight:700;display:flex;justify-content:space-between;align-items:center}
+.add-box h3 a{color:var(--ink-3);font-size:20px;line-height:1;cursor:pointer;text-decoration:none}
+.add-form{display:grid;gap:10px}
+.add-form label{display:block;margin-bottom:3px;font-size:12px;color:var(--ink-3);font-weight:600}
+.add-form input,.add-form textarea,.add-form select{width:100%;border:1px solid var(--line-strong);border-radius:6px;padding:7px 9px;font-size:13.5px;font-family:inherit;line-height:1.5;background:#fff;color:var(--ink)}
+.add-form textarea{resize:vertical}
+.add-row{display:flex;gap:10px}
+.add-row>*{flex:1;min-width:0}
+.add-actions{display:flex;gap:10px;justify-content:flex-end;margin-top:4px}
 .item.is-flash{border-color:var(--accent);box-shadow:0 0 0 3px rgba(15,118,110,.16)}
 .xref{font:600 12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:var(--accent-ink);text-decoration:none;border-bottom:1px dashed var(--accent-line);padding:0 1px;border-radius:2px}
 .xref:hover{background:var(--accent-soft);border-bottom-style:solid}
@@ -249,6 +260,10 @@ footer b{color:var(--ink-3);font-weight:600}
           <div class="pstats" id="pstats"></div>
         </div>
         <div class="actions">
+          <button class="btn primary" id="btnAdd" type="button" title="新增一条需求">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+            新增需求
+          </button>
           <button class="btn" id="btnCopy" type="button" title="复制未完成需求为 Markdown">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h10"/></svg>
             复制未决
@@ -510,7 +525,7 @@ footer b{color:var(--ink-3);font-weight:600}
 
   /* ---------- 状态（决策 / 已设计 / 编辑 / 删除 均存本机） ---------- */
   var state = { mod:'ALL', prio:'ALL', dec:'all', onlyDesigned:false, q:'',
-                decMap:{}, designed:{}, edits:{}, del:{}, confirmed:{}, editId:'' };
+                decMap:{}, designed:{}, edits:{}, del:{}, confirmed:{}, editId:'', custom:{} };
   try{
     var raw = localStorage.getItem(STORE_KEY);
     if(raw){
@@ -520,13 +535,14 @@ footer b{color:var(--ink-3);font-weight:600}
       state.edits = sv.edits || {};
       state.del = sv.del || {};
       state.confirmed = sv.confirmed || {};
+      state.custom = sv.custom || {};                  /* 用户新增的自定义需求 */
     }
   }catch(e){}
   function persist(){
     try{
       localStorage.setItem(STORE_KEY, JSON.stringify({
         decMap:state.decMap, designed:state.designed, edits:state.edits,
-        del:state.del, confirmed:state.confirmed
+        del:state.del, confirmed:state.confirmed, custom:state.custom
       }));
     }catch(e){}
   }
@@ -584,7 +600,11 @@ footer b{color:var(--ink-3);font-weight:600}
     for(k in e) o[k]=e[k];
     return o;
   }
-  function aliveItems(){ return ITEMS.filter(function(i){return !state.del[i.id]}).map(eff); }
+  function aliveItems(){
+    var base=ITEMS.filter(function(i){return !state.del[i.id]}).map(eff);
+    var custom=Object.keys(state.custom).filter(function(k){return !state.del[k]}).map(function(k){return eff(state.custom[k])});
+    return custom.concat(base);
+  }
   function countBy(fn){ return aliveItems().filter(fn).length; }
 
   /* ---------- 渲染：筛选条 ---------- */
@@ -714,7 +734,8 @@ footer b{color:var(--ink-3);font-weight:600}
 
     var db=el('button','linkbtn del','删除'); db.type='button';
     db.addEventListener('click',function(){
-      if(!window.confirm('删除「'+it.id+' '+it.title+'」？\n仅在本机隐藏，可随时用「恢复已删除」找回。')) return;
+      if(!window.confirm('删除「'+it.id+' '+it.title+'」？\n'+(it.custom?'自定义条目将被彻底移除。':'仅在本机隐藏，可随时用「恢复已删除」找回。'))) return;
+      if(it.custom){ delete state.custom[it.id]; persist(); renderGroups(); sync(); toast('已删除自定义需求 '+it.id); return; }
       state.del[it.id]=1; persist(); renderGroups(); sync(); toast('已删除 '+it.id+'，可用右上角「恢复已删除」找回');
     });
     tools.appendChild(db);
@@ -788,9 +809,11 @@ footer b{color:var(--ink-3);font-weight:600}
   function applyFilter(){
     MODULES.forEach(function(m){
       var sec=$('#groups [data-module="'+m.key+'"]'); if(!sec) return;
-      var shown=0, rows=sec.querySelectorAll('.item');
+      var shown=0, byId={};
+      aliveItems().forEach(function(x){ byId[x.id]=x });
+      var rows=sec.querySelectorAll('.item');
       for(var i=0;i<rows.length;i++){
-        var it=ITEMS.filter(function(x){return x.id===rows[i].getAttribute('data-id')})[0];
+        var it=byId[rows[i].getAttribute('data-id')];
         var target=it?eff(it):null;
         var ok=target&&matches(target);
         rows[i].classList.toggle('is-hide',!ok);
@@ -902,6 +925,67 @@ footer b{color:var(--ink-3);font-weight:600}
     });
   }
 
+  /* ---------- 新增需求（弹窗表单；自定义条目存本机） ---------- */
+  function openAddDialog(){
+    var mask=document.createElement('div'); mask.className='add-mask'; mask.id='addMask';
+    mask.innerHTML=
+      '<div class="add-box">'+
+        '<h3>新增需求<a data-add-close aria-label="关闭">×</a></h3>'+
+        '<div class="add-form">'+
+          '<div class="add-row">'+
+            '<div><label>需求归属 *</label><select data-f="m">'+
+              MODULES.map(function(m){return '<option value="'+m.key+'"'+(m.key==='CM'?' selected':'')+'>'+esc(m.name)+'</option>'}).join('')+
+            '</select></div>'+
+            '<div><label>类型</label><select data-f="kind">'+
+              '<option value="add" selected>新增</option><option value="chg">变更</option></select></div>'+
+            '<div><label>优先级</label><select data-f="prio">'+
+              ['P0','P1','P2','—'].map(function(x){return '<option value="'+x+'"'+(x==='P1'?' selected':'')+'>'+x+'</option>'}).join('')+
+            '</select></div>'+
+          '</div>'+
+          '<div><label>需求标题 *（≤ 60 字）</label><input data-f="title" maxlength="60" placeholder="如：按检查组导出问题清单"></div>'+
+          '<div><label>做法说明 *（≤ 200 字）</label><textarea data-f="detail" rows="3" maxlength="200" placeholder="具体怎么做、范围与边界"></textarea></div>'+
+          '<div><label>依据（录音时间戳 / 原话 / 文件）</label><input data-f="ref" maxlength="120" placeholder="如：00:37 处罚金额就是考核金额"></div>'+
+          '<div><label>现状</label><select data-f="cur">'+
+            '<option value="need" selected>需改造 / 需新增</option><option value="part">部分具备</option><option value="have">已具备</option><option value="info">方案层</option></select></div>'+
+        '</div>'+
+        '<div class="add-actions">'+
+          '<button class="btn" type="button" data-add-close>取消</button>'+
+          '<button class="btn primary" type="button" data-add-save>保存并加入清单</button>'+
+        '</div>'+
+      '</div>';
+    host().appendChild(mask);
+    var q=function(s2){return mask.querySelector(s2)};
+    setTimeout(function(){ var f=q('[data-f="title"]'); if(f) f.focus(); },60);
+    function close(){ mask.remove(); }
+    mask.addEventListener('click',function(e){ if(e.target===mask) close(); });
+    q('[data-add-close]').addEventListener('click',close);
+    q('[data-add-save]').addEventListener('click',function(){
+      var v=function(k){ var n=q('[data-f="'+k+'"]'); return n?n.value.trim():'' };
+      var m=v('m'), title=v('title'), detail=v('detail');
+      var mod=MODULES.filter(function(x){return x.key===m})[0];
+      if(!title){ toast('请填写需求标题'); return }
+      if(!detail){ toast('请填写做法说明'); return }
+      var seq=state.customSeq=(state.customSeq||0)+1;
+      var id=m+'-C'+String(seq).padStart(2,'0');
+      state.custom[id]={ id:id, m:m, custom:true, kind:v('kind'), prio:v('prio'),
+        title:title, detail:detail, ref:v('ref'), cur:v('cur') };
+      persist();
+      close();
+      renderChips(); renderGroups(); renderSecNav(); sync();
+      /* 滚到新条目并高亮 */
+      setTimeout(function(){
+        var n=document.querySelector('.item[data-id="'+id+'"]');
+        if(n){
+          scrollToY(n.getBoundingClientRect().top+window.scrollY-topOffset()-6);
+          n.classList.add('is-flash');
+          setTimeout(function(){ n.classList.remove('is-flash') },1800);
+        }
+      },120);
+      toast('已新增 '+id+'（'+(mod?mod.name:m)+'）');
+    });
+  }
+  function host(){ return document.body; }
+
   function resetFilters(){
     state.mod='ALL'; state.prio='ALL'; state.dec='all'; state.onlyDesigned=false; state.q='';
     var q=$('#q'); if(q) q.value='';
@@ -927,6 +1011,10 @@ footer b{color:var(--ink-3);font-weight:600}
     setTimeout(function(){ node.classList.remove('is-flash'); },1800);
   });
 
+  document.addEventListener('keydown',function(e){
+    var m=document.getElementById('addMask');
+    if(e.key==='Escape'&&m){ m.remove(); }
+  });
   $('#q').addEventListener('input',function(){ state.q=this.value.trim().toLowerCase(); applyFilter(); });
 
   Array.prototype.forEach.call(document.querySelectorAll('#stateSeg button'),function(b){
@@ -953,9 +1041,11 @@ footer b{color:var(--ink-3);font-weight:600}
     state.del={}; persist(); renderGroups(); sync(); toast('已恢复 '+n+' 条被删除的需求');
   });
 
+  $('#btnAdd').addEventListener('click',function(){ openAddDialog(); });
+
   $('#btnReset').addEventListener('click',function(){
     if(!Object.keys(state.decMap).length&&!Object.keys(state.designed).length&&!Object.keys(state.edits).length&&!Object.keys(state.del).length&&!Object.keys(state.confirmed).length){ toast('当前没有可清空的记录'); return; }
-    if(!window.confirm('清空全部决策、已设计、编辑与删除记录吗？此操作不可撤销。')) return;
+    if(!window.confirm('清空全部决策、已设计、编辑与删除记录吗？自定义需求会保留。此操作不可撤销。')) return;
     state.decMap={}; state.designed={}; state.edits={}; state.del={}; state.confirmed={}; state.editId='';
     persist(); renderGroups(); renderConfirms(); renderBatches(); sync(); toast('已重置全部记录');
   });
