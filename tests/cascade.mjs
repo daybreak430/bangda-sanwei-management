@@ -26,10 +26,10 @@ step(await page.locator(dropSel+' .el-cascader-node.in-active-path').first().isV
 await page.locator(dropSel+' .el-cascader-node:visible').last().click(); await sleep(300);
 step((await cas.nth(0).locator('input').inputValue()).length>0,'选中人员回填');
 
-/* 处罚原因：级别 → 行为类别 → 条款（「范围」已移除，hover 逐级三级，末列点叶子） */
+/* 考核依据：级别 → 三违性质 → 条款（「范围」已移除，hover 逐级三级，末列点叶子） */
 await cas.nth(4).click(); await sleep(400);
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '一般三违' }).locator('.el-cascader-node').first().hover(); await sleep(350);
-step(await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).isVisible(),'第二列：行为类别');
+step(await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).isVisible(),'第二列：三违性质');
 await page.locator(dropSel+' .el-cascader-menu', { hasText: '人的不安全行为' }).locator('.el-cascader-node').first().hover(); await sleep(350);
 await page.locator(dropSel+' .el-cascader-menu').last().locator('.el-cascader-node').first().click(); await sleep(400);
 const amt=await dlg.locator('.el-input-number input').inputValue();
@@ -37,8 +37,8 @@ step(amt==='','金额不自动回填（按考核标准手填）');
 let stdHint='';
 try{stdHint=await dlg.locator('.sw-reg-std').textContent({timeout:5000})}catch(e){}
 step(stdHint.indexOf('考核≥500')>=0,'考核标准参考回显: '+stdHint.trim().slice(0,30));
-const catSel=await dlg.locator('.el-select').first().textContent();
-step(catSel.length>0,'行为类别联动: '+catSel.trim());
+const catSel=await dlg.locator('.el-form-item',{hasText:'三违性质'}).locator('.el-select').textContent();
+step(catSel.length>0,'三违性质联动: '+catSel.trim());
 
 /* 搜索平铺（filterable：触发器输入 → 建议面板）：无编号 + 路径 */
 await cas.nth(4).click(); await sleep(400);
@@ -80,9 +80,16 @@ async function hoverPickCas(i){
   }
   return false;
 }
-await dlg.locator('input[placeholder="如：8点班"]').fill('8点班');
+await dlg.locator('input[placeholder="选择发生时间"]').fill('08:00');
 for(const i of [0,1,2,3,4]) await hoverPickCas(i);
 await dlg.locator('.el-input-number input').fill('500');
+/* 新增必填下拉：专业 / 三违类型（2026-11-24 口径） */
+async function pickSel(label,opt){
+  await dlg.locator('.el-form-item',{hasText:label}).locator('.el-select').click();await sleep(350);
+  await page.locator('.el-select-dropdown__item:visible',{hasText:opt}).first().click();await sleep(250);
+}
+await pickSel('专业','采掘');
+await pickSel('三违类型','违反劳动纪律');
 const casVals=[];
 for(let i=0;i<5;i++)casVals.push(await cas.nth(i).locator('input').inputValue());
 step(casVals.every(v=>v.length>0),'五个级联全部有值（hover 逐列点选）');

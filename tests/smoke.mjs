@@ -35,7 +35,7 @@ step(!(await page.locator('.sw-pc').textContent()).includes('逾期'), '台账�
 // 登记表单（Element Plus：el-dialog + el-form + el-cascader）
 await page.locator('[data-sw="register"]').first().click(); await sleep(700);
 step(await page.locator('.el-dialog:visible').isVisible(), '登记 el-dialog 打开');
-step((await page.locator('.el-dialog:visible .el-form-item').count()) === 12, '登记表单 12 个字段');
+step((await page.locator('.el-dialog:visible .el-form-item').count()) === 16, '登记表单 16 个字段（含专业/三违类型/查处方式/帮教人）');
 step((await page.locator('.el-dialog:visible .el-cascader').count()) === 5, '登记表单 5 个 el-cascader');
 await page.locator('.el-dialog:visible .el-cascader').first().click(); await sleep(400);
 step(await page.locator(dropSel + ' .el-cascader-node').first().isVisible(), '级联面板展开（部门级）');
@@ -62,12 +62,12 @@ step(await page.evaluate(() => {
   return ps.length===1 && ps[0].nextElementSibling && ps[0].nextElementSibling.classList.contains('el-table');
 }), '标准库分页组件在表格上方');
 
-// 台账收缴：导出处罚台账 xlsx + 缴纳登记角色门禁（煤矿管理员可见，集团管理员隐藏）
+// 台账收缴：导出考核台账 xlsx + 缴纳登记角色门禁（煤矿管理员可见，集团管理员隐藏）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step(await page.locator('[data-sw="export"]').isVisible(), '台账页头导出按钮');
 const dl = page.waitForEvent('download');
 await page.locator('[data-sw="export"]').click(); await sleep(400);
-step((await dl).suggestedFilename().indexOf('处罚台账.xlsx') >= 0, '导出处罚台账 xlsx');
+step((await dl).suggestedFilename().indexOf('三违考核台账.xlsx') >= 0, '导出三违考核台账 xlsx');
 step((await page.locator('[data-sw="payreg"]').count()) > 0, '煤矿管理员角色可见缴纳登记');
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600);
@@ -150,7 +150,7 @@ step((await page.locator('.swapp-metrics article').count()) === 5, 'APP 总览�
 step((await page.locator('.swapp-fab').textContent()).includes('上报三违'), '右下角上报三违悬浮按钮');
 await page.locator('.swapp-fab').click(); await sleep(700);
 step(await page.locator('#modalMask.open').isVisible(), 'APP 登记抽屉打开（vanilla 链路）');
-step((await page.locator('.modal-body [data-sw-field]').count()) === 12, 'APP 登记表单 12 字段');
+step((await page.locator('.modal-body [data-sw-field]').count()) === 16, 'APP 登记表单 16 字段');
 step((await page.locator('.modal-body input[data-sw-f="reporter"]').inputValue()) === '张卫国', 'APP 上报人自动带入本人');
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(400);
 step(await page.locator('.sw-cascade-sheet').isVisible(), 'APP Vant 级联弹层打开');
@@ -178,7 +178,7 @@ step((await page.locator('.app-bottom [data-tab]').count()) === 4, '返回工作
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(400);
 await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sleep(400);
 await page.locator('.swapp-fab').click(); await sleep(600);
-await page.locator('.modal-body input[data-sw-f="shift"]').fill('8点班');
+await page.locator('.modal-body input[data-sw-f="time"]').fill('08:00');
 await page.locator('#modalConfirm').click(); await sleep(700);
 step(/请完善|必填/.test(await page.locator('#toast').textContent()), 'APP 表单校验提示');
 await page.keyboard.press('Escape'); await sleep(400);
