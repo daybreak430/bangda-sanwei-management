@@ -12,11 +12,14 @@ const VENDOR = [
   ['node_modules/element-plus/dist/index.full.min.js', 'script'],
   ['node_modules/element-plus/dist/locale/zh-cn.min.js', 'script'],
   ['node_modules/element-plus/dist/index.css', 'style'],
+  /* vant（APP 端真组件）：UMD 外部依赖全局 Vue（与 EP 同一实例），先 vue 后 vant */
+  ['node_modules/vant/lib/vant.min.js', 'script'],
+  ['node_modules/vant/lib/index.css', 'style'],
 ];
 
 const vendorHtml = VENDOR.map(([rel, kind]) => {
   const p = join(root, rel);
-  if (!existsSync(p)) throw new Error(`缺少 vendor: ${rel}（先 npm i vue element-plus）`);
+  if (!existsSync(p)) throw new Error(`缺少 vendor: ${rel}（先 npm i vue element-plus vant）`);
   const body = readFileSync(p, 'utf-8');
   return kind === 'script'
     ? `<!-- vendor: ${rel} -->\n<script>\n${body}\n</script>`

@@ -1,10 +1,10 @@
 # 邦达三违管理 + 双全日 Demo（独立项目）
 
-从质量标准化主 Demo 拆出的专项原型（2026-11-13 拆分）。**PC 端为 Vue 3 + Element Plus 真组件应用；APP 端为 Vant 风格原生实现**，两端共用 reactive 数据层。现含两大模块：**三违管理**（台账高频流水线）与**双全日**（八步工作法月度闭环，2026-11-18 起全量落地）。
+从质量标准化主 Demo 拆出的专项原型（2026-11-13 拆分）。**PC 端为 Vue 3 + Element Plus 真组件应用；APP 端为「真 Vant 控件层 + 手写页面结构」混合实现（2026-11-25 起接入 vant@4 UMD，与 Element Plus 共用同一 Vue 实例）**，两端共用 reactive 数据层。现含两大模块：**三违管理**（台账高频流水线）与**双全日**（八步工作法月度闭环，2026-11-18 起全量落地）。
 
 ## 代码边界
 
-- `邦达集团三违管理Demo.html` 为**构建产物**：`scripts/build.mjs` 按 shell-head → **vendor 内联（vue.global.prod + element-plus dist + zh-cn 语言包 + index.css，来自 node_modules，单文件自包含不依赖 CDN）** → pc → shell-tail 拼装；禁止手改产物；改动进片段后 `npm run build`。依赖 `npm i vue element-plus`。
+- `邦达集团三违管理Demo.html` 为**构建产物**：`scripts/build.mjs` 按 shell-head → **vendor 内联（vue.global.prod + element-plus dist + zh-cn 语言包 + index.css + vant/lib/vant.min.js + vant/lib/index.css，来自 node_modules，单文件自包含不依赖 CDN）** → pc → shell-tail 拼装；禁止手改产物；改动进片段后 `npm run build`。依赖 `npm i vue element-plus vant`。
 - `src/shell-head.html`：外壳（顶部导航 / PC 布局 / APP 手机框 / 弹窗 toast 基础 DOM / bd 设计令牌 / bdLayerHost 弹层宿主 / lucide 图标 symbols）。
 - `src/pc.html` 五层：
   1. 通用工具（轻提示 / APP 弹窗 openModal / 地点 mock）；
@@ -37,6 +37,7 @@ APP 的点击、筛选、展开、删除、保存草稿等局部操作后，不�
 
 - PC 加功能改 Vue 模板与 setup；APP 加页面改对应模块的业务层段。三违两端共用 `SWStore`，双全日两端共用 `SQStore`。
 - Element 全局：`Vue` / `ElementPlus` 命名空间（**ElMessage/ElMessageBox 需从 ElementPlus 解构，且每个 IIFE 各自解构**）/ `ElementPlusLocaleZhCn`；**新 Vue app mount 前必须 `app.use(ElementPlus,{locale})`**。
+- **Vant 桥接约定（2026-11-25）**：vant UMD 全局=`vant`（`lib/vant.min.js` 外部依赖全局 Vue，勿再引第二份 Vue）；桥接宿主 `#vantHost` 挂 `.phone` 内（Popup 就地渲染=壳内定位，同 bdLayerHost 原理）；`window.vb.picker/sheet/confirm` 命令式 API（promise；picker 入参字符串列统一映射 {text,value}——vant 4.10 Picker 不接受裸字符串列）；Toast=showToast 内部走 `vant.showToast`（APP teleport `.phone`，PC 回落 body）；简单确认弹窗=`vb.confirm`（showConfirmDialog teleport `.phone`），复杂表单弹窗仍走自定义 openModal（#modalMask/#modalBody/#modalConfirm 测试锚点不变）。
 - 只读控件白底（Element 规范）；图标一律 lucide 内联 symbols，勿用 unicode 字符。
 - **三违口径（2026-11-19 定稿；2026-11-24 集团沟通会考核化修订）**：全端术语「处罚→考核」（考核金额/三违考核台账/考核（通知）单/考核人/考核依据，无残留）；登记字段=被考核人/考核人/考核日期+发生时间（时分，两日期分离）/发现来源（矿自查/集团（公司）监管/上级监管/双全日检查）+查处方式（现场/视频/录音/电话，视频倒查归矿自查）/专业（通防/机运/采掘/地测/调度/安全管理，必填）/三违类型（违章指挥/违章作业/违反劳动纪律）/考核依据（级联=级别→三违性质→条款，条款必选禁手填；三违标准无「范围」字段）/考核金额/三违性质（四类）/帮教人（选填，停班学习表单为输入框）；台账/导出（20 列）补齐新字段，最新考试成绩与考试合格联动停岗培训任务；重复违规按人聚合（违反条款可同可不同，处置拆「处置时间/处置措施」）；停班学习与重复违规均支持导出台账（xlsx），三违标准支持导出 xlsx + 导入 CSV（列=条款编号,级别,行为类别,考核标准,条款内容；编号留空自动生成、已存在则更新）；**PC 端所有列表页分页组件统一在表格上方**。
 - 文档：双全日产品口径与实现说明见 `docs/双全日MVP方案-V0.1.md` 与 `docs/双全日产品功能说明.md`；**接手先读 `docs/交接文档-HANDOFF.md`**。

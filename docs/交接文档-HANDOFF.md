@@ -28,6 +28,8 @@
 
 ⚠️ serve 必须在跑（4181）；测试跑的是**构建产物**，改完 src 先 `npm run build`。
 
+> **Vant 混合接入（2026-11-25 V1a）**：vendor 增 vant/lib/vant.min.js + index.css（+0.44MB，UMD 外部依赖全局 Vue）；桥接层在 shell-tail（`#vantHost` 挂 .phone + `window.vb.picker/sheet/confirm`）；已替换=Toast（van-toast）/身份选择（van-action-sheet）/台账筛选单选（van-picker）/提交检查结果与全部符合确认（van-dialog，测试锚点 .van-dialog__confirm）；V1b 待做=三违级联 sheet→van-cascader、日期 sheet→van-date-picker、其余简单确认、van-uploader。检查脚本段数 12→13。
+
 ## 3. 代码地图（src/pc.html ≈ 5900 行，分两大段）
 
 ### 3.1 三违管理（2–3151 行）

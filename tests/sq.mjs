@@ -232,7 +232,7 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 
 // APP 点检 + 签字
 await page.locator('#toApp').click(); await sleep(400);
-await page.locator('[data-app-role="member"]').click(); await sleep(400);
+await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(400);
 await page.locator('[data-sqapp-open]').click(); await sleep(600);
 step((await page.locator('.app-bottom [data-sqapp-tab]').allTextContents()).join('/') === '实测实量/问题汇总', 'APP 实测实量/问题汇总 2 Tab');
 step((await page.locator('#appPage').textContent()).includes('预下载本组检查表'), '任务页含预下载');
@@ -251,11 +251,11 @@ if (okBtnIdx >= 0) {
   step(v.includes('____'), 'SQ-C07：现状描述预填标准原文并挖空数字');
   await page.locator('#modalBody textarea[data-sq-f="desc"]').fill(v.replace(/____/g, '12'));
   await page.locator('#modalConfirm').click(); await sleep(450);
-  step((await page.locator('#toast').textContent()).includes('实测值已记录'), 'SQ-C07：实测值保存提示');
+  step((await page.locator('.van-toast').textContent()).includes('实测值已记录'), 'SQ-C07：实测值保存提示');
 } else { step(true, 'SQ-C07：当前地点无含数字标准（跳过）'); }
 await page.locator('[data-sqapp-all-place]').click(); await sleep(500);
-step(await page.locator('.modal-mask.open').isVisible(), '地点级全部符合需二次确认');
-await page.locator('#modalConfirm').click(); await sleep(500);
+step(await page.locator('.van-dialog').isVisible(), '地点级全部符合需二次确认（van-dialog）');
+await page.locator('.van-dialog__confirm').click(); await sleep(500);
 step((await page.locator('.sq-check-prog').textContent()).includes('80/80'), '一键全部符合');
 // 制造一条不符合项（供组长汇总核查页编辑/删除验证）
 await page.locator('[data-sqapp-set$="|不符合"]').first().click(); await sleep(450);
@@ -277,13 +277,13 @@ for (const nm of pNames) {
   if ((await row.textContent()).includes('已离线保存')) continue;
   await row.click(); await sleep(350);
   await page.locator('[data-sqapp-all-place]').click(); await sleep(250);
-  await page.locator('#modalConfirm').click(); await sleep(350);
+  await page.locator('.van-dialog__confirm').click(); await sleep(350);
   await page.locator('[data-sqapp="save"]').click(); await sleep(400);
 }
 step(await page.locator('[data-sqapp="submit-check"]').isVisible(), '全部地点离线保存后出现「提交检查结果」');
 await page.locator('[data-sqapp="submit-check"]').click(); await sleep(300);
-step((await page.locator('#modalBody').textContent()).includes('确认提交'), '提交检查结果二次确认');
-await page.locator('#modalConfirm').click(); await sleep(400);
+step((await page.locator('.van-dialog').textContent()).includes('确认提交'), '提交检查结果二次确认（van-dialog）');
+await page.locator('.van-dialog__confirm').click(); await sleep(400);
 step(await page.locator('#sqUpNote').isVisible(), '上传进度模态');
 await sleep(2400);
 step((await page.locator('#sqDock').textContent()).includes('已提交 · 待组长汇总'), '组员提交后「待组长汇总」');
@@ -320,16 +320,16 @@ step(await page.locator('[data-sqapp-history]').isVisible(), '历史列表返回
 // 组长：提交 → 汇总核查 → 签字 → 待汇总 → 检查结果（重新进入双全日模块）
 await page.locator('[data-sqapp-open]').click(); await sleep(500);
 await page.locator('.swapp-role').first().click(); await sleep(400);
-await page.locator('[data-app-role="leader"]').click(); await sleep(600);
+await page.locator('.van-action-sheet__item', { hasText: '检查组长' }).click(); await sleep(600);
 const lNames = (await page.locator('[data-sqapp-place]').allTextContents()).map(t => t.replace(/›/g, '').trim());
 for (const nm of lNames) {
   await page.locator('[data-sqapp-place]', { hasText: nm }).first().click(); await sleep(350);
   await page.locator('[data-sqapp-all-place]').click(); await sleep(250);
-  await page.locator('#modalConfirm').click(); await sleep(350);
+  await page.locator('.van-dialog__confirm').click(); await sleep(350);
   await page.locator('[data-sqapp="save"]').click(); await sleep(350);
 }
 await page.locator('[data-sqapp="submit-check"]').click(); await sleep(300);
-await page.locator('#modalConfirm').click(); await sleep(2600);
+await page.locator('.van-dialog__confirm').click(); await sleep(2600);
 step((await page.locator('.swapp-head b').textContent()).includes('汇总核查'), '组长提交后进入汇总核查');
 step((await page.locator('#appPage').textContent()).includes('组长签字'), '汇总核查含签字模块');
 step((await page.locator('[data-sqapp="review-edit"]').count()) >= 1, '汇总核查组长可编辑不符合项');
@@ -343,7 +343,7 @@ step((await page.locator('#modalBody').textContent()).includes('按「符合」�
 await page.locator('#modalConfirm').click(); await sleep(500);
 step((await page.locator('[data-sqapp="review-del"]').count()) === delBefore - 1, '删除后不符合项减少 1 条（' + delBefore + '→' + (delBefore - 1) + '）');
 await page.locator('[data-sqapp="review-submit"]').click(); await sleep(400);
-step((await page.locator('#toast').textContent()).includes('请签字后再提交'), '未签字提交被拦截');
+step((await page.locator('.van-toast').textContent()).includes('请签字后再提交'), '未签字提交被拦截');
 await page.locator('[data-sqapp="review-sign"]').click(); await sleep(700);
 step(await page.locator('.sq-sign-page').isVisible(), '横屏签字板打开');
 step(await page.evaluate(() => {
@@ -405,8 +405,8 @@ step(/共 56 条/.test(await page.locator('.sw-pc .el-pagination__total').first(
 step((await page.locator('.sw-pc .el-table__header').first().textContent()).includes('煤矿'), '集团台账含煤矿列');
 // APP 角色：每次进入先选；集团视图
 await page.locator('#toApp').click(); await sleep(600);
-step(await page.locator('#appRoleSheet').isVisible(), '进入 APP 弹出身份选择（每次进入）');
-await page.locator('[data-app-role="group"]').click(); await sleep(400);
+step(await page.locator('.van-action-sheet').isVisible(), '进入 APP 弹出身份选择（van-action-sheet）');
+await page.locator('.van-action-sheet__item', { hasText: '集团管理员' }).click(); await sleep(400);
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step((await page.locator('#appPage').innerText()).includes('两矿合计'), 'APP 集团三违为跨矿汇总');
 step((await page.locator('.swapp-role').first().textContent()).includes('集团'), 'APP 模块内角色胶囊显示集团');
@@ -443,8 +443,8 @@ step((await page.locator('#sqApp .page-title button', { hasText: '新增' }).cou
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(500);
 await page.locator('#toApp').click(); await sleep(600);
-step(await page.locator('#appRoleSheet').isVisible(), '再次进入 APP 重新选择身份');
-await page.locator('[data-app-role="member"]').click(); await sleep(300);
+step(await page.locator('.van-action-sheet').isVisible(), '再次进入 APP 重新选择身份');
+await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(300);
 await page.locator('#toPc').click(); await sleep(500);
 
 await page.locator('.qa-sq-fab').click(); await sleep(900);

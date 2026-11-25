@@ -289,31 +289,75 @@
       askAppRole();
     }
   }
-  /* ===== APP 进入身份选择（底部弹层） ===== */
+  /* ===== APP 进入身份选择（van-action-sheet 真组件，2026-11-25 Vant 混合接入） ===== */
   window.QA_APP_ROLE='';
+  function applyAppRole(r){
+    window.QA_APP_ROLE=r;
+    if(window.swApp&&window.swApp.active)window.swApp.render();
+    /* 双全日按角色重新进入（重置点检/提交/核查阶段，避免跨角色残留） */
+    if(window.sqApp&&window.sqApp.active){window.sqApp.reset();window.sqApp.enter();}
+  }
   function askAppRole(){
-    var phone=document.querySelector('.phone');if(!phone)return;
-    var old=document.getElementById('appRoleSheet');if(old)old.remove();
-    var d=document.createElement('div');d.id='appRoleSheet';d.className='app-role-sheet';
-    d.innerHTML='<div class="ars-mask"></div><div class="ars-body"><h3>选择进入身份</h3>'
-      +'<button type="button" data-app-role="leader"><b>煤矿端检查组长</b><span>张大军 · 第一组组长：点检、提交、汇总核查与签字</span></button>'
-      +'<button type="button" data-app-role="member"><b>煤矿端检查组员</b><span>朱孔令 · 第一组组员：点检与离线保存、提交本组结果</span></button>'
-      +'<button type="button" data-app-role="group"><b>集团管理员</b><span>所辖煤矿汇总 · 只读与督办</span></button></div>';
-    phone.appendChild(d);
+    window.vb.sheet({title:'选择进入身份',actions:[
+      {name:'煤矿端检查组长',subname:'张大军 · 第一组组长：点检、提交、汇总核查与签字',role:'leader'},
+      {name:'煤矿端检查组员',subname:'朱孔令 · 第一组组员：点检与离线保存、提交本组结果',role:'member'},
+      {name:'集团管理员',subname:'所辖煤矿汇总 · 只读与督办',role:'group'}
+    ]}).then(function(a){
+      if(!a){askAppRole();return} /* 身份必选：点遮罩关闭后重弹（沿用旧口径） */
+      applyAppRole(a.role);
+    });
   }
   window.askAppRole=askAppRole;
   document.addEventListener('click',function(e){
-    var b=e.target.closest('[data-app-role]');
-    if(b){
-      window.QA_APP_ROLE=b.getAttribute('data-app-role');
-      var sh=document.getElementById('appRoleSheet');if(sh)sh.remove();
-      if(window.swApp&&window.swApp.active)window.swApp.render();
-      /* 双全日按角色重新进入（重置点检/提交/核查阶段，避免跨角色残留） */
-      if(window.sqApp&&window.sqApp.active){window.sqApp.reset();window.sqApp.enter();}
-      return;
-    }
     if(e.target.closest('[data-app-role-switch]')){askAppRole();return;}
   });
+
+  /* ===== Vant 桥接层（2026-11-25 混合接入）：手机壳内挂真组件宿主，vb.* 命令式 API 供现有原生渲染层调用 =====
+     Popup 在宿主内就地渲染（.phone 为 transform 上下文，fixed 即壳内定位，同 bdLayerHost 原理）；
+     Toast/Dialog 走 vant 函数式 API，teleport 指向 .phone（PC 模式 Toast 回落 body） */
+  (function(){
+    var phone=document.querySelector('.phone');
+    if(phone&&!document.getElementById('vantHost')){
+      var h=document.createElement('div');h.id='vantHost';phone.appendChild(h);
+    }
+    var host=document.getElementById('vantHost');
+    if(!host||!window.vant)return;
+    var B=Vue.reactive({pick:{show:false,title:'',columns:[],resolve:null},sheet:{show:false,title:'',actions:[],resolve:null}});
+    function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
+    function closeSheet(v){B.sheet.show=false;var r=B.sheet.resolve;B.sheet.resolve=null;if(r)r(v)}
+    var app=Vue.createApp({
+      setup:function(){
+        return {B:B,
+          pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?(o.text):null)},
+          pickHide:function(v){if(!v)closePick(null)},
+          sheetSel:function(a){closeSheet(a)},
+          sheetHide:function(v){if(!v)closeSheet(null)}};
+      },
+      template:'<div>'
+        +'<van-popup :show="B.pick.show" position="bottom" round @update:show="pickHide">'
+        +'<van-picker :title="B.pick.title" :columns="B.pick.columns" @confirm="pickOk" @cancel="closePick(null)"/>'
+        +'</van-popup>'
+        +'<van-action-sheet :show="B.sheet.show" :title="B.sheet.title" :actions="B.sheet.actions" close-on-click-action @select="sheetSel" @update:show="sheetHide"/>'
+        +'</div>'
+    });
+    app.use(window.vant);
+    app.mount(host);
+    window.vb={
+      /* 单选弹层（替代 sw-cascade-sheet 单选列表）：resolve 选中项文本，取消/遮罩= null。
+         vant 4.10 Picker 需对象列（{text,value}），字符串入参在此统一映射 */
+      picker:function(o){return new Promise(function(res){
+        var cols=(o.columns||[]).map(function(c){return (c&&typeof c==='object')?c:{text:c,value:c}});
+        B.pick.title=o.title||'请选择';B.pick.columns=cols;B.pick.resolve=res;B.pick.show=true;})},
+      /* 动作面板（身份选择等）：resolve 所选 action 对象（含自定义字段），关闭= null */
+      sheet:function(o){return new Promise(function(res){
+        B.sheet.title=o.title||'';B.sheet.actions=o.actions||[];B.sheet.resolve=res;B.sheet.show=true;})},
+      /* 确认弹窗（vant Dialog 函数式）：确认=true，取消=false */
+      confirm:function(o){return vant.showConfirmDialog({
+        title:o.title||'提示',message:o.message||'',
+        confirmButtonText:o.confirmText||'确认',cancelButtonText:o.cancelText||'取消',
+        teleport:'.phone'}).then(function(){return true}).catch(function(){return false})}
+    };
+  })();
   toPc.addEventListener('click',function(){setMode('pc')});
   toApp.addEventListener('click',function(){setMode('app')});
 

@@ -1,12 +1,10 @@
 <script>
 /* ===== 通用工具：轻提示 / 弹窗 / 分页库 / 地点 mock（自包含，无外部依赖） ===== */
 (function(){
-  var toastTimer=null;
+  /* Toast：van-toast 真组件（2026-11-25 Vant 混合接入）；APP 模式 teleport 进 .phone（transform 上下文），PC 回落 body */
   window.showToast=function(msg){
-    var t=document.getElementById('toast');
-    t.textContent=msg;t.classList.add('show');
-    if(toastTimer)clearTimeout(toastTimer);
-    toastTimer=setTimeout(function(){t.classList.remove('show')},2400);
+    var appOn=document.body.classList.contains('app-on');
+    vant.showToast({message:msg,duration:2400,type:'text',teleport:appOn?'.phone':'body'});
   };
   var modalMask=document.getElementById('modalMask'),modalTitle=document.getElementById('modalTitle'),
       modalBody=document.getElementById('modalBody'),modalConfirm=document.getElementById('modalConfirm'),modalHandler=null;
@@ -259,7 +257,7 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .swapp-filter-label{margin:10px 2px 0;font-size:12px;color:#8a97a8}
 .swapp-ddrow{display:flex;gap:8px;margin:10px 0 0}
 .swapp-ddrow .swapp-reset{flex:none;height:36px;padding:0 14px;border-radius:8px}
-.swapp-dd{flex:1;height:36px;display:flex;align-items:center;justify-content:space-between;gap:6px;padding:0 12px;border:1px solid #dcdfe6;border-radius:8px;background:#fff;color:#4e5969;font-size:13px;cursor:pointer}
+.swapp-dd{flex:1;min-width:0;height:36px;display:flex;align-items:center;justify-content:space-between;gap:4px;padding:0 8px;border:1px solid #dcdfe6;border-radius:8px;background:#fff;color:#4e5969;font-size:12px;cursor:pointer;white-space:nowrap}
 .swapp-dd .icon{width:14px;height:14px;color:#8e95a2;flex:none}
 .swapp-dd.on{border-color:rgba(22,104,250,.45);color:#1668fa;background:rgba(22,104,250,.05);font-weight:600}
 .swapp-dd.on .icon{color:#1668fa}
@@ -1405,22 +1403,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       });
     });
   }
+  /* 单选弹层：van-picker 真组件（2026-11-25 Vant 混合接入，替代 sw-cascade-sheet 单选列表） */
   function openPickSheet(cur,opts,onpick,title){
-    var host=window.bdLayerHost?window.bdLayerHost():document.body;
-    var mask=document.createElement('div');mask.className='sw-cascade-mask';
-    var sheet=document.createElement('div');sheet.className='sw-cascade-sheet';
-    function close(){mask.remove();sheet.remove();document.removeEventListener('keydown',onKey,true)}
-    function onKey(e){if(e.key==='Escape'){e.stopPropagation();close()}}
-    document.addEventListener('keydown',onKey,true);
-    mask.addEventListener('click',close);
-    sheet.innerHTML='<div class="sw-casc-head"><b>'+esc(title||'请选择')+'</b><button class="sw-casc-x" aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div><div class="sw-casc-list">'
-      +opts.map(function(o){return '<div class="sw-casc-row sw-rec-row'+(o===cur?' sel':'')+'" data-t="'+esc(o)+'"><span class="sw-rec-main"><span class="who">'+esc(o)+'</span></span><span class="sw-rec-ok">✓</span></div>'}).join('')
-      +'</div>';
-    sheet.querySelectorAll('.sw-rec-row').forEach(function(r0){
-      r0.addEventListener('click',function(){close();onpick(r0.getAttribute('data-t'))});
+    if(!(window.vb&&window.vb.picker)){onpick(cur);return}
+    window.vb.picker({title:title||'请选择',columns:opts}).then(function(v){
+      if(v!=null)onpick(v);else onpick(cur); /* 取消=保持原值（旧行为即不变更） */
     });
-    sheet.querySelector('.sw-casc-x').addEventListener('click',close);
-    host.appendChild(mask);host.appendChild(sheet);
   }
   window.appModalInit=function(){
     makeDatePickable();
@@ -5852,13 +5840,16 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     window.__sqUpTimer=setInterval(tick,220);
   }
   function submitCheck(){
-    var role=isLeaderRole()?'组长':'组员';
-    window.openModal('提交检查结果',
-      '<p style="font-size:13px;line-height:1.75;color:#4e5969">将提交「'+esc(curGroup()?curGroup().name:'')+'」本次检查的 '+ncExecs(curGroup()?curGroup().name:'').length+' 条不符合记录与全部检查项结果。提交后由组长汇总核查并签字。确认提交？</p>',
-      '确认提交', function(){window.closeModal();uploadModal(function(){
+    /* 确认弹窗=van-dialog（vant showConfirmDialog，2026-11-25）；上传进度模态保持自定义 */
+    window.vb.confirm({title:'提交检查结果',confirmText:'确认提交',
+      message:'将提交「'+(curGroup()?curGroup().name:'')+'」本次检查的 '+ncExecs(curGroup()?curGroup().name:'').length+' 条不符合记录与全部检查项结果。提交后由组长汇总核查并签字。确认提交？'
+    }).then(function(ok){
+      if(!ok)return;
+      uploadModal(function(){
         if(isLeaderRole()){SQAPP.phase='review';SQAPP.tab='review';SQAPP.reviewSig=false;render();sqToast('已提交，进入汇总核查。');}
         else{SQAPP.phase='submitted';SQAPP.tab='task';render();sqToast('已提交，待组长汇总核查。');}
-      })});
+      });
+    });
   }
   function viewReview(){
     var p=curPlan(),g=curGroup();if(!p||!g)return '<div class="swapp-empty">本月暂无双全日计划</div>';
@@ -6519,10 +6510,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     if(e.target.closest('[data-sqapp-all-place]')){
       e.stopPropagation();
       var pl=SQAPP.place,pr=progressOf(pl),un=pr.total-pr.done;
-      window.openModal('全部符合确认',
-        '<p style="font-size:13px;line-height:1.7;color:#4e5969">将把「'+esc(pl)+'」未确认的 <b>'+un+'</b> 项全部确认为符合'+(pr.nc?('，已登记的 <b>'+pr.nc+'</b> 项不符合保留'):(''))+'。线下逐项核实过再操作。</p>',
-        '确认全部符合',
-        function(){window.closeModal();confirmPlace(pl);});
+      window.vb.confirm({title:'全部符合确认',confirmText:'确认全部符合',
+        message:'将把「'+pl+'」未确认的 '+un+' 项全部确认为符合'+(pr.nc?('，已登记的 '+pr.nc+' 项不符合保留'):(''))+'。线下逐项核实过再操作。'
+      }).then(function(ok){
+        if(ok)confirmPlace(pl);
+      });
       return;
     }
     var st=e.target.closest('[data-sqapp-set]');
@@ -6625,7 +6617,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   function dynPaneVisible(cls){var e=document.querySelector('#sqApp '+cls);return !!e&&e.offsetParent!==null}
   function rowBtn(txt){var b=document.querySelectorAll('#sqApp .el-table__row button');for(var i=0;i<b.length;i++){if(b[i].offsetParent!==null&&b[i].textContent.indexOf(txt)>=0)return b[i]}return null}
   function pcPage(page,ct){ ST.ui.page=page;if(ct)ST.ui.ct=ct;if(window.sqRenderSide)window.sqRenderSide(); }
-  function pickAppRole(r){var b=document.querySelector('#appRoleSheet [data-app-role="'+r+'"]');if(b)b.click()}
+  function pickAppRole(r){
+    var map={leader:'检查组长',member:'检查组员',group:'集团管理员'};
+    var items=document.querySelectorAll('.van-action-sheet__item');
+    for(var i=0;i<items.length;i++){if((items[i].textContent||'').indexOf(map[r]||'')>=0){items[i].click();return}}
+  }
   function appTab(t){ if(window.qaSetMode)window.qaSetMode('app'); pickAppRole('member'); setTimeout(function(){ if(window.sqApp){window.sqApp.enter();window.sqApp.go(t);} },160); }
   var STEPS=[
     {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'八步工作台',desc:'按 55 号文八步组织日常工作；总览六张指标卡汇总本月计划 / 覆盖率 / 检查项 / 不符 / 问题 / 三违（双全日来源），检查组进度表含组长与组员。本次演示会逐步打开关键表单：提示「打开/点击」时请跟着操作，打开后表单会模拟填写并讲解字段。'},

@@ -98,7 +98,7 @@ step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySele
 
 /* ---------- APP：Vant 底部弹层 ---------- */
 await page.click('#toApp'); await sleep(700);
-await page.locator('[data-app-role="member"]').click(); await sleep(400);
+await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(400);
 await page.click('.app-icon[data-swapp-open]'); await sleep(500);
 await page.click('.swapp-fab'); await sleep(600);
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(450);

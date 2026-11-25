@@ -153,7 +153,7 @@ step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');
 
 // APP 端（原生 Vant 风格实现不受 Vue 重构影响）
 await page.locator('#toApp').click(); await sleep(700);
-await page.locator('[data-app-role="member"]').click(); await sleep(400);
+await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(400);
 step(await page.locator('.phone').isVisible(), 'APP 手机壳显示');
 step((await page.locator('.app-bottom button').count()) === 4, 'APP 底部四页签');
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
@@ -194,7 +194,7 @@ await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sle
 await page.locator('.swapp-fab').click(); await sleep(600);
 await page.locator('.modal-body input[data-sw-f="time"]').fill('08:00');
 await page.locator('#modalConfirm').click(); await sleep(700);
-step(/请完善|必填/.test(await page.locator('#toast').textContent()), 'APP 表单校验提示');
+step(/请完善|必填/.test(await page.locator('.van-toast').textContent()), 'APP 表单校验提示（van-toast）');
 await page.keyboard.press('Escape'); await sleep(400);
 await page.locator('#toPc').click(); await sleep(700);
 step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
