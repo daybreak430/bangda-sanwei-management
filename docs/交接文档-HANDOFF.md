@@ -30,6 +30,8 @@
 
 > **Vant 混合接入（2026-11-25 V1a）**：vendor 增 vant/lib/vant.min.js + index.css（+0.44MB，UMD 外部依赖全局 Vue）；桥接层在 shell-tail（`#vantHost` 挂 .phone + `window.vb.picker/sheet/confirm`）；已替换=Toast（van-toast）/身份选择（van-action-sheet）/台账筛选单选（van-picker）/提交检查结果与全部符合确认（van-dialog，测试锚点 .van-dialog__confirm）；V1b 待做=三违级联 sheet→van-cascader、日期 sheet→van-date-picker、其余简单确认、van-uploader。检查脚本段数 12→13。
 
+> **Vant V1b（2026-11-25）**：桥接 API 扩 `vb.cascader`（van-cascader：树映射+value 回显展开+finish 关闭；无搜索——移动端级联搜索口径暂缺，自定义 sheet 兜底保留）/`vb.date`（van-date-picker）/`vb.mountUploader`（van-uploader 挂进 openModal 表单容器，MEDIA 桥接、先 unmount 旧实例）；级联/日期/上传全部切换，其余简单确认（提交核查结果/删除不符合项/删除草稿）换 vb.confirm；**shell-tail 消息中心漏网「处罚通知单」文案补清扫**（批1 只扫了 pc.html 的教训：术语清扫必须按文件全量 grep 而非按模块段）；测试=cascade APP 段重写（van-cascader 定位：**只点 `.van-cascader__options` 最后一组**——旧面板选项留 DOM 但移出可视区，点击会被 app-wrap 拦截；关闭动画 300ms 断言需 sleep≥650）+ sq review 确认锚点换 van-dialog；四套全绿（smoke 97 / cascade 23 / sq 189 / check）。**坑**：shell-tail 桥接注释 `/*...` 漏 `*/` 时整段脚本静默失效（APP 弹层全挂），语法检查必须按构建产物段全量 acorn 校验。
+
 ## 3. 代码地图（src/pc.html ≈ 5900 行，分两大段）
 
 ### 3.1 三违管理（2–3151 行）

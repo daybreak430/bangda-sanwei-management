@@ -167,10 +167,10 @@ step(await page.locator('#modalMask.open').isVisible(), 'APP 登记抽屉打开�
 step((await page.locator('.modal-body [data-sw-field]').count()) === 16, 'APP 登记表单 16 字段');
 step((await page.locator('.modal-body input[data-sw-f="reporter"]').inputValue()) === '张卫国', 'APP 上报人自动带入本人');
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(400);
-step(await page.locator('.sw-cascade-sheet').isVisible(), 'APP Vant 级联弹层打开');
-await page.locator('.sw-casc-row[data-branch="1"]').first().click(); await sleep(300);
-await page.locator('.sw-casc-row[data-leaf]').first().click(); await sleep(400);
-step((await page.locator('.sw-cascade-sheet').count()) === 0, 'APP 级联选中回填并关闭');
+step(await page.locator('.van-cascader').isVisible(), 'APP 级联弹层打开（van-cascader）');
+await page.locator('.van-cascader__options').last().locator('.van-cascader__option').first().click(); await sleep(400);
+await page.locator('.van-cascader__options').last().locator('.van-cascader__option').first().click(); await sleep(500);
+step(!(await page.locator('.vb-casc .van-popup').first().isVisible()), 'APP 级联选中回填并关闭');
 await page.keyboard.press('Escape'); await sleep(300);
 
 // 草稿箱：底部弹层（滑出大半屏 + 遮罩，打开时隐藏底部子 tab），「补充」替代「提交」

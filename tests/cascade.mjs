@@ -101,26 +101,24 @@ await page.click('#toApp'); await sleep(700);
 await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(400);
 await page.click('.app-icon[data-swapp-open]'); await sleep(500);
 await page.click('.swapp-fab'); await sleep(600);
-await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(450);
-step(await page.locator('.sw-cascade-sheet').isVisible(),'APP 底部弹层打开');
-step(await page.locator('.sw-cascade-mask').isVisible(),'遮罩层显示');
-step((await page.locator('.sw-casc-row[data-branch="1"]').count())>=1,'弹层第一级列表');
-await page.locator('.sw-casc-row[data-branch="1"]').first().click(); await sleep(300);
-step((await page.locator('.sw-casc-tab').count())===2,'已选 tab 生成（部门 + 请选择）');
-await page.locator('.sw-casc-row[data-leaf]').first().click(); await sleep(400);
-step((await page.locator('.sw-cascade-sheet').count())===0,'选中后弹层关闭');
+/* van-cascader（V1b 真组件）：只点最后一组面板的选项（旧面板选项留在 DOM 但已移出可视区） */
+await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(500);
+step(await page.locator('.van-cascader').isVisible(),'APP 级联弹层打开（van-cascader）');
+step((await page.locator('.van-cascader__options').count())===1,'弹层第一级面板（部门）');
+await page.locator('.van-cascader__options').last().locator('.van-cascader__option').first().click(); await sleep(400);
+step((await page.locator('.van-cascader__options').count())===2,'第二级面板展开（部门→人员）');
+await page.locator('.van-cascader__options').last().locator('.van-cascader__option').first().click(); await sleep(650);
+step(!(await page.locator('.vb-casc .van-popup').first().isVisible()),'选中叶子后弹层关闭（finish）');
 step((await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').inputValue()).length>0,'APP 级联回填');
-/* 再次打开回显勾选 */
-await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(450);
-step(await page.locator('.sw-casc-row.sel').first().isVisible(),'再次打开勾选回显');
-await page.locator('.sw-casc-x').click(); await sleep(300);
-step((await page.locator('.sw-cascade-sheet').count())===0,'× 关闭弹层');
-/* 搜索平铺 */
-await page.locator('.modal-body [data-sw-cascade="code"] [data-sw-cv]').click(); await sleep(450);
-await page.locator('.sw-cascade-sheet .sw-cascade-search').fill('睡岗'); await sleep(450);
-step(await page.locator('.sw-casc-row[data-leaf]').first().isVisible(),'弹层搜索平铺');
-await page.locator('.sw-cascade-mask').click({position:{x:10,y:10}}); await sleep(300);
-step((await page.locator('.sw-cascade-sheet').count())===0,'遮罩点击关闭');
+/* 再次打开回显勾选（van-cascader 按 value 展开路径并标记选中） */
+await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(500);
+step(await page.locator('.van-cascader__option--selected').first().isVisible(),'再次打开勾选回显');
+await page.locator('.vb-casc .van-overlay').click({ position: { x: 10, y: 10 } }); await sleep(650);
+step(!(await page.locator('.vb-casc .van-popup').first().isVisible()),'遮罩点击关闭');
+/* 考核依据级联（同组件）+ 选条款联动 */
+await page.locator('.modal-body [data-sw-cascade="code"] [data-sw-cv]').click(); await sleep(500);
+step((await page.locator('.van-cascader__options').count())===1,'考核依据级联第一级（级别）');
+await page.locator('.vb-casc .van-overlay').click({ position: { x: 10, y: 10 } }); await sleep(300);
 
 console.log('ERRORS:',errs.length?errs.join(' | '):'无');
 await browser.close();

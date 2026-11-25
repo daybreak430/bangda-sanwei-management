@@ -312,9 +312,8 @@
     if(e.target.closest('[data-app-role-switch]')){askAppRole();return;}
   });
 
-  /* ===== Vant 桥接层（2026-11-25 混合接入）：手机壳内挂真组件宿主，vb.* 命令式 API 供现有原生渲染层调用 =====
-     Popup 在宿主内就地渲染（.phone 为 transform 上下文，fixed 即壳内定位，同 bdLayerHost 原理）；
-     Toast/Dialog 走 vant 函数式 API，teleport 指向 .phone（PC 模式 Toast 回落 body） */
+  /* ===== Vant 桥接层（2026-11-25 混合接入）：手机壳内挂真组件宿主，vb.* 命令式 API 供现有原生渲染层调用。
+     Toast/Dialog 走 vant 函数式 API teleport 到 .phone（PC 模式 Toast 回落 body）；Popup 在宿主内就地渲染（壳内定位） */
   (function(){
     var phone=document.querySelector('.phone');
     if(phone&&!document.getElementById('vantHost')){
@@ -322,40 +321,161 @@
     }
     var host=document.getElementById('vantHost');
     if(!host||!window.vant)return;
-    var B=Vue.reactive({pick:{show:false,title:'',columns:[],resolve:null},sheet:{show:false,title:'',actions:[],resolve:null}});
+    var B=Vue.reactive({
+      pick:{show:false,title:'',columns:[],resolve:null},
+      sheet:{show:false,title:'',actions:[],resolve:null},
+      casc:{show:false,title:'',options:[],value:'',resolve:null},
+      date:{show:false,title:'',value:null,resolve:null}
+    });
     function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
     function closeSheet(v){B.sheet.show=false;var r=B.sheet.resolve;B.sheet.resolve=null;if(r)r(v)}
+    function closeCasc(v){B.casc.show=false;var r=B.casc.resolve;B.casc.resolve=null;if(r)r(v)}
+    function closeDate(v){B.date.show=false;var r=B.date.resolve;B.date.resolve=null;if(r)r(v)}
     var app=Vue.createApp({
       setup:function(){
-        return {B:B,
-          pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?(o.text):null)},
+        return {
+          B:B,
+          minD:new Date(2020,0,1),
+          maxD:new Date(2035,11,31),
+          pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?o.text:null)},
           pickHide:function(v){if(!v)closePick(null)},
           sheetSel:function(a){closeSheet(a)},
-          sheetHide:function(v){if(!v)closeSheet(null)}};
+          sheetHide:function(v){if(!v)closeSheet(null)},
+          cascOk:function(e){var so=e.selectedOptions||[],last=so[so.length-1]||null;closeCasc(last?{value:last.value,label:last.text}:null)},
+          cascHide:function(v){if(!v)closeCasc(null)},
+          dateOk:function(e){closeDate((e.selectedValues||[]).join('-'))},
+          dateCancel:function(){closeDate(null)},
+          dateHide:function(v){if(!v)closeDate(null)}
+        };
       },
-      template:'<div>'
-        +'<van-popup :show="B.pick.show" position="bottom" round @update:show="pickHide">'
+      template:
+        '<div>'
+        +'<div class="vb-pick"><van-popup :show="B.pick.show" position="bottom" round @update:show="pickHide">'
         +'<van-picker :title="B.pick.title" :columns="B.pick.columns" @confirm="pickOk" @cancel="closePick(null)"/>'
-        +'</van-popup>'
-        +'<van-action-sheet :show="B.sheet.show" :title="B.sheet.title" :actions="B.sheet.actions" close-on-click-action @select="sheetSel" @update:show="sheetHide"/>'
+        +'</van-popup></div>'
+        +'<div class="vb-sheet"><van-action-sheet :show="B.sheet.show" :title="B.sheet.title" :actions="B.sheet.actions" close-on-click-action @select="sheetSel" @update:show="sheetHide"/></div>'
+        +'<div class="vb-casc"><van-popup :show="B.casc.show" position="bottom" round @update:show="cascHide">'
+        +'<van-cascader v-model="B.casc.value" :title="B.casc.title" :options="B.casc.options" @finish="cascOk" @close="closeCasc(null)"/>'
+        +'</van-popup></div>'
+        +'<div class="vb-date"><van-popup :show="B.date.show" position="bottom" round @update:show="dateHide">'
+        +'<van-date-picker v-model="B.date.value" :title="B.date.title" :min-date="minD" :max-date="maxD" @confirm="dateOk" @cancel="dateCancel"/>'
+        +'</van-popup></div>'
         +'</div>'
     });
     app.use(window.vant);
     app.mount(host);
+    /* ---- vb.* 命令式 API（promise；取消/遮罩=null）---- */
     window.vb={
-      /* 单选弹层（替代 sw-cascade-sheet 单选列表）：resolve 选中项文本，取消/遮罩= null。
-         vant 4.10 Picker 需对象列（{text,value}），字符串入参在此统一映射 */
-      picker:function(o){return new Promise(function(res){
-        var cols=(o.columns||[]).map(function(c){return (c&&typeof c==='object')?c:{text:c,value:c}});
-        B.pick.title=o.title||'请选择';B.pick.columns=cols;B.pick.resolve=res;B.pick.show=true;})},
-      /* 动作面板（身份选择等）：resolve 所选 action 对象（含自定义字段），关闭= null */
-      sheet:function(o){return new Promise(function(res){
-        B.sheet.title=o.title||'';B.sheet.actions=o.actions||[];B.sheet.resolve=res;B.sheet.show=true;})},
-      /* 确认弹窗（vant Dialog 函数式）：确认=true，取消=false */
-      confirm:function(o){return vant.showConfirmDialog({
-        title:o.title||'提示',message:o.message||'',
-        confirmButtonText:o.confirmText||'确认',cancelButtonText:o.cancelText||'取消',
-        teleport:'.phone'}).then(function(){return true}).catch(function(){return false})}
+      /* 单选弹层（van-picker）：字符串列统一映射 {text,value}——vant 4.10 不接受裸字符串列 */
+      picker:function(o){
+        return new Promise(function(res){
+          var cols=(o.columns||[]).map(function(c){return (c&&typeof c==='object')?c:{text:c,value:c}});
+          B.pick.title=o.title||'请选择';
+          B.pick.columns=cols;
+          B.pick.resolve=res;
+          B.pick.show=true;
+        });
+      },
+      /* 动作面板（van-action-sheet）：resolve 所选 action 对象（含自定义字段） */
+      sheet:function(o){
+        return new Promise(function(res){
+          B.sheet.title=o.title||'';
+          B.sheet.actions=o.actions||[];
+          B.sheet.resolve=res;
+          B.sheet.show=true;
+        });
+      },
+      /* 确认弹窗（van-dialog 函数式）：确认=true / 取消=false */
+      confirm:function(o){
+        return vant.showConfirmDialog({
+          title:o.title||'提示',
+          message:o.message||'',
+          confirmButtonText:o.confirmText||'确认',
+          cancelButtonText:o.cancelText||'取消',
+          teleport:'.phone'
+        }).then(function(){return true}).catch(function(){return false});
+      },
+      /* 级联选择（van-cascader）：树 {name,label,value,children} 统一映射 {text,value,children}；
+         value=当前选中叶值（回显展开），resolve {value,label} 或 null */
+      cascader:function(o){
+        return new Promise(function(res){
+          function mp(list){
+            return (list||[]).map(function(n){
+              var t=n.label||n.name;
+              var v=(n.value!=null)?n.value:t;
+              var out={text:t,value:v};
+              if(n.children&&n.children.length)out.children=mp(n.children);
+              return out;
+            });
+          }
+          B.casc.title=o.title||'请选择';
+          B.casc.options=mp(o.options||[]);
+          B.casc.value=o.value||'';
+          B.casc.resolve=res;
+          B.casc.show=true;
+        });
+      },
+      /* 日期选择（van-date-picker）：value 'YYYY-MM-DD'（非法回落今天），resolve 'YYYY-MM-DD' 或 null */
+      date:function(o){
+        return new Promise(function(res){
+          var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(o.value||'');
+          var t=new Date();
+          var y=m?m[1]:String(t.getFullYear());
+          var mo=m?m[2]:String(t.getMonth()+1).padStart(2,'0');
+          var d=m?m[3]:String(t.getDate()).padStart(2,'0');
+          B.date.title=o.title||'选择日期';
+          B.date.value=[y,mo,d];
+          B.date.resolve=res;
+          B.date.show=true;
+        });
+      },
+      /* 附件上传（van-uploader）：挂到 el（openModal 表单内容器），onchange 回传 [{type,name,url}] */
+      mountUploader:function(el,initial,onchange){
+        if(window.__vup){try{window.__vup.unmount()}catch(e){}}
+        window.__vup=null;
+        if(!el)return;
+        var fl=Vue.reactive((initial||[]).map(function(m){
+          return {url:m.url||'',name:m.name||'',isImage:m.type!=='video'};
+        }));
+        var app2=Vue.createApp({
+          setup:function(){
+            function sync(){
+              if(onchange)onchange(fl.map(function(f){return {type:f.isImage?'img':'video',name:f.name||'',url:f.url||''}}));
+            }
+            function afterRead(f){
+              var arr=Array.isArray(f)?f:[f];
+              arr.forEach(function(it){
+                var ft=(it.file&&it.file.type)||'';
+                var isImg=/^image\//.test(ft);
+                var isVid=/^video\//.test(ft);
+                var drop=false;
+                if(!isImg&&!isVid){vant.showToast({message:'仅支持图片或视频附件',teleport:'.phone'});drop=true}
+                else{
+                  var imgs=0,vids=0;
+                  fl.forEach(function(x){if(x.isImage)imgs++;else vids++});
+                  if(isImg&&imgs>=6){vant.showToast({message:'图片最多上传 6 张',teleport:'.phone'});drop=true}
+                  else if(isVid&&vids>=3){vant.showToast({message:'视频最多上传 3 段',teleport:'.phone'});drop=true}
+                }
+                if(drop){
+                  var i=fl.indexOf(it);
+                  if(i>=0)fl.splice(i,1);
+                  return;
+                }
+                it.isImage=isImg;
+                it.name=(it.file&&it.file.name)||(isVid?'视频文件':'图片');
+                it.url=isImg?(it.url||URL.createObjectURL(it.file)):'';
+              });
+              sync();
+            }
+            function onDelete(){sync()}
+            return {fl:fl,afterRead:afterRead,onDelete:onDelete};
+          },
+          template:'<van-uploader v-model="fl" multiple accept="image/*,video/*" :max-count="9" upload-text="上传附件" @after-read="afterRead" @delete="onDelete"/>'
+        });
+        app2.use(window.vant);
+        app2.mount(el);
+        window.__vup=app2;
+      }
     };
   })();
   toPc.addEventListener('click',function(){setMode('pc')});
@@ -425,7 +545,7 @@
     var unread=swMyUnread(),badge=unread?'<em class="qa-msg-badge">'+unread+'</em>':'';
     appPage.innerHTML='<div class="app-head">我的</div><div class="qa-profile"><div class="qa-profile-top"><span class="qa-profile-avatar">'+me.name.slice(0,1)+'</span><div><h2>'+esc(me.name)+'</h2><p>红果煤矿 · '+esc(me.team)+' · '+esc(me.duty)+'</p></div></div></div>'
       +'<section class="qa-card qa-profile-section">'
-      +'<button class="crud-mobile-link" data-app-msgs type="button"><b>消息中心 <em>›</em>'+badge+'</b><span>三违处罚单推送提醒</span></button>'
+      +'<button class="crud-mobile-link" data-app-msgs type="button"><b>消息中心 <em>›</em>'+badge+'</b><span>三违考核单推送提醒</span></button>'
       +'</section>'
       +'<section class="qa-card qa-link-rows" style="margin:0 16px 16px">'
       +'<div class="qa-link-row"><div><b>修改密码</b></div><span class="qa-dim">›</span></div>'
@@ -446,7 +566,7 @@
       +(list.length?list.map(function(r){
         var un=!SW_MSG_READ[r.id],st=payState(r);
         return '<article class="qa-msg-item'+(un?' unread':'')+'" data-app-msg="'+r.id+'">'
-          +'<span class="qa-msg-dot"></span><h3>三违处罚通知单推送</h3>'
+          +'<span class="qa-msg-dot"></span><h3>三违考核通知单推送</h3>'
           +'<p>'+esc(r.content)+'</p><p>'+r.date+'<span class="qa-msg-state'+(st[1]?' ok':'')+'">'+st[0]+'</span></p></article>';
       }).join(''):'<div class="qa-msg-empty">暂无消息</div>')+'</div>';
     renderBottom();
@@ -458,15 +578,15 @@
     var text='';try{var x=st.std.filter(function(t){return t.code===r.code})[0];text=x?x.text:''}catch(e){}
     var stt=payState(r);
     appPage.innerHTML='<div class="app-head"><button class="back" data-app-back-msgs type="button" aria-label="返回">‹</button>消息详情</div><div class="app-content qa-msg-wrap">'
-      +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>三违处罚通知单</h3>'
+      +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>三违考核通知单</h3>'
       +'<dl><dt>当事人</dt><dd>'+esc(r.person)+'（'+esc(r.duty)+' · '+esc(r.team)+'）</dd>'
-      +'<dt>处罚时间</dt><dd>'+r.date+' · '+esc(r.shift)+'</dd>'
+      +'<dt>考核日期</dt><dd>'+r.date+' · '+esc(r.time||'')+'</dd>'
       +'<dt>条款编号</dt><dd>'+esc(r.code)+'</dd>'
       +'<dt>级别</dt><dd>'+esc(r.level)+'</dd>'
-      +'<dt>处罚金额</dt><dd><b>'+r.amount+' 元</b></dd>'
+      +'<dt>考核金额</dt><dd><b>'+r.amount+' 元</b></dd>'
       +'<dt>推送方</dt><dd>安监科 · 开单即推送</dd></dl>'
       +'<div class="qa-msg-body">'+esc(text||r.content)+'</div>'
-      +'<div class="qa-msg-body" style="margin-top:10px">请于告知后 '+payDays()+' 日内到财务缴纳罚款并返回收据；逾期不缴纳的停止工作，按罚款金额两倍移交财务。一联存安监科（白）· 二联送被处罚人（红）· 三联送财务（黄）。</div>'
+      +'<div class="qa-msg-body" style="margin-top:10px">请于告知后 '+payDays()+' 日内到财务缴纳考核款并返回收据；逾期不缴纳的停止工作，按考核金额两倍移交财务。一联存安监科（白）· 二联送被考核人（红）· 三联送财务（黄）。</div>'
       +'<p class="qa-msg-confirmed">'+(stt[1]?'✓ ':'')+stt[0]+'</p>'
       +'</section></div>';
     renderBottom();
