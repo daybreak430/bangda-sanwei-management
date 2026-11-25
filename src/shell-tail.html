@@ -262,13 +262,12 @@
     toPc.classList.toggle('active',m==='pc');
     toApp.classList.toggle('active',m==='app');
     document.body.classList.toggle('app-on',m==='app');
-    /* 弹层宿主迁移：APP 模式下弹窗与轻提示挂入手机壳内（.phone 为 transform 上下文） */
-    var phone=document.querySelector('.phone');
-    if(phone){
-      var host=(m==='app')?phone:document.body,
-          mask=document.getElementById('modalMask'),toast=document.getElementById('toast');
-      if(mask.parentNode!==host)host.appendChild(mask);
-      if(toast.parentNode!==host)host.appendChild(toast);
+    /* 弹层宿主（W4 起由组件自理，勿再手工搬 DOM——搬运会劫持 Vue 托管节点导致 popup 空渲染）：
+       弹窗=van-popup（openModal 按 app-on 切 position bottom/center，Popup 在 .modal-shell 内就地定位）；
+       轻提示=van-toast（showToast 内按 app-on 动态 teleport .phone / body） */
+    if(window.__modalCtl){
+      window.__modalCtl.pos=(m==='app')?'bottom':'center';
+      window.__modalCtl.tel=(m==='app')?'.phone':undefined;
     }
     if(m==='pc'){
       /* 按当前顶部标签恢复侧栏：双全日=双全日侧栏，三违管理=三违侧栏 */
@@ -480,6 +479,33 @@
   })();
   toPc.addEventListener('click',function(){setMode('pc')});
   toApp.addEventListener('click',function(){setMode('app')});
+
+  /* ===== 弹窗外壳（W4）：van-popup 承载显隐/遮罩/滑入动画，内部保留 #modalMask/#modalBody/#modalConfirm 契约 =====
+     Vue 只渲染空壳，#modalBody 内容仍由 window.openModal 直接写 innerHTML（不经过 Vue 重渲染，事件绑定不受影响） */
+  (function(){
+    var host=document.getElementById('modalShell');
+    if(!host||!window.vant)return;
+    var M=Vue.reactive({show:false,pos:'center',tel:undefined});
+    window.__modalCtl=M;
+    var app=Vue.createApp({
+      setup:function(){
+        return {M:M,
+          hide:function(){M.show=false;document.getElementById('modalMask')&&document.getElementById('modalMask').classList.remove('open')}};
+      },
+      template:
+        '<div class="modal-shell">'
+        +'<van-popup :show="M.show" :position="M.pos" round :lazy-render="false" :teleport="M.tel" :close-on-click-overlay="false" @update:show="hide">'
+        +'<div class="modal-mask" id="modalMask" role="dialog" aria-modal="true" aria-labelledby="modalTitle">'
+        +'<section class="modal">'
+        +'<div class="modal-head"><strong id="modalTitle">操作</strong><button class="close" data-modal-close aria-label="关闭"><svg class="icon"><use href="#i-x"/></svg></button></div>'
+        +'<div class="modal-body" id="modalBody"></div>'
+        +'<div class="modal-foot"><button class="btn plain" data-modal-close>取消</button><button class="btn" id="modalConfirm">保存并继续</button></div>'
+        +'</section></div>'
+        +'</van-popup></div>'
+    });
+    app.use(window.vant);
+    app.mount(host);
+  })();
 
   /* ===== APP 外壳（工作台 → 三违管理二级页：底部子 tab 由三违模块接管） ===== */
   var appPage=document.getElementById('appPage'),appBottom=document.getElementById('appBottom'),appTab='workbench';

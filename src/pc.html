@@ -6,22 +6,40 @@
     var appOn=document.body.classList.contains('app-on');
     vant.showToast({message:msg,duration:2400,type:'text',teleport:appOn?'.phone':'body'});
   };
-  var modalMask=document.getElementById('modalMask'),modalTitle=document.getElementById('modalTitle'),
-      modalBody=document.getElementById('modalBody'),modalConfirm=document.getElementById('modalConfirm'),modalHandler=null;
+  /* W4：弹窗外壳由 shell-tail 的 van-popup 挂载（晚于本段执行），DOM 引用惰性获取 */
+  var modalHandler=null;
+  function mEl(id){return document.getElementById(id)}
+  function mBody(){return mEl('modalBody')}
   window.openModal=function(title,html,confirmText,handler,opts){
+    var modalMask=mEl('modalMask'),modalTitle=mEl('modalTitle'),modalBody=mBody(),modalConfirm=mEl('modalConfirm');
+    if(!modalBody){console.warn('modal shell 未就绪');return}
+    /* 仅切 position；teleport 目标由 setMode 统一管理（此处改动会重建 DOM 导致 #modalBody 内容丢失） */
+    if(window.__modalCtl)window.__modalCtl.pos=document.body.classList.contains('app-on')?'bottom':'center';
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
     if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();mf.querySelectorAll('.sw-extra-btn').forEach(function(x){x.remove()});var pb=mf.querySelector('.btn.plain');if(pb)pb.style.display=(opts&&opts.single)?'none':'';var mc=mf.querySelector('#modalConfirm');if(mc){mc.style.display=(opts&&opts.hideConfirm)?'none':'';mc.classList.remove('sw-btn-green')}mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
     /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
     if(window.appModalInit)window.appModalInit();
-    modalMask.classList.add('open');
-    setTimeout(function(){var f=modalBody.querySelector('input,select,textarea,button');if(f)f.focus()},30);
+    if(modalMask)modalMask.classList.add('open');
+    if(window.__modalCtl)window.__modalCtl.show=true;
+    setTimeout(function(){var f=mBody().querySelector('input,select,textarea,button');if(f)f.focus()},30);
   };
-  window.closeModal=function(){modalMask.classList.remove('open');modalHandler=null};
-  modalConfirm.onclick=function(){if(modalHandler)modalHandler();else closeModal()};
-  document.addEventListener('click',function(e){if(e.target.closest('[data-modal-close]'))closeModal()});
-  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&modalMask.classList.contains('open'))closeModal()});
+  window.closeModal=function(){
+    var mm=mEl('modalMask');
+    if(mm)mm.classList.remove('open');
+    if(window.__modalCtl)window.__modalCtl.show=false;
+    modalHandler=null;
+  };
+  /* 确认/关闭按钮在弹窗外壳内（Vue 渲染），用事件委托绑定避免引用丢失 */
+  document.addEventListener('click',function(e){
+    if(e.target.closest('#modalConfirm')){if(modalHandler)modalHandler();else window.closeModal();return}
+    if(e.target.closest('[data-modal-close]')){window.closeModal()}
+  });
+  document.addEventListener('keydown',function(e){
+    var mm=mEl('modalMask');
+    if(e.key==='Escape'&&mm&&mm.classList.contains('open'))window.closeModal();
+  });
   /* 发生地点数据源（对应质量标准化「基本信息-地点清单」口径，演示 mock） */
   window.qaBasePlaces={list:function(){
     return {
