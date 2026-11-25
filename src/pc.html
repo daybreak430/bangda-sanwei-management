@@ -23,7 +23,10 @@
     if(window.appModalInit)window.appModalInit();
     if(modalMask)modalMask.classList.add('open');
     if(window.__modalCtl)window.__modalCtl.show=true;
-    setTimeout(function(){var f=mBody().querySelector('input,select,textarea,button');if(f)f.focus()},30);
+    /* focus 仅 PC：APP 端自动聚焦会触发浏览器滚动跳变与软键盘（抖动根源之一） */
+    if(!document.body.classList.contains('app-on')){
+      setTimeout(function(){var f=mBody().querySelector('input,select,textarea,button');if(f)f.focus()},30);
+    }
   };
   window.closeModal=function(){
     var mm=mEl('modalMask');
