@@ -6244,8 +6244,54 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     }
     function chipHtml(cls){return cls}
     function esc2(v){return v}
+    var gms=Vue.computed(function(){return groupMinesLocal()});
+    var gIss=Vue.computed(function(){
+      var cm=(function(){var m=new Date();return m.getFullYear()+'-'+String(m.getMonth()+1).padStart(2,'0')})();
+      return ST.issues.filter(function(x){return x.month===cm}).sort(function(a,b){return b.date.localeCompare(a.date)});
+    });
+    var task=Vue.computed(function(){
+      var p=curPlan(),g=curGroup();
+      if(!p||!g)return null;
+      var pr=planProgress(),pct=pr.items?Math.round(pr.done/pr.items*100):0;
+      var places=g.places.map(function(x){
+        var pr2=progressOf(x.place),pct2=pr2.total?Math.round(pr2.done/pr2.total*100):0;
+        return {type:x.type,place:x.place,pct:pct2,done:pr2.done,total:pr2.total,nc:pr2.nc||0,saved:placeSaved(x.place)};
+      });
+      return {p:p,g:g,pr:pr,pct:pct,places:places,prefetched:!!SQAPP.prefetched};
+    });
+    var review=Vue.computed(function(){
+      var p=curPlan(),g=curGroup();if(!p||!g)return null;
+      var nc=ncExecs(g.name),pr=planProgress();
+      var canEdit=isLeaderRole()&&SQAPP.phase==='review';
+      var rows=nc.map(function(e){
+        return {id:e.id,place:e.place,time:e.time,inspector:e.inspector,desc:e.desc||e.text||'',sub:window.SQH.subName(e.subId),txt:(e.text||'').slice(0,26)};
+      });
+      return {g:g,pr:pr,nc:nc,rows:rows,canEdit:canEdit,reviewSig:SQAPP.reviewSig};
+    });
+    var check=Vue.computed(function(){
+      var place=SQAPP.place,c=checkFor(place);
+      if(!c||!place)return null;
+      var its=itemsFor(place),pr=progressOf(place),pct=pr.total?Math.round(pr.done/pr.total*100):0;
+      var subs=[],sidx=0;
+      c.subs.forEach(function(uid){
+        var arr=(window.SQH.stdBySub(uid)||[]).filter(function(t){return its.some(function(x){return x.id===t.id})});
+        if(!arr.length)return;
+        var collapsed=SQAPP.collapsed[uid];if(collapsed===undefined)collapsed=sidx>2;
+        sidx++;
+        var done=arr.filter(function(t){return execOf(place,t.id)}).length;
+        var items=arr.map(function(t){
+          var e=execOf(place,t.id),res=e?e.result:'';
+          return {id:t.id,t:t.t,g:t.g,m:t.m,b:t.b||'',sp:t.sp||'',res:res,why:(res==='不符合'&&e&&e.desc)?e.desc:''};
+        });
+        subs.push({uid:uid,name:window.SQH.subName(uid),done:done,total:arr.length,collapsed:collapsed,items:items});
+      });
+      return {place:place,type:c.type,pct:pct,done:pr.done,total:pr.total,nc:pr.nc||0,subs:subs};
+    });
+    function dd2(label,cur){return cur==='全部'?label:cur}
     return {S:SQAPP,histList:histList,histMsg:histMsg,wait:wait,result:result,rec:rec,
+      gms:gms,gIss:gIss,task:task,review:review,check:check,
       headInfo:headInfo,appGroupMode:appGroupMode,appMineOf:appMineOf,
+      offlineHtml:offlineBar(),dd2:dd2,
       ncSub:function(e){return window.SQH.subName(e.subId)}};
   }
   var SQ_VUE_TPL=
@@ -6352,44 +6398,119 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     +'      </template>'
     +'      </template>'
     +'    </template>'
+    /* —— W6 批2 分支 —— */
+    /* 集团·任务 */
+    +'    <template v-else-if="S.tab===\'task\'&&appGroupMode()">'
+    +'      <div class="swapp-metrics">'
+    +'        <article class="full"><b>{{gms.length}}</b><span>所辖煤矿（本月）</span></article>'
+    +'        <article><b>{{gms.filter(function(m){return !!m.plan}).length}}</b><span>已建计划</span></article>'
+    +'        <article class="warn"><b>{{gms.reduce(function(n,m){return n+m.issues},0)}}</b><span>本月问题</span></article>'
+    +'        <article class="warn"><b>{{gms.reduce(function(n,m){return n+m.sanwei},0)}}</b><span>本月三违</span></article>'
+    +'      </div>'
+    +'      <div class="sq-sec-t" style="margin-top:14px">各矿进度</div>'
+    +'      <div v-for="m in gms" :key="m.mine" class="sq-taskcard">'
+    +'        <div class="nm">{{m.mine}}<span class="sw-chip" :class="m.status===\'进行中\'?\'payNo\':(m.status===\'已总结\'?\'payOk\':\'payVoid\')">{{m.status}}</span></div>'
+    +'        <div class="sub">地点 {{m.done}} / {{m.places}} · 检查项 {{m.itemsDone}} / {{m.items}}</div>'
+    +'        <div class="pg"><i :style="{width:(m.items?Math.round(m.itemsDone/m.items*100):0)+\'%\'}"></i></div>'
+    +'        <div class="pgt"><span>不符合 {{m.nc}}</span><span>问题 {{m.issues}}（待评 {{m.pending}}）</span></div>'
+    +'        <div class="pgt"><span>三违 {{m.sanwei}} 起</span><span>{{m.amount}} 元</span></div>'
+    +'      </div>'
+    +'      <p class="swapp-note">集团视角只读：各矿计划与整改进度由矿端维护，集团可督办。</p>'
+    +'    </template>'
+    /* 集团·问题汇总 */
+    +'    <template v-else-if="S.tab===\'record\'">'
+    +'      <div class="swapp-metrics">'
+    +'        <article><b>{{gIss.length}}</b><span>本月问题（两矿）</span></article>'
+    +'        <article class="warn"><b>{{gIss.filter(function(x){return x.status===\'待评定\'}).length}}</b><span>待评定</span></article>'
+    +'        <article class="warn"><b>{{gms.reduce(function(n,m){return n+m.sanwei},0)}}</b><span>本月三违</span></article>'
+    +'      </div>'
+    +'      <div class="sq-sec-t" style="margin-top:14px">问题隐患（各矿）</div>'
+    +'      <div v-for="x in gIss" :key="x.id" class="sq-iss-card">'
+    +'        <div class="r1"><span class="who">{{x.mine||\'红果煤矿\'}}<small>{{x.date}} · {{x.place}}</small></span>'
+    +'          <span class="sw-chip" :class="x.status===\'已评定\'?\'payOk\':\'payNo\'">{{x.status}}</span></div>'
+    +'        <div class="ds">{{x.desc}}</div>'
+    +'        <div class="mt"><span>{{x.source}}</span><span>{{x.level||\'待定级\'}}</span></div>'
+    +'        <div v-if="x.sup" class="mt" style="color:#d47806"><span>督办：{{x.sup}}</span></div>'
+    +'      </div>'
+    +'      <van-empty v-if="!gIss.length" description="本月暂无问题隐患"/>'
+    +'    </template>'
+    /* 任务（煤矿） */
+    +'    <template v-else-if="S.tab===\'task\'">'
+    +'      <template v-if="task">'
+    +'      <div v-html="offlineHtml"></div>'
+    +'      <div class="sq-taskcard">'
+    +'        <div class="nm">{{task.p.name}}<span class="sw-chip" :class="task.p.status===\'进行中\'?\'payNo\':\'payOk\'">{{task.p.status}}</span></div>'
+    +'        <div class="sub">红果煤矿 · {{task.g.name}}（组长 {{task.g.leader}}） · 快照 {{task.p.snapshot||\'未发布\'}}</div>'
+    +'        <div class="pg"><i :style="{width:task.pct+\'%\'}"></i></div>'
+    +'        <div class="pgt"><span>地点 {{task.pr.donePlaces}} / {{task.pr.places}}</span><span>检查项 {{task.pr.done}} / {{task.pr.items}}</span></div>'
+    +'      </div>'
+    +'      <button class="sq-adjust" data-sqapp="prefetch"><svg class="icon"><use href="#i-download"/></svg>{{task.prefetched?\'已预下载检查表\':\'预下载本组检查表（断网可用）\'}}</button>'
+    +'      <div class="sq-sec-t">检查地点</div>'
+    +'      <div v-for="x in task.places" :key="x.place" class="sq-place">'
+    +'        <span class="ic"><svg class="icon"><use href="#i-list"/></svg></span>'
+    +'        <span class="bd"><div class="nm">{{x.place}}</div>'
+    +'          <div class="tp"><span class="sw-chip payHold">{{x.type}}</span><span class="qa-dim" style="font-size:11.5px">{{x.done}} / {{x.total}} 项<span v-if="x.nc"> · <span class="qa-danger">不符合 {{x.nc}}</span></span></span></div>'
+    +'          <div class="bar"><i :style="{width:x.pct+\'%\'}"></i></div></span>'
+    +'        <span class="done" :data-sqapp-place="x.type+\'|\'+x.place">{{x.saved?\'已离线保存 ›\':(x.done?\'继续检查 ›\':\'开始检查 ›\')}}</span>'
+    +'      </div>'
+    +'      </template>'
+    +'      <van-empty v-else description="本月暂无双全日计划"/>'
+    +'    </template>'
+    /* 地点检查 */
+    +'    <template v-else-if="S.tab===\'check\'">'
+    +'      <template v-if="check">'
+    +'      <div class="sq-check-head"><div class="sq-check-prog"><b>{{check.place}}</b><span class="qa-dim">{{check.type}}</span>'
+    +'        <div class="bar"><i :style="{width:check.pct+\'%\'}"></i></div><b>{{check.done}}/{{check.total}}</b>'
+    +'        <button class="all" data-sqapp-all-place="1" style="border:0;background:#e8f3ee;color:#0f8a5f;border-radius:16px;height:34px;padding:0 16px;font-size:12.5px;font-weight:600">模拟符合</button></div></div>'
+    +'      <div v-for="sg in check.subs" :key="sg.uid" class="sq-sub-card">'
+    +'        <div class="sq-sub-hd" :data-sqapp-sub="sg.uid"><span class="nm">{{sg.name}}</span><span class="cnt">{{sg.done}}/{{sg.total}}</span>'
+    +'          <button class="all" :data-sqapp-all="sg.uid">全部符合</button><span class="qa-dim">{{sg.collapsed?\'▸\':\'▾\'}}</span></div>'
+    +'        <template v-if="!sg.collapsed">'
+    +'          <div v-for="t in sg.items" :key="t.id" class="sq-item">'
+    +'            <div class="tx">{{t.t}}</div>'
+    +'            <div class="mt"><span>{{t.g}}</span><span>{{t.m}}</span><span v-if="t.b">{{t.b}}</span><span v-if="t.sp" class="sq-sp-tag">专项·{{t.sp}}</span></div>'
+    +'            <div class="ops"><button :class="{\'on-ok\':t.res===\'符合\'}" :data-sqapp-set="t.id+\'|符合\'">符合</button>'
+    +'              <button :class="{\'on-no\':t.res===\'不符合\'}" :data-sqapp-set="t.id+\'|不符合\'">不符合</button></div>'
+    +'            <div v-if="t.why" class="why">{{t.why}}</div>'
+    +'          </div>'
+    +'        </template>'
+    +'      </div>'
+    +'      <div class="sq-check-foot"><button class="primary" style="flex:1" data-sqapp="save">离线保存</button></div>'
+    +'      </template>'
+    +'      <van-empty v-else description="未配置检查表"/>'
+    +'    </template>'
+    /* 汇总核查 */
+    +'    <template v-else-if="S.tab===\'review\'">'
+    +'      <template v-if="review">'
+    +'      <div class="swapp-metrics">'
+    +'        <article><b>{{review.pr.donePlaces}}/{{review.pr.places}}</b><span>地点已检查</span></article>'
+    +'        <article class="warn"><b>{{review.nc.length}}</b><span>汇总问题</span></article>'
+    +'        <article><b>{{review.reviewSig?\'1/1\':\'0/1\'}}</b><span>组长签字</span></article></div>'
+    +'      <div class="sq-sec-t" style="margin-top:12px">不符合项（{{review.nc.length}}）</div>'
+    +'      <div v-for="e in review.rows" :key="e.id" class="sq-iss-card">'
+    +'        <div class="r1"><span class="who">{{e.place}}<small>{{e.time}} · {{e.inspector}}</small></span><span class="sw-chip payNo">不符合</span></div>'
+    +'        <div class="ds">{{e.desc}}</div>'
+    +'        <div class="mt"><span>{{e.sub}}</span><span>{{e.txt}}</span></div>'
+    +'        <div v-if="review.canEdit" class="ops"><button class="mini-btn" data-sqapp="review-edit" :data-id="e.id">编辑</button><button class="mini-btn danger" data-sqapp="review-del" :data-id="e.id">删除</button></div>'
+    +'      </div>'
+    +'      <van-empty v-if="!review.rows.length" description="本组无不符合项"/>'
+    +'      <div class="sq-sec-t" style="margin-top:14px">组长签字</div>'
+    +'      <div class="sq-iss-card"><div class="r1"><span class="who">{{review.g.leader}}<small>汇总核查并签字确认</small></span>'
+    +'        <span v-if="review.reviewSig" class="sw-chip payOk">已签字</span>'
+    +'        <button v-else class="mini-btn primary" data-sqapp="review-sign">去签字</button></div></div>'
+    +'      <div class="sq-check-foot"><button class="primary" style="flex:1" data-sqapp="review-submit">确认提交核查结果</button></div>'
+    +'      </template>'
+    +'      <van-empty v-else description="本月暂无双全日检查计划"/>'
+    +'    </template>'
     +'  </div>'
     +'</div>';
 
   function render(){
     if(!SQAPP.active)return;
-    /* 批1：五视图走 Vue（煤矿端 record；集团端 record 仍字符串） */
-    if(SQ_VIEWS.indexOf(SQAPP.tab)>=0&&!(SQAPP.tab==='record'&&appGroupMode())){
-      var mounted=mountSqVue();
-      if(mounted){
-        if(varLastVueTab!==SQAPP.tab){varLastVueTab=SQAPP.tab;el().scrollTop=0}
-        if(window.renderAppBottom)window.renderAppBottom('sq');
-        renderDock();
-        return;
-      }
-    }
-    varLastVueTab=null;
-    var gmode=appGroupMode();
-    var inCheck=SQAPP.tab==='check';
-    var titles={task:'双全日',check:'地点检查',record:'问题汇总',review:'汇总核查',wait:'检查结果汇总',result:'检查结果',history:'历史检查',histResult:'检查结果'};
-    var title=(gmode?'双全日 · 集团':(isLeaderRole()?'双全日 · 组长':'双全日 · 组员'));
-    if(titles[SQAPP.tab])title=titles[SQAPP.tab];
-    var backTask=(inCheck||SQAPP.tab==='review'||SQAPP.tab==='wait'||SQAPP.tab==='result'||SQAPP.tab==='histResult');
-    var head='<div class="swapp-head"><button class="swapp-back" data-sqapp="'+(backTask?'back':'exit')+'" aria-label="'+(backTask?'返回':'返回工作台')+'"><svg class="icon"><use href="#i-chev-left"/></svg></button><b>'+title+'</b>'
-      +'<button class="swapp-role" data-app-role-switch type="button">'+(gmode?'集团':appRoleName())+'</button></div>';
-    var body='';
-    if(SQAPP.tab==='history')body=viewHistory();
-    else if(SQAPP.tab==='histResult')body=viewHistoryResult();
-    else if(gmode){
-      if(SQAPP.tab==='record')body=viewGroupRecord();
-      else body=viewGroupTask();
-    }
-    else if(SQAPP.tab==='check'&&SQAPP.place)body=viewCheck();
-    else if(SQAPP.tab==='record')body=viewRecord();
-    else if(SQAPP.tab==='review')body=viewReview();
-    else if(SQAPP.tab==='wait')body=viewWait();
-    else if(SQAPP.tab==='result')body=viewResult();
-    else body=viewTask();
-    el().innerHTML=head+'<div class="app-content" style="padding:12px 14px '+(SQAPP.tab==='check'?124:70)+'px">'+body+'</div>';
+    /* W6 批2：全部视图走 SQ_VUE_TPL 组件树（字符串渲染退役） */
+    var mounted=mountSqVue();
+    if(!mounted){console.warn('sqVue 挂载失败（vant 未就绪）');return}
+    if(varLastVueTab!==SQAPP.tab){varLastVueTab=SQAPP.tab;el().scrollTop=0}
     if(window.renderAppBottom)window.renderAppBottom('sq');
     renderDock();
   }
