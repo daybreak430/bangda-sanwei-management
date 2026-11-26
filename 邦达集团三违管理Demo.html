@@ -437,6 +437,13 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
 })();
 </script>
 <style id="qa-sanwei-style">
+/* 全局滚动条：默认隐藏（thumb 透明），悬停所在容器时淡入显示（2026-11-26） */
+::-webkit-scrollbar{width:8px;height:8px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-corner{background:transparent}
+::-webkit-scrollbar-thumb{background:transparent;border-radius:8px}
+*:hover::-webkit-scrollbar-thumb{background:#c9d3de}
+::-webkit-scrollbar-thumb:hover{background:#a9b6c5}
 /* 三违管理 PC 端（浅色，复用 bd 令牌） */
 .sw-reg-std{margin-top:4px;font-size:12px;line-height:1.5;color:#86909c}
 .sw-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
@@ -860,7 +867,7 @@ body.app-on .modal-foot .sw-void-btn{height:38px}
 .sw-fgrp-t{font-size:12px;color:#8a97a8;margin-bottom:8px}
 .sw-fgrp .swapp-chips{flex-wrap:wrap;gap:8px}
 /* 重复违规卡操作区与发生记录行分隔（浅色横线） */
-.swapp-warn-list .swapp-item .ops-line{display:flex;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f2f6}
+.swapp-warn-list .swapp-item .ops-line{display:flex;justify-content:flex-end;gap:10px;margin-top:10px;padding-top:10px;border-top:1px solid #f0f2f6}
 /* 弹窗下拉镜像：右侧小箭头提示可点选（APP 端原生 select 已镜像为只读框） */
 .sw-sel-mirror{background-image:url("data:image/svg+xml;charset=utf-8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238a97a8' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 10px center;padding-right:26px !important}
 /* APP 弹窗表单：label 与输入框间距规范 */
@@ -2194,7 +2201,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     }
     /* 筛选/日期/帮教人/待培训列表平铺：列表不可包进 .sw-form-item（其 input 宽条样式会把 checkbox 砸变形） */
     var body='<div class="sw-form-grid">'
-      +fItem({key:'range',label:'停班起止日期（一般 3 天 / 严重 7 天）',required:true,err:'请选择停班起止日期',full:true,control:'<input data-sw-f="range" data-sw-range-pick type="text" readonly value="'+curMonth()+'-12 ~ '+curMonth()+'-14" placeholder="选择起止日期" aria-label="停班起止日期">'})
+      +fItem({key:'range',label:'停班起止日期',required:true,err:'请选择停班起止日期',full:true,control:'<input data-sw-f="range" data-sw-range-pick type="text" readonly value="'+curMonth()+'-12 ~ '+curMonth()+'-14" placeholder="选择起止日期" aria-label="停班起止日期">'})
       +'</div>'
       +fItem({key:'coach',label:'帮教人',required:true,err:'请填写帮教人',full:true,control:'<input data-sw-f="coach" maxlength="20" placeholder="如：刘安邦（包保技术员）" aria-label="帮教人">'})
       +'<div class="sw-sub" style="margin:12px 0 8px"><b>待培训违规记录</b></div>'
@@ -2236,14 +2243,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     makeDatePickable();
     var rEl=document.querySelector('#modalBody [data-sw-range-pick]');
     if(rEl)rEl.addEventListener('click',function(){
-      var cur=(rEl.value||'').split(' ~ ');
-      window.vb.date({title:'选择开始日期',value:cur[0]||''}).then(function(v0){
-        if(!v0)return;
-        window.vb.date({title:'选择结束日期',value:cur[1]||v0}).then(function(v1){
-          if(!v1)return;
-          if(v1<v0){showToast('结束日期不能早于开始日期。');return}
-          rEl.value=v0+' ~ '+v1;
-        });
+      if(!(window.vb&&window.vb.calendar))return;
+      window.vb.calendar({type:'range'}).then(function(v){
+        if(!v||!v[0]||!v[1])return;
+        if(v[1]<v[0]){showToast('结束日期不能早于开始日期。');return}
+        rEl.value=v[0]+' ~ '+v[1];
       });
     });
     document.querySelector('#modalBody [data-sqf="kw"]').addEventListener('input',function(){kw=this.value.trim();showCnt=5;refreshPick()});
@@ -2740,7 +2744,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'          <div class="meta"><span>培训时长 {{s2.days===7?\'7 天\':\'3 天\'}}</span><span>{{s2.start}} ~ {{s2.end}}</span></div>'
     +'          <div class="foot"><span class="meta" style="margin:0">帮教人 {{s2.coach}}</span>'
     +'            <span class="score" v-if="s2.exam&&s2.score!==\'\'" :class="s2.status===\'已复岗\'?\'ok\':\'no\'">成绩 {{s2.score}} 分</span>'
-    +'            <span class="score wait" v-else-if="s2.exam">待考试</span><span class="score na" v-else>无需考试</span></div>'
+    +'            <span class="score na" v-else-if="!s2.exam">无需考试</span></div>'
     +'        </div>'
     +'        <div v-if="!studies.length" class="swapp-empty">暂无停班学习任务</div>'
     +'      </div>'
@@ -4455,11 +4459,15 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 <script type="text/x-template" id="sq-tpl">
 <div class="sq-pc">
   <div class="crumb">双全日 / <strong>{{pageTitle}}</strong></div>
+  <div v-if="isGroup" class="sw-filterbar" style="margin:0 0 4px">
+    <div class="sw-fitem"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:150px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
+    <span class="qa-dim" style="font-size:12px">集团视角：按煤矿过滤当前页清单数据（检查表/标准等矿级底数以红果为主库）</span>
+  </div>
   <div class="page-title">
     <div><h1>{{pageTitle}}</h1></div>
     <div class="sq-actions">
       <template v-if="page==='检查表'">
-        <el-button v-if="!isGroup" type="primary" @click="batchGen">批量生成检查表</el-button>
+        <el-button v-if="!isGroup" type="primary" @click="batchGen">生成并导出检查表</el-button>
       </template>
       <template v-else-if="page==='检查标准'">
         <template v-if="!isGroup">
@@ -4714,6 +4722,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <section v-else-if="page==='检查表'">
     <div class="sq-ct-toolbar">
       <div class="sq-type-tabs">
+        <button :class="{active:ctType==='全部'}" @click="ctType='全部'">全部</button>
         <button v-for="t in placeTypes" :key="t" :class="{active:ctType===t}" @click="ctType=t">{{t}}</button>
       </div>
       <el-input v-model="ctKw" clearable placeholder="地点名称 / 子系统关键词" style="width:240px"/>
@@ -4726,8 +4735,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column prop="type" label="地点类型" width="110"/>
         <el-table-column label="关联子系统" width="110"><template #default="s">{{s.row.subs.length}} 个</template></el-table-column>
         <el-table-column label="检查项" width="100"><template #default="s">{{s.row.items}}</template></el-table-column>
-        <el-table-column label="状态" width="110"><template #default="s"><el-tag size="small" :type="s.row.status==='已配置'?'success':(s.row.status==='有变更'?'warning':'info')">{{s.row.status}}</el-tag></template></el-table-column>
         <el-table-column prop="updated" label="更新月份" width="110"/>
+        <el-table-column label="参与检查" width="100"><template #default="s"><el-switch v-if="!isGroup" :model-value="s.row.on!==false" @change="setCheckOn(s.row,$event)"/><span v-else>{{s.row.on!==false?'参与':'不参与'}}</span></template></el-table-column>
         <el-table-column label="操作" width="190" fixed="right"><template #default="s">
           <el-button v-if="!isGroup" link type="primary" size="small" @click="openCheck(s.row)">配置</el-button>
           <el-button link size="small" @click="previewCheck(s.row)">预览</el-button>
@@ -4743,21 +4752,26 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <button class="leaf" :class="{active:!stdF.sub&&!stdF.sys}" @click="stdPickAll">
         <span>全部标准</span><em>{{store.standards.length}}</em>
       </button>
-      <div v-for="s in store.systems" :key="s.id" class="grp">
-        <button class="leaf sys" :class="{active:stdF.sys===s.id&&!stdF.sub}" @click="stdPickSys(s.id)">
-          <span>{{s.name}}</span><em>{{sysStdCount(s)}}</em>
-        </button>
-        <div class="subs" v-show="stdTreeOpen[s.id]">
-          <button v-for="u in s.subs" :key="u.id" class="leaf sub" :class="{active:stdF.sub===u.id}" @click="stdPickSub(u.id,s.id)">
-            <span>{{u.name}}</span><em>{{subStdCount[u.id]||0}}</em>
-          </button>
-        </div>
-      </div>
+      <el-tree
+        class="sq-std-el-tree"
+        :data="stdTreeData"
+        node-key="nid"
+        :props="{label:'label',children:'children'}"
+        default-expand-all
+        :expand-on-click-node="false"
+        :current-node-key="stdF.sub||stdF.sys"
+        highlight-current
+        @node-click="stdTreeNodeClick">
+        <template #default="{data}">
+          <span class="sq-tree-node" :class="'k-'+data.kind">
+            <span>{{data.label}}</span><em>{{data.count}}</em>
+          </span>
+        </template>
+      </el-tree>
       <button class="leaf go" @click="goSysList">系统与专家维护</button>
     </aside>
     <div class="sq-std-main">
       <div class="sw-filterbar">
-        <div class="sw-fitem"><span class="sw-flabel">专项</span><el-select v-model="stdF.sp" clearable placeholder="全部" style="width:170px"><el-option label="瓦斯现场管理指南" value="瓦斯现场管理指南"/><el-option label="密闭施工指南" value="密闭施工指南"/></el-select></div>
         <div class="sw-fitem" style="width:220px"><el-input v-model="stdF.kw" clearable placeholder="执行标准关键词"/></div>
         <el-button type="primary" @click="stdPage=1">查询</el-button>
         <el-button @click="stdReset">重置</el-button>
@@ -5554,6 +5568,11 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
   /* 矿别过滤：矿端只见本矿（红果）；集团端见所辖两矿 */
   function mineOf(x){return x.mine||'红果煤矿'}
   function scopedList(arr){return ST.ui.role==='group'?arr:arr.filter(function(x){return mineOf(x)==='红果煤矿'})}
+  /* 集团视角页头煤矿筛选（sqMineF）：各菜单清单数据按矿过滤；无矿字段的底数默认主库红果 */
+  function sqMineOk(x){
+    if(ST.ui.role!=='group'||ST.sqMineF==='全部')return true;
+    return mineOf(x)===ST.sqMineF;
+  }
 
   var CUR_VERSION='V2026-11';
 
@@ -5598,6 +5617,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
 
   window.SQStore=Vue.reactive({
     ui:{page:'双全日总览',ct:'地点检查表',role:'mine'},
+    sqMineF:'全部',
     systems:SQ_SYS_SEED,
     standards:SQ_STD_SEED,
     places:PLACES,
@@ -5626,7 +5646,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       people:PEOPLE,
       placeTypes:PLACE_TYPES,
       ctType:'采面',ctKw:'',
-      stdF:{sys:'',sub:'',kw:'',sp:''},stdPage:1,stdSize:10,stdTreeOpen:{},
+      stdF:{sys:'',sub:'',kw:''},stdPage:1,stdSize:10,
       dynTab:'nc',
       sumF:{group:'全部',kw:''},
       issF:{group:'全部',status:'全部',source:'全部',kw:''},
@@ -5676,7 +5696,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       pageTitle:function(){var p=ST.ui.page;if(p==='双全日总览')return ST.ui.role==='group'?'集团总览':'八步工作台';if(p==='检查表')return '地点检查表';if(p==='问题记录')return '问题隐患';return p},
       nextStep:function(){return this.workbench.filter(function(x){return x.status!=='已完成'})[0]||null},
       isGroup:function(){return ST.ui.role==='group'},
-      visiblePlans:function(){return scopedList(ST.plans)},
+      visiblePlans:function(){return scopedList(ST.plans).filter(sqMineOk)},
       groupMines:function(){
         var self=this;
         return ['红果煤矿','昌兴煤矿'].map(function(m){
@@ -5732,7 +5752,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         ];
       },
       issueCount:function(){return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH}).length},
-      monthSanwei:function(){return scopedList(ST.sanwei).filter(function(x){return x.month===CUR_MONTH})},
+      monthSanwei:function(){return scopedList(ST.sanwei).filter(sqMineOk).filter(function(x){return x.month===CUR_MONTH})},
       monthSanweiAmount:function(){var n=0;this.monthSanwei.forEach(function(x){n+=Number(x.amount||0)});return n},
       monthSanweiOpen:function(){return this.monthSanwei.filter(function(x){return !x.closed}).length},
       monthSanweiStop:function(){return this.monthSanwei.filter(function(x){return x.status==='停班'}).length},
@@ -5789,15 +5809,21 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       recentExecs:function(){return ST.executions.slice().sort(function(a,b){return b.time.localeCompare(a.time)}).slice(0,6)},
       placeRows:function(){
         var t=this.ctType,kw=(this.ctKw||'').trim();
-        return ST.checks.filter(function(c){return c.type===t}).filter(function(c){
+        return ST.checks.filter(sqMineOk).filter(function(c){return t==='全部'||c.type===t}).filter(function(c){
           if(!kw)return true;
           if(c.place.indexOf(kw)>=0)return true;
           return c.subs.some(function(uid){return subName(uid).indexOf(kw)>=0});
         }).map(function(c){
           var its=buildItems(c);
           var st=c.subs.length===0?'未配置':(c.updated&&c.updated<CUR_MONTH?'有变更':'已配置');
-          return {type:c.type,place:c.place,subs:c.subs,full:c.full,items:its.length,updated:c.updated,status:st};
+          return {type:c.type,place:c.place,subs:c.subs,full:c.full,items:its.length,updated:c.updated,status:st,on:c.on!==false};
         });
+      },
+      /* 参与检查开关：关闭的地点在「生成并导出检查表」时跳过 */
+      setCheckOn:function(row,val){
+        var c=ST.checks.filter(function(x){return x.place===row.place&&x.type===row.type})[0];
+        if(c)c.on=val;
+        ElMessage.success('「'+row.place+'」已'+(val?'参与':'退出')+'本次检查表生成。');
       },
       checkSubGroups:function(){
         var kw=(this.checkDlg.kw||'').trim(),sel=this.checkDlg.subs;
@@ -5822,6 +5848,15 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       subStdCount:function(){
         var m={};ST.standards.forEach(function(t){m[t.u]=(m[t.u]||0)+1});return m;
       },
+      /* 左树数据（el-tree）：大系统 → 子系统（依赖 subStdCount 计数） */
+      stdTreeData:function(){
+        var m=this.subStdCount;
+        return ST.systems.map(function(s){
+          return {nid:'sys-'+s.id,kind:'sys',id:s.id,label:s.name,count:m[s.id]||0,children:s.subs.map(function(u){
+            return {nid:'sub-'+u.id,kind:'sub',id:u.id,sys:s.id,label:u.name,count:m[u.id]||0};
+          })};
+        });
+      },
       stdScopeLabel:function(){
         var f=this.stdF;
         if(f.sub)return subName(f.sub);
@@ -5836,10 +5871,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       stdFiltered:function(){
         var f=this.stdF;
-        return ST.standards.filter(function(t){
+        var minePre=ST.standards.filter(sqMineOk);
+        return minePre.filter(function(t){
           if(f.sys&&sysOfSub(t.u)!==f.sys)return false;
           if(f.sub&&t.u!==f.sub)return false;
-          if(f.sp&&t.sp!==f.sp)return false;
           if(f.kw&&t.t.indexOf(f.kw)<0&&t.g.indexOf(f.kw)<0)return false;
           return true;
         });
@@ -5864,7 +5899,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       issRows:function(){
         var f=this.issF;
-        return scopedList(ST.issues).filter(function(x){
+        return scopedList(ST.issues).filter(sqMineOk).filter(function(x){
           if(x.month!==CUR_MONTH)return false;
           if(f.group!=='全部'&&x.group!==f.group)return false;
           if(f.status!=='全部'&&x.status!==f.status)return false;
@@ -5876,7 +5911,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       pkgPersonOpts:function(){var o={};ST.pkgs.forEach(function(p){o[p.person]=1});return Object.keys(o)},
       pkgRows:function(){
         var f=this.pkgF,self=this;
-        return ST.pkgs.filter(function(p){
+        return ST.pkgs.filter(sqMineOk).filter(function(p){
           if(f.person!=='全部'&&p.person!==f.person)return false;
           if(f.type!=='全部'&&p.type!==f.type)return false;
           if(f.kw&&p.target.indexOf(f.kw)<0)return false;
@@ -5899,12 +5934,13 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       clRows:function(){
         var self=this;
+        var mineOk=function(x){return sqMineOk(x)};
         var kw=(this.clF.kw||'').trim(),pl=this.clF.place||'';
-        if(this.clTab==='equipment')return ST.equip.filter(function(e){
+        if(this.clTab==='equipment')return ST.equip.filter(mineOk).filter(function(e){
           if(pl&&e.place!==pl)return false;
           return !kw||e.name.indexOf(kw)>=0||(e.model||'').indexOf(kw)>=0||(e.owner||'').indexOf(kw)>=0;
         });
-        return ST.rules.filter(function(r){
+        return ST.rules.filter(mineOk).filter(function(r){
           if(self.ruleScope!=='全部'&&(r.scope||'煤矿制度')!==self.ruleScope)return false;
           return !kw||r.name.indexOf(kw)>=0||(r.code||'').indexOf(kw)>=0||r.dept.indexOf(kw)>=0;
         });
@@ -6108,10 +6144,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         }).catch(function(){});
       },
       batchGen:function(){
-        var self=this,t=this.ctType,subs=subsForType(t).map(function(u){return u.id});
-        var list=ST.checks.filter(function(c){return c.type===t});
-        if(!list.length){ElMessage.warning('「'+t+'」下没有地点检查表可生成。');return}
-        list.forEach(function(c){c.subs=subs.slice();c.full=false;c.updated=CUR_MONTH;});
+        var self=this,t=this.ctType;
+        var list=ST.checks.filter(function(c){return (t==='全部'||c.type===t)&&c.on!==false});
+        if(!list.length){ElMessage.warning('「'+t+'」下没有参与检查的地点（请检查「参与检查」开关）。');return}
+        list.forEach(function(c){c.subs=subsForType(c.type).map(function(u){return u.id});c.full=false;c.updated=CUR_MONTH;});
         var sheets=list.map(function(c){
           var rows=buildItems(c).map(function(it,i){return [i+1+'',self.subSysName(it.u),subName(it.u),it.g,it.t,'□符合  □不符合','','','']});
           return {name:c.place,title:c.place+' 双全日检查表（'+CUR_MONTH+'）',rows:rows,
@@ -6122,24 +6158,22 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       },
       printCheck:function(){ElMessage.success('已生成打印预览（演示）。');},
       /* 标准库 */
-      stdReset:function(){this.stdF={sys:'',sub:'',kw:'',sp:''};this.stdPage=1;},
+      stdReset:function(){this.stdF={sys:'',sub:'',kw:''};this.stdPage=1;},
       stdPickAll:function(){this.stdF.sys='';this.stdF.sub='';this.stdPage=1;},
       stdPickSys:function(id){
         var cur=this.stdF.sys===id&&!this.stdF.sub;
         this.stdF.sys=cur?'':id;this.stdF.sub='';this.stdPage=1;
-        if(!cur)this.stdTreeOpen[id]=true;
       },
       stdPickSub:function(uid,sys){
         var cur=this.stdF.sub===uid;
         this.stdF.sub=cur?'':uid;this.stdF.sys=cur?'':sys;this.stdPage=1;
-        if(!cur)this.stdTreeOpen[sys]=true;
       },
       sysStdCount:function(s){
         var m=this.subStdCount;return s.subs.reduce(function(n,u){return n+(m[u.id]||0)},0);
       },
       goSysList:function(){this.clTab='system';this.go('三大清单')},
-      openStdOfSys:function(id){this.stdF={sys:id,sub:'',kw:'',sp:''};this.stdTreeOpen[id]=true;this.stdPage=1;this.go('检查标准')},
-      openStdOfSub:function(uid){var sys=sysOfSub(uid);this.stdF={sys:sys,sub:uid,kw:'',sp:''};this.stdTreeOpen[sys]=true;this.stdPage=1;this.go('检查标准')},
+      openStdOfSys:function(id){this.stdF={sys:id,sub:'',kw:''};this.stdPage=1;this.go('检查标准')},
+      openStdOfSub:function(uid){var sys=sysOfSub(uid);this.stdF={sys:sys,sub:uid,kw:''};this.stdPage=1;this.go('检查标准')},
       importStd:function(){ElMessage.success('已解析 50 份检查表：15 大系统 / 73 子系统 / '+ST.standards.length+' 条标准（演示）。');},
       stdAdd:function(){this.stdDlg={visible:true,mode:'add',form:{u:(allSubs()[0]||{}).id||'',g:'',t:'',m:'现场核实',b:''}};},
       stdEdit:function(row){this.stdDlg={visible:true,mode:'edit',form:{id:row.id,u:row.u,g:row.g,t:row.t,m:row.m,b:row.b}};},
@@ -6348,6 +6382,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         ElMessageBox.confirm('确定删除包保关系「'+row.target+'」？','删除包保',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
           var i=ST.pkgs.indexOf(row);if(i>=0)ST.pkgs.splice(i,1);ElMessage.success('包保关系已删除。');
         }).catch(function(){});
+      },
+      stdTreeNodeClick:function(data){
+        if(data.kind==='sub')this.stdPickSub(data.id,data.sys);
+        else this.stdPickSys(data.id);
       },
       pkgQuery:function(){this.pkgF.num=1;},pkgReset:function(){this.pkgF={person:'全部',type:'全部',kw:'',num:1,size:this.pkgF.size||10};},
       pkgOpenView:function(row){this.pkgViewDlg={visible:true,p:row,rows:ST.pkgs.filter(function(x){return x.person===row.person})};},
@@ -8212,7 +8250,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       sheet:{show:false,title:'',actions:[],cancel:'',resolve:null,_t:null},
       casc:{show:false,title:'',options:[],value:'',resolve:null},
       date:{show:false,title:'',value:null,resolve:null},
-      time:{show:false,title:'',cols:[],value:[],resolve:null}
+      time:{show:false,title:'',cols:[],value:[],resolve:null},
+      cal:{show:false,resolve:null}
     });
     function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
     /* 动作面板关闭：vant close-on-click-action 下 update:show(false) 同步先到、select 在 nextTick 才发——
@@ -8238,6 +8277,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
     function closeCasc(v){B.casc.show=false;var r=B.casc.resolve;B.casc.resolve=null;if(r)r(v)}
     function closeDate(v){B.date.show=false;var r=B.date.resolve;B.date.resolve=null;if(r)r(v)}
     function closeTime(v){B.time.show=false;var r=B.time.resolve;B.time.resolve=null;if(r)r(v)}
+    function closeCal(v){B.cal.show=false;var r=B.cal.resolve;B.cal.resolve=null;if(r)r(v)}
+    function calFmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     var app=Vue.createApp({
       setup:function(){
         return {
@@ -8245,6 +8286,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           closePick:closePick,closeSheet:closeSheet,closeCasc:closeCasc,closeDate:closeDate,closeTime:closeTime,
           timeOk:function(e){closeTime((e.selectedValues||[]).join(':'))},
           timeHide:function(v){if(!v)closeTime(null)},
+          calOk:function(e){var arr=(e instanceof Array)?e:[e];closeCal(arr.map(calFmt))},
+          calHide:function(v){if(!v)closeCal(null)},
+          calMin:new Date(2020,0,1),
+          calMax:new Date(2035,11,31),
           minD:new Date(2020,0,1),
           maxD:new Date(2035,11,31),
           pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?o.text:null)},
@@ -8273,6 +8318,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         +'<div class="vb-time"><van-popup :show="B.time.show" position="bottom" round @update:show="timeHide" :lock-scroll="false">'
         +'<van-picker v-model="B.time.value" :title="B.time.title" :columns="B.time.cols" @confirm="timeOk" @cancel="closeTime(null)"/>'
         +'</van-popup></div>'
+        +'<div class="vb-cal"><van-calendar :show="B.cal.show" type="range" :min-date="calMin" :max-date="calMax" color="#1668fa" :allow-same-day="true" :lock-scroll="false" poppable @confirm="calOk" @update:show="calHide" @close="calHide"/></div>'
         +'</div>'
     });
     app.use(window.vant);
@@ -8365,6 +8411,13 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           B.date.value=[y,mo,d];
           B.date.resolve=res;
           B.date.show=true;
+        });
+      },
+      /* 日历（van-calendar type=range）：resolve ['YYYY-MM-DD','YYYY-MM-DD'] 或 null */
+      calendar:function(o){
+        return new Promise(function(res){
+          B.cal.resolve=res;
+          B.cal.show=true;
         });
       },
       /* 时间选择（van-picker 时:分两列，W5）：value 'HH:mm'（非法回落当前时间），resolve 'HH:mm' 或 null */

@@ -340,7 +340,8 @@
       sheet:{show:false,title:'',actions:[],cancel:'',resolve:null,_t:null},
       casc:{show:false,title:'',options:[],value:'',resolve:null},
       date:{show:false,title:'',value:null,resolve:null},
-      time:{show:false,title:'',cols:[],value:[],resolve:null}
+      time:{show:false,title:'',cols:[],value:[],resolve:null},
+      cal:{show:false,resolve:null}
     });
     function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
     /* 动作面板关闭：vant close-on-click-action 下 update:show(false) 同步先到、select 在 nextTick 才发——
@@ -366,6 +367,8 @@
     function closeCasc(v){B.casc.show=false;var r=B.casc.resolve;B.casc.resolve=null;if(r)r(v)}
     function closeDate(v){B.date.show=false;var r=B.date.resolve;B.date.resolve=null;if(r)r(v)}
     function closeTime(v){B.time.show=false;var r=B.time.resolve;B.time.resolve=null;if(r)r(v)}
+    function closeCal(v){B.cal.show=false;var r=B.cal.resolve;B.cal.resolve=null;if(r)r(v)}
+    function calFmt(d){return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0')}
     var app=Vue.createApp({
       setup:function(){
         return {
@@ -373,6 +376,10 @@
           closePick:closePick,closeSheet:closeSheet,closeCasc:closeCasc,closeDate:closeDate,closeTime:closeTime,
           timeOk:function(e){closeTime((e.selectedValues||[]).join(':'))},
           timeHide:function(v){if(!v)closeTime(null)},
+          calOk:function(e){var arr=(e instanceof Array)?e:[e];closeCal(arr.map(calFmt))},
+          calHide:function(v){if(!v)closeCal(null)},
+          calMin:new Date(2020,0,1),
+          calMax:new Date(2035,11,31),
           minD:new Date(2020,0,1),
           maxD:new Date(2035,11,31),
           pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?o.text:null)},
@@ -401,6 +408,7 @@
         +'<div class="vb-time"><van-popup :show="B.time.show" position="bottom" round @update:show="timeHide" :lock-scroll="false">'
         +'<van-picker v-model="B.time.value" :title="B.time.title" :columns="B.time.cols" @confirm="timeOk" @cancel="closeTime(null)"/>'
         +'</van-popup></div>'
+        +'<div class="vb-cal"><van-calendar :show="B.cal.show" type="range" :min-date="calMin" :max-date="calMax" color="#1668fa" :allow-same-day="true" :lock-scroll="false" poppable @confirm="calOk" @update:show="calHide" @close="calHide"/></div>'
         +'</div>'
     });
     app.use(window.vant);
@@ -493,6 +501,13 @@
           B.date.value=[y,mo,d];
           B.date.resolve=res;
           B.date.show=true;
+        });
+      },
+      /* 日历（van-calendar type=range）：resolve ['YYYY-MM-DD','YYYY-MM-DD'] 或 null */
+      calendar:function(o){
+        return new Promise(function(res){
+          B.cal.resolve=res;
+          B.cal.show=true;
         });
       },
       /* 时间选择（van-picker 时:分两列，W5）：value 'HH:mm'（非法回落当前时间），resolve 'HH:mm' 或 null */

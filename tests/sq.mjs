@@ -35,18 +35,19 @@ step(wbTxt.includes('预备会（每月') && wbTxt.includes('总结会（每月'
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查表"]').click(); await sleep(500);
 step((await page.locator('#sqApp .el-tabs__item').count()) === 0, '检查表单页（无 tab 分栏）');
 step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 4, '采面地点检查表 4 行');
-step((await page.locator('#sqApp .el-table:visible .el-table__row').filter({ hasText: '1109采面' }).textContent()).includes('有变更'), '检查表状态样例：有变更');
+step(!(await page.locator('#sqApp .el-table:visible .el-table__row').filter({ hasText: '1109采面' }).textContent()).includes('有变更'), '检查表「状态」列已移除');
+step((await page.locator('#sqApp .el-table:visible .el-switch').count()) >= 4, '每行「参与检查」开关');
 await page.locator('#sqApp .sq-type-tabs button', { hasText: '地面区域' }).click(); await sleep(400);
-step((await page.locator('#sqApp .el-table:visible .el-table__row').filter({ hasText: '职工食堂' }).textContent()).includes('未配置'), '检查表状态样例：未配置');
+step(!(await page.locator('#sqApp .el-table:visible .el-table__row').filter({ hasText: '职工食堂' }).textContent()).includes('未配置'), '检查表无状态文案（未配置样例仅数据层）');
 await page.locator('#sqApp .el-table:visible .el-table__row').filter({ hasText: '职工食堂' }).locator('button', { hasText: '配置' }).click(); await sleep(500);
 step(/已选 [1-9]\d* 个子系统 · 预计 \d+ 项/.test(await page.locator('#sqApp .el-dialog:visible .sq-ct-summary').textContent()), '未配置地点打开配置自动带推荐子系统');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('#sqApp .sq-type-tabs button', { hasText: '采面' }).click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查标准"]').click(); await sleep(500);
 step(/共 848 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()), '检查标准 848 条');
-step((await page.locator('#sqApp .sq-std-tree .leaf.sys').count()) === 15, '检查标准左侧 15 大系统');
-await page.locator('#sqApp .sq-std-tree .leaf.sys').first().click(); await sleep(400);
-step((await page.locator('#sqApp .sq-std-tree .leaf.sub').count()) > 0, '点大系统展开其子系统并筛选');
+step((await page.locator('#sqApp .sq-std-el-tree .el-tree-node').filter({ hasText: '采煤' }).count()) >= 1, '检查标准左树 el-tree（15 大系统层级）');
+await page.locator('#sqApp .sq-std-el-tree .el-tree-node__content', { hasText: '采煤工作面顶板管理' }).first().click(); await sleep(400);
+step(/共 \d+ 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()) && !/共 848 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()), '树形左树点子系统筛选生效（条数收窄）');
 step(/共 \d+ 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()) && !/共 848 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()), '大系统筛选生效（条数收窄）');
 await page.locator('#sqApp .sq-std-tree .leaf', { hasText: '全部标准' }).click(); await sleep(400);
 step(/共 848 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()), '回到全部标准');
@@ -73,7 +74,7 @@ const mbTxt = await page.locator('.el-message-box').textContent();
 step(mbTxt.includes('覆盖') && /其余 \d+ 个地点/.test(mbTxt), '复制到同类型二次确认说明影响与后果');
 await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(); await sleep(300);
 const bdl = page.waitForEvent('download', { timeout: 10000 });
-await page.locator('#sqApp .page-title button', { hasText: '批量生成检查表' }).click(); await sleep(500);
+await page.locator('#sqApp .page-title button', { hasText: '生成并导出检查表' }).click(); await sleep(500);
 step(/双全日检查表-采面-\d{4}-\d{2}\.xlsx$/.test((await bdl).suggestedFilename()), '批量生成检查表导出 Excel（一地点一 sheet）');
 step((await page.locator('.el-message').last().textContent()).includes('4 个地点检查表'), '批量生成提示地点数');
 
@@ -217,11 +218,9 @@ step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible'
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('系统优化') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('考核与总结'), '侧栏无系统优化/考核与总结菜单');
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('排查汇总') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('三违整治') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('监督督查'), '侧栏无排查汇总/问题隐患/三违整治/监督督查菜单');
 
-// 专项筛选 / 实测值已移除
+// 专项筛选已移除（2026-11-26：左树 el-tree 化）
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查标准"]').click(); await sleep(500);
-await page.locator('#sqApp .sq-std-main .el-select').nth(0).click(); await sleep(300);
-await page.locator('.el-select-dropdown__item:visible', { hasText: '密闭施工指南' }).click(); await sleep(400);
-step((await page.locator('#sqApp .sq-std-main .el-table__row').count()) > 0, '标准库按专项筛选（密闭施工指南）');
+step((await page.locator('#sqApp .sw-fitem', { hasText: '专项' }).count()) === 0, '「专项」筛选项已移除');
 await page.locator('#sqApp .sw-filterbar button', { hasText: '重置' }).click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
 await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(400);
