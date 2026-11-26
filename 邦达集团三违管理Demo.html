@@ -4292,6 +4292,21 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-sub-check .sq-sub-empty{padding:18px;text-align:center;color:#8a97a8;font-size:12.5px}
 .sq-ct-summary{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 8px;font-size:12.5px;color:#8a97a8}
 .sq-std-text{line-height:1.65;color:#303133;font-size:13px}
+/* 包保对象树（2026-11-26 D1 分组头+数据行）：分组行浅底加粗，数据行轻量，空列统一「—」 */
+.pkg-tree-bar{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin:0 0 8px}
+.pkg-tree-tip{margin-right:auto;color:#8e95a2;font-size:12px}
+.pkg-obj{display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 20px);vertical-align:middle}
+.pkg-obj-name{font-size:13.5px;color:#1f2328;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg-obj-name.is-zone{font-size:14px;font-weight:500}
+.pkg-sub{margin-top:2px;color:#8e95a2;font-size:12px;line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pkg-dot{flex:none;width:5px;height:5px;border-radius:50%;background:#c9d2de}
+.pkg-empty{color:#c9cfd8}
+.pkg-unmet{color:#c96a00;font-size:12.5px}
+.pkg-tree .el-table__row.pkg-row-zone>td{background:#f6f8fb}
+.pkg-tree .el-table__row.pkg-row-zone:hover>td{background:#eef3fa}
+.pkg-tree .el-table__row.pkg-row-zone td:first-child .cell{font-weight:500}
+.pkg-tree .el-table__row.pkg-row-lane td:first-child .cell{font-weight:500}
+.pkg-tree .el-table__row.pkg-row-dev td:first-child .cell{padding-left:6px}
 /* 检查标准：左树右表 */
 .sq-std-wrap{display:flex;gap:14px;align-items:flex-start}
 .sq-std-tree{width:250px;flex:0 0 250px;background:#fff;border:1px solid #eef0f4;border-radius:10px;padding:8px;max-height:calc(100vh - 210px);overflow:auto}
@@ -4491,7 +4506,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </template>
       <template v-else-if="page==='包保管理'">
         <el-button @click="exportPkg">导出划分表</el-button>
-        <el-button v-if="!isGroup" type="primary" @click="pkgAdd">新增包保</el-button>
+        <el-button v-if="!isGroup" type="primary" @click="pkgAdd()">新增包保</el-button>
       </template>
     </div>
   </div>
@@ -4928,25 +4943,31 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-button type="primary" @click="pkgQuery">查询</el-button>
         <el-button @click="pkgReset">重置</el-button>
       </div>
-      <el-table :data="pkgTree" row-key="key" :tree-props="{children:'children'}" default-expand-all style="width:100%">
-        <el-table-column label="包保对象" min-width="300"><template #default="s">
-          <span>{{s.row.name}}</span>
-          <div v-if="s.row.note" class="qa-cell-sub">{{s.row.note}}</div>
+      <div class="pkg-tree-bar">
+        <span class="pkg-tree-tip">{{pkgMetrics.total}} 条包保记录 · 点分组展开查看下级</span>
+        <el-button link type="primary" size="small" @click="pkgExpandAll">展开全部</el-button>
+        <el-button link size="small" @click="pkgCollapseAll">收起全部</el-button>
+      </div>
+      <el-table :data="pkgTree" row-key="key" :tree-props="{children:'children'}" :indent="22" :expand-row-keys="pkgOpen" :row-class-name="pkgRowClass" class="pkg-tree" style="width:100%">
+        <el-table-column label="包保对象" min-width="320"><template #default="s">
+          <div class="pkg-obj"><span v-if="s.row.type==='设备'" class="pkg-dot"></span><span class="pkg-obj-name" :class="{'is-zone':s.row.type==='网格区域'}">{{s.row.name}}</span></div>
+          <div v-if="s.row.note" class="pkg-sub">{{s.row.note}}</div>
         </template></el-table-column>
-        <el-table-column label="对象类型" width="150"><template #default="s"><el-tag size="small" :type="s.row.type==='巷道'?'primary':(s.row.type==='设备'?'warning':'success')">{{s.row.type}}</el-tag><el-tag v-if="s.row.subType" size="small" style="margin-left:4px" effect="plain">{{s.row.subType}}</el-tag></template></el-table-column>
-        <el-table-column label="包保人" width="170"><template #default="s">
+        <el-table-column label="包保人" width="150"><template #default="s">
           <template v-if="s.row.rec"><div><el-link type="primary" :underline="false" @click="pkgOpenView(s.row.rec)">{{s.row.person}}</el-link></div><div class="qa-cell-sub">{{s.row.dept}}</div></template>
-          <span v-else class="qa-dim">未落实</span>
+          <span v-else class="pkg-unmet">未落实</span>
         </template></el-table-column>
-        <el-table-column prop="level" label="包保层级" width="100"/>
-        <el-table-column label="本月巡查" width="150"><template #default="s">
+        <el-table-column label="包保层级" width="90"><template #default="s"><span v-if="s.row.level">{{s.row.level}}</span><span v-else class="pkg-empty">—</span></template></el-table-column>
+        <el-table-column label="本月巡查" width="140"><template #default="s">
           <template v-if="s.row.patrolPlan"><span class="qa-num">{{s.row.patrolDone||0}} / {{s.row.patrolPlan}} 次</span><el-button v-if="!isGroup" link type="primary" size="small" style="margin-left:6px" @click="pkgPatrol(s.row.rec)">巡查登记</el-button></template>
-          <span v-else class="qa-dim">—</span>
+          <span v-else class="pkg-empty">—</span>
         </template></el-table-column>
-        <el-table-column label="本月动态" width="160"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
-        <el-table-column prop="month" label="更新月份" width="100"/>
-        <el-table-column label="操作" width="150" fixed="right"><template #default="s">
+        <el-table-column label="本月动态" width="140"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else-if="s.row.type==='网格区域'" class="pkg-empty">—</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
+        <el-table-column label="更新月份" width="96"><template #default="s"><span v-if="s.row.month">{{s.row.month}}</span><span v-else class="pkg-empty">—</span></template></el-table-column>
+        <el-table-column label="操作" width="200" fixed="right"><template #default="s">
           <template v-if="!isGroup">
+            <el-button v-if="s.row.type==='网格区域'&&s.row.kind==='area'" link type="primary" size="small" @click="pkgAddLane">新增巷道</el-button>
+            <el-button v-else-if="s.row.type==='网格区域'||s.row.type==='巷道'" link type="primary" size="small" @click="pkgAddDev(s.row)">新增设备</el-button>
             <el-button v-if="!s.row.rec" link type="primary" size="small" @click="pkgAssign(s.row)">落实包保</el-button>
             <template v-else>
               <el-button link type="primary" size="small" @click="pkgEdit(s.row.rec)">编辑</el-button>
@@ -5668,6 +5689,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       issF:{group:'全部',status:'全部',source:'全部',kw:''},
       clTab:'system',clF:{kw:'',sys:'',place:''},ruleScope:'全部',
       pkgF:{person:'全部',type:'全部',kw:'',num:1,size:10},
+      pkgOpen:[],pkgOpenInit:false,
       checkDlg:{visible:false,type:'',place:'',subs:[],full:false,kw:''},
       checkSysOpen:{},checkSubOpen:{},
       previewDlg:{visible:false,type:'',place:'',items:[]},
@@ -5938,7 +5960,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           return String(b.month).localeCompare(String(a.month));
         });
       },
-      equipOpts:function(){return ST.equip},
+      equipOpts:function(){
+        var p=this.pkgDlg&&this.pkgDlg.form&&this.pkgDlg.form.devPlace;
+        return p?ST.equip.filter(function(e){return e.place===p}):ST.equip;
+      },
       pkgMetrics:function(){
         var lane=0,dev=0,grid=0;
         ST.pkgs.forEach(function(p){if(p.type==='巷道')lane++;else if(p.type==='设备')dev++;else grid++;});
@@ -5985,7 +6010,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         Object.keys(eqByPlace).forEach(function(p){if(typeOfPlace(p)!=='地面区域'&&laneNames.indexOf(p)<0)laneNames.push(p)});
         var laneNodes=laneNames.map(function(n){
           var r=recOf('巷道',n),sub=(r&&r.subType)||typeOfPlace(n)||'其他巷道';
-          var note=[sub];
+          var note=['巷道（'+sub+'）'];
           if(r&&r.laneLen)note.push(r.laneLen+' 米');
           if(r&&r.uses&&r.uses.length)note.push(r.uses.join(' / '));
           var node={key:'lane:'+n,name:n,target:n,type:'巷道',subType:sub,rec:r,note:note.join(' · '),
@@ -5999,7 +6024,9 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var zoneNodes=zoneNames.map(function(zn,i){
           var r=recOf('网格区域',zn);
           var kids=laneNodes.filter(function(l){return l.subType===zoneSub[i]});
-          var node={key:'zone:'+zn,name:zn,target:zn,type:'网格区域',rec:r,note:'网格区域 · '+zoneSub[i]+'类巷道 '+kids.length+' 条',
+          var devCount=kids.reduce(function(a,l){return a+(l.children?l.children.length:0)},0);
+          var node={key:'zone:'+zn,name:zn,target:zn,type:'网格区域',kind:'area',rec:r,
+            note:kids.length+' 条巷道'+(devCount?' · '+devCount+' 台设备':''),
             person:r?r.person:'',dept:r?r.dept:'',level:r?r.level:'',month:r?r.month:'',patrolPlan:0,patrolDone:0};
           if(kids.length)node.children=kids;
           return node;
@@ -6013,7 +6040,8 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         });
         var groundNodes=groundNames.map(function(n){
           var r=recOf('网格区域',n);
-          var node={key:'zone:'+n,name:n,target:n,type:'网格区域',rec:r,note:'网格区域',
+          var node={key:'zone:'+n,name:n,target:n,type:'网格区域',kind:'ground',rec:r,
+            note:(eqByPlace[n]&&eqByPlace[n].length)?eqByPlace[n].length+' 台设备':'未关联设备',
             person:r?r.person:'',dept:r?r.dept:'',level:r?r.level:'',month:r?r.month:'',patrolPlan:0,patrolDone:0};
           var kids=equipNodes(n);
           if(kids.length)node.children=kids;
@@ -6071,6 +6099,19 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         var p=this.monthPlan;if(!p)return [];
         return ST.executions.filter(function(e){return e.planId===p.id&&e.result==='不符合'})
           .sort(function(x,y){return (y.time||'').localeCompare(x.time||'')});
+      }
+    },
+    watch:{
+      /* 默认只展开网格区域；筛选时自动展开命中分支 */
+      pkgTree:{
+        handler:function(v){
+          var filtered=(this.pkgF.type!=='全部'||this.pkgF.person!=='全部'||this.pkgF.kw);
+          if(!this.pkgOpenInit||filtered){
+            this.pkgOpenInit=true;
+            this.pkgOpen=v.map(function(n){return n.key});
+          }
+        },
+        immediate:true
       }
     },
     methods:{
@@ -6472,14 +6513,31 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         }).catch(function(){});
       },
       /* 包保 */
-      pkgAdd:function(){this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:'巷道',subType:'',patrolPlan:2,patrolDone:0,target:'',laneLen:'',uses:[],level:'一级',month:CUR_MONTH}};},
+      pkgAdd:function(type){
+        var t=(type==='设备'||type==='网格区域')?type:'巷道';
+        this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:t,subType:'',patrolPlan:(t==='巷道'?2:0),patrolDone:0,target:'',laneLen:'',uses:[],devPlace:'',level:'一级',month:CUR_MONTH}};
+      },
+      pkgAddLane:function(){this.pkgAdd('巷道')},
+      /* 树上按层级新增设备：限定该巷道/地面场所的设备清单 */
+      pkgAddDev:function(node){
+        var place=node?node.name:'';
+        this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:'设备',subType:'',patrolPlan:0,patrolDone:0,target:'',laneLen:'',uses:[],devPlace:place,level:'一级',month:CUR_MONTH}};
+      },
+      pkgRowClass:function(o){var t=o.row.type;return 'pkg-row pkg-row-'+(t==='巷道'?'lane':(t==='设备'?'dev':'zone'))},
+      pkgParentKeys:function(){
+        var out=[];
+        (function walk(list){list.forEach(function(n){if(n.children&&n.children.length){out.push(n.key);walk(n.children)}})})(this.pkgTree);
+        return out;
+      },
+      pkgExpandAll:function(){this.pkgOpen=this.pkgParentKeys()},
+      pkgCollapseAll:function(){this.pkgOpen=[]},
       /* 树上「落实包保」：按节点类型与名称预填 */
       pkgAssign:function(node){
         var f={person:'',dept:'',type:node.type,subType:'',patrolPlan:0,patrolDone:0,target:node.name,laneLen:'',uses:[],level:'一级',month:CUR_MONTH};
         if(node.type==='巷道'){f.subType=node.subType;f.patrolPlan=(node.subType==='其他巷道'?0:2)}
         this.pkgDlg={visible:true,mode:'add',form:f};
       },
-      onPkgType:function(){var f=this.pkgDlg.form;f.target='';f.laneLen='';f.uses=[];f.subType='';f.patrolPlan=(f.type==='巷道'?2:0);f.patrolDone=0},
+      onPkgType:function(){var f=this.pkgDlg.form;f.target='';f.laneLen='';f.uses=[];f.subType='';f.devPlace='';f.patrolPlan=(f.type==='巷道'?2:0);f.patrolDone=0},
       /* 巷道名称选定后回填类型（采面/掘进面/其他巷道）与巡查频次 */
       onPkgLane:function(v){
         var f=this.pkgDlg.form,t='';

@@ -220,10 +220,13 @@ step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6,
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(600);
 step((await page.locator('#sqApp .sq-metrics article').count()) === 4, '包保管理指标 4 项');
 step((await page.locator('#sqApp .sq-metrics article').first().locator('b').textContent()).trim() === '11', '包保记录 11 条（指标卡合计）');
-// 树形控件三级：网格区域 → 巷道（采面/掘进面/其他巷道）→ 设备
-step((await page.locator('#sqApp .el-table__row').count()) === 19, '包保对象树 19 个节点（7 网格区域 + 7 巷道/地面设备 + 5 巷道下设备）');
-step((await page.locator('#sqApp .el-table__row.el-table__row--level-1').count()) === 7, '包保对象树二级=巷道 / 地面场所下设备 7 个');
-step((await page.locator('#sqApp .el-table__row.el-table__row--level-2').count()) === 5, '包保对象树三级=巷道下设备 5 个');
+// 树形控件三级：网格区域 → 巷道（采面/掘进面/其他巷道）→ 设备；默认只展开网格区域
+step((await page.locator('#sqApp .el-table__row:visible').count()) === 14 && (await page.locator('#sqApp .el-table__row--level-2:visible').count()) === 0, '包保树默认只展开网格区域（14 行，设备收起）');
+await page.locator('#sqApp .pkg-tree-bar button', { hasText: '展开全部' }).click(); await sleep(500);
+step((await page.locator('#sqApp .el-table__row:visible').count()) === 19 && (await page.locator('#sqApp .el-table__row--level-2:visible').count()) === 5, '展开全部后 19 个节点（含 5 台巷道下设备）');
+await page.locator('#sqApp .pkg-tree-bar button', { hasText: '收起全部' }).click(); await sleep(500);
+step((await page.locator('#sqApp .el-table__row:visible').count()) === 7, '收起全部只剩 7 个网格区域');
+await page.locator('#sqApp .pkg-tree-bar button', { hasText: '展开全部' }).click(); await sleep(500);
 step((await page.locator('#sqApp .el-table__header').textContent()).includes('本月巡查'), '包保列表含本月巡查列（SQ-02）');
 await page.locator('#sqApp .el-table__row .el-link', { hasText: '王守业' }).first().click(); await sleep(500);
 step((await page.locator('#sqApp .el-drawer:visible .el-table__row').count()) === 1, '按包保人查看（抽屉）：王守业负责范围 1 项');

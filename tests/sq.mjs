@@ -234,8 +234,10 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(400);
 step((await page.locator('#sqApp .sq-metrics article').first().locator('b').textContent()).trim() === '11', '包保记录 11 条');
 const pkgRowsN = await page.locator('#sqApp .el-table__row:visible').count();
-const pkgLv2N = await page.locator('#sqApp .el-table__row--level-2:visible').count();
-step(pkgRowsN === 19 && pkgLv2N === 5, '包保对象三级树（网格区域 → 巷道 → 设备）');
+step(pkgRowsN === 14, '包保树默认只展开网格区域（14 行）');
+await page.locator('#sqApp .pkg-tree-bar button', { hasText: '展开全部' }).click(); await sleep(500);
+step((await page.locator('#sqApp .el-table__row:visible').count()) === 19 && (await page.locator('#sqApp .el-table__row--level-2:visible').count()) === 5, '包保对象三级树（网格区域 → 巷道 → 设备）');
+await page.locator('#sqApp .pkg-tree-bar button', { hasText: '收起全部' }).click(); await sleep(400);
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('系统优化') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('考核与总结'), '侧栏无系统优化/考核与总结菜单');
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('排查汇总') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('三违整治') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('监督督查'), '侧栏无排查汇总/问题隐患/三违整治/监督督查菜单');
 
