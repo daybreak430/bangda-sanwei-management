@@ -97,8 +97,8 @@ step(await page.evaluate(() => {
   const p=document.querySelector('.sw-pc .el-pagination');
   return !!p && p.nextElementSibling && p.nextElementSibling.classList.contains('el-table');
 }), '停班学习分页组件在表格上方');
-step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(5).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
-step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(5).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(6).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(6).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
 // 批量创建表单：违规逐条分行（同人合并单元格 + 级别列）+ 分页
 await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
 step(/共 29 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训违规 29 条逐条分行（逾期样例行删除后候选-1）');
