@@ -189,8 +189,26 @@ const sysTxt = await page.locator('#sqApp .el-tab-pane:visible .el-table__body')
 step(sysTxt.includes('供电系统') && !sysTxt.includes('顶板管理系统'), '系统清单支持搜索（系统 / 子系统 / 专家）');
 await page.locator('#sqApp .el-tab-pane:visible .sw-filterbar input').fill('');
 await sleep(300);
+// 系统清单表单（2026-11-26）：新增主系统（无层级字段）/ 新增子系统「所属主系统」为下拉
+step((await page.locator('#sqApp .page-title button', { hasText: '新增主系统' }).count()) === 1, '系统清单入口为「新增主系统」');
+await page.locator('#sqApp .page-title button', { hasText: '新增主系统' }).click(); await sleep(400);
+const sysDlgLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
+step(!sysDlgLabels.includes('层级') && sysDlgLabels.includes('名称'), '新增主系统表单无「层级」字段');
+await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
+await page.locator('#sqApp .el-table__row .el-button', { hasText: '新增子系统' }).first().click(); await sleep(400);
+const subDlgLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
+step(subDlgLabels.includes('所属主系统') && !subDlgLabels.includes('层级') && (await page.locator('#sqApp .el-dialog:visible .el-select').count()) === 1, '新增子系统：所属主系统为下拉，无「层级」');
+await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('#sqApp .el-tabs__item', { hasText: '设施设备清单' }).click(); await sleep(300);
 step((await page.locator('#sqApp .el-tab-pane:visible .el-table__row').count()) > 0, '设施设备清单有数据');
+// 设施设备表单（2026-11-26）：使用地点/责任人改级联可搜索
+await page.locator('#sqApp .page-title button', { hasText: '新增设备设施' }).click(); await sleep(400);
+step((await page.locator('#sqApp .el-dialog:visible .el-cascader').count()) === 2, '设备表单：使用地点与责任人为级联选择器');
+await page.locator('#sqApp .el-dialog:visible .el-form-item', { hasText: '使用地点' }).locator('.el-cascader').click(); await sleep(400);
+const placeLv1 = (await page.locator('.el-cascader__dropdown:visible .el-cascader-node__label').allTextContents()).map(t=>t.trim());
+step(placeLv1.join('/') === '采面/掘进面/其他巷道/地面区域', '使用地点级联一级=采面/掘进面/其他巷道/地面区域');
+await page.keyboard.press('Escape'); await sleep(300);
+await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('#sqApp .el-tab-pane:visible .sw-filterbar .el-select').first().click(); await sleep(300);
 const eqOpt = page.locator('.el-select-dropdown__item:visible').first();
 const eqPlace = (await eqOpt.textContent()).trim();
@@ -214,7 +232,10 @@ await page.locator('#sqApp .page-title button', { hasText: '新增制度' }).cli
 step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('附件'), '新增制度表单含附件上传');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(400);
-step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系 11 条');
+step((await page.locator('#sqApp .sq-metrics article').first().locator('b').textContent()).trim() === '11', '包保记录 11 条');
+const pkgRowsN = await page.locator('#sqApp .el-table__row:visible').count();
+const pkgLv2N = await page.locator('#sqApp .el-table__row--level-2:visible').count();
+step(pkgRowsN === 19 && pkgLv2N === 5, '包保对象三级树（网格区域 → 巷道 → 设备）');
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('系统优化') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('考核与总结'), '侧栏无系统优化/考核与总结菜单');
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('排查汇总') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('三违整治') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('监督督查'), '侧栏无排查汇总/问题隐患/三违整治/监督督查菜单');
 

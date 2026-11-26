@@ -4104,7 +4104,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <template v-if="clTab==='system'">
           <el-button v-if="!isGroup" @click="importSysCsv">导入 CSV</el-button>
           <el-button @click="exportSystems">导出</el-button>
-          <el-button v-if="!isGroup" type="primary" @click="sysAddSys">新增大系统</el-button>
+          <el-button v-if="!isGroup" type="primary" @click="sysAddSys">新增主系统</el-button>
         </template>
         <el-button v-if="clTab==='equipment'" @click="exportEquip">导出</el-button>
         <el-button v-if="clTab!=='system'&&!isGroup" type="primary" @click="clAdd">新增{{clTab==='equipment'?'设备设施':'制度'}}</el-button>
@@ -4548,27 +4548,35 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-button type="primary" @click="pkgQuery">查询</el-button>
         <el-button @click="pkgReset">重置</el-button>
       </div>
-      <el-pagination v-model:current-page="pkgF.num" v-model:page-size="pkgF.size" :page-sizes="[10,20,50]" :total="pkgRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
-      <el-table :data="pkgPage" style="width:100%">
-        <el-table-column prop="target" label="包保对象" show-overflow-tooltip/>
+      <el-table :data="pkgTree" row-key="key" :tree-props="{children:'children'}" default-expand-all style="width:100%">
+        <el-table-column label="包保对象" min-width="300"><template #default="s">
+          <span>{{s.row.name}}</span>
+          <div v-if="s.row.note" class="qa-cell-sub">{{s.row.note}}</div>
+        </template></el-table-column>
         <el-table-column label="对象类型" width="150"><template #default="s"><el-tag size="small" :type="s.row.type==='巷道'?'primary':(s.row.type==='设备'?'warning':'success')">{{s.row.type}}</el-tag><el-tag v-if="s.row.subType" size="small" style="margin-left:4px" effect="plain">{{s.row.subType}}</el-tag></template></el-table-column>
+        <el-table-column label="包保人" width="170"><template #default="s">
+          <template v-if="s.row.rec"><div><el-link type="primary" :underline="false" @click="pkgOpenView(s.row.rec)">{{s.row.person}}</el-link></div><div class="qa-cell-sub">{{s.row.dept}}</div></template>
+          <span v-else class="qa-dim">未落实</span>
+        </template></el-table-column>
         <el-table-column prop="level" label="包保层级" width="100"/>
-        <el-table-column label="包保人" width="150"><template #default="s"><div><el-link type="primary" :underline="false" @click="pkgOpenView(s.row)">{{s.row.person}}</el-link></div><div class="qa-cell-sub">{{s.row.dept}}</div></template></el-table-column>
         <el-table-column label="本月巡查" width="150"><template #default="s">
-          <template v-if="s.row.patrolPlan"><span class="qa-num">{{s.row.patrolDone||0}} / {{s.row.patrolPlan}} 次</span><el-button v-if="!isGroup" link type="primary" size="small" style="margin-left:6px" @click="pkgPatrol(s.row)">巡查登记</el-button></template>
+          <template v-if="s.row.patrolPlan"><span class="qa-num">{{s.row.patrolDone||0}} / {{s.row.patrolPlan}} 次</span><el-button v-if="!isGroup" link type="primary" size="small" style="margin-left:6px" @click="pkgPatrol(s.row.rec)">巡查登记</el-button></template>
           <span v-else class="qa-dim">—</span>
         </template></el-table-column>
-        <el-table-column label="本月动态" width="200"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
+        <el-table-column label="本月动态" width="160"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
         <el-table-column prop="month" label="更新月份" width="100"/>
-        <el-table-column label="操作" width="130" fixed="right"><template #default="s">
+        <el-table-column label="操作" width="150" fixed="right"><template #default="s">
           <template v-if="!isGroup">
-            <el-button link type="primary" size="small" @click="pkgEdit(s.row)">编辑</el-button>
-            <el-button link type="danger" size="small" @click="pkgDel(s.row)">删除</el-button>
+            <el-button v-if="!s.row.rec" link type="primary" size="small" @click="pkgAssign(s.row)">落实包保</el-button>
+            <template v-else>
+              <el-button link type="primary" size="small" @click="pkgEdit(s.row.rec)">编辑</el-button>
+              <el-button link type="danger" size="small" @click="pkgDel(s.row.rec)">删除</el-button>
+            </template>
           </template>
           <span v-else class="qa-dim">只读</span>
         </template></el-table-column>
       </el-table>
-      <p class="qa-note">包保责任=对象到人：巷道 / 设备 / 网格区域逐项落实到包保人；包保对象本月被查出问题或登记三违，按制度关联考核包保人。</p>
+      <p class="qa-note">包保责任=对象到人：网格区域 → 巷道 → 设备三级逐项落实到包保人；包保对象本月被查出问题或登记三违，按制度关联考核包保人。</p>
     </section>
   </section>
 
@@ -4731,12 +4739,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <el-dialog v-model="eqDlg.visible" :title="eqDlg.mode==='add'?'新增设备设施':'编辑设备设施'" width="640px" :close-on-click-modal="false">
     <el-form label-position="top">
       <div class="sw-form-grid">
-        <el-form-item label="使用地点" required><el-input v-model="eqDlg.form.place" :maxlength="40"/></el-form-item>
+        <el-form-item label="使用地点" required><el-cascader v-model="eqDlg.form.place" :options="placeTree" :props="{emitPath:false}" filterable clearable placeholder="采面 / 掘进面 / 其他巷道 / 地面区域 → 地点" style="width:100%"/></el-form-item>
         <el-form-item label="设备名称" required><el-input v-model="eqDlg.form.name" :maxlength="40"/></el-form-item>
         <el-form-item label="型号"><el-input v-model="eqDlg.form.model" :maxlength="30"/></el-form-item>
         <el-form-item label="状态"><el-select v-model="eqDlg.form.status" style="width:100%"><el-option label="完好" value="完好"/><el-option label="待修" value="待修"/><el-option label="停用" value="停用"/></el-select></el-form-item>
         <el-form-item label="数量"><el-input v-model="eqDlg.form.qty" :maxlength="20"/></el-form-item>
-        <el-form-item label="责任人"><el-select v-model="eqDlg.form.owner" filterable style="width:100%"><el-option v-for="p in people" :key="p.name" :label="p.name" :value="p.name"/></el-select></el-form-item>
+        <el-form-item label="责任人"><el-cascader v-model="eqDlg.form.owner" :options="personTree" :props="{emitPath:false}" filterable clearable placeholder="按部门筛选人员" style="width:100%"/></el-form-item>
         <el-form-item label="考核"><el-input v-model="eqDlg.form.assess" :maxlength="20"/></el-form-item>
         <el-form-item label="备注"><el-input v-model="eqDlg.form.remark" :maxlength="40"/></el-form-item>
       </div>
@@ -4786,9 +4794,17 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <el-form label-position="top">
       <el-form-item label="包保人" required><el-select v-model="pkgDlg.form.person" filterable style="width:100%" @change="pkgDlg.form.dept=pkgDept($event)"><el-option v-for="p in people" :key="p.name" :label="p.name+'（'+p.dept+'）'" :value="p.name"/></el-select></el-form-item>
       <el-form-item label="对象类型（网格区域 → 巷道 → 设备 逐级包保）" required><el-radio-group v-model="pkgDlg.form.type" @change="onPkgType"><el-radio-button label="巷道"/><el-radio-button label="设备"/><el-radio-button label="网格区域"/></el-radio-group></el-form-item>
-      <el-form-item v-if="pkgDlg.form.type==='巷道'" label="巷道类别" required><el-radio-group v-model="pkgDlg.form.subType"><el-radio-button label="采面"/><el-radio-button label="掘进面"/><el-radio-button label="其他巷道"/></el-radio-group></el-form-item>
-      <el-form-item v-if="pkgDlg.form.type==='巷道'&&(pkgDlg.form.subType==='采面'||pkgDlg.form.subType==='掘进面')" label="包保巡查次数（次/月）"><el-input-number v-model="pkgDlg.form.patrolPlan" :min="0" :max="31" :controls="false" placeholder="规定频次，如 2" style="width:140px"/></el-form-item>
-      <el-form-item label="包保对象" required><el-select v-model="pkgDlg.form.target" filterable allow-create default-first-option style="width:100%"><el-option v-for="t in pkgTargets[pkgDlg.form.type]" :key="t" :label="t" :value="t"/></el-select></el-form-item>
+      <el-form-item v-if="pkgDlg.form.type==='网格区域'" label="网格区域名称" required><el-input v-model="pkgDlg.form.target" :maxlength="30" placeholder="如：井底车场片区"/></el-form-item>
+      <template v-if="pkgDlg.form.type==='巷道'">
+        <el-form-item label="巷道名称（地点清单）" required><el-cascader v-model="pkgDlg.form.target" :options="laneTree" :props="{emitPath:false}" filterable clearable placeholder="采面 / 掘进面 / 其他巷道 → 巷道" style="width:100%" @change="onPkgLane"/></el-form-item>
+        <div class="sw-form-grid">
+          <el-form-item label="类型"><el-input :value="pkgDlg.form.subType||'选择巷道后自动带出'" readonly/></el-form-item>
+          <el-form-item label="巷道长度（米）"><el-input v-model="pkgDlg.form.laneLen" :maxlength="10"/></el-form-item>
+        </div>
+        <el-form-item label="巷道用途"><el-select v-model="pkgDlg.form.uses" multiple collapse-tags filterable placeholder="可多选" style="width:100%"><el-option v-for="u in laneUses" :key="u" :label="u" :value="u"/></el-select></el-form-item>
+        <el-form-item v-if="pkgDlg.form.subType==='采面'||pkgDlg.form.subType==='掘进面'" label="包保巡查次数（次/月）"><el-input-number v-model="pkgDlg.form.patrolPlan" :min="0" :max="31" :controls="false" placeholder="规定频次，如 2" style="width:140px"/></el-form-item>
+      </template>
+      <el-form-item v-if="pkgDlg.form.type==='设备'" label="设备名称（设施设备清单）" required><el-select v-model="pkgDlg.form.target" filterable style="width:100%"><el-option v-for="e in equipOpts" :key="e.id" :label="e.name+'（'+e.place+'）'" :value="e.name"/></el-select></el-form-item>
       <div class="sw-form-grid">
         <el-form-item label="包保层级"><el-select v-model="pkgDlg.form.level" style="width:100%"><el-option label="一级包保" value="一级"/><el-option label="二级包保" value="二级"/></el-select></el-form-item>
         <el-form-item label="更新月份" required><el-date-picker v-model="pkgDlg.form.month" type="month" value-format="YYYY-MM" style="width:100%"/></el-form-item>
@@ -4914,8 +4930,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <!-- 弹窗：系统清单维护 -->
   <el-dialog v-model="sysDlg.visible" :title="sysDlg.title" width="560px" :close-on-click-modal="false">
     <el-form label-position="top">
-      <el-form-item label="层级"><el-input :value="sysDlg.kind==='sys'?'大系统':'子系统'" readonly/></el-form-item>
-      <el-form-item v-if="sysDlg.kind==='sub'&&sysDlg.mode==='add'" label="所属大系统"><el-input :value="sysName(sysDlg.parent)" readonly/></el-form-item>
+      <el-form-item v-if="sysDlg.kind==='sub'&&sysDlg.mode==='add'" label="所属主系统" required><el-select v-model="sysDlg.parent" filterable placeholder="选择主系统" style="width:100%"><el-option v-for="s in store.systems" :key="s.id" :label="s.name" :value="s.id"/></el-select></el-form-item>
       <el-form-item label="名称" required><el-input v-model="sysDlg.form.name" :maxlength="30" placeholder="如：通风系统 / 通风设施"/></el-form-item>
       <el-form-item v-if="sysDlg.kind==='sys'" label="首席专家"><el-input v-model="sysDlg.form.expert" :maxlength="16"/></el-form-item>
       <el-form-item v-if="sysDlg.kind==='sub'" label="专家助理"><el-input v-model="sysDlg.form.assistant" :maxlength="40" placeholder="多人用顿号分隔"/></el-form-item>
@@ -5265,6 +5280,7 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
       store:ST,
       people:PEOPLE,
       placeTypes:PLACE_TYPES,
+      laneUses:['运输','装料','提升','行人','排水','进风','避险','回采','瓦斯抽采','安装机电设备'],
       ctType:'采面',ctKw:'',
       stdF:{sys:'',sub:'',kw:''},stdPage:1,stdSize:10,
       dynTab:'nc',
@@ -5542,15 +5558,105 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
           return String(b.month).localeCompare(String(a.month));
         });
       },
-      pkgPage:function(){var s=(this.pkgF.num-1)*this.pkgF.size;return this.pkgRows.slice(s,s+this.pkgF.size)},
+      equipOpts:function(){return ST.equip},
       pkgMetrics:function(){
         var lane=0,dev=0,grid=0;
         ST.pkgs.forEach(function(p){if(p.type==='巷道')lane++;else if(p.type==='设备')dev++;else grid++;});
         return {total:ST.pkgs.length,lane:lane,dev:dev,grid:grid};
       },
-      pkgTargets:function(){
-        var lanes=[];PLACE_TYPES.forEach(function(t){if(t!=='地面区域')lanes=lanes.concat(PLACES[t]||[])});
-        return {巷道:lanes,设备:ST.equip.map(function(e){return e.name}),网格区域:(PLACES['地面区域']||[]).concat(['井底车场片区','风井场地'])};
+      /* 使用地点级联（四大类 → 地点）与责任人级联（部门 → 人员）：emitPath:false，值仍为原字符串 */
+      placeTree:function(){
+        return PLACE_TYPES.map(function(t){
+          return {value:t,label:t,children:(PLACES[t]||[]).map(function(p){return {value:p,label:p}})};
+        });
+      },
+      personTree:function(){
+        var g={},order=[];
+        PEOPLE.forEach(function(p){if(!g[p.dept]){g[p.dept]=[];order.push(p.dept)}g[p.dept].push(p)});
+        return order.map(function(d){return {value:d,label:d,children:g[d].map(function(p){return {value:p.name,label:p.name}})}});
+      },
+      laneTree:function(){
+        return PLACE_TYPES.slice(0,3).map(function(t){
+          return {value:t,label:t,children:(PLACES[t]||[]).map(function(p){return {value:p,label:p}})};
+        });
+      },
+      /* 包保对象树：网格区域 → 巷道（采面/掘进面/其他巷道）→ 设备；
+         层级由数据自然归集：巷道按类别入片区、设备按设施设备清单「使用地点」入巷道/地面场所 */
+      pkgTree:function(){
+        var f=this.pkgF;
+        var recs=ST.pkgs.filter(sqMineOk);
+        var recOf=function(type,name){return recs.filter(function(r){return r.type===type&&r.target===name})[0]||null};
+        var typeOfPlace=function(p){var t='';PLACE_TYPES.forEach(function(k){if((PLACES[k]||[]).indexOf(p)>=0)t=k});return t};
+        /* 底数（设施设备/地点）默认主库红果：集团视角选昌兴时只呈现该矿自己的包保记录，避免把主库底数显示成「未落实」 */
+        var baseOk=(ST.ui.role!=='group'||ST.sqMineF==='全部'||ST.sqMineF==='红果煤矿');
+        var eqByPlace={};
+        if(baseOk)ST.equip.forEach(function(e){if(!eqByPlace[e.place])eqByPlace[e.place]=[];eqByPlace[e.place].push(e)});
+        var usedEq={};
+        var equipNodes=function(place){
+          return (eqByPlace[place]||[]).map(function(e){
+            usedEq[e.name]=1;
+            var r=recOf('设备',e.name);
+            return {key:'eq:'+place+':'+e.id,name:e.name,target:e.name,type:'设备',rec:r,note:e.model||'',
+              person:r?r.person:'',dept:r?r.dept:'',level:r?r.level:'',month:r?r.month:'',patrolPlan:0,patrolDone:0};
+          });
+        };
+        var laneNames=[];
+        recs.forEach(function(r){if(r.type==='巷道'&&laneNames.indexOf(r.target)<0)laneNames.push(r.target)});
+        Object.keys(eqByPlace).forEach(function(p){if(typeOfPlace(p)!=='地面区域'&&laneNames.indexOf(p)<0)laneNames.push(p)});
+        var laneNodes=laneNames.map(function(n){
+          var r=recOf('巷道',n),sub=(r&&r.subType)||typeOfPlace(n)||'其他巷道';
+          var note=[sub];
+          if(r&&r.laneLen)note.push(r.laneLen+' 米');
+          if(r&&r.uses&&r.uses.length)note.push(r.uses.join(' / '));
+          var node={key:'lane:'+n,name:n,target:n,type:'巷道',subType:sub,rec:r,note:note.join(' · '),
+            person:r?r.person:'',dept:r?r.dept:'',level:r?r.level:'',month:r?r.month:'',
+            patrolPlan:r?(r.patrolPlan||0):0,patrolDone:r?(r.patrolDone||0):0};
+          var kids=equipNodes(n);
+          if(kids.length)node.children=kids;
+          return node;
+        });
+        var zoneNames=['采煤工作面片区','掘进工作面片区','主要巷道片区'],zoneSub=['采面','掘进面','其他巷道'];
+        var zoneNodes=zoneNames.map(function(zn,i){
+          var r=recOf('网格区域',zn);
+          var kids=laneNodes.filter(function(l){return l.subType===zoneSub[i]});
+          var node={key:'zone:'+zn,name:zn,target:zn,type:'网格区域',rec:r,note:'网格区域 · '+zoneSub[i]+'类巷道 '+kids.length+' 条',
+            person:r?r.person:'',dept:r?r.dept:'',level:r?r.level:'',month:r?r.month:'',patrolPlan:0,patrolDone:0};
+          if(kids.length)node.children=kids;
+          return node;
+        });
+        var groundNames=[];
+        (PLACES['地面区域']||[]).forEach(function(p){
+          if(recOf('网格区域',p)||(baseOk&&eqByPlace[p]&&eqByPlace[p].length))groundNames.push(p);
+        });
+        recs.forEach(function(r){
+          if(r.type==='网格区域'&&groundNames.indexOf(r.target)<0&&zoneNames.indexOf(r.target)<0)groundNames.push(r.target);
+        });
+        var groundNodes=groundNames.map(function(n){
+          var r=recOf('网格区域',n);
+          var node={key:'zone:'+n,name:n,target:n,type:'网格区域',rec:r,note:'网格区域',
+            person:r?r.person:'',dept:r?r.dept:'',level:r?r.level:'',month:r?r.month:'',patrolPlan:0,patrolDone:0};
+          var kids=equipNodes(n);
+          if(kids.length)node.children=kids;
+          return node;
+        });
+        /* 兜底：包保到册的设备已从设施设备清单删除（无地点可挂） */
+        var orphan=recs.filter(function(r){return r.type==='设备'&&!usedEq[r.target]}).map(function(r){
+          return {key:'eqo:'+r.id,name:r.target,target:r.target,type:'设备',rec:r,note:'设施设备清单已无此设备',
+            person:r.person,dept:r.dept,level:r.level,month:r.month,patrolPlan:0,patrolDone:0};
+        });
+        var roots=zoneNodes.concat(groundNodes).concat(orphan).filter(function(n){return n.rec||(n.children&&n.children.length)});
+        var kw=(f.kw||'').trim();
+        if(f.type==='全部'&&f.person==='全部'&&!kw)return roots;
+        function prune(list){
+          var out=[];
+          list.forEach(function(n){
+            var kids=n.children?prune(n.children):[];
+            var hit=(f.type==='全部'||n.type===f.type)&&(f.person==='全部'||n.person===f.person)&&(!kw||n.name.indexOf(kw)>=0);
+            if(hit||kids.length){var c=Object.assign({},n);if(kids.length)c.children=kids;else delete c.children;out.push(c)}
+          });
+          return out;
+        }
+        return prune(roots);
       },
       clRows:function(){
         var self=this;
@@ -5986,14 +6092,32 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         }).catch(function(){});
       },
       /* 包保 */
-      pkgAdd:function(){this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:'巷道',subType:'采面',patrolPlan:2,patrolDone:0,target:'',level:'一级',month:CUR_MONTH}};},
-      onPkgType:function(){var f=this.pkgDlg.form;f.target='';if(f.type==='巷道'&&!f.subType){f.subType='采面';f.patrolPlan=2;f.patrolDone=0}},
+      pkgAdd:function(){this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:'巷道',subType:'',patrolPlan:2,patrolDone:0,target:'',laneLen:'',uses:[],level:'一级',month:CUR_MONTH}};},
+      /* 树上「落实包保」：按节点类型与名称预填 */
+      pkgAssign:function(node){
+        var f={person:'',dept:'',type:node.type,subType:'',patrolPlan:0,patrolDone:0,target:node.name,laneLen:'',uses:[],level:'一级',month:CUR_MONTH};
+        if(node.type==='巷道'){f.subType=node.subType;f.patrolPlan=(node.subType==='其他巷道'?0:2)}
+        this.pkgDlg={visible:true,mode:'add',form:f};
+      },
+      onPkgType:function(){var f=this.pkgDlg.form;f.target='';f.laneLen='';f.uses=[];f.subType='';f.patrolPlan=(f.type==='巷道'?2:0);f.patrolDone=0},
+      /* 巷道名称选定后回填类型（采面/掘进面/其他巷道）与巡查频次 */
+      onPkgLane:function(v){
+        var f=this.pkgDlg.form,t='';
+        PLACE_TYPES.forEach(function(k){if((PLACES[k]||[]).indexOf(v)>=0)t=k});
+        f.subType=t;f.patrolPlan=(t==='采面'||t==='掘进面')?2:0;f.patrolDone=0;
+      },
       /* SQ-02 巡查登记：包保区域巡查次数 +1（采面/掘进面），包保台账留痕 */
       pkgPatrol:function(row){row.patrolDone=(row.patrolDone||0)+1;var done=row.patrolDone>=row.patrolPlan;ElMessage.success(row.target+' 巡查登记 +1（本月 '+row.patrolDone+'/'+row.patrolPlan+' 次）'+(done?'，已达规定频次。':'。'));},
-      pkgEdit:function(row){this.pkgDlg={visible:true,mode:'edit',form:JSON.parse(JSON.stringify(row))};},
+      pkgEdit:function(row){var f=JSON.parse(JSON.stringify(row));f.laneLen=f.laneLen||'';f.uses=f.uses||[];this.pkgDlg={visible:true,mode:'edit',form:f};},
       pkgSave:function(){
-        var f=this.pkgDlg.form;if(!f.person||!f.target){ElMessage.warning('请选择包保人与包保对象。');return}
-        if(f.type==='巷道'){if(!f.subType)f.subType='其他巷道';if(f.subType==='其他巷道'){f.patrolPlan=0;f.patrolDone=0}}
+        var f=this.pkgDlg.form;
+        if(!f.person){ElMessage.warning('请选择包保人。');return}
+        if(!f.target){ElMessage.warning(f.type==='巷道'?'请选择巷道名称。':(f.type==='设备'?'请选择设备名称。':'请填写网格区域名称。'));return}
+        f.uses=f.uses||[];
+        if(f.type==='巷道'){
+          if(!f.subType){ElMessage.warning('请选择巷道名称，类型自动带出。');return}
+          if(f.subType==='其他巷道'){f.patrolPlan=0;f.patrolDone=0}
+        }else{f.subType='';f.laneLen='';f.uses=[];f.patrolPlan=0;f.patrolDone=0}
         if(this.pkgDlg.mode==='add'){f.id='PKG-'+(ST.pkgs.length+1);ST.pkgs.push(f);}
         else{var x=ST.pkgs.filter(function(p){return p.id===f.id})[0];if(x)Object.keys(f).forEach(function(k){x[k]=f[k]});}
         this.pkgDlg.visible=false;ElMessage.success('包保关系已保存。');
@@ -6033,10 +6157,10 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         }
       },
       /* 系统清单维护（与检查表/标准库同源） */
-      sysAddSys:function(){this.sysDlg={visible:true,mode:'add',kind:'sys',parent:'',title:'新增大系统',form:{name:'',expert:''}};},
+      sysAddSys:function(){this.sysDlg={visible:true,mode:'add',kind:'sys',parent:'',title:'新增主系统',form:{name:'',expert:''}};},
       sysAddSub:function(parent){this.sysDlg={visible:true,mode:'add',kind:'sub',parent:parent,title:'新增子系统 · '+this.sysName(parent),form:{name:'',assistant:''}};},
       sysEdit:function(row){
-        if(row.kind==='大系统'){var s=sysFind(row.id);this.sysDlg={visible:true,mode:'edit',kind:'sys',parent:'',title:'编辑大系统',form:{id:row.id,name:s.name,expert:s.expert||''}};}
+        if(row.kind==='大系统'){var s=sysFind(row.id);this.sysDlg={visible:true,mode:'edit',kind:'sys',parent:'',title:'编辑主系统',form:{id:row.id,name:s.name,expert:s.expert||''}};}
         else{var u=null;SQ_SYS_SEED.forEach(function(x){x.subs.forEach(function(su){if(su.id===row.id)u=su;})});this.sysDlg={visible:true,mode:'edit',kind:'sub',parent:'',title:'编辑子系统',form:{id:row.id,name:u.name,assistant:u.assistant||''}};}
       },
       sysSave:function(){
@@ -6045,11 +6169,12 @@ var SQ_PLACE_SEED={"采面":["1301采面","1203采煤工作面","1310采面","11
         f.name=f.name.trim();
         var RS=window.SQStore.systems; /* 响应式代理：维护必须经它写入，否则视图不更新 */
         if(d.mode==='add'&&d.kind==='sys'){
-          if(RS.some(function(x){return x.name===f.name})){ElMessage.warning('大系统已存在。');return}
+          if(RS.some(function(x){return x.name===f.name})){ElMessage.warning('主系统已存在。');return}
           RS.push({id:'S'+String(RS.length+1).padStart(2,'0'),name:f.name,expert:f.expert||'',subs:[]});
         }else if(d.mode==='add'&&d.kind==='sub'){
           var ps=RS.filter(function(x){return x.id===d.parent})[0];
-          if(ps.subs.some(function(u){return u.name===f.name})){ElMessage.warning('该大系统下已存在同名子系统。');return}
+          if(!ps){ElMessage.warning('请选择所属主系统。');return}
+          if(ps.subs.some(function(u){return u.name===f.name})){ElMessage.warning('该主系统下已存在同名子系统。');return}
           ps.subs.push({id:'U'+String(Date.now()).slice(-6),name:f.name,assistant:f.assistant||'',tags:['采面','掘进面','其他巷道','地面区域'],count:0});
         }else if(d.mode==='edit'&&d.kind==='sys'){
           var s0=RS.filter(function(x){return x.id===f.id})[0];if(s0){s0.name=f.name;s0.expert=f.expert||'';}

@@ -219,16 +219,27 @@ await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '双全日侧栏 6 个页面（三菜单并入总览，监督督查与系统优化/考核与总结为线下/外部动作）');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(600);
 step((await page.locator('#sqApp .sq-metrics article').count()) === 4, '包保管理指标 4 项');
-step((await page.locator('#sqApp .el-table__row').count()) === 10, '包保关系每页 10 行');
+step((await page.locator('#sqApp .sq-metrics article').first().locator('b').textContent()).trim() === '11', '包保记录 11 条（指标卡合计）');
+// 树形控件三级：网格区域 → 巷道（采面/掘进面/其他巷道）→ 设备
+step((await page.locator('#sqApp .el-table__row').count()) === 19, '包保对象树 19 个节点（7 网格区域 + 7 巷道/地面设备 + 5 巷道下设备）');
+step((await page.locator('#sqApp .el-table__row.el-table__row--level-1').count()) === 7, '包保对象树二级=巷道 / 地面场所下设备 7 个');
+step((await page.locator('#sqApp .el-table__row.el-table__row--level-2').count()) === 5, '包保对象树三级=巷道下设备 5 个');
 step((await page.locator('#sqApp .el-table__header').textContent()).includes('本月巡查'), '包保列表含本月巡查列（SQ-02）');
-step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系共 11 条分页');
 await page.locator('#sqApp .el-table__row .el-link', { hasText: '王守业' }).first().click(); await sleep(500);
 step((await page.locator('#sqApp .el-drawer:visible .el-table__row').count()) === 1, '按包保人查看（抽屉）：王守业负责范围 1 项');
 step((await page.locator('#sqApp .el-drawer:visible').textContent()).includes('1470回风大巷'), '详情含包保对象');
 await page.locator('#sqApp .el-drawer:visible .el-drawer__close-btn').click(); await sleep(400);
 await page.locator('#sqApp .page-head button, #sqApp .page-title button', { hasText: '新增包保' }).first().click(); await sleep(500);
 const pkgRbs = (await page.locator('#sqApp .el-dialog:visible .el-radio-button').allTextContents()).map(t=>t.trim());
-step(pkgRbs.filter(t=>['巷道','设备','网格区域'].includes(t)).length === 3 && pkgRbs.includes('采面') && pkgRbs.includes('掘进面'), '新增包保：对象类型三类 + 巷道类别（采面/掘进面/其他巷道，SQ-02）');
+step(pkgRbs.filter(t=>['巷道','设备','网格区域'].includes(t)).length === 3, '新增包保：对象类型三类（网格区域/巷道/设备）');
+const laneDlgLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
+step(laneDlgLabels.includes('巷道名称（地点清单）') && laneDlgLabels.includes('类型') && laneDlgLabels.includes('巷道长度（米）') && laneDlgLabels.includes('巷道用途'), '巷道包保字段：名称级联 + 类型回填 + 长度 + 用途');
+await page.locator('#sqApp .el-dialog:visible .el-radio-button', { hasText: '网格区域' }).click(); await sleep(400);
+const gridLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
+step(gridLabels.includes('网格区域名称') && !gridLabels.includes('巷道用途'), '网格区域包保字段：名称 + 包保人');
+await page.locator('#sqApp .el-dialog:visible .el-radio-button', { hasText: '设备' }).click(); await sleep(400);
+const devLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
+step(devLabels.includes('设备名称（设施设备清单）'), '设备包保字段：名称取自设施设备清单');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(500);
 
