@@ -38,6 +38,12 @@
 .qa-msg-body{padding:12px;border-radius:8px;background:#f7f9fb;color:#3d4b5c;font-size:13px;line-height:1.7}
 .qa-msg-confirmed{margin:14px 0 0;color:#078052;font-size:13px;font-weight:700}
 .qa-msg-empty{padding:40px 16px;text-align:center;color:#8a97a8;font-size:13px}
+/* APP 身份选择面板美化（2026-11-26）：左对齐主标题 + 副说明 + 取消钮 */
+.vb-sheet .van-action-sheet__header{font-weight:600;color:#1f2328}
+.vb-sheet .van-action-sheet__item{text-align:left;padding:13px 18px}
+.vb-sheet .van-action-sheet__name{font-size:15px;font-weight:600;color:#1f2328}
+.vb-sheet .van-action-sheet__subname{margin-top:3px;font-size:12px;color:#8e95a2;line-height:1.5}
+.vb-sheet .van-action-sheet__cancel{color:#4e5969;font-weight:500}
 </style>
 <script>
 /* ===== 启动与路由：导航渲染 / 角色胶囊 / PC↔APP 切换 / APP「我的」页与消息中心 ===== */
@@ -283,9 +289,8 @@
       if(window.sqApp&&window.sqApp.reset)window.sqApp.reset();
       var sf=document.querySelector('.qa-sq-fab');if(sf)sf.style.display='none';
       renderApp('workbench');
-      /* 每次进入 APP 先选身份：煤矿（本矿作业）/ 集团（汇总只读+督办） */
+      /* 2026-11-26：进入 APP 不再立即选身份——点击 三违管理 / 双全日 / 历史检查 入口时再弹对应身份选择器 */
       window.QA_APP_ROLE='';
-      askAppRole();
     }
   }
   /* ===== APP 进入身份选择（van-action-sheet 真组件，2026-11-25 Vant 混合接入） ===== */
@@ -296,19 +301,29 @@
     /* 双全日按角色重新进入（重置点检/提交/核查阶段，避免跨角色残留） */
     if(window.sqApp&&window.sqApp.active){window.sqApp.reset();window.sqApp.enter();}
   }
-  function askAppRole(){
-    window.vb.sheet({title:'选择进入身份',actions:[
+  window.applyAppRole=applyAppRole;
+  /* 按模块弹出对应身份选择器（sw=三违：煤矿/集团；sq=双全日/历史检查：组长/组员/集团）；取消=不进入 */
+  function askAppRole(kind,after){
+    var sw=(kind!=='sq');
+    var actions=sw?[
+      {name:'煤矿管理员',subname:'红果煤矿 · 本矿台账 / 登记 / 开单全流程',role:'mine'},
+      {name:'集团管理员',subname:'所辖两矿汇总 · 只读 / 督办 / 代矿登记',role:'group'}
+    ]:[
       {name:'煤矿端检查组长',subname:'张大军 · 第一组组长：点检、提交、汇总核查与签字',role:'leader'},
       {name:'煤矿端检查组员',subname:'朱孔令 · 第一组组员：点检与离线保存、提交本组结果',role:'member'},
       {name:'集团管理员',subname:'所辖煤矿汇总 · 只读与督办',role:'group'}
-    ]}).then(function(a){
-      if(!a){askAppRole();return} /* 身份必选：点遮罩关闭后重弹（沿用旧口径） */
-      applyAppRole(a.role);
+    ];
+    window.vb.sheet({title:sw?'选择三违身份':'选择双全日身份',actions:actions,cancelText:'取消'}).then(function(a){
+      if(!a)return;
+      window.QA_APP_ROLE=a.role;
+      if(after)after();
+      else applyAppRole(a.role);
     });
   }
   window.askAppRole=askAppRole;
   document.addEventListener('click',function(e){
-    if(e.target.closest('[data-app-role-switch]')){askAppRole();return;}
+    var chip=e.target.closest('[data-app-role-switch]');
+    if(chip){askAppRole(chip.getAttribute('data-app-role-switch')||'sw');return;}
   });
 
   /* ===== Vant 桥接层（2026-11-25 混合接入）：手机壳内挂真组件宿主，vb.* 命令式 API 供现有原生渲染层调用。
@@ -322,13 +337,32 @@
     if(!host||!window.vant)return;
     var B=Vue.reactive({
       pick:{show:false,title:'',columns:[],resolve:null},
-      sheet:{show:false,title:'',actions:[],resolve:null},
+      sheet:{show:false,title:'',actions:[],cancel:'',resolve:null,_t:null},
       casc:{show:false,title:'',options:[],value:'',resolve:null},
       date:{show:false,title:'',value:null,resolve:null},
       time:{show:false,title:'',cols:[],value:[],resolve:null}
     });
     function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
-    function closeSheet(v){B.sheet.show=false;var r=B.sheet.resolve;B.sheet.resolve=null;if(r)r(v)}
+    /* 动作面板关闭：vant close-on-click-action 下 update:show(false) 同步先到、select 在 nextTick 才发——
+       关闭路径延迟一拍按取消兜底，把优先 resolve 的机会留给 select（2026-11-26 修身份选择失灵） */
+    function closeSheet(v){
+      B.sheet.show=false;
+      if(B.sheet._t){clearTimeout(B.sheet._t);B.sheet._t=null}
+      var r=B.sheet.resolve;
+      if(!r)return;
+      if(v){B.sheet.resolve=null;r(v);return}
+      B.sheet._t=setTimeout(function(){
+        B.sheet._t=null;
+        var r2=B.sheet.resolve;B.sheet.resolve=null;
+        if(r2)r2(null);
+      },0);
+    }
+    function sheetSel(a){
+      if(B.sheet._t){clearTimeout(B.sheet._t);B.sheet._t=null}
+      var r=B.sheet.resolve;B.sheet.resolve=null;
+      B.sheet.show=false;
+      if(r)r(a);
+    }
     function closeCasc(v){B.casc.show=false;var r=B.casc.resolve;B.casc.resolve=null;if(r)r(v)}
     function closeDate(v){B.date.show=false;var r=B.date.resolve;B.date.resolve=null;if(r)r(v)}
     function closeTime(v){B.time.show=false;var r=B.time.resolve;B.time.resolve=null;if(r)r(v)}
@@ -343,7 +377,7 @@
           maxD:new Date(2035,11,31),
           pickOk:function(e){var o=(e.selectedOptions&&e.selectedOptions[0])||null;closePick(o?o.text:null)},
           pickHide:function(v){if(!v)closePick(null)},
-          sheetSel:function(a){closeSheet(a)},
+          sheetSel:sheetSel,
           sheetHide:function(v){if(!v)closeSheet(null)},
           cascOk:function(e){var so=e.selectedOptions||[],last=so[so.length-1]||null;closeCasc(last?{value:last.value,label:last.text}:null)},
           cascHide:function(v){if(!v)closeCasc(null)},
@@ -357,7 +391,7 @@
         +'<div class="vb-pick"><van-popup :show="B.pick.show" position="bottom" round @update:show="pickHide" :lock-scroll="false">'
         +'<van-picker :title="B.pick.title" :columns="B.pick.columns" @confirm="pickOk" @cancel="closePick(null)"/>'
         +'</van-popup></div>'
-        +'<div class="vb-sheet"><van-action-sheet :show="B.sheet.show" :lock-scroll="false" :title="B.sheet.title" :actions="B.sheet.actions" close-on-click-action @select="sheetSel" @update:show="sheetHide"/></div>'
+        +'<div class="vb-sheet"><van-action-sheet :show="B.sheet.show" :lock-scroll="false" :title="B.sheet.title" :actions="B.sheet.actions" :cancel-text="B.sheet.cancel" close-on-click-action @select="sheetSel" @update:show="sheetHide"/></div>'
         +'<div class="vb-casc"><van-popup :show="B.casc.show" position="bottom" round @update:show="cascHide" :lock-scroll="false">'
         +'<van-cascader v-model="B.casc.value" :title="B.casc.title" :options="B.casc.options" @finish="cascOk" @close="closeCasc(null)"/>'
         +'</van-popup></div>'
@@ -406,11 +440,13 @@
           B.pick.show=true;
         });
       },
-      /* 动作面板（van-action-sheet）：resolve 所选 action 对象（含自定义字段） */
+      /* 动作面板（van-action-sheet）：resolve 所选 action 对象（含自定义字段）；cancelText=底部取消钮 */
       sheet:function(o){
         return new Promise(function(res){
           B.sheet.title=o.title||'';
           B.sheet.actions=o.actions||[];
+          B.sheet.cancel=o.cancelText||'';
+          if(B.sheet._t){clearTimeout(B.sheet._t);B.sheet._t=null}
           B.sheet.resolve=res;
           B.sheet.show=true;
         });
@@ -733,9 +769,10 @@
     if((b=e.target.closest('[data-app-back-msgs]'))){window.swAppOpenMessages();return}
     if((b=e.target.closest('[data-app-msg]'))){window.swAppOpenMsgDetail(b.getAttribute('data-app-msg'));return}
     if(e.target.closest('[data-app-msgs]')){window.swAppOpenMessages();return}
-    if(e.target.closest('[data-swapp-open]')&&window.swApp){window.swApp.enter()}
-    if(e.target.closest('[data-sqapp-open]')&&window.sqApp){window.sqApp.enter()}
-    if(e.target.closest('[data-sqapp-history]')&&window.sqApp){window.sqApp.openHistory()}
+    /* 入口进入前先重置模块状态（清除上次浏览残留的页签/草稿视图），再按所选身份进入 */
+    if(e.target.closest('[data-swapp-open]')&&window.swApp){askAppRole('sw',function(){window.swApp.reset();window.swApp.enter()});return}
+    if(e.target.closest('[data-sqapp-open]')&&window.sqApp){askAppRole('sq',function(){window.sqApp.reset();window.sqApp.enter()});return}
+    if(e.target.closest('[data-sqapp-history]')&&window.sqApp){askAppRole('sq',function(){window.sqApp.reset();window.sqApp.openHistory()});return}
   });
 
   /* ===== 启动 ===== */

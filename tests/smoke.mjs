@@ -107,17 +107,17 @@ step((await page.locator('.el-dialog:visible .el-table__row').nth(2).locator('td
 step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('.el-tag').getAttribute('class')).includes('el-tag--danger'), '三违级别列（严重红 tag）');
 step(!(await page.locator('.el-dialog:visible .el-table__header').textContent()).includes('待培训记录'), '人员列表无「待培训记录」列');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
-// 详情：历史考试成绩时间轴 + 学习中双按钮（继续学习/确认复岗）
+// 详情抽屉（2026-11-26 详情页改右侧抽屉）：历史考试成绩时间轴 + 学习中双按钮（继续学习/确认复岗）
 await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).locator('[data-sw="study"]').click(); await sleep(500);
-step((await page.locator('.el-dialog:visible .el-descriptions__label', { hasText: '最新考试成绩' }).count()) === 1, '详情「最新考试成绩」字段');
-step((await page.locator('.el-dialog:visible .el-timeline-item').count()) === 2, '历史考试成绩时间轴 2 条');
-step((await page.locator('.el-dialog:visible .el-dialog__footer button').textContent()).includes('关闭'), '已复岗态无确认按钮');
-await page.locator('.el-dialog:visible .el-dialog__footer button').click(); await sleep(300);
+step((await page.locator('.el-drawer:visible .el-descriptions__label', { hasText: '最新考试成绩' }).count()) === 1, '详情「最新考试成绩」字段');
+step((await page.locator('.el-drawer:visible .el-timeline-item').count()) === 2, '历史考试成绩时间轴 2 条');
+step((await page.locator('.el-drawer:visible .el-drawer__footer button').textContent()).includes('关闭'), '已复岗态无确认按钮');
+await page.locator('.el-drawer:visible .el-drawer__footer button').click(); await sleep(400);
 await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('[data-sw="study"]').click(); await sleep(500);
-const dualBtn = page.locator('.el-dialog:visible .el-dialog__footer button', { hasText: '不合格，继续学习' });
-step((await page.locator('.el-dialog:visible .el-dialog__footer button').allTextContents()).join('|') === '不合格，继续学习|合格，确认复岗', '学习中双按钮（不合格红=留班/合格绿=复岗）');
+const dualBtn = page.locator('.el-drawer:visible .el-drawer__footer button', { hasText: '不合格，继续学习' });
+step((await page.locator('.el-drawer:visible .el-drawer__footer button').allTextContents()).join('|') === '不合格，继续学习|合格，确认复岗', '学习中双按钮（不合格红=留班/合格绿=复岗）');
 step(/el-button--danger/.test(await dualBtn.getAttribute('class')), '不合格按钮红色（danger）');
-step(/el-button--success/.test(await page.locator('.el-dialog:visible .el-dialog__footer button', { hasText: '合格，确认复岗' }).getAttribute('class')), '合格按钮绿色（success）');
+step(/el-button--success/.test(await page.locator('.el-drawer:visible .el-drawer__footer button', { hasText: '合格，确认复岗' }).getAttribute('class')), '合格按钮绿色（success）');
 await dualBtn.click(); await sleep(400);
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('.el-tag').first().textContent()) === '学习中', '不合格继续学习后仍学习中');
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
@@ -151,14 +151,17 @@ step(await page.evaluate(() => {
 // 引导按钮
 step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');
 
-// APP 端（原生 Vant 风格实现不受 Vue 重构影响）
+// APP 端（2026-11-26：进入 APP 不弹身份，点击模块入口再弹对应身份选择器）
 await page.locator('#toApp').click(); await sleep(700);
-await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(400);
+step((await page.locator('.van-action-sheet').count()) === 0, '进入 APP 工作台不弹身份选择（入口时才弹）');
 step(await page.locator('.phone').isVisible(), 'APP 手机壳显示');
 step((await page.locator('.app-bottom [data-tab]').count()) === 4, 'APP 底部四页签（van-tabbar）');
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
-step(await page.locator('.swapp-head').isVisible(), '三违管理二级页打开');
+step(await page.locator('.van-action-sheet').isVisible(), '三违入口弹出身份选择器');
+step((await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).count()) === 1, '三违身份=煤矿管理员/集团管理员');
+await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(500);
+step(await page.locator('.swapp-head').isVisible(), '选完身份进入三违管理二级页');
 step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 4, '二级页底部四子 tab（总览/三违台账/停班学习/重复违规）');
 step((await page.locator('.swapp-metrics article').count()) === 5, 'APP 总览指标 5 项');
 step((await page.locator('.swapp-fab').textContent()).includes('上报三违'), '右下角上报三违悬浮按钮');
@@ -190,6 +193,7 @@ step((await page.locator('.app-bottom [data-tab]').count()) === 4, '返回工作
 
 // APP 端登记经 vanilla 链路保存 → PC Vue 同步
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(400);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(500);
 await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sleep(400);
 await page.locator('.swapp-fab').click(); await sleep(600);
 // 发生时间已改为 van-picker 时:分选择（W5）：弹起并确认回填
@@ -210,9 +214,9 @@ step((await page.locator('#sqApp .el-table__row').count()) === 10, '包保关系
 step((await page.locator('#sqApp .el-table__header').textContent()).includes('本月巡查'), '包保列表含本月巡查列（SQ-02）');
 step(/共 11 条/.test(await page.locator('#sqApp .el-pagination__total:visible').textContent()), '包保关系共 11 条分页');
 await page.locator('#sqApp .el-table__row .el-link', { hasText: '王守业' }).first().click(); await sleep(500);
-step((await page.locator('#sqApp .el-dialog:visible .el-table__row').count()) === 1, '按包保人查看：王守业负责范围 1 项');
-step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('1470回风大巷'), '详情含包保对象');
-await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
+step((await page.locator('#sqApp .el-drawer:visible .el-table__row').count()) === 1, '按包保人查看（抽屉）：王守业负责范围 1 项');
+step((await page.locator('#sqApp .el-drawer:visible').textContent()).includes('1470回风大巷'), '详情含包保对象');
+await page.locator('#sqApp .el-drawer:visible .el-drawer__close-btn').click(); await sleep(400);
 await page.locator('#sqApp .page-head button, #sqApp .page-title button', { hasText: '新增包保' }).first().click(); await sleep(500);
 const pkgRbs = (await page.locator('#sqApp .el-dialog:visible .el-radio-button').allTextContents()).map(t=>t.trim());
 step(pkgRbs.filter(t=>['巷道','设备','网格区域'].includes(t)).length === 3 && pkgRbs.includes('采面') && pkgRbs.includes('掘进面'), '新增包保：对象类型三类 + 巷道类别（采面/掘进面/其他巷道，SQ-02）');

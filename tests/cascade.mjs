@@ -57,13 +57,10 @@ const placeTxt=await page.locator('.el-cascader__suggestion-panel .el-cascader__
 step(placeTxt.indexOf('井底车场')>=0,'地点搜索命中: '+placeTxt.trim().slice(0,30));
 await page.keyboard.press('Escape'); await sleep(300);
 
-/* 附件上传（图片 2 张） */
-await page.locator('.el-dialog:visible input[type="file"]').setInputFiles([
-  {name:'photo1.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64')},
-  {name:'photo2.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNkYPhfDwAChwGA60e6kgAAAABJRU5ErkJggg==','base64')},
-]);
-await sleep(400);
-step((await page.locator('.el-dialog:visible .qa-up-card img').count())===2,'图片缩略卡片: 2');
+/* 附件：点击加号直接模拟生成图片 / 视频（2026-11-26 演示口径） */
+await page.locator('.el-dialog:visible .qa-up-add').click(); await sleep(300);
+await page.locator('.el-dialog:visible .qa-up-add').click(); await sleep(300);
+step((await page.locator('.el-dialog:visible .sw-media-grid .qa-up-card').count())===2,'附件模拟生成缩略卡片: 2');
 
 /* 完整保存链路（统一「逐列 hover 点选」：hover 后列数不增即叶子→点击；对无 filterable 的级联同样适用） */
 async function hoverPickCas(i){
@@ -98,8 +95,8 @@ step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySele
 
 /* ---------- APP：Vant 底部弹层 ---------- */
 await page.click('#toApp'); await sleep(700);
-await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(400);
 await page.click('.app-icon[data-swapp-open]'); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(500);
 await page.click('.swapp-fab'); await sleep(600);
 /* van-cascader（V1b 真组件）：只点最后一组面板的选项（旧面板选项留在 DOM 但已移出可视区） */
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(500);
