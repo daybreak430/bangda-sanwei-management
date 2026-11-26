@@ -262,11 +262,11 @@ await page.locator('[data-sqapp-set$="|不符合"]').first().click(); await slee
 await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('跑偏距超标，需立即整改');
 await page.locator('#modalConfirm').click(); await sleep(450);
 step((await page.locator('.sq-check-prog').textContent()).includes('80/80'), '不符合项登记后检查项仍完整');
-// SQ-C04：实测实量过程中就地转三违——「保存并转三违」预填地点/来源（双全日检查）
+// SQ-C04：实测实量过程中就地转三违——「保存并转三违」预填地点/来源（矿自查，2026-11-26 来源枚举精简）
 await page.locator('[data-sqapp-set$="|不符合"]').nth(1).click(); await sleep(450);
 await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('支护间距超限，就地转三违验证');
 await page.locator('#modalMask .modal-foot button', { hasText: '保存并转三违' }).click(); await sleep(800);
-step((await page.locator('#modalBody [data-sw-f="source"]').inputValue()) === '双全日检查', 'SQ-C04：转三违表单来源=双全日检查');
+step((await page.locator('#modalBody [data-sw-f="source"]').inputValue()) === '矿自查', 'SQ-C04：转三违表单来源=矿自查');
 step((await page.locator('#modalBody [data-sw-cascade="place"] [data-sw-cv]').inputValue()).length > 0, 'SQ-C04：转三违表单地点已带入');
 await page.keyboard.press('Escape'); await sleep(300);
 await page.locator('[data-sqapp="save"]').click(); await sleep(500);

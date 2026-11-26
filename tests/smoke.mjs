@@ -37,7 +37,7 @@ step(!(await page.locator('.sw-pc').textContent()).includes('逾期'), '台账�
 // 登记表单（Element Plus：el-dialog + el-form + el-cascader）
 await page.locator('[data-sw="register"]').first().click(); await sleep(700);
 step(await page.locator('.el-dialog:visible').isVisible(), '登记 el-dialog 打开');
-step((await page.locator('.el-dialog:visible .el-form-item').count()) === 16, '登记表单 16 个字段（含专业/三违类型/查处方式/帮教人）');
+step((await page.locator('.el-dialog:visible .el-form-item').count()) === 15, '登记表单 15 个字段（分组归纳：基本信息/三违认定/考核信息/附件与备注，帮教人已移除）');
 step((await page.locator('.el-dialog:visible .el-cascader').count()) === 5, '登记表单 5 个 el-cascader');
 await page.locator('.el-dialog:visible .el-cascader').first().click(); await sleep(400);
 step(await page.locator(dropSel + ' .el-cascader-node').first().isVisible(), '级联面板展开（部门级）');
@@ -76,7 +76,7 @@ await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600)
 step((await page.locator('[data-sw="payreg"]').count()) === 0, '集团管理员无缴纳登记');
 // 集团代矿登记（SW-09）：先选煤矿再按该矿条款开考核单
 await page.locator('[data-sw="register-group"]').first().click(); await sleep(700);
-step((await page.locator('.el-dialog:visible').textContent()).includes('集团代矿登记'), '集团代矿登记弹窗含口径说明');
+step((await page.locator('.el-dialog:visible .el-dialog__title').textContent()).includes('代矿登记（三违考核）'), '集团代矿登记弹窗打开');
 step((await page.locator('.el-dialog:visible .el-form-item', { hasText: '煤矿（代矿登记）' }).count()) === 1, '代矿登记含煤矿选择');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('#pcUser').click(); await sleep(300);
@@ -164,7 +164,7 @@ step((await page.locator('.swapp-metrics article').count()) === 5, 'APP 总览�
 step((await page.locator('.swapp-fab').textContent()).includes('上报三违'), '右下角上报三违悬浮按钮');
 await page.locator('.swapp-fab').click(); await sleep(700);
 step(await page.locator('#modalMask.open').isVisible(), 'APP 登记抽屉打开（vanilla 链路）');
-step((await page.locator('.modal-body [data-sw-field]').count()) === 16, 'APP 登记表单 16 字段');
+step((await page.locator('.modal-body [data-sw-field]').count()) === 15, 'APP 登记表单 15 字段（分组归纳，帮教人已移除）');
 step((await page.locator('.modal-body input[data-sw-f="reporter"]').inputValue()) === '张卫国', 'APP 上报人自动带入本人');
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(400);
 step(await page.locator('.van-cascader').isVisible(), 'APP 级联弹层打开（van-cascader）');
