@@ -433,8 +433,12 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     INIT[m]=g;
   });
 
-  /* ---------- 登录日志（审计只读；演示种子 80 条 / 近 7 天，固定种子确定性生成） ---------- */
-  var LOG_ACCOUNTS=[
+  /* ---------- 登录日志（平台使用情况的数据源：审计只读明细 + 活跃/使用率统计）
+     演示种子：近 30 天约 1900 条，固定种子确定性生成；账号总量对齐「已开通账号数」基数，
+     使今日活跃人数 / 使用率有业务含义（红果 46 人、昌兴 32 人、集团总部 18 人） ---------- */
+  var USER_BASE={'红果煤矿':46,'昌兴煤矿':32,'集团总部':18};
+  var ORGS=['红果煤矿','昌兴煤矿','集团总部'];
+  var NAMED_ACCOUNTS=[
     {acc:'chenxudong',name:'陈旭冬',dept:'集团安监部',mine:'集团总部'},
     {acc:'leimingyuan',name:'雷明远',dept:'集团安监部',mine:'集团总部'},
     {acc:'baijunjie',name:'白俊杰',dept:'集团机电部',mine:'集团总部'},
@@ -449,28 +453,63 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     {acc:'chenzhiming',name:'陈志明',dept:'机电科',mine:'昌兴煤矿'},
     {acc:'yanghongbin',name:'杨宏斌',dept:'掘进一队',mine:'昌兴煤矿'}
   ];
+  /* 补足账号用的姓名/拼音/部门素材（演示：账号量=已开通账号数） */
+  var SURNAME=[['王','wang'],['李','li'],['张','zhang'],['刘','liu'],['陈','chen'],['杨','yang'],['赵','zhao'],['黄','huang'],['周','zhou'],['吴','wu'],['徐','xu'],['孙','sun'],['胡','hu'],['朱','zhu'],['高','gao'],['林','lin'],['何','he'],['郭','guo'],['马','ma'],['罗','luo'],['梁','liang'],['宋','song'],['郑','zheng'],['谢','xie'],['韩','han'],['唐','tang'],['冯','feng'],['于','yu'],['董','dong'],['程','cheng'],['曹','cao'],['袁','yuan'],['邓','deng'],['许','xu'],['傅','fu'],['沈','shen'],['曾','zeng'],['彭','peng']];
+  var GIVEN=[['建国','jianguo'],['海涛','haitao'],['志强','zhiqiang'],['永刚','yonggang'],['立新','lixin'],['国庆','guoqing'],['长海','changhai'],['明辉','minghui'],['向东','xiangdong'],['振华','zhenhua'],['少华','shaohua'],['家俊','jiajun'],['德福','defu'],['金山','jinshan'],['宝贵','baogui'],['玉林','yulin'],['胜利','shengli'],['文军','wenjun'],['宏伟','hongwei'],['秀山','xiushan'],['成林','chenglin'],['春生','chunsheng'],['铁柱','tiezhu'],['有福','youfu'],['小军','xiaojun'],['大明','daming'],['万里','wanli'],['建平','jianping'],['天佑','tianyou'],['庆华','qinghua']];
+  var DEPTS={'红果煤矿':['安监科','生产科','机电科','通防科','调度室','掘进一队','掘进二队','运输科','地测科'],
+    '昌兴煤矿':['安监科','生产科','机电科','通防科','调度室','掘进一队','运输科'],
+    '集团总部':['集团安监部','集团生产技术部','集团通防部','集团机电部','集团调度中心']};
   var LOG_RESULTS=['成功','密码错误'];
-  var logs=[];
+  var ACCOUNTS=[],logs=[];
   (function(){
     var seed=20261201;
     function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
     function p2(n){return String(n).padStart(2,'0')}
-    function pool(mine){return LOG_ACCOUNTS.filter(function(a){return a.mine===mine})}
-    var now=new Date();
-    for(var i=0;i<80;i++){
-      /* 按矿配比取账号（红果 50% / 昌兴 35% / 集团总部 15%），保证两矿视角都有足量样例 */
-      var r0=rnd();
-      var mine=r0<0.5?'红果煤矿':(r0<0.85?'昌兴煤矿':'集团总部');
-      var ps=pool(mine);
-      var a=ps[Math.floor(rnd()*ps.length)]||LOG_ACCOUNTS[0];
-      /* 时间：近 7 天内（倒推分钟，恒早于当前时刻，符合三班倒作息） */
-      var ts=new Date(now.getTime()-Math.floor(rnd()*7*24*60)*60000);
-      var r=rnd();
-      var result=r<0.9?'成功':'密码错误';
-      var term=mine==='集团总部'?'PC':(rnd()<0.45?'APP':'PC');
-      var ip='10.'+(mine==='昌兴煤矿'?'22':(mine==='集团总部'?'10':'21'))+'.'+Math.floor(rnd()*9+1)+'.'+Math.floor(rnd()*250+2);
-      logs.push({id:'LG-'+String(i+1).padStart(3,'0'),acc:a.acc,name:a.name,dept:a.dept,mine:mine,term:term,ip:ip,
-        time:ts.getFullYear()+'-'+p2(ts.getMonth()+1)+'-'+p2(ts.getDate())+' '+p2(ts.getHours())+':'+p2(ts.getMinutes()),result:result});
+    function ymd(d){return d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate())}
+    /* 账号：命名账号在前，其余按所需总量补齐（姓名/拼音/部门循环取值，帐号去重） */
+    var used={};
+    ORGS.forEach(function(org){
+      var need=USER_BASE[org];
+      var named=NAMED_ACCOUNTS.filter(function(a){return a.mine===org});
+      named.forEach(function(a){used[a.acc]=1;ACCOUNTS.push(a)});
+      var ds=DEPTS[org],k=0;
+      /* 姓名/拼音按「姓 × 名」笛卡尔组合顺序取，账号天然唯一（不出现 xxyy2 这类补号） */
+      while(ACCOUNTS.filter(function(a){return a.mine===org}).length<need&&k<SURNAME.length*GIVEN.length){
+        var sn=SURNAME[k%SURNAME.length],gv=GIVEN[(k*7+3)%GIVEN.length];
+        k++;
+        var acc=sn[1]+gv[1];
+        if(used[acc])continue;
+        used[acc]=1;
+        ACCOUNTS.push({acc:acc,name:sn[0]+gv[0],dept:ds[k%ds.length],mine:org});
+      }
+    });
+    /* 明细：近 30 天。先按「当日活跃率 45%~62%」抽不重复账号（决定 DAU/使用率），
+       再叠加少量重复登录（反映使用频次，其中部分为密码错误，不计入活跃） */
+    var now=new Date(),nowMin=now.getHours()*60+now.getMinutes();
+    var seqNo=0;
+    for(var back=29;back>=0;back--){
+      var day=new Date(now.getFullYear(),now.getMonth(),now.getDate()-back);
+      var dayStr=ymd(day);
+      var spanMin=(back===0)?Math.max(60,nowMin):1440;
+      ORGS.forEach(function(org){
+        var pool=ACCOUNTS.filter(function(a){return a.mine===org});
+        var target=Math.max(1,Math.round(pool.length*(0.45+rnd()*0.17)));
+        var left=pool.slice(),hits=[];
+        while(hits.length<Math.min(target,pool.length)){
+          hits.push(left.splice(Math.floor(rnd()*left.length),1)[0]);
+        }
+        var extra=Math.round(target*(0.05+rnd()*0.15));
+        for(var e=0;e<extra;e++)hits.push(hits[Math.floor(rnd()*hits.length)]);
+        hits.forEach(function(a,idx){
+          var fail=(idx>=target)&&rnd()<0.28;   /* 重复登录里才有失败样例 */
+          var term=org==='集团总部'?'PC':(rnd()<0.45?'APP':'PC');
+          var ip='10.'+(org==='昌兴煤矿'?'22':(org==='集团总部'?'10':'21'))+'.'+Math.floor(rnd()*9+1)+'.'+Math.floor(rnd()*250+2);
+          var mins=Math.floor(rnd()*spanMin);
+          seqNo++;
+          logs.push({id:'LG-'+String(seqNo).padStart(4,'0'),acc:a.acc,name:a.name,dept:a.dept,mine:org,term:term,ip:ip,
+            time:dayStr+' '+p2(Math.floor(mins/60))+':'+p2(mins%60),result:fail?'密码错误':'成功'});
+        });
+      });
     }
     logs.sort(function(x,y){return x.time<y.time?1:(x.time>y.time?-1:0)});
   })();
@@ -484,6 +523,8 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     types:TYPES.slice(),
     places:places,
     logs:logs,
+    orgs:ORGS,
+    userBase:USER_BASE,
     ui:{page:'地点清单'}
   });
   function syncGrouped(){
@@ -502,6 +543,8 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
   ST.grouped=grouped;
   ST.mines=MINES;
   ST.logResults=LOG_RESULTS;
+  ST.orgs=ORGS;
+  ST.userBase=USER_BASE;   /* 已开通账号数：使用率分母 */
   /* 按矿取初始地点快照（深拷贝，与运行期维护解耦） */
   ST.seedMap=function(mine){return JSON.parse(JSON.stringify(INIT[mine]||{}))};
   /* 类型 → 地点名称（跨矿去重）：三违登记级联数据源 */
@@ -4459,6 +4502,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-type-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .sq-type-tabs button{height:32px;padding:0 14px;border:1px solid #dcdfe6;background:#fff;border-radius:16px;color:#4e5969;font-size:13px;cursor:pointer}
 .sq-type-tabs button.active{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
+/* 平台使用情况：指标卡 + 近 7 日活跃趋势 */
+.base-metrics{grid-template-columns:repeat(4,minmax(0,1fr));margin:0 0 14px}
+.base-trend{padding:18px 20px;margin-bottom:14px}
+.base-trend-hd{display:flex;align-items:baseline;gap:10px;margin:0 0 14px}
+.base-trend-hd b{font-size:14px;font-weight:600;color:var(--bd-text)}
+.base-bars{display:flex;align-items:flex-end;gap:10px;height:132px}
+.base-bar{flex:1;display:flex;flex-direction:column;align-items:center;height:100%;min-width:0}
+.base-bar .v{font-size:12px;color:var(--bd-text-2);font-variant-numeric:tabular-nums}
+.base-bar .col{flex:1;width:100%;display:flex;align-items:flex-end;justify-content:center;min-height:0;margin:4px 0 6px}
+.base-bar .col i{display:block;width:100%;max-width:72px;border-radius:3px 3px 0 0;background:var(--bd-primary);transition:height var(--bd-dur) var(--bd-ease)}
+.base-bar .col i.zero{background:#e4e7ed}
+.base-bar .d{font-size:11.5px;color:var(--bd-text-3);white-space:nowrap}
 /* 基本信息-地点清单：类型胶囊选中态用品牌蓝（绿色只用于成功/已完成） */
 .base-type-tabs button.active{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
 .sq-sub-tags{display:flex;gap:6px;flex-wrap:wrap}
@@ -8347,6 +8402,29 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     </section>
   </template>
   <template v-else>
+    <div class="sw-metrics base-metrics">
+      <article><b>{{stat.active}}</b><span>今日活跃人数（人）</span></article>
+      <article><b>{{stat.logins}}</b><span>今日登录次数（次）</span></article>
+      <article><b>{{stat.weekAvg}}</b><span>近 7 日日均活跃（人）</span></article>
+      <article class="ok"><b>{{stat.rate}}%</b><span>账号使用率（已开通 {{stat.base}} 人）</span></article>
+    </div>
+    <section class="page-card base-trend">
+      <div class="base-trend-hd"><b>近 7 日活跃人数</b><span class="qa-dim">每日去重账号数</span></div>
+      <div class="base-bars">
+        <div class="base-bar" v-for="d in stat.trend" :key="d.day">
+          <span class="v">{{d.active}}</span>
+          <div class="col"><i :style="{height:d.h+'%'}" :class="{zero:!d.active}"></i></div>
+          <span class="d">{{d.label}}</span>
+        </div>
+      </div>
+      <el-table v-if="isGroup" :data="stat.byOrg" size="small" style="width:100%;margin-top:14px">
+        <el-table-column prop="org" label="煤矿 / 总部" min-width="130"/>
+        <el-table-column label="今日活跃（人）" width="130"><template #default="s">{{s.row.active}}</template></el-table-column>
+        <el-table-column label="今日登录（次）" width="130"><template #default="s">{{s.row.logins}}</template></el-table-column>
+        <el-table-column label="近 7 日日均（人）" width="150"><template #default="s">{{s.row.weekAvg}}</template></el-table-column>
+        <el-table-column label="账号使用率" min-width="130"><template #default="s">{{s.row.rate}}%</template></el-table-column>
+      </el-table>
+    </section>
     <div class="sw-filterbar">
       <div class="sw-fitem"><span class="sw-flabel">登录账号</span><el-input v-model="logF.kw" clearable placeholder="姓名 / 账号 / 部门" style="width:170px" @keyup.enter="logSearch"/></div>
       <div class="sw-fitem"><span class="sw-flabel">登录结果</span>
@@ -8425,7 +8503,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
 </div>
 </script>
 <script>
-/* ===== 基本信息模块（PC）：地点清单（主数据维护）/ 登录日志（占位） =====
+/* ===== 基本信息模块（PC）：地点清单（主数据维护）/ 平台使用情况（使用统计 + 登录明细） =====
    地点清单是三违管理「发生地点」与双全日地点选择的数据源，维护入口只在本页 */
 (function(){
   var B=window.BASEStore;
@@ -8478,7 +8556,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         });
       },
       pageRows:function(){var s=(this.num-1)*this.size;return this.rows.slice(s,s+this.size)},
-      /* 登录日志：只读审计；煤矿视角=本矿，集团=两矿并可筛选；按登录时间倒序 */
+      /* 平台使用情况明细：只读审计；煤矿视角=本矿，集团=两矿并可筛选；按登录时间倒序 */
       logRows:function(){
         var q=this.logQ,group=(this.store.role==='group'),rng=q.range||[],kw=(q.kw||'').trim();
         return this.store.logs.filter(function(l){
@@ -8491,7 +8569,46 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           return true;
         }).slice().sort(function(a,b){return a.time<b.time?1:(a.time>b.time?-1:0)});
       },
-      logPageRows:function(){var s=(this.logNum-1)*this.logSize;return this.logRows.slice(s,s+this.logSize)}
+      logPageRows:function(){var s=(this.logNum-1)*this.logSize;return this.logRows.slice(s,s+this.logSize)},
+      /* 平台使用情况面板：今日活跃/登录、近 7 日日均、账号使用率 + 近 7 日趋势 + 集团分矿；
+         口径固定在「当前身份范围」（煤矿=本矿，集团=两矿+总部），不随列表筛选变化 */
+      stat:function(){
+        var st=this.store,group=(st.role==='group'),orgs=st.orgs,base=st.userBase,days=this.lastDays(7);
+        var today=days[days.length-1];
+        function scoped(mine){return mine?st.logs.filter(function(l){return l.mine===mine}):st.logs}
+        function activeOf(list,day){
+          var seen={},n=0;
+          for(var i=0;i<list.length;i++){
+            var l=list[i];
+            if(l.result!=='成功')continue;
+            if(day&&l.time.slice(0,10)!==day)continue;
+            if(seen[l.acc])continue;
+            seen[l.acc]=1;n++;
+          }
+          return n;
+        }
+        function loginOf(list,day){
+          var n=0;
+          for(var i=0;i<list.length;i++){var l=list[i];if(l.result==='成功'&&(!day||l.time.slice(0,10)===day))n++}
+          return n;
+        }
+        function pack(list,baseN){
+          var t=days.map(function(d){return activeOf(list,d)});
+          var act=t[t.length-1];
+          var avg=t.reduce(function(a,b){return a+b},0)/t.length;
+          return {active:act,logins:loginOf(list,today),weekAvg:Math.round(avg*10)/10,
+            rate:baseN?Math.round(act/baseN*1000)/10:0,base:baseN,t:t};
+        }
+        var baseAll=group?orgs.reduce(function(n,o){return n+(base[o]||0)},0):(base[MY_MINE]||0);
+        var p=pack(scoped(group?null:MY_MINE),baseAll);
+        var max=Math.max.apply(null,p.t.concat([1]));
+        var trend=days.map(function(d,i){return {day:d,label:d.slice(5),active:p.t[i],h:Math.max(4,Math.round(p.t[i]/max*100))}});
+        var byOrg=group?orgs.map(function(o){
+          var q=pack(scoped(o),base[o]||0);
+          return {org:o,active:q.active,logins:q.logins,weekAvg:q.weekAvg,rate:q.rate};
+        }):[];
+        return {active:p.active,logins:p.logins,weekAvg:p.weekAvg,rate:p.rate,base:p.base,trend:trend,byOrg:byOrg};
+      }
     },
     watch:{
       'f.mine':function(){this.num=1},
@@ -8510,7 +8627,16 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       search:function(){this.kw=this.f.kw;this.num=1},
       resetF:function(){this.f={kw:'',mine:'全部'};this.kw='';this.tab='全部';this.num=1},
       pickType:function(t){this.tab=t;this.num=1},
-      /* 登录日志：查询/重置（点按钮才生效，与地点清单一致） */
+      /* 平台使用情况：查询/重置（点按钮才生效，与地点清单一致） */
+      /* 近 n 天日期（升序，含今天） */
+      lastDays:function(n){
+        var out=[],d=new Date();
+        for(var i=n-1;i>=0;i--){
+          var x=new Date(d.getFullYear(),d.getMonth(),d.getDate()-i);
+          out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0'));
+        }
+        return out;
+      },
       logSearch:function(){
         this.logQ={kw:this.logF.kw,result:this.logF.result,term:this.logF.term,range:(this.logF.range||[]).slice(),mine:this.logF.mine};
         this.logNum=1;
@@ -8523,11 +8649,11 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       exportLogs:function(){
         var rows=this.logRows;
         if(!rows.length){ElMessage.info('当前筛选条件下无登录记录可导出。');return}
-        window.SWH.downloadXlsx('登录日志.xlsx','登录日志',
+        window.SWH.downloadXlsx('平台使用情况-登录明细.xlsx','登录明细',
           ['序号','姓名','账号','部门','所属煤矿','登录端','IP 地址','登录时间','登录结果'],
           rows.map(function(l,i){return [i+1,l.name,l.acc,l.dept,l.mine,l.term,l.ip,l.time,l.result]}),
           [6,10,14,14,12,8,16,18,10]);
-        ElMessage.success('登录日志已导出（'+rows.length+' 条）。');
+        ElMessage.success('登录明细已导出（'+rows.length+' 条）。');
       },
       /* 新增：类型/煤矿默认跟随当前筛选（减少二次选择） */
       openAdd:function(){
@@ -8774,7 +8900,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   window.sqRenderSide=renderSqSide;
 
   /* ===== 基本信息侧栏（地点清单 / 登录日志；与三违、双全日侧栏同位互斥） ===== */
-  var BASE_NAV=[['地点清单','#i-list'],['登录日志','#i-book']];
+  var BASE_NAV=[['地点清单','#i-list'],['平台使用情况','#i-chart']];
   var baseSideEl=null;
   function removeBaseSide(){
     if(!baseSideEl)return;

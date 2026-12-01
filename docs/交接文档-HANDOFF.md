@@ -10,7 +10,7 @@
 
 - **三违管理**：PC=Vue3+Element Plus 六类页面（总览/台账/标准/停班学习/重复违规 + 登记系弹窗与详情抽屉）；APP=Vant 组件树（总览/台账/停班学习/重复违规四子 tab）。2026-11-26 定稿口径：发现来源 3 枚举（矿自查/集团公司/监管部门）、登记表单四组分组 15 字段（无帮教人）、详情页全部右侧抽屉、台账开单前可编辑、督办入口已移除、标准页支持 xlsx 导入。
 - **双全日**：PC 六类页面（总览/月度计划/清单梳理组(地点检查表+检查标准+三大清单)/包保管理）+ APP（实测实量/问题汇总/历史检查）。2026-11-26 增量：地点检查表「参与检查」开关、检查标准左树 el-tree 化、集团视角全部菜单加煤矿筛选。
-- **基本信息（2026-12-01 新增）**：PC 侧栏两项——**地点清单**（`BASEStore` 主数据：所属煤矿/地点类型/地点名称，序号·煤矿·名称·类型·操作列，类型胶囊+名称搜索，集团视角加煤矿筛选；新增/编辑/删除地点 + 管理地点类型（新增类型 / 行内改名 / 删除二次确认）；新增地点保存后自动跳到该行所在页）与**登录日志**（审计只读：80 条近 7 天，姓名/账号/部门/煤矿/端/IP/时间/结果（结果仅 成功·密码错误），姓名账号部门+结果+端+时间范围筛选、集团加煤矿、导出 xlsx，无增删改）。地点清单是三违「发生地点」与双全日地点选择的唯一数据源。
+- **基本信息（2026-12-01 新增）**：PC 侧栏两项——**地点清单**（`BASEStore` 主数据：所属煤矿/地点类型/地点名称，序号·煤矿·名称·类型·操作列，类型胶囊+名称搜索，集团视角加煤矿筛选；新增/编辑/删除地点 + 管理地点类型（新增类型 / 行内改名 / 删除二次确认）；新增地点保存后自动跳到该行所在页）与**平台使用情况**（顶部 4 指标卡=今日活跃/今日登录次数/近 7 日日均活跃/账号使用率 + 近 7 日活跃柱状趋势 + 集团分矿对比表；下方为审计只读明细：近 30 天约 800 条，姓名/账号/部门/煤矿/端/IP/时间/结果，关键词+结果+端+时间范围筛选、集团加煤矿、导出 `平台使用情况-登录明细.xlsx`，无增删改）。地点清单是三违「发生地点」与双全日地点选择的唯一数据源。
 - **基线（每次改动后全绿才算完）**：`npm run check`（15 段语法+29 条节选断言）/ `npm run test:browser`（smoke，全绿）/ `node tests/cascade.mjs`（23）/ `npm run test:sq`（198 项中 3 项为已知跨月敏感项，见 §8）。
 - 线上：http://jtb.boilyun.cn:61000/pro/5SKAVgdksOp/（Axhub pid 328）　|　本地：`npm run serve` → http://127.0.0.1:4181/
 - 演示入口：三违=各页「▶ 模拟演示」（8 步）；双全日=切「双全日」→ 右下「▶ 双全日演示」（21 步）。
@@ -38,7 +38,7 @@
 | 三违 PC Vue app | `#sw-pc-tpl` 挂 #main：五页面+弹窗；登记弹窗 `reg`（四组分组：基本信息/三违认定/考核信息/附件与备注；附件=qa-up-add 点击模拟生成、缩略卡点击 viewRegMedia 放大）；**详情=el-drawer**（记录详情/停岗培训 2 处在此 app）；完整分页器（total+sizes+jumper，size 在 led/stdF/stF/wnF）；台账操作列=详情|编辑(未开单)|开单|组织学习；级别管理=行内编辑态（lvDlg.draft+lvEdit/lvSave/lvDel）；`importStd` 支持 xlsx（readXlsxRows=zip 中央目录+DecompressionStream 零依赖解析）+CSV |
 | 双全日模块 | `#sq-tpl` 挂 #sqApp（Options API）：总览（煤矿版含本月动态三页签；**集团版=各矿进度+集团待办+跨矿问题清单，无本月动态页签——既有设计**）/月度计划/检查表（地点检查表：**全部胶囊+参与检查开关 setCheckOn+生成并导出**）/检查标准（**左树 el-tree**：stdTreeData computed+stdTreeNodeClick）/三大清单/包保管理；页头统一集团矿筛选条（**store.sqMineF 挂 SQStore**，`sqMineOk(x)` helper 在模块层）；弹窗：计划详情/排查明细/制度附件/包保责任=**el-drawer**；引导 21 步（dlgEl/dlgBtn **已兼容 el-drawer**） |
 | APP SQAPP | SQ_VUE_TPL 挂 #sqVueRoot（全部视图 Vue 化）；底部两 Tab（实测实量/问题汇总）+历史检查工作台入口；APP 身份门=**点模块入口再弹对应身份选择器**（shell-tail askAppRole('sw'|'sq')，三违=煤矿/集团、双全日=组长/组员/集团，取消不进入） |
-| 基本信息模块（2026-12-01） | `src/pc.html` 顶部 IIFE：`window.BASEStore`（places/types/grouped/ui.page + addPlace/updPlace/delPlace/renameType/delType/subscribe/seedMap/listGrouped）；页面 = `#base-tpl` 挂 `#baseApp`（`#basePage`）；类型维护 addType/renameType/delType；登录日志读 `BASEStore.logs`（seed 20261201 确定性生成、按矿配比、时间倒推近 7 天）；`qaBasePlaces.list()` 转调 `BASEStore.listGrouped()`；双全日 `PLACES=grouped`、`PLACE_TYPES=types`（响应式），`checks` 底数按 `SQ_PLACE_SEED`（=红果种子快照）生成并订阅 BASEStore 同步。**改地点主数据只能改 BASEStore，勿在消费端各自维护清单** |
+| 基本信息模块（2026-12-01） | `src/pc.html` 顶部 IIFE：`window.BASEStore`（places/types/grouped/ui.page + addPlace/updPlace/delPlace/renameType/delType/subscribe/seedMap/listGrouped）；页面 = `#base-tpl` 挂 `#baseApp`（`#basePage`）；类型维护 addType/renameType/delType；平台使用情况读 `BASEStore.logs` + `userBase`（seed 20261201 确定性生成：每日按 45%~62% 活跃率抽不重复账号决定 DAU，再叠加重复登录，失败仅出现在重复登录中；面板口径固定按身份范围，不随列表筛选）；`qaBasePlaces.list()` 转调 `BASEStore.listGrouped()`；双全日 `PLACES=grouped`、`PLACE_TYPES=types`（响应式），`checks` 底数按 `SQ_PLACE_SEED`（=红果种子快照）生成并订阅 BASEStore 同步。**改地点主数据只能改 BASEStore，勿在消费端各自维护清单** |
 | src/shell-tail.html | 顶部 7 tab 切换/角色胶囊/PC↔APP 切换（setMode）/提醒中心 #pcBell/**Vant 桥接层**（#vantHost + window.vb.picker/sheet/confirm/cascader/date/time/calendar + mountUploader）/**APP 外壳**（mountShell：工作台/我的/消息中心）/侧栏（SW_MENU 5 项 + SQ_NAV 4 组） |
 
 ## 4. 三违管理现状与口径（2026-11-26 定稿）
@@ -127,6 +127,7 @@
 - **11-25 集团沟通会四批**：批1 考核化术语+登记字段改造（5917e1f）→ 批2 集团写权限（代矿登记 SW-09/14、SQ-05 集团参与、C05 级联，5aef1fa）→ 批3 双全日交互（C04 就地转换/C07 实测值/SQ-02 包保三级/SQ-04 联动/C06 归属，a33e5d1）→ 批4 提醒中心（c2f83cb）。同日：集团找回全部菜单（903f917）。
 - **11-25 Vant 全量重写**：V1a 控件层换真组件（1007ddd）→ V1b 级联/日期/上传（587dc29）→ W1 外壳 tabbar/grid/cell（4dd09c8）→ W2 三违 APP 组件树（c9de697）→ W3 吸底条+空态（faa75c2）→ W4 弹窗外壳 van-popup（320d9d8）→ 视觉规范整改（7e0572a）→ 用户反馈五项修复（d03d47b）→ 卡片横线/台账筛选 dropdown（b2c063a/9a90e72）→ 弹窗全屏与浮层脱离修复（765600a/1766240）→ SQAPP Vue 化批1/批2（ce831a9/95c63d8）→ 弹窗抖动与滚动链（9fa618b/72d0997）。
 - **11-26 五批反馈修复**：42948d4（总览补卡/来源 3 枚举/登记分组无帮教人/组织学习/包保对象核心）→ 6247796（集团总览矿筛选/附件模拟生成/查处方式输入框/详情抽屉化 7 处/完整分页器/筛选框收窄/台账编辑+删条款编号列/级别管理行内编辑+xlsx 导入/APP 身份门/APP 总览删最近登记）→ d10dd0e（停班双端列表修复/APP 创建 FAB/warn 分隔线/台账筛选面板+按钮共存/集团矿胶囊）→ 651c9be（创建表单 UI 规范化/筛选面板重置/督办移除/标准页文案+矿筛选/停班拆列/起止日期合一/停班重复违规矿筛选/身份选择器左对齐）→ 395ab6a（warn 按钮右下/地点检查表参与检查开关/检查标准树形化+删专项/滚动条按需显示/停班卡删待考试/日历选区间/双全日集团矿筛选）。
+- **12-01 基本信息·平台使用情况**：登录日志改名并加统计面板（今日活跃/今日登录/7 日日均/使用率 + 7 日柱状趋势 + 集团分矿表）；数据扩到近 30 天约 800 条、账号量对齐已开通账号数（46/32/18）。
 - **12-01 基本信息·登录日志**：登录日志占位换为审计只读列表（9 列=序号/姓名/账号/部门/煤矿/端/IP/时间/结果 + 关键词/结果/端/时间范围筛选 + 集团煤矿筛选 + 导出 xlsx），smoke 增 4 项；结果枚举收敛为 成功·密码错误。
 - **12-01 基本信息·地点清单**：顶栏「基本信息」由置灰改可点，侧栏=地点清单/登录日志；新增地点主数据层 BASEStore（红果 20 + 昌兴 10 地点，4 类型），三违登记发生地点与双全日地点选择全部改为只读引用，双全日检查表底数按变更订阅同步（本矿新增补行、删除同删、类型改名迁移）；集团视角增加煤矿筛选；smoke 增 12 项断言。
 - **11-26 三大清单与包保**：系统清单改「主系统」术语并去「层级」字段、所属主系统下拉；设施设备使用地点/责任人改级联可搜索；包保管理改三级树形控件并按对象类型重排新增表单（巷道长度/用途）。
