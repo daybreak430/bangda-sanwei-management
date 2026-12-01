@@ -302,7 +302,7 @@ const rateTxt = (await page.locator('#basePage .base-metrics article').last().te
 step(/\d+(\.\d+)?%/.test(rateTxt) && rateTxt.includes('已开通'), '账号使用率带 % 与已开通基数');
 step((await page.locator('#basePage .base-bar').count()) === 7, '近 7 日活跃趋势 7 根柱');
 const logHead = await page.locator('#basePage .page-card:last-of-type .el-table:visible .el-table__header').textContent();
-step(['序号','姓名','账号','部门','所属煤矿','登录端','IP 地址','登录时间','登录结果'].every(t => logHead.includes(t)), '使用明细 9 列（姓名/账号/部门分列 + 煤矿/端/IP/时间/结果）');
+step(['序号','姓名','账号','部门','所属煤矿','IP 地址','登录时间','登录结果'].every(t => logHead.includes(t)) && !logHead.includes('登录端'), '使用明细 8 列（姓名/账号/部门分列 + 煤矿/IP/时间/结果，登录端已移除）');
 step(/共 \d+ 条/.test(await page.locator('#basePage .el-pagination__total').textContent()), '使用明细分页计数（煤矿视角=本矿）');
 await page.locator('#basePage .sw-filterbar .el-select').first().click(); await sleep(350);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '密码错误' }).first().click(); await sleep(250);
