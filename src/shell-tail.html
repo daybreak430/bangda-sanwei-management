@@ -49,7 +49,7 @@
 /* ===== 启动与路由：导航渲染 / 角色胶囊 / PC↔APP 切换 / APP「我的」页与消息中心 ===== */
 (function(){
   var TABS=[
-    {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'双全日'},{t:'数据采集',off:1},{t:'基本信息',off:1},{t:'通知中心',off:1}
+    {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'双全日'},{t:'数据采集',off:1},{t:'基本信息'},{t:'通知中心',off:1}
   ];
   var ROLES=[
     {id:'mine',name:'煤矿管理员',sub:'红果煤矿 · 三违台账、开单与缴纳登记'},
@@ -64,21 +64,33 @@
       return '<button class="pc-tab '+(act?'active':'')+(x.off?' disabled':'')+'"'+(x.off?' disabled':'')+' data-tab="'+x.t+'" type="button">'+x.t+'</button>';
     }).join('');
   }
-  /* 顶部标签切换：三违管理 = 三违模块；双全日 = 双全日模块；其余禁用 */
+  /* 顶部标签切换：三违管理 / 双全日 / 基本信息 = 三个模块；其余禁用 */
   function switchTab(t){
     if(t===curTab)return;
     curTab=t;renderPcNav();
-    var sq=document.getElementById('sqPage'),main=document.getElementById('main');
+    var sq=document.getElementById('sqPage'),main=document.getElementById('main'),bp=document.getElementById('basePage');
     if(t==='双全日'){
       if(window.qaExitSanwei)window.qaExitSanwei();
+      removeBaseSide();
       main.style.display='none';
+      if(bp)bp.hidden=true;
       if(sq)sq.hidden=false;
       renderSqSide();
       if(window.sqGuideShow)window.sqGuideShow(true);
+    }else if(t==='基本信息'){
+      if(window.qaExitSanwei)window.qaExitSanwei();
+      if(window.sqGuideShow)window.sqGuideShow(false);
+      removeSqSide();
+      main.style.display='none';
+      if(sq)sq.hidden=true;
+      if(bp)bp.hidden=false;
+      renderBaseSide();
     }else{
       if(window.sqGuideShow)window.sqGuideShow(false);
       removeSqSide();
+      removeBaseSide();
       if(sq)sq.hidden=true;
+      if(bp)bp.hidden=true;
       main.style.display='';
       if(t==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
     }
@@ -145,6 +157,34 @@
   });
 
   window.sqRenderSide=renderSqSide;
+
+  /* ===== 基本信息侧栏（地点清单 / 登录日志；与三违、双全日侧栏同位互斥） ===== */
+  var BASE_NAV=[['地点清单','#i-list'],['登录日志','#i-book']];
+  var baseSideEl=null;
+  function removeBaseSide(){
+    if(!baseSideEl)return;
+    if(baseSideEl.parentNode)baseSideEl.parentNode.removeChild(baseSideEl);
+    baseSideEl=null;
+    var sb=document.querySelector('.sidebar');if(sb)sb.classList.remove('sw-mode');
+  }
+  function renderBaseSide(){
+    removeBaseSide();
+    var sb=document.querySelector('.sidebar');if(!sb)return;
+    if(!window.BASEStore)return;
+    baseSideEl=document.createElement('div');baseSideEl.className='qa-sw-side';
+    var page=window.BASEStore.ui.page;
+    baseSideEl.innerHTML='<div class="qa-sw-side-title">基本信息</div><ul class="qa-sw-side-nav">'
+      +BASE_NAV.map(function(n){return '<li><button'+(n[0]===page?' class="active"':'')+' data-base-menu="'+n[0]+'" type="button"><svg class="icon"><use href="'+n[1]+'"/></svg><span>'+n[0]+'</span></button></li>'}).join('')
+      +'</ul>';
+    sb.appendChild(baseSideEl);
+    sb.classList.add('sw-mode');
+  }
+  document.addEventListener('click',function(e){
+    var b=e.target.closest('[data-base-menu]');
+    if(!b||!window.BASEStore)return;
+    window.BASEStore.ui.page=b.getAttribute('data-base-menu');
+    renderBaseSide();
+  });
   window.qaSetMode=function(m){setMode(m)};
   var userEl=document.getElementById('pcUser');
   function flow(){
@@ -276,8 +316,9 @@
       window.__modalCtl.tel=(m==='app')?'.phone':undefined;
     }
     if(m==='pc'){
-      /* 按当前顶部标签恢复侧栏：双全日=双全日侧栏，三违管理=三违侧栏 */
+      /* 按当前顶部标签恢复侧栏：双全日=双全日侧栏，三违管理=三违侧栏，基本信息=基本信息侧栏 */
       if(curTab==='双全日'){renderSqSide();if(window.sqGuideShow)window.sqGuideShow(true);}
+      else if(curTab==='基本信息'){renderBaseSide();}
       else if(curTab==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
     }
     else{

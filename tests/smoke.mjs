@@ -20,7 +20,7 @@ step((await page.locator('.sw-pc .el-tabs__item').count()) === 0 || true, '');
 // 外壳与导航
 step((await page.locator('.pc-tab').count()) === 7, '顶部导航 7 项（含双全日）');
 step(await page.locator('.pc-tab.active').textContent() === '三违管理', '三违管理为当前模块');
-step((await page.locator('.pc-tab.disabled').count()) === 5, '其余 5 项禁用占位');
+step((await page.locator('.pc-tab.disabled').count()) === 4, '其余 4 项禁用占位（基本信息已开放）');
 step((await page.locator('.qa-sw-side-nav button').count()) === 5, '侧栏 5 菜单（罚款管理并入台账）');
 step((await page.locator('[data-user-name]').textContent()) === '煤矿管理员', '默认角色：煤矿管理员');
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
@@ -245,6 +245,44 @@ const devLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__
 step(devLabels.includes('设备名称（设施设备清单）'), '设备包保字段：名称取自设施设备清单');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(500);
+
+// 基本信息 · 地点清单（三违/双全日共用数据源，2026-12-01）
+await page.locator('.pc-tab', { hasText: '基本信息' }).click(); await sleep(700);
+step((await page.locator('.qa-sw-side-nav button[data-base-menu]').count()) === 2, '基本信息侧栏 2 菜单（地点清单/登录日志）');
+step((await page.locator('#basePage .el-table:visible .el-table__header').textContent()).includes('所属煤矿'), '地点清单列：序号/所属煤矿/地点名称/地点类型/操作');
+step((await page.locator('#basePage .el-pagination__total').textContent()).includes('20'), '煤矿视角：本矿地点 20 条');
+await page.locator('#basePage .base-type-tabs button', { hasText: '采面' }).click(); await sleep(400);
+step((await page.locator('#basePage .el-table:visible .el-table__row').count()) === 4, '地点类型胶囊筛选（采面 4 条）');
+await page.locator('#basePage .base-type-tabs button', { hasText: '全部' }).click(); await sleep(300);
+await page.locator('#basePage .page-title button', { hasText: '新增地点' }).click(); await sleep(500);
+await page.locator('.el-dialog:visible .el-form-item', { hasText: '地点类型' }).locator('.el-select').click(); await sleep(350);
+await page.locator('.el-select-dropdown__item:visible', { hasText: '掘进面' }).first().click(); await sleep(250);
+await page.locator('.el-dialog:visible input[placeholder="如：1280掘进工作面"]').fill('1350掘进工作面'); await sleep(150);
+await page.locator('.el-dialog:visible').getByRole('button', { name: '保存', exact: true }).click(); await sleep(600);
+step((await page.locator('#basePage .el-pagination__total').textContent()).includes('21'), '新增地点成功（21 条）');
+await page.locator('#basePage .page-title button', { hasText: '管理地点类型' }).click(); await sleep(500);
+step((await page.locator('.el-dialog:visible .el-table__row').count()) === 4, '管理地点类型 4 类');
+await page.locator('.el-dialog:visible .el-table__row').nth(3).locator('button', { hasText: '删除' }).click(); await sleep(500);
+step(await page.locator('.el-message-box').isVisible(), '删除地点类型二次确认');
+await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(); await sleep(300);
+await page.locator('.el-dialog:visible').getByRole('button', { name: '关闭', exact: true }).click(); await sleep(300);
+await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);
+await page.locator('.qa-sw-side-nav button[data-sq-menu="检查表"]').click(); await sleep(500);
+await page.locator('#sqApp .sq-type-tabs button', { hasText: '掘进面' }).click(); await sleep(400);
+step((await page.locator('#sqApp .el-table:visible').textContent()).includes('1350掘进工作面'), '双全日地点检查表引用新增地点');
+await page.locator('.pc-tab', { hasText: '基本信息' }).click(); await sleep(700);
+await page.locator('#basePage .el-table:visible .el-table__row', { hasText: '1350掘进工作面' }).locator('button', { hasText: '删除' }).click(); await sleep(500);
+await page.locator('.el-message-box__btns button', { hasText: '确认删除' }).click(); await sleep(600);
+step((await page.locator('#basePage .el-pagination__total').textContent()).includes('20'), '删除地点后恢复 20 条');
+await page.locator('.qa-sw-side-nav button[data-base-menu="登录日志"]').click(); await sleep(400);
+step((await page.locator('#basePage').textContent()).includes('登录日志待接入'), '登录日志占位页');
+await page.evaluate(() => { const f = JSON.parse(localStorage.getItem('bonda-qa-flow') || '{}'); f.pcRole = 'group'; localStorage.setItem('bonda-qa-flow', JSON.stringify(f)); window.postMessage({ type: 'qa-role-switch', role: 'group' }, '*'); });
+await sleep(600);
+await page.locator('.qa-sw-side-nav button[data-base-menu="地点清单"]').click(); await sleep(500);
+step((await page.locator('#basePage .sw-filterbar').textContent()).includes('煤矿'), '集团视角增加煤矿筛选');
+step((await page.locator('#basePage .el-pagination__total').textContent()).includes('30'), '集团视角两矿地点 30 条');
+await page.evaluate(() => { const f = JSON.parse(localStorage.getItem('bonda-qa-flow') || '{}'); f.pcRole = 'mine'; localStorage.setItem('bonda-qa-flow', JSON.stringify(f)); window.postMessage({ type: 'qa-role-switch', role: 'mine' }, '*'); });
+await sleep(400);
 
 console.log('\nERRORS:', errors.length ? errors.join(' | ') : '无');
 console.log('FAILS:', fails.length ? fails.join(' | ') : '全部通过');

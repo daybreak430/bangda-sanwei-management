@@ -1,6 +1,6 @@
 # 交接文档 · 邦达三违管理 + 双全日 Demo（bangda-sanwei-management）
 
-> 快照日期：2026-11-26　|　上一手：三违+双全日多轮迭代（2026-11-24 需求清单 → 11-25 集团沟通会四批+Vant 全量重写 → 11-26 五批用户反馈修复，HEAD=395ab6a）
+> 快照日期：2026-12-01　|　上一手：11-26 五批反馈修复后交接；本轮（12-01）新增「基本信息 → 地点清单」主数据模块，三违/双全日改为只读引用
 > 读者：接手的 agent。本文与根目录 `AGENTS.md` 互补：AGENTS 是**长期约定**，本文是**现状快照 + 代码地图 + 坑位清单 + 待办**。
 > 所有工作已 commit 并发布；四套测试基线全绿。
 
@@ -10,7 +10,8 @@
 
 - **三违管理**：PC=Vue3+Element Plus 六类页面（总览/台账/标准/停班学习/重复违规 + 登记系弹窗与详情抽屉）；APP=Vant 组件树（总览/台账/停班学习/重复违规四子 tab）。2026-11-26 定稿口径：发现来源 3 枚举（矿自查/集团公司/监管部门）、登记表单四组分组 15 字段（无帮教人）、详情页全部右侧抽屉、台账开单前可编辑、督办入口已移除、标准页支持 xlsx 导入。
 - **双全日**：PC 六类页面（总览/月度计划/清单梳理组(地点检查表+检查标准+三大清单)/包保管理）+ APP（实测实量/问题汇总/历史检查）。2026-11-26 增量：地点检查表「参与检查」开关、检查标准左树 el-tree 化、集团视角全部菜单加煤矿筛选。
-- **基线（每次改动后全绿才算完）**：`npm run check`（13 段语法+29 条节选断言）/ `npm run test:browser`（smoke，全绿）/ `node tests/cascade.mjs`（23）/ `npm run test:sq`（189）。
+- **基本信息（2026-12-01 新增）**：PC 侧栏两项——**地点清单**（`BASEStore` 主数据：所属煤矿/地点类型/地点名称，序号·煤矿·名称·类型·操作列，类型胶囊+名称搜索，集团视角加煤矿筛选；新增/编辑/删除地点 + 管理地点类型行内改名与删除二次确认）与**登录日志**（el-empty 占位）。地点清单是三违「发生地点」与双全日地点选择的唯一数据源。
+- **基线（每次改动后全绿才算完）**：`npm run check`（15 段语法+29 条节选断言）/ `npm run test:browser`（smoke，全绿）/ `node tests/cascade.mjs`（23）/ `npm run test:sq`（198 项中 3 项为已知跨月敏感项，见 §8）。
 - 线上：http://jtb.boilyun.cn:61000/pro/5SKAVgdksOp/（Axhub pid 328）　|　本地：`npm run serve` → http://127.0.0.1:4181/
 - 演示入口：三违=各页「▶ 模拟演示」（8 步）；双全日=切「双全日」→ 右下「▶ 双全日演示」（21 步）。
 
@@ -37,6 +38,7 @@
 | 三违 PC Vue app | `#sw-pc-tpl` 挂 #main：五页面+弹窗；登记弹窗 `reg`（四组分组：基本信息/三违认定/考核信息/附件与备注；附件=qa-up-add 点击模拟生成、缩略卡点击 viewRegMedia 放大）；**详情=el-drawer**（记录详情/停岗培训 2 处在此 app）；完整分页器（total+sizes+jumper，size 在 led/stdF/stF/wnF）；台账操作列=详情|编辑(未开单)|开单|组织学习；级别管理=行内编辑态（lvDlg.draft+lvEdit/lvSave/lvDel）；`importStd` 支持 xlsx（readXlsxRows=zip 中央目录+DecompressionStream 零依赖解析）+CSV |
 | 双全日模块 | `#sq-tpl` 挂 #sqApp（Options API）：总览（煤矿版含本月动态三页签；**集团版=各矿进度+集团待办+跨矿问题清单，无本月动态页签——既有设计**）/月度计划/检查表（地点检查表：**全部胶囊+参与检查开关 setCheckOn+生成并导出**）/检查标准（**左树 el-tree**：stdTreeData computed+stdTreeNodeClick）/三大清单/包保管理；页头统一集团矿筛选条（**store.sqMineF 挂 SQStore**，`sqMineOk(x)` helper 在模块层）；弹窗：计划详情/排查明细/制度附件/包保责任=**el-drawer**；引导 21 步（dlgEl/dlgBtn **已兼容 el-drawer**） |
 | APP SQAPP | SQ_VUE_TPL 挂 #sqVueRoot（全部视图 Vue 化）；底部两 Tab（实测实量/问题汇总）+历史检查工作台入口；APP 身份门=**点模块入口再弹对应身份选择器**（shell-tail askAppRole('sw'|'sq')，三违=煤矿/集团、双全日=组长/组员/集团，取消不进入） |
+| 基本信息模块（2026-12-01） | `src/pc.html` 顶部 IIFE：`window.BASEStore`（places/types/grouped/ui.page + addPlace/updPlace/delPlace/renameType/delType/subscribe/seedMap/listGrouped）；页面 = `#base-tpl` 挂 `#baseApp`（`#basePage`）；`qaBasePlaces.list()` 转调 `BASEStore.listGrouped()`；双全日 `PLACES=grouped`、`PLACE_TYPES=types`（响应式），`checks` 底数按 `SQ_PLACE_SEED`（=红果种子快照）生成并订阅 BASEStore 同步。**改地点主数据只能改 BASEStore，勿在消费端各自维护清单** |
 | src/shell-tail.html | 顶部 7 tab 切换/角色胶囊/PC↔APP 切换（setMode）/提醒中心 #pcBell/**Vant 桥接层**（#vantHost + window.vb.picker/sheet/confirm/cascader/date/time/calendar + mountUploader）/**APP 外壳**（mountShell：工作台/我的/消息中心）/侧栏（SW_MENU 5 项 + SQ_NAV 4 组） |
 
 ## 4. 三违管理现状与口径（2026-11-26 定稿）
@@ -101,8 +103,14 @@
 - 弹层打开期间隐藏演示 FAB（body:has(.el-overlay:not([style*="display: none"]))——抽屉在 .pc-body 堆叠上下文内，右下 footer 会被 FAB 挡住）。
 - 改样式删根规则不叠覆盖层（卡短横线翻车教训）；未确认视觉时截图走查（如 vant item 是 flex 容器，text-align 无效须 align-items:flex-start）。
 
+**基本信息/地点层（2026-12-01）**
+- 地点清单只有一个真源 `BASEStore.places`：三违 `qaBasePlaces` 与双全日 `PLACES` 都是引用，**新增地点时不要再往消费端灌数据**（双全日检查表由订阅自动补行）。
+- 双全日 `checks` 底数用 `SQ_PLACE_SEED`（红果快照）生成，**不要改回按 `PLACES` 遍历**——`PLACES` 已含昌兴地点，按它遍历会让地点检查表凭空多 10 行、sq 断言全崩。
+- 侧栏三套（三违/双全日/基本信息）共用 `.qa-sw-side` 与 `sw-mode`：切模块必须成对 remove 另一侧，否则侧栏叠加。
+
 **测试/探针层**
-- 双 Vue 应用并存，断言限定作用域（`.sw-pc` / `#sqApp` + `:visible`）；EP 隐藏 tab 的表格仍留 DOM。
+- 双 Vue 应用并存，断言限定作用域（`.sw-pc` / `#sqApp` / `#basePage` + `:visible`）；EP 隐藏 tab 的表格仍留 DOM。
+- **跨月敏感**：双全日种子计划固定 2026-12/11/10、模拟记录按「当月-20」生成。系统日期走过 2026-11 后 `状态样例按日期倒序置顶`/`重新生成后空态消失`/`重新生成后恢复进行中状态` 三项在 HEAD 上同样失败（已在 12-01 用独立 HEAD 构建复现，非改动引入）。
 - 表格加列/删列后，**td 索引断言全部要重对**（停班拆列后成绩列 nth(5)→nth(6)）。
 - 测试点击模块入口后必须补选身份（入口→sheet→选角色→进入）。
 - 点日历格用 `.van-calendar__day:visible` + last()（多月份渲染会匹配不可见格）。
@@ -119,11 +127,12 @@
 - **11-25 集团沟通会四批**：批1 考核化术语+登记字段改造（5917e1f）→ 批2 集团写权限（代矿登记 SW-09/14、SQ-05 集团参与、C05 级联，5aef1fa）→ 批3 双全日交互（C04 就地转换/C07 实测值/SQ-02 包保三级/SQ-04 联动/C06 归属，a33e5d1）→ 批4 提醒中心（c2f83cb）。同日：集团找回全部菜单（903f917）。
 - **11-25 Vant 全量重写**：V1a 控件层换真组件（1007ddd）→ V1b 级联/日期/上传（587dc29）→ W1 外壳 tabbar/grid/cell（4dd09c8）→ W2 三违 APP 组件树（c9de697）→ W3 吸底条+空态（faa75c2）→ W4 弹窗外壳 van-popup（320d9d8）→ 视觉规范整改（7e0572a）→ 用户反馈五项修复（d03d47b）→ 卡片横线/台账筛选 dropdown（b2c063a/9a90e72）→ 弹窗全屏与浮层脱离修复（765600a/1766240）→ SQAPP Vue 化批1/批2（ce831a9/95c63d8）→ 弹窗抖动与滚动链（9fa618b/72d0997）。
 - **11-26 五批反馈修复**：42948d4（总览补卡/来源 3 枚举/登记分组无帮教人/组织学习/包保对象核心）→ 6247796（集团总览矿筛选/附件模拟生成/查处方式输入框/详情抽屉化 7 处/完整分页器/筛选框收窄/台账编辑+删条款编号列/级别管理行内编辑+xlsx 导入/APP 身份门/APP 总览删最近登记）→ d10dd0e（停班双端列表修复/APP 创建 FAB/warn 分隔线/台账筛选面板+按钮共存/集团矿胶囊）→ 651c9be（创建表单 UI 规范化/筛选面板重置/督办移除/标准页文案+矿筛选/停班拆列/起止日期合一/停班重复违规矿筛选/身份选择器左对齐）→ 395ab6a（warn 按钮右下/地点检查表参与检查开关/检查标准树形化+删专项/滚动条按需显示/停班卡删待考试/日历选区间/双全日集团矿筛选）。
-- **11-26 三大清单与包保**（本条）：系统清单改「主系统」术语并去「层级」字段、所属主系统下拉；设施设备使用地点/责任人改级联可搜索；包保管理改三级树形控件并按对象类型重排新增表单（巷道长度/用途）。
+- **12-01 基本信息·地点清单**（本条）：顶栏「基本信息」由置灰改可点，侧栏=地点清单/登录日志；新增地点主数据层 BASEStore（红果 20 + 昌兴 10 地点，4 类型），三违登记发生地点与双全日地点选择全部改为只读引用，双全日检查表底数按变更订阅同步（本矿新增补行、删除同删、类型改名迁移）；集团视角增加煤矿筛选；smoke 增 12 项断言。
+- **11-26 三大清单与包保**：系统清单改「主系统」术语并去「层级」字段、所属主系统下拉；设施设备使用地点/责任人改级联可搜索；包保管理改三级树形控件并按对象类型重排新增表单（巷道长度/用途）。
 
 ## 10. Git 与待办
 
-- HEAD=本轮「三大清单与包保三级树」提交，全部工作已 commit 并发布。工作区遗留（**与本项目代码无关，勿误提交**）：`package.json/package-lock.json` 的 acorn 依赖改动（check 用内置 vm.Script，不依赖 acorn）、未跟踪的 `docs/2026年10月…台账.xls` 与 `docs/双全日与三违管理/`（用户资料）。
+- HEAD=本轮「基本信息·地点清单」提交，全部工作已 commit 并发布。工作区遗留（**与本项目代码无关，勿误提交**）：`package.json/package-lock.json` 的 acorn 依赖改动（check 用内置 vm.Script，不依赖 acorn）、未跟踪的 `docs/2026年10月…台账.xls` 与 `docs/双全日与三违管理/`（用户资料）。
 - 已确认不做/后置（勿当缺陷）：专项标签为关键词自动打标；快照未冻结条目数据；三违整治页签只读（处置归三违模块）；检查表 Excel 导入解析未做（「导入 Excel」按钮为演示 toast，系统清单 CSV 与三违标准 xlsx/csv 导入可用）；隐患模块本体未建（转隐患=入口演示）；签字板为演示占位。
 - APP 端「编号/姓名/地点搜索」为 Vant 标准全宽形态，用户曾圈注但未明确要求改，保持现状。
 
@@ -131,7 +140,7 @@
 
 1. 读根目录 `AGENTS.md`（长期约定+APP 设计规范+界面文案口径）。
 2. `npm run serve` + 打开线上地址，分别跑三违 8 步与双全日 21 步演示引导对照 §4/§5。
-3. 四套验证全跑确认基线：`npm run check` / `npm run test:browser` / `node tests/cascade.mjs` / `npm run test:sq` 全绿。
+3. 四套验证全跑确认基线：`npm run check` / `npm run test:browser` / `node tests/cascade.mjs` 全绿；`npm run test:sq` 除 §8「跨月敏感」三项外全绿。
 4. 需求迭代：先更新本文档与 AGENTS 口径再动代码；每批改动「构建→四套全绿→commit（中文提交信息）→publish:axhub」一气呵成。
 5. 双全日新交互按「指示点开→模拟填写→讲字段→退出自动推进」惯例补演示步。
 

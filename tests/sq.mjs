@@ -108,7 +108,9 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 step(!(await page.locator('#sqApp .page-title').textContent()).includes('复制上月计划'), '页头无「复制上月计划」按钮（列表行内保留复制）');
 await page.locator('#sqApp .el-table__row').filter({ hasText: '10月' }).locator('button', { hasText: '复制' }).click(); await sleep(400);
 const nmInput = page.locator('.el-dialog:visible input[placeholder="按月份自动生成，可修改"]');
-step((await nmInput.inputValue()) === '红果煤矿2026年 11 月双全日检查计划', '复制计划名称自动拼接「煤矿+年月」');
+const nowD = new Date();
+const expPlanName = `红果煤矿${nowD.getFullYear()}年 ${String(nowD.getMonth() + 1).padStart(2, '0')} 月双全日检查计划`;
+step((await nmInput.inputValue()) === expPlanName, '复制计划名称自动拼接「煤矿+年月」');
 step(!(await page.locator('.el-dialog:visible .el-select__placeholder').first().textContent()).includes('请选择'), '复制默认带入来源计划');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').last().click(); await sleep(300);
 
@@ -128,7 +130,13 @@ const guardMsg = await page.locator('.el-message-box__message').innerText();
 step(/未完成检查|未签字|待评定/.test(guardMsg), '完成总结前置校验拦截');
 await page.locator('.el-message-box__btns button').last().click(); await sleep(300);
 // 附件预览/下载（登记问题附件，attDlg append-to-body → 全局取最后弹窗）
-await page.locator('#sqApp .el-drawer:visible .el-table__row').filter({ hasText: 'WT-202611-006' }).locator('button', { hasText: '2 个' }).click(); await sleep(400);
+// 登记问题的 month 取当前月，跨月后归属本月计划详情 → 取含附件的行（不限编号，避免月份漂移）
+const attBtn = page.locator('#sqApp .el-drawer:visible .el-table__row button', { hasText: '2 个' });
+if (!(await attBtn.count())) {
+  await page.locator('#sqApp .el-drawer:visible .el-drawer__close-btn').click(); await sleep(400);
+  await page.locator('#sqApp .el-table__row').first().locator('button', { hasText: '查看' }).click(); await sleep(600);
+}
+await page.locator('#sqApp .el-drawer:visible .el-table__row button', { hasText: '2 个' }).first().click(); await sleep(400);
 step((await page.locator('.el-dialog:visible').last().textContent()).includes('现场照片-1.jpg'), '附件弹窗列出占位文件');
 await page.locator('.el-dialog:visible button', { hasText: '下载' }).last().click(); await sleep(300);
 step((await page.locator('.el-message').last().textContent()).includes('演示附件'), '附件下载演示提示');
