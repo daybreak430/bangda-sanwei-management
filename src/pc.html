@@ -54,21 +54,21 @@
 
   /* ---------- 登录日志（审计只读；演示种子 80 条 / 近 7 天，固定种子确定性生成） ---------- */
   var LOG_ACCOUNTS=[
-    {acc:'chenxudong',name:'陈旭冬',role:'集团管理员',mine:'集团总部'},
-    {acc:'leimingyuan',name:'雷明远',role:'集团安监部',mine:'集团总部'},
-    {acc:'baijunjie',name:'白俊杰',role:'集团机电部',mine:'集团总部'},
-    {acc:'wanghai',name:'王海',role:'煤矿管理员',mine:'红果煤矿'},
-    {acc:'zhangdajun',name:'张大军',role:'安全检查员',mine:'红果煤矿'},
-    {acc:'zhukongling',name:'朱孔令',role:'安全检查员',mine:'红果煤矿'},
-    {acc:'lizhenhua',name:'李振华',role:'生产技术科',mine:'红果煤矿'},
-    {acc:'zhangweiguo',name:'张卫国',role:'职工作业人员',mine:'红果煤矿'},
-    {acc:'liuchanggui',name:'刘长贵',role:'煤矿管理员',mine:'昌兴煤矿'},
-    {acc:'sunfuquan',name:'孙福全',role:'安全检查员',mine:'昌兴煤矿'},
-    {acc:'houkaihai',name:'侯开海',role:'安全检查员',mine:'昌兴煤矿'},
-    {acc:'chenzhiming',name:'陈志明',role:'机电科',mine:'昌兴煤矿'},
-    {acc:'yanghongbin',name:'杨宏斌',role:'职工作业人员',mine:'昌兴煤矿'}
+    {acc:'chenxudong',name:'陈旭冬',dept:'集团安监部',mine:'集团总部'},
+    {acc:'leimingyuan',name:'雷明远',dept:'集团安监部',mine:'集团总部'},
+    {acc:'baijunjie',name:'白俊杰',dept:'集团机电部',mine:'集团总部'},
+    {acc:'wanghai',name:'王海',dept:'安监科',mine:'红果煤矿'},
+    {acc:'zhangdajun',name:'张大军',dept:'安监科',mine:'红果煤矿'},
+    {acc:'zhukongling',name:'朱孔令',dept:'安监科',mine:'红果煤矿'},
+    {acc:'lizhenhua',name:'李振华',dept:'生产科',mine:'红果煤矿'},
+    {acc:'zhangweiguo',name:'张卫国',dept:'掘进一队',mine:'红果煤矿'},
+    {acc:'liuchanggui',name:'刘长贵',dept:'安监科',mine:'昌兴煤矿'},
+    {acc:'sunfuquan',name:'孙福全',dept:'安监科',mine:'昌兴煤矿'},
+    {acc:'houkaihai',name:'侯开海',dept:'安监科',mine:'昌兴煤矿'},
+    {acc:'chenzhiming',name:'陈志明',dept:'机电科',mine:'昌兴煤矿'},
+    {acc:'yanghongbin',name:'杨宏斌',dept:'掘进一队',mine:'昌兴煤矿'}
   ];
-  var LOG_RESULTS=['成功','密码错误','账号停用','异地登录'];
+  var LOG_RESULTS=['成功','密码错误'];
   var logs=[];
   (function(){
     var seed=20261201;
@@ -85,12 +85,10 @@
       /* 时间：近 7 天内（倒推分钟，恒早于当前时刻，符合三班倒作息） */
       var ts=new Date(now.getTime()-Math.floor(rnd()*7*24*60)*60000);
       var r=rnd();
-      var result=r<0.86?'成功':(r<0.93?'密码错误':(r<0.975?'账号停用':'异地登录'));
+      var result=r<0.9?'成功':'密码错误';
       var term=mine==='集团总部'?'PC':(rnd()<0.45?'APP':'PC');
-      var ip=result==='异地登录'
-        ?'203.0.113.'+(20+Math.floor(rnd()*80))                        /* 文档保留段：外网异常 IP */
-        :'10.'+(mine==='昌兴煤矿'?'22':(mine==='集团总部'?'10':'21'))+'.'+Math.floor(rnd()*9+1)+'.'+Math.floor(rnd()*250+2);
-      logs.push({id:'LG-'+String(i+1).padStart(3,'0'),acc:a.acc,name:a.name,role:a.role,mine:mine,term:term,ip:ip,
+      var ip='10.'+(mine==='昌兴煤矿'?'22':(mine==='集团总部'?'10':'21'))+'.'+Math.floor(rnd()*9+1)+'.'+Math.floor(rnd()*250+2);
+      logs.push({id:'LG-'+String(i+1).padStart(3,'0'),acc:a.acc,name:a.name,dept:a.dept,mine:mine,term:term,ip:ip,
         time:ts.getFullYear()+'-'+p2(ts.getMonth()+1)+'-'+p2(ts.getDate())+' '+p2(ts.getHours())+':'+p2(ts.getMinutes()),result:result});
     }
     logs.sort(function(x,y){return x.time<y.time?1:(x.time>y.time?-1:0)});
@@ -7969,7 +7967,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   </template>
   <template v-else>
     <div class="sw-filterbar">
-      <div class="sw-fitem"><span class="sw-flabel">登录账号</span><el-input v-model="logF.kw" clearable placeholder="姓名 / 账号 / 角色" style="width:170px" @keyup.enter="logSearch"/></div>
+      <div class="sw-fitem"><span class="sw-flabel">登录账号</span><el-input v-model="logF.kw" clearable placeholder="姓名 / 账号 / 部门" style="width:170px" @keyup.enter="logSearch"/></div>
       <div class="sw-fitem"><span class="sw-flabel">登录结果</span>
         <el-select v-model="logF.result" style="width:120px"><el-option label="全部" value="全部"/><el-option v-for="r in logResults" :key="r" :label="r" :value="r"/></el-select>
       </div>
@@ -7988,14 +7986,13 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       <el-pagination v-model:current-page="logNum" v-model:page-size="logSize" :page-sizes="[10,20,50]" :total="logRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
       <el-table :data="logPageRows" style="width:100%" empty-text="暂无登录记录">
         <el-table-column label="序号" width="70"><template #default="s">{{(logNum-1)*logSize+s.$index+1}}</template></el-table-column>
-        <el-table-column label="登录账号" width="220"><template #default="s">
-          <div>{{s.row.name}}</div>
-          <div class="qa-cell-sub">{{s.row.acc}} · {{s.row.role}}</div>
-        </template></el-table-column>
-        <el-table-column prop="mine" label="所属煤矿" width="120"/>
-        <el-table-column prop="term" label="登录端" width="95"/>
-        <el-table-column prop="ip" label="IP 地址" min-width="170"/>
-        <el-table-column prop="time" label="登录时间" min-width="190"/>
+        <el-table-column prop="name" label="姓名" width="110"/>
+        <el-table-column prop="acc" label="账号" width="130"/>
+        <el-table-column prop="dept" label="部门" min-width="140"/>
+        <el-table-column prop="mine" label="所属煤矿" width="110"/>
+        <el-table-column prop="term" label="登录端" width="90"/>
+        <el-table-column prop="ip" label="IP 地址" min-width="150"/>
+        <el-table-column prop="time" label="登录时间" min-width="170"/>
         <el-table-column label="登录结果" width="120"><template #default="s"><el-tag size="small" :type="logTag(s.row.result)">{{s.row.result}}</el-tag></template></el-table-column>
       </el-table>
     </section>
@@ -8109,7 +8106,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           if(q.result!=='全部'&&l.result!==q.result)return false;
           if(q.term!=='全部'&&l.term!==q.term)return false;
           if(rng.length===2&&(l.time.slice(0,10)<rng[0]||l.time.slice(0,10)>rng[1]))return false;
-          if(kw&&(l.name+l.acc+l.role).indexOf(kw)<0)return false;
+          if(kw&&(l.name+l.acc+l.dept).indexOf(kw)<0)return false;
           return true;
         }).slice().sort(function(a,b){return a.time<b.time?1:(a.time>b.time?-1:0)});
       },
@@ -8141,14 +8138,14 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         this.logF={kw:'',result:'全部',term:'全部',range:[],mine:'全部'};
         this.logSearch();
       },
-      logTag:function(r){return {'成功':'success','密码错误':'danger','账号停用':'info','异地登录':'warning'}[r]||'info'},
+      logTag:function(r){return {'成功':'success','密码错误':'danger'}[r]||'info'},
       exportLogs:function(){
         var rows=this.logRows;
         if(!rows.length){ElMessage.info('当前筛选条件下无登录记录可导出。');return}
         window.SWH.downloadXlsx('登录日志.xlsx','登录日志',
-          ['所属煤矿','姓名','账号','角色','登录端','IP 地址','登录时间','登录结果'],
-          rows.map(function(l){return [l.mine,l.name,l.acc,l.role,l.term,l.ip,l.time,l.result]}),
-          [12,10,14,14,8,16,18,10]);
+          ['序号','姓名','账号','部门','所属煤矿','登录端','IP 地址','登录时间','登录结果'],
+          rows.map(function(l,i){return [i+1,l.name,l.acc,l.dept,l.mine,l.term,l.ip,l.time,l.result]}),
+          [6,10,14,14,12,8,16,18,10]);
         ElMessage.success('登录日志已导出（'+rows.length+' 条）。');
       },
       /* 新增：类型/煤矿默认跟随当前筛选（减少二次选择） */

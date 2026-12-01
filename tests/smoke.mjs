@@ -295,7 +295,7 @@ await sleep(400);
 // 基本信息 · 登录日志（审计只读：账号/煤矿/端/IP/时间/结果 + 筛选 + 导出）
 await page.locator('.qa-sw-side-nav button[data-base-menu="登录日志"]').click(); await sleep(600);
 const logHead = await page.locator('#basePage .el-table:visible .el-table__header').textContent();
-step(['序号','登录账号','所属煤矿','登录端','IP 地址','登录时间','登录结果'].every(t => logHead.includes(t)), '登录日志 7 列（账号/煤矿/端/IP/时间/结果）');
+step(['序号','姓名','账号','部门','所属煤矿','登录端','IP 地址','登录时间','登录结果'].every(t => logHead.includes(t)), '登录日志 9 列（姓名/账号/部门分列 + 煤矿/端/IP/时间/结果）');
 step(/共 \d+ 条/.test(await page.locator('#basePage .el-pagination__total').textContent()), '登录日志分页计数（煤矿视角=本矿）');
 await page.locator('#basePage .sw-filterbar .el-select').first().click(); await sleep(350);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '密码错误' }).first().click(); await sleep(250);
