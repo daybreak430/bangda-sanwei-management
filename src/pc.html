@@ -114,6 +114,13 @@
     ST.places.forEach(function(p){if(p.type===from)p.type=to});
     syncGrouped();emit({kind:'type-rename',from:from,to:to});
   };
+  ST.addType=function(name){
+    var nv=(name||'').trim();
+    if(!nv||ST.types.indexOf(nv)>=0)return null;
+    ST.types.push(nv);
+    syncGrouped();emit({kind:'type-add',name:nv});
+    return nv;
+  };
   ST.delType=function(name){
     var i=ST.types.indexOf(name);
     if(i<0)return;
@@ -7929,6 +7936,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   </el-dialog>
 
   <el-dialog v-model="typeDlg.visible" title="管理地点类型" width="560px">
+    <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><el-button type="primary" size="small" @click="typeAddOpen">新增地点类型</el-button></div>
     <el-table :data="typeRows" size="small">
       <el-table-column label="地点类型" min-width="180"><template #default="s">
         <el-input v-if="typeDlg.editIdx===s.$index" v-model="typeDlg.draft.name" :maxlength="10" size="small"/>
@@ -7947,6 +7955,13 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       </template></el-table-column>
     </el-table>
     <template #footer><el-button @click="typeDlg.visible=false">关闭</el-button></template>
+  </el-dialog>
+
+  <el-dialog v-model="typeAddDlg.visible" title="新增地点类型" width="420px" append-to-body>
+    <el-form label-position="top">
+      <el-form-item label="类型名称" required><el-input v-model="typeAddDlg.name" :maxlength="10" placeholder="如：硐室 / 地面场所"/></el-form-item>
+    </el-form>
+    <template #footer><el-button @click="typeAddDlg.visible=false">取消</el-button><el-button type="primary" @click="typeAddConfirm">保存</el-button></template>
   </el-dialog>
 </div>
 </script>
@@ -7968,7 +7983,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       tab:'全部',
       num:1,size:20,
       dlg:{visible:false,mode:'add',id:'',form:{mine:MY_MINE,type:'',name:''}},
-      typeDlg:{visible:false,editIdx:-1,draft:{name:''}}
+      typeDlg:{visible:false,editIdx:-1,draft:{name:''}},
+      typeAddDlg:{visible:false,name:''}
     }},
     computed:{
       page:function(){return this.store.ui.page},
@@ -8024,19 +8040,25 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         })[0]||null;
       },
       savePlace:function(){
-        var d=this.dlg,f=d.form,name=(f.name||'').trim();
+        var self=this,d=this.dlg,f=d.form,name=(f.name||'').trim();
         if(!f.type){ElMessage.warning('请选择地点类型。');return}
         if(!name){ElMessage.warning('请填写地点名称。');return}
         f.name=name;
         if(this.dupOf(f,d.mode==='edit'?d.id:'')){ElMessage.warning('「'+f.type+'」下已存在地点「'+name+'」。');return}
+        var rec;
         if(d.mode==='edit'){
-          this.store.updPlace(d.id,{mine:f.mine,type:f.type,name:f.name});
+          rec=this.store.updPlace(d.id,{mine:f.mine,type:f.type,name:f.name});
           ElMessage.success('地点已保存，三违与双全日选择器同步更新。');
         }else{
-          this.store.addPlace({mine:f.mine,type:f.type,name:f.name});
+          rec=this.store.addPlace({mine:f.mine,type:f.type,name:f.name});
           ElMessage.success('地点已新增，三违与双全日选择器同步更新。');
         }
-        d.visible=false;this.num=1;
+        d.visible=false;
+        /* 保存后定位到该地点所在页（新地点按类型排序后可能落在末页） */
+        this.$nextTick(function(){
+          var idx=self.rows.findIndex(function(r){return r.id===(rec&&rec.id)});
+          self.num=idx<0?1:Math.floor(idx/self.size)+1;
+        });
       },
       delPlace:function(row){
         var self=this;
@@ -8047,6 +8069,15 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           }).catch(function(){});
       },
       openTypeDlg:function(){this.typeDlg.editIdx=-1;this.typeDlg.visible=true},
+      typeAddOpen:function(){this.typeAddDlg.name='';this.typeAddDlg.visible=true},
+      typeAddConfirm:function(){
+        var nv=(this.typeAddDlg.name||'').trim();
+        if(!nv){ElMessage.warning('请填写地点类型名称。');return}
+        if(this.types.indexOf(nv)>=0){ElMessage.warning('地点类型「'+nv+'」已存在。');return}
+        this.store.addType(nv);
+        this.typeAddDlg.visible=false;
+        ElMessage.success('地点类型「'+nv+'」已新增，可在新增地点时选用。');
+      },
       typeEdit:function(i){this.typeDlg.draft={name:this.types[i]};this.typeDlg.editIdx=i},
       typeSave:function(i){
         var nv=(this.typeDlg.draft.name||'').trim(),old=this.types[i];

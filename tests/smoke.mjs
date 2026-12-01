@@ -265,6 +265,14 @@ step((await page.locator('.el-dialog:visible .el-table__row').count()) === 4, '�
 await page.locator('.el-dialog:visible .el-table__row').nth(3).locator('button', { hasText: '删除' }).click(); await sleep(500);
 step(await page.locator('.el-message-box').isVisible(), '删除地点类型二次确认');
 await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(); await sleep(300);
+await page.locator('.el-dialog:visible button', { hasText: '新增地点类型' }).click(); await sleep(500);
+await page.locator('.el-dialog:visible input[placeholder="如：硐室 / 地面场所"]').fill('硐室'); await sleep(150);
+await page.locator('.el-dialog:visible').getByRole('button', { name: '保存', exact: true }).click(); await sleep(600);
+step((await page.locator('.el-dialog:visible .el-table__row').count()) === 5, '新增地点类型（管理弹窗 5 行）');
+step((await page.locator('#basePage .base-type-tabs button').count()) === 6, '新增类型同步到类型胶囊（全部+5 类）');
+await page.locator('.el-dialog:visible .el-table__row').nth(4).locator('button', { hasText: '删除' }).click(); await sleep(500);
+await page.locator('.el-message-box__btns button', { hasText: '确认删除' }).click(); await sleep(600);
+step((await page.locator('.el-dialog:visible .el-table__row').count()) === 4, '空类型可直接删除（恢复 4 类）');
 await page.locator('.el-dialog:visible').getByRole('button', { name: '关闭', exact: true }).click(); await sleep(300);
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查表"]').click(); await sleep(500);
