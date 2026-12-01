@@ -161,6 +161,7 @@
 
   ST.grouped=grouped;
   ST.mines=MINES;
+  ST.fixedTypes=['采面','掘进面','其他巷道'];  /* 内置类型：双全日检查表/包保三级按这三类组织，禁止改名与删除 */
   ST.logResults=LOG_RESULTS;
   ST.orgs=ORGS;
   ST.userBase=USER_BASE;   /* 已开通账号数：使用率分母 */
@@ -196,7 +197,7 @@
   };
   ST.renameType=function(from,to){
     var i=ST.types.indexOf(from);
-    if(i<0)return;
+    if(i<0||ST.fixedTypes.indexOf(from)>=0)return;
     ST.types.splice(i,1,to);
     ST.places.forEach(function(p){if(p.type===from)p.type=to});
     syncGrouped();emit({kind:'type-rename',from:from,to:to});
@@ -210,7 +211,7 @@
   };
   ST.delType=function(name){
     var i=ST.types.indexOf(name);
-    if(i<0)return;
+    if(i<0||ST.fixedTypes.indexOf(name)>=0)return;
     for(var k=ST.places.length-1;k>=0;k--){if(ST.places[k].type===name)ST.places.splice(k,1)}
     ST.types.splice(i,1);
     delete grouped[name];syncGrouped();emit({kind:'type-del',name:name});
@@ -8104,6 +8105,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           <el-button type="primary" size="small" @click="typeSave(s.$index)">保存</el-button>
           <el-button size="small" @click="typeDlg.editIdx=-1">取消</el-button>
         </template>
+        <span v-else-if="s.row.fixed" class="qa-dim">内置</span>
         <template v-else>
           <el-button link type="primary" size="small" @click="typeEdit(s.$index)">编辑</el-button>
           <el-button link type="danger" size="small" @click="typeDel(s.$index)">删除</el-button>
@@ -8151,7 +8153,10 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       pageTitle:function(){return this.page},
       isGroup:function(){return this.store.role==='group'},
       types:function(){return this.store.types},
-      typeRows:function(){var self=this;return this.store.types.map(function(t){return {name:t,count:self.scope.filter(function(p){return p.type===t}).length}})},
+      typeRows:function(){
+        var self=this,fixed=this.store.fixedTypes;
+        return this.store.types.map(function(t){return {name:t,count:self.scope.filter(function(p){return p.type===t}).length,fixed:fixed.indexOf(t)>=0}});
+      },
       /* 当前身份可见范围：煤矿=本矿（红果）；集团=按煤矿筛选（默认全部） */
       scope:function(){
         var st=this.store,group=(st.role==='group'),mine=this.f.mine;
@@ -8324,7 +8329,10 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         this.typeAddDlg.visible=false;
         ElMessage.success('地点类型「'+nv+'」已新增，可在新增地点时选用。');
       },
-      typeEdit:function(i){this.typeDlg.draft={name:this.types[i]};this.typeDlg.editIdx=i},
+      typeEdit:function(i){
+        if(this.store.fixedTypes.indexOf(this.types[i])>=0){ElMessage.warning('「'+this.types[i]+'」为内置类型，不可改名。');return}
+        this.typeDlg.draft={name:this.types[i]};this.typeDlg.editIdx=i;
+      },
       typeSave:function(i){
         var nv=(this.typeDlg.draft.name||'').trim(),old=this.types[i];
         if(!nv){ElMessage.warning('地点类型名称不能为空。');return}
@@ -8338,6 +8346,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       },
       typeDel:function(i){
         var self=this,name=this.types[i],n=this.store.countOfType(name);
+        if(this.store.fixedTypes.indexOf(name)>=0){ElMessage.warning('「'+name+'」为内置类型，不可删除。');return}
         if(this.types.length<=1){ElMessage.warning('至少保留一个地点类型，不可删除。');return}
         var msg=n>0
           ?('「'+name+'」下还有 '+n+' 个地点，删除类型将一并删除这些地点及其检查表配置，确定继续？')

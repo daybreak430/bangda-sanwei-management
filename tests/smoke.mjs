@@ -262,6 +262,9 @@ await page.locator('.el-dialog:visible').getByRole('button', { name: '保存', e
 step((await page.locator('#basePage .el-pagination__total').textContent()).includes('21'), '新增地点成功（21 条）');
 await page.locator('#basePage .page-title button', { hasText: '管理地点类型' }).click(); await sleep(500);
 step((await page.locator('.el-dialog:visible .el-table__row').count()) === 4, '管理地点类型 4 类');
+const fixedRows = page.locator('.el-dialog:visible .el-table__row');
+step((await fixedRows.nth(0).locator('button').count()) === 0 && (await fixedRows.nth(1).locator('button').count()) === 0 && (await fixedRows.nth(2).locator('button').count()) === 0, '内置类型（采面/掘进面/其他巷道）无编辑·删除按钮');
+step((await fixedRows.nth(0).textContent()).includes('内置'), '内置类型操作列显示「内置」');
 await page.locator('.el-dialog:visible .el-table__row').nth(3).locator('button', { hasText: '删除' }).click(); await sleep(500);
 step(await page.locator('.el-message-box').isVisible(), '删除地点类型二次确认');
 await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(); await sleep(300);
