@@ -433,6 +433,50 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     INIT[m]=g;
   });
 
+  /* ---------- 登录日志（审计只读；演示种子 80 条 / 近 7 天，固定种子确定性生成） ---------- */
+  var LOG_ACCOUNTS=[
+    {acc:'chenxudong',name:'陈旭冬',role:'集团管理员',mine:'集团总部'},
+    {acc:'leimingyuan',name:'雷明远',role:'集团安监部',mine:'集团总部'},
+    {acc:'baijunjie',name:'白俊杰',role:'集团机电部',mine:'集团总部'},
+    {acc:'wanghai',name:'王海',role:'煤矿管理员',mine:'红果煤矿'},
+    {acc:'zhangdajun',name:'张大军',role:'安全检查员',mine:'红果煤矿'},
+    {acc:'zhukongling',name:'朱孔令',role:'安全检查员',mine:'红果煤矿'},
+    {acc:'lizhenhua',name:'李振华',role:'生产技术科',mine:'红果煤矿'},
+    {acc:'zhangweiguo',name:'张卫国',role:'职工作业人员',mine:'红果煤矿'},
+    {acc:'liuchanggui',name:'刘长贵',role:'煤矿管理员',mine:'昌兴煤矿'},
+    {acc:'sunfuquan',name:'孙福全',role:'安全检查员',mine:'昌兴煤矿'},
+    {acc:'houkaihai',name:'侯开海',role:'安全检查员',mine:'昌兴煤矿'},
+    {acc:'chenzhiming',name:'陈志明',role:'机电科',mine:'昌兴煤矿'},
+    {acc:'yanghongbin',name:'杨宏斌',role:'职工作业人员',mine:'昌兴煤矿'}
+  ];
+  var LOG_RESULTS=['成功','密码错误','账号停用','异地登录'];
+  var logs=[];
+  (function(){
+    var seed=20261201;
+    function rnd(){seed=(seed*1103515245+12345)%2147483648;return seed/2147483648}
+    function p2(n){return String(n).padStart(2,'0')}
+    function pool(mine){return LOG_ACCOUNTS.filter(function(a){return a.mine===mine})}
+    var now=new Date();
+    for(var i=0;i<80;i++){
+      /* 按矿配比取账号（红果 50% / 昌兴 35% / 集团总部 15%），保证两矿视角都有足量样例 */
+      var r0=rnd();
+      var mine=r0<0.5?'红果煤矿':(r0<0.85?'昌兴煤矿':'集团总部');
+      var ps=pool(mine);
+      var a=ps[Math.floor(rnd()*ps.length)]||LOG_ACCOUNTS[0];
+      /* 时间：近 7 天内（倒推分钟，恒早于当前时刻，符合三班倒作息） */
+      var ts=new Date(now.getTime()-Math.floor(rnd()*7*24*60)*60000);
+      var r=rnd();
+      var result=r<0.86?'成功':(r<0.93?'密码错误':(r<0.975?'账号停用':'异地登录'));
+      var term=mine==='集团总部'?'PC':(rnd()<0.45?'APP':'PC');
+      var ip=result==='异地登录'
+        ?'203.0.113.'+(20+Math.floor(rnd()*80))                        /* 文档保留段：外网异常 IP */
+        :'10.'+(mine==='昌兴煤矿'?'22':(mine==='集团总部'?'10':'21'))+'.'+Math.floor(rnd()*9+1)+'.'+Math.floor(rnd()*250+2);
+      logs.push({id:'LG-'+String(i+1).padStart(3,'0'),acc:a.acc,name:a.name,role:a.role,mine:mine,term:term,ip:ip,
+        time:ts.getFullYear()+'-'+p2(ts.getMonth()+1)+'-'+p2(ts.getDate())+' '+p2(ts.getHours())+':'+p2(ts.getMinutes()),result:result});
+    }
+    logs.sort(function(x,y){return x.time<y.time?1:(x.time>y.time?-1:0)});
+  })();
+
   var grouped=Vue.reactive({});
   var subs=[];
   var ST=Vue.reactive({
@@ -441,6 +485,7 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
     typeF:'全部',
     types:TYPES.slice(),
     places:places,
+    logs:logs,
     ui:{page:'地点清单'}
   });
   function syncGrouped(){
@@ -458,6 +503,7 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
 
   ST.grouped=grouped;
   ST.mines=MINES;
+  ST.logResults=LOG_RESULTS;
   /* 按矿取初始地点快照（深拷贝，与运行期维护解耦） */
   ST.seedMap=function(mine){return JSON.parse(JSON.stringify(INIT[mine]||{}))};
   /* 类型 → 地点名称（跨矿去重）：三违登记级联数据源 */
@@ -8268,6 +8314,9 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       <el-button @click="openTypeDlg">管理地点类型</el-button>
       <el-button type="primary" @click="openAdd">新增地点</el-button>
     </div>
+    <div class="sq-actions" v-else>
+      <el-button @click="exportLogs">导出</el-button>
+    </div>
   </div>
 
   <template v-if="page==='地点清单'">
@@ -8299,7 +8348,39 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       </el-table>
     </section>
   </template>
-  <section v-else class="page-card"><el-empty description="登录日志待接入"/></section>
+  <template v-else>
+    <div class="sw-filterbar">
+      <div class="sw-fitem"><span class="sw-flabel">登录账号</span><el-input v-model="logF.kw" clearable placeholder="姓名 / 账号 / 角色" style="width:170px" @keyup.enter="logSearch"/></div>
+      <div class="sw-fitem"><span class="sw-flabel">登录结果</span>
+        <el-select v-model="logF.result" style="width:120px"><el-option label="全部" value="全部"/><el-option v-for="r in logResults" :key="r" :label="r" :value="r"/></el-select>
+      </div>
+      <div class="sw-fitem"><span class="sw-flabel">登录端</span>
+        <el-select v-model="logF.term" style="width:100px"><el-option label="全部" value="全部"/><el-option label="PC" value="PC"/><el-option label="APP" value="APP"/></el-select>
+      </div>
+      <div class="sw-fitem"><span class="sw-flabel">登录时间</span>
+        <el-date-picker v-model="logF.range" type="daterange" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" value-format="YYYY-MM-DD" style="width:230px"/>
+      </div>
+      <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span>
+        <el-select v-model="logF.mine" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="m in mines" :key="m" :label="m" :value="m"/></el-select>
+      </div>
+      <div style="display:flex;gap:10px"><el-button type="primary" @click="logSearch">查询</el-button><el-button @click="logReset">重置</el-button></div>
+    </div>
+    <section class="page-card">
+      <el-pagination v-model:current-page="logNum" v-model:page-size="logSize" :page-sizes="[10,20,50]" :total="logRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
+      <el-table :data="logPageRows" style="width:100%" empty-text="暂无登录记录">
+        <el-table-column label="序号" width="70"><template #default="s">{{(logNum-1)*logSize+s.$index+1}}</template></el-table-column>
+        <el-table-column label="登录账号" width="220"><template #default="s">
+          <div>{{s.row.name}}</div>
+          <div class="qa-cell-sub">{{s.row.acc}} · {{s.row.role}}</div>
+        </template></el-table-column>
+        <el-table-column prop="mine" label="所属煤矿" width="120"/>
+        <el-table-column prop="term" label="登录端" width="95"/>
+        <el-table-column prop="ip" label="IP 地址" min-width="170"/>
+        <el-table-column prop="time" label="登录时间" min-width="190"/>
+        <el-table-column label="登录结果" width="120"><template #default="s"><el-tag size="small" :type="logTag(s.row.result)">{{s.row.result}}</el-tag></template></el-table-column>
+      </el-table>
+    </section>
+  </template>
 
   <el-dialog v-model="dlg.visible" :title="dlg.mode==='add'?'新增地点':'编辑地点'" width="520px">
     <el-form label-width="88px">
@@ -8365,7 +8446,11 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       num:1,size:20,
       dlg:{visible:false,mode:'add',id:'',form:{mine:MY_MINE,type:'',name:''}},
       typeDlg:{visible:false,editIdx:-1,draft:{name:''}},
-      typeAddDlg:{visible:false,name:''}
+      typeAddDlg:{visible:false,name:''},
+      logResults:B.logResults,
+      logF:{kw:'',result:'全部',term:'全部',range:[],mine:'全部'},
+      logQ:{kw:'',result:'全部',term:'全部',range:[],mine:'全部'},
+      logNum:1,logSize:20
     }},
     computed:{
       page:function(){return this.store.ui.page},
@@ -8395,7 +8480,21 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           return a.name.localeCompare(b.name,'zh-Hans-CN');
         });
       },
-      pageRows:function(){var s=(this.num-1)*this.size;return this.rows.slice(s,s+this.size)}
+      pageRows:function(){var s=(this.num-1)*this.size;return this.rows.slice(s,s+this.size)},
+      /* 登录日志：只读审计；煤矿视角=本矿，集团=两矿并可筛选；按登录时间倒序 */
+      logRows:function(){
+        var q=this.logQ,group=(this.store.role==='group'),rng=q.range||[],kw=(q.kw||'').trim();
+        return this.store.logs.filter(function(l){
+          if(!group&&l.mine!==MY_MINE)return false;
+          if(group&&q.mine!=='全部'&&l.mine!==q.mine)return false;
+          if(q.result!=='全部'&&l.result!==q.result)return false;
+          if(q.term!=='全部'&&l.term!==q.term)return false;
+          if(rng.length===2&&(l.time.slice(0,10)<rng[0]||l.time.slice(0,10)>rng[1]))return false;
+          if(kw&&(l.name+l.acc+l.role).indexOf(kw)<0)return false;
+          return true;
+        }).slice().sort(function(a,b){return a.time<b.time?1:(a.time>b.time?-1:0)});
+      },
+      logPageRows:function(){var s=(this.logNum-1)*this.logSize;return this.logRows.slice(s,s+this.logSize)}
     },
     watch:{
       'f.mine':function(){this.num=1},
@@ -8403,12 +8502,36 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       rows:function(v){
         var max=Math.max(1,Math.ceil(v.length/this.size));
         if(this.num>max)this.num=max;
-      }
+      },
+      logRows:function(v){
+        var max=Math.max(1,Math.ceil(v.length/this.logSize));
+        if(this.logNum>max)this.logNum=max;
+      },
+      page:function(){this.logNum=1}
     },
     methods:{
       search:function(){this.kw=this.f.kw;this.num=1},
       resetF:function(){this.f={kw:'',mine:'全部'};this.kw='';this.tab='全部';this.num=1},
       pickType:function(t){this.tab=t;this.num=1},
+      /* 登录日志：查询/重置（点按钮才生效，与地点清单一致） */
+      logSearch:function(){
+        this.logQ={kw:this.logF.kw,result:this.logF.result,term:this.logF.term,range:(this.logF.range||[]).slice(),mine:this.logF.mine};
+        this.logNum=1;
+      },
+      logReset:function(){
+        this.logF={kw:'',result:'全部',term:'全部',range:[],mine:'全部'};
+        this.logSearch();
+      },
+      logTag:function(r){return {'成功':'success','密码错误':'danger','账号停用':'info','异地登录':'warning'}[r]||'info'},
+      exportLogs:function(){
+        var rows=this.logRows;
+        if(!rows.length){ElMessage.info('当前筛选条件下无登录记录可导出。');return}
+        window.SWH.downloadXlsx('登录日志.xlsx','登录日志',
+          ['所属煤矿','姓名','账号','角色','登录端','IP 地址','登录时间','登录结果'],
+          rows.map(function(l){return [l.mine,l.name,l.acc,l.role,l.term,l.ip,l.time,l.result]}),
+          [12,10,14,14,8,16,18,10]);
+        ElMessage.success('登录日志已导出（'+rows.length+' 条）。');
+      },
       /* 新增：类型/煤矿默认跟随当前筛选（减少二次选择） */
       openAdd:function(){
         var mine=this.isGroup?(this.f.mine!=='全部'?this.f.mine:MY_MINE):MY_MINE;

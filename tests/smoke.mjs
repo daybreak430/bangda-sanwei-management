@@ -283,7 +283,7 @@ await page.locator('#basePage .el-table:visible .el-table__row', { hasText: '135
 await page.locator('.el-message-box__btns button', { hasText: '确认删除' }).click(); await sleep(600);
 step((await page.locator('#basePage .el-pagination__total').textContent()).includes('20'), '删除地点后恢复 20 条');
 await page.locator('.qa-sw-side-nav button[data-base-menu="登录日志"]').click(); await sleep(400);
-step((await page.locator('#basePage').textContent()).includes('登录日志待接入'), '登录日志占位页');
+step((await page.locator('#basePage .page-title h1').textContent()) === '登录日志', '登录日志页可进入');
 await page.evaluate(() => { const f = JSON.parse(localStorage.getItem('bonda-qa-flow') || '{}'); f.pcRole = 'group'; localStorage.setItem('bonda-qa-flow', JSON.stringify(f)); window.postMessage({ type: 'qa-role-switch', role: 'group' }, '*'); });
 await sleep(600);
 await page.locator('.qa-sw-side-nav button[data-base-menu="地点清单"]').click(); await sleep(500);
@@ -291,6 +291,23 @@ step((await page.locator('#basePage .sw-filterbar').textContent()).includes('煤
 step((await page.locator('#basePage .el-pagination__total').textContent()).includes('30'), '集团视角两矿地点 30 条');
 await page.evaluate(() => { const f = JSON.parse(localStorage.getItem('bonda-qa-flow') || '{}'); f.pcRole = 'mine'; localStorage.setItem('bonda-qa-flow', JSON.stringify(f)); window.postMessage({ type: 'qa-role-switch', role: 'mine' }, '*'); });
 await sleep(400);
+
+// 基本信息 · 登录日志（审计只读：账号/煤矿/端/IP/时间/结果 + 筛选 + 导出）
+await page.locator('.qa-sw-side-nav button[data-base-menu="登录日志"]').click(); await sleep(600);
+const logHead = await page.locator('#basePage .el-table:visible .el-table__header').textContent();
+step(['序号','登录账号','所属煤矿','登录端','IP 地址','登录时间','登录结果'].every(t => logHead.includes(t)), '登录日志 7 列（账号/煤矿/端/IP/时间/结果）');
+step(/共 \d+ 条/.test(await page.locator('#basePage .el-pagination__total').textContent()), '登录日志分页计数（煤矿视角=本矿）');
+await page.locator('#basePage .sw-filterbar .el-select').first().click(); await sleep(350);
+await page.locator('.el-select-dropdown__item:visible', { hasText: '密码错误' }).first().click(); await sleep(250);
+await page.locator('#basePage .sw-filterbar button', { hasText: '查询' }).click(); await sleep(500);
+const logTags = await page.locator('#basePage .el-table:visible .el-table__row .el-tag').allTextContents();
+step(logTags.length > 0 && logTags.every(t => t.includes('密码错误')), '登录结果筛选生效（仅密码错误）');
+await page.locator('#basePage .sw-filterbar button', { hasText: '重置' }).click(); await sleep(400);
+const [lgDl] = await Promise.all([
+  page.waitForEvent('download', { timeout: 15000 }),
+  page.locator('#basePage .page-title button', { hasText: '导出' }).click()
+]);
+step(/^登录日志\.xlsx$/.test(lgDl.suggestedFilename()), '登录日志导出 xlsx');
 
 console.log('\nERRORS:', errors.length ? errors.join(' | ') : '无');
 console.log('FAILS:', fails.length ? fails.join(' | ') : '全部通过');
