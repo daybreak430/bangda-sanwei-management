@@ -28,6 +28,15 @@ step((await page.locator('.sw-pc .sw-lv-legend li').count()) === 4, '级别分�
 step((await page.locator('.sw-pc .sw-donuts .sw-card').count()) === 3, '来源/专业/类型三环同行');
 step((await page.locator('.sw-pc .sw-boards .sw-rank-row').count()) > 0, '榜单行可点击跳转');
 step((await page.locator('.sw-pc .sw-dash-table .el-table__row').count()) === 4, '最近登记 4 行精简表');
+// 总览时间范围筛选（默认本月）
+step((await page.locator('.sw-ov-period').innerText()).includes('11 月'), '总览默认统计本月');
+await page.locator('.sw-ov-filters .el-select').first().click(); await sleep(400);
+step((await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').count()) === 5, '时间范围 5 档（本月/上月/近3月/本年/全部）');
+await page.locator('.el-select-dropdown:visible .el-select-dropdown__item', { hasText: '近 3 个月' }).click(); await sleep(700);
+step((await page.locator('.sw-ov-period').innerText()).includes('2026-09 ~ 2026-11'), '切「近 3 个月」：区间文字与指标联动');
+await page.locator('.sw-ov-filters .el-select').first().click(); await sleep(400);
+await page.locator('.el-select-dropdown:visible .el-select-dropdown__item', { hasText: '本月' }).click(); await sleep(600);
+step((await page.locator('.sw-ov-period').innerText()).includes('11 月'), '切回本月恢复默认');
 
 // 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);

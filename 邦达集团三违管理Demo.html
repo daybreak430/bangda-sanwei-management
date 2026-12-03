@@ -704,6 +704,7 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
 .sw-ov-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
 .sw-ov-period{font-size:12.5px;color:#8a97a8}
 .sw-ov-period b{color:#1f2328;font-weight:600;margin-right:6px}
+.sw-ov-filters{display:flex;align-items:center;gap:14px;flex:none}
 .sw-ov-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,3fr);gap:14px}
 .sw-donuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
 .sw-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
@@ -3005,6 +3006,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         /* 演示从干净状态起步：清空台账/停班筛选与详情弹窗，否则目标行可能被筛掉导致高亮落空 */
         try{if(window.swPc&&window.swPc.resetLedger)window.swPc.resetLedger()}catch(err){}
         try{if(window.swPc&&window.swPc.resetStudy)window.swPc.resetStudy()}catch(err){}
+        try{if(window.swPc&&window.swPc.resetOverview)window.swPc.resetOverview()}catch(err){}
         G.on=true;G._adv=false;G.markId='';G.warnId='';G.studyId='';
         var f=gEl('qa-sw-fab');if(f)f.style.display='none';
         gShow(0);
@@ -3202,7 +3204,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'        <article class="warn"><b>{{ov.unpaid}}</b><span>已开单未缴</span></article>'
     +'        <article><b>{{ov.stops}}</b><span>停岗培训任务</span></article>'
     +'      </div>'
-    +'      <div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>各矿本月对比</h4>'
+    +'      <div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>各矿对比</h4>'
     +'        <div class="swapp-rank" v-for="m in mineCompare()" :key="m.mine"><span class="n">{{m.mine}}</span><span class="c">{{m.cnt}} 起 · {{m.amt}} 元 · 未缴 {{m.unpaid}}</span></div>'
     +'      </div></div>'
     +'      <div class="swapp-sec"><div class="swapp-card"><h4>发现来源占比（本月）</h4><div v-html="srcPie"></div></div></div>'
@@ -3415,14 +3417,21 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <section v-if="page==='三违总览'" class="sw-ov">
     <div class="sw-ov-head">
       <div class="sw-ov-period"><b>{{dash.period}}</b>· 数据截至 {{dash.asOf.slice(5)}}</div>
-      <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span>
-        <el-select v-model="ovMine" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
+      <div class="sw-ov-filters">
+        <div class="sw-fitem"><span class="sw-flabel">时间</span>
+          <el-select v-model="ovRange" size="small" style="width:124px">
+            <el-option label="本月" value="month"/><el-option label="上月" value="lastMonth"/>
+            <el-option label="近 3 个月" value="last3"/><el-option label="本年" value="year"/>
+            <el-option label="全部" value="all"/></el-select></div>
+        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span>
+          <el-select v-model="ovMine" size="small" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
+      </div>
     </div>
     <div class="sw-metrics">
-      <article><b>{{dash.cur.length}}</b><i class="sw-delta" :class="dash.d1.cls">{{dash.d1.text}}</i><span>本月三违（起）</span><em>上月 {{dash.prev.length}} 起</em></article>
-      <article><b>{{nf(dash.money)}}</b><i class="sw-delta" :class="dash.d2.cls">{{dash.d2.text}}</i><span>本月考核金额（元）</span><em>人均 {{nf(dash.avgAmt)}} 元</em></article>
-      <article class="warn"><b>{{dash.unpaid}}</b><i class="sw-delta" :class="dash.d3.cls">{{dash.d3.text}}</i><span>已开单未缴（单）</span><em>待开单 {{dash.pending}} · 未缴 {{nf(dash.unpaidAmt)}} 元</em></article>
-      <article><b>{{dash.tasks}}</b><i class="sw-delta" :class="dash.d4.cls">{{dash.d4.text}}</i><span>停岗培训任务（项）</span><em>学习中 {{dash.taskLearning}} · 已复岗 {{dash.taskBack}}</em></article>
+      <article><b>{{dash.cur.length}}</b><i v-if="dash.d1" class="sw-delta" :class="dash.d1.cls">{{dash.d1.text}}</i><span>{{dash.rangeShort}}三违（起）</span><em v-if="dash.d1">{{dash.prevLabel}} {{dash.prev.length}} 起</em><em v-else>共 {{dash.days}} 天</em></article>
+      <article><b>{{nf(dash.money)}}</b><i v-if="dash.d2" class="sw-delta" :class="dash.d2.cls">{{dash.d2.text}}</i><span>{{dash.rangeShort}}考核金额（元）</span><em>人均 {{nf(dash.avgAmt)}} 元</em></article>
+      <article class="warn"><b>{{dash.unpaid}}</b><i v-if="dash.d3" class="sw-delta" :class="dash.d3.cls">{{dash.d3.text}}</i><span>已开单未缴（单）</span><em>待开单 {{dash.pending}} · 未缴 {{nf(dash.unpaidAmt)}} 元</em></article>
+      <article><b>{{dash.tasks}}</b><i v-if="dash.d4" class="sw-delta" :class="dash.d4.cls">{{dash.d4.text}}</i><span>{{dash.rangeShort}}停岗培训（项）</span><em>学习中 {{dash.taskLearning}} · 已复岗 {{dash.taskBack}}</em></article>
       <article class="warn"><b>{{dash.warnNA?'—':dash.openWarns}}</b><span>待处置预警（条）</span><em>{{dash.warnNA?'该矿暂无预警数据':'涉及 '+dash.warnPeople+' 人'}}</em></article>
     </div>
     <div class="sw-ov-main">
@@ -3445,7 +3454,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </div>
     <div class="sw-boards" :class="{'is-group':isGroup&&ovMine==='全部'}">
       <div class="sw-card" v-if="isGroup&&ovMine==='全部'">
-        <div class="sw-card-hd"><h4>各矿本月对比</h4><span class="sw-mine-sum">{{mineAgg.length}} 矿 · {{nf(dash.cur.length)}} 起 · {{nf(dash.money)}} 元</span></div>
+        <div class="sw-card-hd"><h4>各矿对比</h4><span class="sw-mine-sum">{{mineAgg.length}} 矿 · {{nf(dash.cur.length)}} 起 · {{nf(dash.money)}} 元</span></div>
         <div class="sw-minebars">
           <div class="sw-minebar" v-for="m in mineAgg" :key="m.mine" :title="m.mine+'：'+m.cnt+' 起 · '+nf(m.amt)+' 元 · 未缴 '+m.unpaid+' 单 · 红线 '+m.red+' 起'">
             <span class="mb-name">{{m.short}}</span>
@@ -3989,19 +3998,48 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var p=Math.round((a-b)/b*100);if(!p)return {text:'持平',cls:'flat'};
         return {text:(p>0?'+':'−')+Math.abs(p)+'%',cls:p>0?'up':'down'};
       }
+      /* 统计时间范围：本月（默认）/ 上月 / 近 3 个月 / 本年 / 全部；prev=紧邻的上一等长区间，用于环比 */
+      var ovRange=ref('month');
+      function mEnd(y,m){return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)}
+      function rangeInfo(){
+        var cm=S.curMonth(),y=Number(cm.slice(0,4)),m=Number(cm.slice(5,7));
+        var all=scopedOvRecs.value.filter(function(r){return !r.invalid});
+        var maxDate='',minDate='';
+        all.forEach(function(r){if(r.date>maxDate)maxDate=r.date;if(!minDate||r.date<minDate)minDate=r.date});
+        var mode=ovRange.value,start,end,prev=null,label,short,prevLabel='';
+        if(mode==='lastMonth'){
+          var pm=S.prevMonth(cm),py=Number(pm.slice(0,4)),pn=Number(pm.slice(5,7));
+          start=pm+'-01';end=mEnd(py,pn);prev=[S.prevMonth(pm)+'-01',mEnd(py,pn-1)];
+          label=py+' 年 '+pn+' 月';short='上月';prevLabel='上上月';
+        }else if(mode==='last3'){
+          start=new Date(Date.UTC(y,m-3,1)).toISOString().slice(0,10);end=mEnd(y,m);
+          prev=[new Date(Date.UTC(y,m-6,1)).toISOString().slice(0,10),mEnd(y,m-3)];
+          label=start.slice(0,7)+' ~ '+end.slice(0,7);short='近 3 个月';prevLabel='前 3 个月';
+        }else if(mode==='year'){
+          start=y+'-01-01';end=mEnd(y,m);prev=null; /* 演示数据仅 2026 下半年，去年无可比样本，不做环比 */
+          label=y+' 年 1-'+m+' 月';short='本年';
+        }else if(mode==='all'){
+          start=minDate||(y+'-01-01');end=maxDate||mEnd(y,m);label='全部时间';short='全部';prev=null;
+        }else{
+          start=cm+'-01';end=mEnd(y,m);prev=[S.prevMonth(cm)+'-01',mEnd(y,m-1)];
+          label=y+' 年 '+m+' 月';short='本月';prevLabel='上月';
+        }
+        var days=Math.round((new Date(end+'T00:00:00Z')-new Date(start+'T00:00:00Z'))/86400000)+1;
+        return {start:start,end:end,prev:prev,label:label,short:short,prevLabel:prevLabel,days:days};
+      }
       var dash=computed(function(){
-        var cm=S.curMonth(),pm=S.prevMonth();
+        var ri=rangeInfo(),cm=S.curMonth();
         var mineOk=function(x){return ovMine.value==='全部'||(x.mine||'昌兴煤矿')===ovMine.value};
-        var cur=scopedOvRecs.value.filter(function(r){return S.monthOf(r.date)===cm&&!r.invalid});
-        var prev=scopedOvRecs.value.filter(function(r){return S.monthOf(r.date)===pm&&!r.invalid});
+        var cur=scopedOvRecs.value.filter(function(r){return !r.invalid&&r.date>=ri.start&&r.date<=ri.end});
+        var prev=ri.prev?scopedOvRecs.value.filter(function(r){return !r.invalid&&r.date>=ri.prev[0]&&r.date<=ri.prev[1]}):[];
         var money=cur.reduce(function(s,r){return s+r.amount},0);
         var prevMoney=prev.reduce(function(s,r){return s+r.amount},0);
         var unpaidRows=cur.filter(function(r){return r.order==='已开单'&&r.pay==='未缴'});
         var unpaid=unpaidRows.length,unpaidAmt=unpaidRows.reduce(function(s,r){return s+r.amount},0);
         var prevUnpaid=prev.filter(function(r){return r.order==='已开单'&&r.pay==='未缴'}).length;
         var pending=cur.filter(function(r){return r.order==='未开单'}).length;
-        var tasks=store.studies.filter(function(x){return S.monthOf(x.start)===cm&&mineOk(x)});
-        var prevTasks=store.studies.filter(function(x){return S.monthOf(x.start)===pm&&mineOk(x)}).length;
+        var tasks=store.studies.filter(function(x){return x.start>=ri.start&&x.start<=ri.end&&mineOk(x)});
+        var prevTasks=ri.prev?store.studies.filter(function(x){return x.start>=ri.prev[0]&&x.start<=ri.prev[1]&&mineOk(x)}).length:0;
         var warns=S.rvList().filter(function(w){return w.status==='待处置'&&mineOk(w)});
         var bySrc={},byLv={},byTeam={},byProf={},byStype={};
         cur.forEach(function(r){bySrc[r.source]=(bySrc[r.source]||0)+1;byLv[r.level]=(byLv[r.level]||0)+1;byTeam[r.team]=(byTeam[r.team]||0)+1;byProf[r.prof||'—']=(byProf[r.prof||'—']||0)+1;byStype[r.stype||'—']=(byStype[r.stype||'—']||0)+1});
@@ -4024,9 +4062,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           bySrc:bySrc,byLv:byLv,byTeam:byTeam,byProf:byProf,byStype:byStype,maxSrc:maxSrc,
           lvSegs:lvSegs,lvBars:lvSegs.filter(function(x){return x.value>0}),redCount:(byLv['红线三违']||0),
           lvAria:lvSegs.map(function(x){return x.label+' '+x.value+' 起'}).join('，'),
-          recent:recent,asOf:asOf||'—',period:cm.slice(0,4)+' 年 '+Number(cm.slice(5,7))+' 月',
-          d1:deltaCnt(cur.length,prev.length),d2:deltaPct(money,prevMoney),
-          d3:deltaCnt(unpaid,prevUnpaid),d4:deltaCnt(tasks.length,prevTasks)};
+          recent:recent,asOf:asOf||'—',period:ri.label,periodLabel:ri.label,rangeShort:ri.short,
+          prevLabel:ri.prevLabel,days:ri.days,rangeStart:ri.start,rangeEnd:ri.end,
+          d1:ri.prev?deltaCnt(cur.length,prev.length):null,d2:ri.prev?deltaPct(money,prevMoney):null,
+          d3:ri.prev?deltaCnt(unpaid,prevUnpaid):null,d4:ri.prev?deltaCnt(tasks.length,prevTasks):null};
       });
       /* 各矿对比：固定 6 矿（0 起也占位，便于横向比较），条内按级别堆叠、长度按最大值归一 */
       var mineAgg=computed(function(){
@@ -4763,10 +4802,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
 
       store.ui.dept=S.isDept();store.ui.role=S.isGroup()?'group':'mine';
-      var api={action:action,fillDemoRegister:fillDemoRegister,fillDemoPay:fillDemoPay,fillDemoWarn:fillDemoWarn,fillDemoStudy:fillDemoStudy,fillDemoScore:fillDemoScore,resetLedger:ledgerReset,resetStudy:studyReset,ready:true};
+      function resetOverview(){ovRange.value='month';ovMine.value='全部'}
+      var api={action:action,resetOverview:resetOverview,fillDemoRegister:fillDemoRegister,fillDemoPay:fillDemoPay,fillDemoWarn:fillDemoWarn,fillDemoStudy:fillDemoStudy,fillDemoScore:fillDemoScore,resetLedger:ledgerReset,resetStudy:studyReset,ready:true};
       window.swPc=api;
 
-      return {store:store,page:page,pageTitle:pageTitle,go:go,mineOpts:mineOpts,
+      return {store:store,page:page,pageTitle:pageTitle,go:go,mineOpts:mineOpts,ovRange:ovRange,
         dash:dash,mineAgg:mineAgg,srcPieHtml:srcPieHtml,profPieHtml:profPieHtml,stypePieHtml:stypePieHtml,hotClauses:hotClauses,ovMine:ovMine,nf:nf,openDashRow:openDashRow,dashRowCls:dashRowCls,dashPayText:dashPayText,dashPayType:dashPayType,
         led:led,levelOpts:levelOpts,sourceOpts:sourceOpts,sourceList:sourceList,payOpts:payOpts,ledShortcuts:ledShortcuts,
         ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,ledgerQuery:ledgerQuery,rowCls:rowCls,canStudy:canStudy,ledgerAgg:ledgerAgg,dept:dept,isGroup:isGroup,
