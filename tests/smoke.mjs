@@ -84,8 +84,14 @@ await page.locator('[data-sw="register-group"]').first().click(); await sleep(70
 step((await page.locator('.el-dialog:visible .el-dialog__title').textContent()).includes('代矿登记（三违考核）'), '集团代矿登记弹窗打开');
 step((await page.locator('.el-dialog:visible .el-form-item', { hasText: '煤矿（代矿登记）' }).count()) === 1, '代矿登记含煤矿选择');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
+// 集团总览：各矿对比（6 矿横向堆叠条）
+await page.locator('.qa-sw-side-nav button', { hasText: '三违总览' }).click(); await sleep(700);
+step((await page.locator('.sw-pc .sw-minebar').count()) === 6, '集团总览各矿对比 6 矿堆叠条');
+step((await page.locator('.sw-pc .sw-mine-sum').innerText()).includes('6 矿'), '各矿对比标题汇总 6 矿');
+step((await page.locator('.sw-pc .sw-minebar .mb-fill i').count()) > 6, '堆叠条按级别分段着色');
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(600);
+await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿管理员恢复缴纳登记');
 
 // 停班学习 / 重复违规分页

@@ -356,6 +356,17 @@
 .sw-rank-row.lnk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:4px 8px;border:0;border-bottom:1px dashed #f0f2f6;border-radius:6px;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer;transition:background .12s}
 .sw-rank-row.lnk:hover{background:#f5f8ff}
 .sw-rank-row.lnk:last-of-type{border-bottom:0}
+/* 各矿对比：横向堆叠条（6 矿固定，长度按最大值归一） */
+.sw-mine-sum{font-size:11.5px;color:#a8abb2;font-variant-numeric:tabular-nums}
+.sw-minebars{display:flex;flex-direction:column;margin-top:2px}
+.sw-minebar{display:flex;align-items:center;gap:8px;height:22px;font-size:11.5px;color:#4e5969}
+.mb-name{width:64px;flex:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mb-track{flex:1;height:9px;border-radius:3px;background:#f2f4f8;overflow:hidden}
+.mb-track.zero{background:#f7f8fa}
+.mb-fill{display:flex;height:100%;border-radius:3px;overflow:hidden;transition:width .25s var(--bd-ease)}
+.mb-fill i{display:block;height:100%;flex-basis:0;min-width:0}
+.mb-val{width:58px;flex:none;text-align:right;padding-right:2px;color:#8a97a8;font-variant-numeric:tabular-nums}
+.mb-val b{color:#1f2328;font-weight:600}
 .sw-empty{display:grid;place-items:center;min-height:104px;color:#a8abb2;font-size:12.5px}
 .sw-dash-table .el-table__cell{padding:2px 0}
 .sw-dash-table .sw-row-link{cursor:pointer}
@@ -1104,6 +1115,53 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     add('2026-10-05','4点班','孙立军','瓦检工','通风队','YB-05','视频倒查','已缴','已开单','2026-10-06');
     return out;
   })();
+  /* —— 集团口径：东李 / 谢家河沟 / 老洼地 / 苞谷山 四矿精简台账（与昌兴、红果合计 6 矿） —— */
+  var RECORDS_EXT=(function(){
+    var out=[];
+    var SM={'8点班':'08:00','0点班':'00:00','4点班':'04:00'};
+    var SRC_MAP={'矿自查':['矿自查','现场查处'],'视频倒查':['矿自查','视频查处'],'集团转办':['集团公司','现场查处'],'监管转办':['监管部门','现场查处'],'双全日现场':['矿自查','现场查处']};
+    var seqAll={};
+    function mk(mine,pref){
+      var seq={};
+      return function(date,shift,person,duty,team,code,source,pay,order,payDate){
+        var st=STD.filter(function(x){return x.code===code})[0]||STD[0];
+        var sm2=SRC_MAP[source]||[source,'现场查处'];
+        seq[date]=(seq[date]||0)+1;seqAll[pref]=(seqAll[pref]||0)+1;
+        out.push({id:pref+'-'+date.replace(/-/g,'')+'-'+String(seq[date]).padStart(3,'0'),mine:mine,
+          date:date,time:SM[shift]||shift,person:person,duty:duty,team:team,
+          prof:PROF_BY_TEAM[team]||'安全管理',stype:STYPES[seqAll[pref]%3],
+          place:PLACES[seqAll[pref]%PLACES.length],coach:'',
+          content:st.text,code:code,level:st.lv,cat:st.grp,punisher:'李国强',
+          amount:AMT_BY_LV[st.lv],reporter:'王海涛',source:sm2[0],method:sm2[1],
+          pay:pay,order:order,archive:true,invalid:false,payDate:payDate||'',
+          receipt:'',orderNo:order==='已开单'?(pref+'P-'+date.slice(0,7).replace('-','')+'-'+String(seqAll[pref]).padStart(3,'0')):'',media:[]});
+      };
+    }
+    var dl=mk('东李煤矿','DL'),xjh=mk('谢家河沟煤矿','XJH'),lwd=mk('老洼地煤矿','LWD'),bgs=mk('苞谷山煤矿','BGS');
+    /* 东李：11 月 4 起（1 特别严重 + 1 严重 + 2 一般），10 月 1 起 */
+    dl('2026-11-12','8点班','赵德胜','班长','采煤队','TB-04','矿自查','未缴','已开单');
+    dl('2026-11-10','0点班','孙建平','支护工','掘进队','YZ-05','集团转办','已缴','已开单','2026-11-12');
+    dl('2026-11-07','4点班','钱志刚','皮带工','运输队','YB-03','矿自查','已缴','已开单','2026-11-08');
+    dl('2026-11-04','8点班','李永福','电工','机电队','YB-05','视频倒查','工资代扣','已开单','2026-11');
+    dl('2026-10-26','0点班','周文斌','瓦检工','通风队','YB-01','矿自查','已缴','已开单','2026-10-27');
+    /* 谢家河沟：11 月 3 起（含 1 起红线），10 月 1 起 */
+    xjh('2026-11-13','0点班','马国庆','班长','采煤队','HX-05','监管转办','未缴','已开单');
+    xjh('2026-11-08','8点班','吴德海','掘进工','掘进队','YZ-02','矿自查','已缴','已开单','2026-11-09');
+    xjh('2026-11-02','4点班','郑福来','运输工','运输队','YB-01','视频倒查','工资代扣','已开单','2026-11');
+    xjh('2026-10-22','0点班','马国庆','班长','采煤队','YB-06','矿自查','已缴','已开单','2026-10-23');
+    /* 老洼地：11 月 2 起（均一般），10 月 1 起 */
+    lwd('2026-11-11','8点班','高志强','瓦检工','通风队','YB-03','矿自查','已缴','已开单','2026-11-12');
+    lwd('2026-11-05','4点班','冯长海','皮带工','运输队','YB-04','矿自查','工资代扣','已开单','2026-11');
+    lwd('2026-10-19','0点班','高志强','瓦检工','通风队','YB-03','视频倒查','已缴','已开单','2026-10-20');
+    /* 苞谷山：11 月 2 起（1 严重 + 1 一般），10 月 1 起 */
+    bgs('2026-11-09','0点班','段永刚','电工','机电队','YZ-07','矿自查','已缴','已开单','2026-11-10');
+    bgs('2026-11-03','8点班','梁国栋','支护工','掘进队','YB-05','集团转办','工资代扣','已开单','2026-11');
+    bgs('2026-10-24','4点班','段永刚','电工','机电队','YB-01','矿自查','已缴','已开单','2026-10-25');
+    return out;
+  })();
+  /* 集团所辖 6 矿（顺序=下拉与图表的固定顺序） */
+  var MINE_NAMES=['昌兴煤矿','红果煤矿','东李煤矿','谢家河沟煤矿','老洼地煤矿','苞谷山煤矿'];
+  window.SW_MINES=MINE_NAMES;
   /* 重复违规：多矿口径档案（适配不同矿=切换 cur 指向的数据档案，不建配置菜单）。
      昌兴=制度硬条款（考核周期内一般三违累计≥2 → 红线 HX-05，顶格考核+解除劳动合同）；
      红果=队长对同类再犯直接加倍考核（171号文），档案入从业通。判定窗口/阈值/倍数均为数据。 */
@@ -1130,7 +1188,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   var MONTHS=['2026-11','2026-10','2026-09','2026-08'];
 
   /* 响应式导出：此后 PC / APP 两端经同一 reactive 代理读写，弹窗保存即两端同步 */
-  window.SWStore=Vue.reactive({std:STD,doc:DOC,records:RECORDS,recordsHG:RECORDS_HG,studies:STUDIES,
+  window.SWStore=Vue.reactive({std:STD,doc:DOC,records:RECORDS,recordsHG:RECORDS_HG,recordsExt:RECORDS_EXT,studies:STUDIES,
     rv:{profiles:RV_PROFILES,cur:'昌兴煤矿',done:RV_DONE},
     levels:LEVELS,seq:SEQS,rule:RULE,cats:CATS,months:MONTHS,workers:WORKERS,pun:PUN,amt:AMT_BY_LV,assess:ASSESS_BY_LV,drafts:DRAFTS,lmeta:LEVEL_META,
     profs:PROFS,srcTypes:SRC_TYPES,methods:METHODS,stypes:STYPES,
@@ -1318,7 +1376,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 (function(){
   var store=window.SWStore,S=window.SWH;
   var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun,AMT_BY_LV=store.amt,DRAFTS=store.drafts,LMETA=store.lmeta,
-      PROFS=store.profs,SRC_TYPES=store.srcTypes,METHODS=store.methods,STYPES=store.stypes,RECORDS_HG=store.recordsHG;
+      PROFS=store.profs,SRC_TYPES=store.srcTypes,METHODS=store.methods,STYPES=store.stypes,RECORDS_HG=store.recordsHG,RECORDS_EXT=store.recordsExt||[];
   var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['停班学习','#i-cap'],['重复违规','#i-bell']];
   function esc(v){return S.esc(v)}
   function fmtMoney(n){return S.fmtMoney(n)}
@@ -2688,7 +2746,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   /* APP 角色（W2 补回：原定义随视图区间被替换删除，dashAgg/appRecs 依赖） */
   function appGroupMode(){return window.QA_APP_ROLE==='group'}
-  function appRecs(){return appGroupMode()?RECORDS.concat(RECORDS_HG||[]):RECORDS}
+  function appRecs(){return appGroupMode()?RECORDS.concat(RECORDS_HG||[]).concat(RECORDS_EXT||[]):RECORDS}
   /* 集团各 tab 顶部煤矿胶囊筛选（SWAPP.ovm：全部/昌兴/红果，煤矿视角恒为全部） */
   function ovMineOk(r){
     if(!appGroupMode())return true;
@@ -2723,7 +2781,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   /* 集团视角顶部煤矿筛选胶囊（复用历史检查页 chips 形态，未选中=白底；2026-11-26 各 tab 统一） */
   var SW_MINE_CHIPS='<div v-if="appGroupMode()" class="swapp-chips" style="margin:2px 0 8px">'
-    +'<button v-for="m in [\'全部\',\'昌兴煤矿\',\'红果煤矿\']" :key="m" class="swapp-chip" :class="{active:SWAPP.ovm===m}" :data-swapp-ovm="m">{{m}}</button>'
+    +'<button v-for="m in mineChips" :key="m" class="swapp-chip" :class="{active:SWAPP.ovm===m}" :data-swapp-ovm="m">{{m}}</button>'
     +'</div>';
   var SW_TPL=
     '<div class="swapp">'
@@ -2758,7 +2816,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'    <template v-else-if="SWAPP.tab===\'overview\'">'
     +'      '+SW_MINE_CHIPS
     +'      <div class="swapp-metrics">'
-    +'        <article class="full"><b>{{ov.cur.length}}</b><span>本月三违（两矿合计）</span></article>'
+    +'        <article class="full"><b>{{ov.cur.length}}</b><span>本月三违（集团合计）</span></article>'
     +'        <article><b>{{ov.money}}</b><span>本月考核金额（元）</span></article>'
     +'        <article class="warn"><b>{{ov.unpaid}}</b><span>已开单未缴</span></article>'
     +'        <article><b>{{ov.stops}}</b><span>停岗培训任务</span></article>'
@@ -2906,7 +2964,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       levelChip:levelChip,payChip:payChip,srcChip:srcChip,statusChip:statusChip,stdBrief:stdBrief,
       warnState:warnState,warnTag:warnTag,rvLabel:rvLabel,rvProfile:rvProfile,
       ledClear:ledClear,warnClear:warnClear,fabClick:fabClick,openLedFilter:openLedFilter,
-      appGroupMode:appGroupMode,esc:esc};
+      appGroupMode:appGroupMode,mineChips:['全部'].concat(window.SW_MINES||['昌兴煤矿','红果煤矿']),esc:esc};
   }
 
 
@@ -2977,14 +3035,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <div class="sw-ov-head">
       <div class="sw-ov-period"><b>{{dash.period}}</b>· 数据截至 {{dash.asOf.slice(5)}}</div>
       <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span>
-        <el-select v-model="ovMine" style="width:140px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
+        <el-select v-model="ovMine" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
     </div>
     <div class="sw-metrics">
       <article><b>{{dash.cur.length}}</b><i class="sw-delta" :class="dash.d1.cls">{{dash.d1.text}}</i><span>本月三违（起）</span><em>上月 {{dash.prev.length}} 起</em></article>
       <article><b>{{nf(dash.money)}}</b><i class="sw-delta" :class="dash.d2.cls">{{dash.d2.text}}</i><span>本月考核金额（元）</span><em>人均 {{nf(dash.avgAmt)}} 元</em></article>
       <article class="warn"><b>{{dash.unpaid}}</b><i class="sw-delta" :class="dash.d3.cls">{{dash.d3.text}}</i><span>已开单未缴（单）</span><em>待开单 {{dash.pending}} · 未缴 {{nf(dash.unpaidAmt)}} 元</em></article>
       <article><b>{{dash.tasks}}</b><i class="sw-delta" :class="dash.d4.cls">{{dash.d4.text}}</i><span>停岗培训任务（项）</span><em>学习中 {{dash.taskLearning}} · 已复岗 {{dash.taskBack}}</em></article>
-      <article class="warn"><b>{{dash.warnNA?'—':dash.openWarns}}</b><span>待处置预警（条）</span><em>{{dash.warnNA?'红果暂无预警数据':'涉及 '+dash.warnPeople+' 人'}}</em></article>
+      <article class="warn"><b>{{dash.warnNA?'—':dash.openWarns}}</b><span>待处置预警（条）</span><em>{{dash.warnNA?'该矿暂无预警数据':'涉及 '+dash.warnPeople+' 人'}}</em></article>
     </div>
     <div class="sw-ov-main">
       <div class="sw-card">
@@ -3006,8 +3064,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </div>
     <div class="sw-boards" :class="{'is-group':isGroup&&ovMine==='全部'}">
       <div class="sw-card" v-if="isGroup&&ovMine==='全部'">
-        <div class="sw-card-hd"><h4>各矿本月对比</h4></div>
-        <div class="sw-rank-row" v-for="m in mineAgg" :key="m.mine"><span class="n">{{m.mine}}</span><span class="c">{{m.cnt}} 起 · {{nf(m.amt)}} 元 · 未缴 {{m.unpaid}} · 红线 {{m.red}}</span></div>
+        <div class="sw-card-hd"><h4>各矿本月对比</h4><span class="sw-mine-sum">{{mineAgg.length}} 矿 · {{nf(dash.cur.length)}} 起 · {{nf(dash.money)}} 元</span></div>
+        <div class="sw-minebars">
+          <div class="sw-minebar" v-for="m in mineAgg" :key="m.mine" :title="m.mine+'：'+m.cnt+' 起 · '+nf(m.amt)+' 元 · 未缴 '+m.unpaid+' 单 · 红线 '+m.red+' 起'">
+            <span class="mb-name">{{m.short}}</span>
+            <span class="mb-track" :class="{zero:!m.cnt}">
+              <span class="mb-fill" :style="{width:m.pct+'%'}"><i v-for="l in m.segs" :key="l.k" :style="{flexGrow:l.v,background:l.color}"></i></span>
+            </span>
+            <span class="mb-val"><b>{{m.cnt}}</b> 起</span>
+          </div>
+        </div>
       </div>
       <div class="sw-card">
         <div class="sw-card-hd"><h4>重复违规预警</h4><el-button link type="primary" size="small" data-sw="page" data-sw-page="重复违规">全部 {{dash.openWarns}}</el-button></div>
@@ -3023,7 +3089,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <section class="page-card" style="padding:14px 16px">
       <div class="sw-card-hd"><h4>最近登记</h4><el-button link type="primary" size="small" data-sw="page" data-sw-page="三违台账">进入三违台账 →</el-button></div>
       <el-table class="sw-dash-table" :data="dash.recent" size="small" style="width:100%" :row-class-name="dashRowCls" empty-text="当前筛选暂无记录" @row-click="openDashRow">
-        <el-table-column v-if="isGroup" label="煤矿" width="92"><template #default="s">{{s.row.mine||'昌兴煤矿'}}</template></el-table-column>
+        <el-table-column v-if="isGroup" label="煤矿" width="92"><template #default="s">{{(s.row.mine||'昌兴煤矿').replace('煤矿','')}}</template></el-table-column>
         <el-table-column label="考核时间" width="112"><template #default="s"><span class="qa-num" :title="s.row.date+' '+s.row.time">{{s.row.date.slice(5)}} {{s.row.time}}</span></template></el-table-column>
         <el-table-column label="人员" width="120"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}}</div></template></el-table-column>
         <el-table-column label="考核依据" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
@@ -3047,7 +3113,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </div>
     <section class="page-card">
       <div class="sw-filterbar">
-        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="led.mine" style="width:130px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
+        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="led.mine" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">级别</span><el-select v-model="led.level" style="width:130px"><el-option v-for="o in levelOpts" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">专业</span><el-select v-model="led.prof" style="width:110px"><el-option v-for="o in profOpts" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">发现来源</span><el-select v-model="led.source" style="width:150px"><el-option v-for="o in sourceOpts" :key="o" :label="o" :value="o"/></el-select></div>
@@ -3133,7 +3199,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </div>
     <section class="page-card">
       <div class="sw-filterbar">
-        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
+        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="stF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="学习中" value="学习中"/><el-option label="已复岗" value="已复岗"/></el-select></div>
         <div class="sw-fitem" style="width:200px"><el-input v-model="stF.kw" clearable placeholder="姓名 / 事由 / 帮教人"/></div>
         <el-button type="primary" @click="studyQuery">查询</el-button>
@@ -3170,7 +3236,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </div>
     <section class="page-card">
       <div class="sw-filterbar">
-        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
+        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="wnF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待处置" value="待处置"/><el-option label="已确认" value="已确认"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="wnF.team" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="t in warnTeams" :key="t" :label="t" :value="t"/></el-select></div>
         <div class="sw-fitem" style="width:200px"><el-input v-model="wnF.kw" clearable placeholder="姓名 / 条款关键词"/></div>
@@ -3212,7 +3278,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <el-form ref="regFormRef" :model="reg.form" :rules="regRules" label-position="top">
       <div class="sw-form-grid">
         <div class="sw-dlg-title full">基本信息</div>
-        <el-form-item v-if="reg.groupMode" label="煤矿（代矿登记）" prop="mine"><el-select v-model="reg.form.mine" style="width:100%"><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></el-form-item>
+        <el-form-item v-if="reg.groupMode" label="煤矿（代矿登记）" prop="mine"><el-select v-model="reg.form.mine" style="width:100%"><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></el-form-item>
         <el-form-item label="被考核人" prop="person"><el-cascader v-model="reg.form.person" :options="personOpts" :props="cascProps" placeholder="点击选择（按部门级联）" style="width:100%" clearable/></el-form-item>
         <el-form-item label="考核人" prop="punisher"><el-cascader v-model="reg.form.punisher" :options="punisherOpts" :props="cascProps" placeholder="点击选择（按部门级联）" style="width:100%" clearable/></el-form-item>
         <el-form-item label="考核日期" prop="date"><el-date-picker v-model="reg.form.date" type="date" value-format="YYYY-MM-DD" placeholder="选择考核日期" style="width:100%"/></el-form-item>
@@ -3469,12 +3535,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   var app=createApp({
     template:'#sw-pc-tpl',
     setup(){
+      var mineOpts=window.SW_MINES||['昌兴煤矿','红果煤矿'];
       var page=computed(function(){return store.ui.page});
       var pageTitle=computed(function(){return store.ui.page});
       /* 角色区分：煤矿管理员=本矿全流程；集团管理员=跨矿只读+督办（缴纳/登记等写操作仅矿端） */
       var dept=computed(function(){return store.ui.dept});
       var isGroup=computed(function(){return store.ui.role==='group'});
-      var scopedRecs=computed(function(){return isGroup.value?store.records.concat(store.recordsHG||[]):store.records});
+      var scopedRecs=computed(function(){return isGroup.value?store.records.concat(store.recordsHG||[]).concat(store.recordsExt||[]):store.records});
       /* 集团总览支持按煤矿筛选（全部/昌兴/红果），作用于指标卡/分布图/最近登记 */
       var ovMine=ref('全部');
       /* 集团视角列表页煤矿筛选（标准/停班/重复违规共享；台账/总览各有独立状态） */
@@ -3572,7 +3639,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           tasks:tasks.length,taskLearning:tasks.filter(function(x){return x.status==='学习中'}).length,
           taskBack:tasks.filter(function(x){return x.status==='已复岗'}).length,prevTasks:prevTasks,
           openWarns:warns.length,warnPeople:Object.keys(warns.reduce(function(o,w){o[w.person]=1;return o},{})).length,
-          warnNA:isGroup.value&&ovMine.value==='红果煤矿',warnTop:warns.slice(0,4),
+          warnNA:isGroup.value&&ovMine.value!=='全部'&&ovMine.value!=='昌兴煤矿',warnTop:warns.slice(0,4),
           bySrc:bySrc,byLv:byLv,byTeam:byTeam,byProf:byProf,byStype:byStype,maxSrc:maxSrc,
           lvSegs:lvSegs,lvBars:lvSegs.filter(function(x){return x.value>0}),redCount:(byLv['红线三违']||0),
           lvAria:lvSegs.map(function(x){return x.label+' '+x.value+' 起'}).join('，'),
@@ -3580,15 +3647,26 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           d1:deltaCnt(cur.length,prev.length),d2:deltaPct(money,prevMoney),
           d3:deltaCnt(unpaid,prevUnpaid),d4:deltaCnt(tasks.length,prevTasks)};
       });
+      /* 各矿对比：固定 6 矿（0 起也占位，便于横向比较），条内按级别堆叠、长度按最大值归一 */
       var mineAgg=computed(function(){
+        var mines=window.SW_MINES||['昌兴煤矿','红果煤矿'];
         var m={};
+        mines.forEach(function(k){m[k]={mine:k,short:k.replace('煤矿',''),cnt:0,amt:0,unpaid:0,red:0,lv:{}}});
         dash.value.cur.forEach(function(r){
-          var key=r.mine||'昌兴煤矿',x=m[key]||(m[key]={mine:key,cnt:0,amt:0,unpaid:0,red:0});
-          x.cnt++;x.amt+=r.amount;if(r.order==='已开单'&&r.pay==='未缴')x.unpaid++;if(r.level==='红线三违')x.red++;
+          var key=r.mine||'昌兴煤矿',x=m[key];
+          if(!x)x=m[key]={mine:key,short:key.replace('煤矿',''),cnt:0,amt:0,unpaid:0,red:0,lv:{}};
+          x.cnt++;x.amt+=r.amount;
+          if(r.order==='已开单'&&r.pay==='未缴')x.unpaid++;
+          if(r.level==='红线三违')x.red++;
+          x.lv[r.level]=(x.lv[r.level]||0)+1;
         });
-        /* 集团固定预置两矿（无数据也显示 0），避免筛单矿时整卡消失造成误判 */
-        if(isGroup.value&&ovMine.value==='全部')['昌兴煤矿','红果煤矿'].forEach(function(k){if(!m[k])m[k]={mine:k,cnt:0,amt:0,unpaid:0,red:0}});
-        return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.cnt-a.cnt});
+        var list=mines.map(function(k){return m[k]});
+        var max=Math.max(1,Math.max.apply(null,list.map(function(x){return x.cnt})));
+        return list.map(function(x){
+          x.pct=Math.round(x.cnt/max*100);
+          x.segs=store.levels.map(function(l){return {k:l,v:x.lv[l]||0,color:S.lvColor(l)}}).filter(function(z){return z.v>0});
+          return x;
+        }).sort(function(a,b){return b.cnt-a.cnt||a.mine.localeCompare(b.mine)});
       });
       var hotClauses=computed(function(){
         var m={};
@@ -3830,7 +3908,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       });
       /* 详情抽屉：集团台账含红果（recordsHG），只查 records 会让集团点红果行静默无反应 */
       function openDetailDlg(id){
-        var r=store.records.filter(function(x){return x.id===id})[0]||(store.recordsHG||[]).filter(function(x){return x.id===id})[0];
+        var r=store.records.concat(store.recordsHG||[],store.recordsExt||[]).filter(function(x){return x.id===id})[0];
         if(!r)return;detail.r=r;detail.visible=true;
       }
       var detailOps=computed(function(){
@@ -4307,7 +4385,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var api={action:action,fillDemoRegister:fillDemoRegister,fillDemoPay:fillDemoPay,fillDemoWarn:fillDemoWarn,fillDemoStudy:fillDemoStudy,fillDemoScore:fillDemoScore,resetLedger:ledgerReset,resetStudy:studyReset,ready:true};
       window.swPc=api;
 
-      return {store:store,page:page,pageTitle:pageTitle,go:go,
+      return {store:store,page:page,pageTitle:pageTitle,go:go,mineOpts:mineOpts,
         dash:dash,mineAgg:mineAgg,srcPieHtml:srcPieHtml,profPieHtml:profPieHtml,stypePieHtml:stypePieHtml,hotClauses:hotClauses,ovMine:ovMine,nf:nf,openDashRow:openDashRow,dashRowCls:dashRowCls,dashPayText:dashPayText,dashPayType:dashPayType,
         led:led,levelOpts:levelOpts,sourceOpts:sourceOpts,sourceList:sourceList,payOpts:payOpts,ledShortcuts:ledShortcuts,
         ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,ledgerQuery:ledgerQuery,rowCls:rowCls,canStudy:canStudy,ledgerAgg:ledgerAgg,dept:dept,isGroup:isGroup,
