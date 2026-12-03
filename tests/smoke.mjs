@@ -157,8 +157,18 @@ step(await page.evaluate(() => {
   const p=document.querySelector('.sw-pc .el-pagination');
   return !!p && p.nextElementSibling && p.nextElementSibling.classList.contains('el-table');
 }), '停班学习分页组件在表格上方');
-step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(6).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
-step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(6).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(7).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(7).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
+/* 2026-12-03：新增违规级别列、时长→培训时长（值不带「培训」）、部门/级别/事由筛选 */
+step((await page.locator('.sw-pc .el-table__header').textContent()).includes('违规级别'), '停班学习含「违规级别」列');
+step((await page.locator('.sw-pc .el-table__header').textContent()).includes('培训时长'), '停班学习「时长」改「培训时长」');
+step(!(await page.locator('.sw-pc .el-table__row').first().textContent()).includes('天培训'), '培训时长值不含「培训」二字');
+step((await page.locator('.sw-filterbar:visible .sw-flabel').allInnerTexts()).join() === '部门,违规级别,事由,状态', '停班学习筛选四项（部门/违规级别/事由/状态）');
+step((await page.locator('.sw-filterbar:visible .el-cascader').count()) === 1, '事由筛选复用考核依据级联');
+await page.locator('.sw-filterbar:visible .el-select').nth(1).click(); await sleep(300);
+await page.locator('.el-select-dropdown__item', { hasText: '严重三违' }).first().click(); await sleep(600);
+step(/共 5 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '违规级别筛选生效（严重三违 5 条）');
+await page.locator('.sw-filterbar:visible button', { hasText: '重置' }).click(); await sleep(500);
 // 批量创建表单：违规逐条分行（同人合并单元格 + 级别列）+ 分页
 await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
 step(/共 29 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训违规 29 条逐条分行（逾期样例行删除后候选-1）');
@@ -181,7 +191,7 @@ step((await page.locator('.el-drawer:visible .el-drawer__footer button').allText
 step(/el-button--danger/.test(await dualBtn.getAttribute('class')), '不合格按钮红色（danger）');
 step(/el-button--success/.test(await page.locator('.el-drawer:visible .el-drawer__footer button', { hasText: '合格，确认复岗' }).getAttribute('class')), '合格按钮绿色（success）');
 await dualBtn.click(); await sleep(400);
-step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('.el-tag').first().textContent()) === '学习中', '不合格继续学习后仍学习中');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(8).locator('.el-tag').textContent()) === '学习中', '不合格继续学习后仍学习中');
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
 step(/共 4 条/.test(await page.locator('.sw-pc .el-pagination__total:visible').first().textContent()), '重复违规引擎聚合 4 条（随台账实时计算）');
 step((await page.locator('.sw-pc').textContent()).includes('HX-05'), '重复违规页展示当前矿口径依据（昌兴 HX-05）');
