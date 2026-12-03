@@ -3097,17 +3097,34 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </div>
     <section class="page-card" style="padding:14px 16px">
       <div class="sw-card-hd"><h4>最近登记</h4><el-button link type="primary" size="small" data-sw="page" data-sw-page="三违台账">进入三违台账 →</el-button></div>
+      <!-- 字段与「三违台账」逐列一致（不删减），仅操作列收敛为「详情」；行点击同样打开详情抽屉 -->
       <el-table class="sw-dash-table" :data="dash.recent" size="small" style="width:100%" :row-class-name="dashRowCls" empty-text="当前筛选暂无记录" @row-click="openDashRow">
-        <el-table-column v-if="isGroup" label="煤矿" width="92"><template #default="s">{{(s.row.mine||'昌兴煤矿').replace('煤矿','')}}</template></el-table-column>
-        <el-table-column label="考核时间" width="112"><template #default="s"><span class="qa-num" :title="s.row.date+' '+s.row.time">{{s.row.date.slice(5)}} {{s.row.time}}</span></template></el-table-column>
-        <el-table-column label="人员" width="120"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}}</div></template></el-table-column>
-        <el-table-column label="考核依据" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
-        <el-table-column label="级别" width="112"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
-        <el-table-column label="金额（元）" width="92" align="right"><template #default="s"><span class="qa-num">{{nf(s.row.amount)}}</span></template></el-table-column>
-        <el-table-column label="票据 / 缴纳" width="150"><template #default="s">
-          <el-tag size="small" :type="dashPayType(s.row)">{{dashPayText(s.row)}}</el-tag>
-          <div class="qa-cell-sub">{{(s.row.invalid||s.row.order==='未开单')?'—':payTime(s.row)}}</div>
+        <el-table-column v-if="isGroup" label="煤矿" width="100"><template #default="s">{{s.row.mine||'昌兴煤矿'}}</template></el-table-column>
+        <el-table-column label="考核日期" width="110"><template #default="s">{{s.row.date}}</template></el-table-column>
+        <el-table-column label="发生时间" width="86"><template #default="s">{{s.row.time}}</template></el-table-column>
+        <el-table-column prop="person" label="姓名" width="90"/>
+        <el-table-column prop="team" label="部门" width="95"/>
+        <el-table-column prop="duty" label="职务" width="90"/>
+        <el-table-column label="专业" width="90"><template #default="s">{{s.row.prof||'—'}}</template></el-table-column>
+        <el-table-column prop="punisher" label="考核人" width="82"/>
+        <el-table-column prop="place" label="地点" width="110" show-overflow-tooltip/>
+        <el-table-column label="考核依据" min-width="220" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
+        <el-table-column label="级别" width="118"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
+        <el-table-column label="三违性质" width="150"><template #default="s">{{s.row.cat||'—'}}</template></el-table-column>
+        <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
+        <el-table-column prop="reporter" label="上报人" width="90"/>
+        <el-table-column label="开票情况" width="100"><template #default="s">
+          <template v-if="s.row.invalid"><el-tag size="small" type="info">已作废</el-tag></template>
+          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开单</el-tag></template>
+          <template v-else><el-tag size="small">已开票</el-tag></template>
         </template></el-table-column>
+        <el-table-column label="缴纳状态" width="100"><template #default="s">
+          <template v-if="s.row.invalid">—</template>
+          <template v-else-if="s.row.order==='未开单'">—</template>
+          <template v-else><el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag></template>
+        </template></el-table-column>
+        <el-table-column label="缴纳" width="110"><template #default="s">{{payTime(s.row)}}</template></el-table-column>
+        <el-table-column label="操作" width="80" fixed="right"><template #default="s"><el-button link type="primary" size="small" data-sw="detail" :data-sw-id="s.row.id">详情</el-button></template></el-table-column>
       </el-table>
     </section>
   </section>
@@ -3718,17 +3735,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var profPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byProf,'prof',store.profs),dash.value.cur.length,{size:92})});
       var stypePieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byStype||{},'stype',store.stypes),dash.value.cur.length,{size:92})});
       /* 最近登记行 → 详情抽屉（红果行也能打开，见 openDetailDlg） */
-      function openDashRow(row){if(row&&row.id)openDetailDlg(row.id)}
+      function openDashRow(row,column,event){if(event&&event.target&&event.target.closest&&event.target.closest('button,a'))return;if(row&&row.id)openDetailDlg(row.id)}
       function dashRowCls(){return 'sw-row-link'}
-      function dashPayText(r){
-        if(r.invalid)return '已作废';
-        if(r.order==='未开单')return '待开单';
-        return '已开票 · '+(r.pay==='工资代扣'?'代扣':r.pay);
-      }
-      function dashPayType(r){
-        if(r.invalid||r.order==='未开单')return 'info';
-        return {'未缴':'warning','工资代扣':'primary','已缴':'success'}[r.pay]||'info';
-      }
 
       /* 台账 */
       var led=reactive({mine:'全部',level:'全部',prof:'全部',source:'全部',method:'全部',pay:'全部',dateRange:null,kw:'',num:1,size:20});
@@ -4426,7 +4434,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       window.swPc=api;
 
       return {store:store,page:page,pageTitle:pageTitle,go:go,mineOpts:mineOpts,ovRange:ovRange,
-        dash:dash,mineAgg:mineAgg,srcPieHtml:srcPieHtml,profPieHtml:profPieHtml,stypePieHtml:stypePieHtml,hotClauses:hotClauses,ovMine:ovMine,nf:nf,openDashRow:openDashRow,dashRowCls:dashRowCls,dashPayText:dashPayText,dashPayType:dashPayType,
+        dash:dash,mineAgg:mineAgg,srcPieHtml:srcPieHtml,profPieHtml:profPieHtml,stypePieHtml:stypePieHtml,hotClauses:hotClauses,ovMine:ovMine,nf:nf,openDashRow:openDashRow,dashRowCls:dashRowCls,
         led:led,levelOpts:levelOpts,sourceOpts:sourceOpts,sourceList:sourceList,payOpts:payOpts,ledShortcuts:ledShortcuts,
         ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,ledgerQuery:ledgerQuery,rowCls:rowCls,canStudy:canStudy,ledgerAgg:ledgerAgg,dept:dept,isGroup:isGroup,
         stdF:stdF,stdRows:stdRows,stdPage:stdPage,lvCount:lvCount,stdQuery:stdQuery,stdReset:stdReset,
