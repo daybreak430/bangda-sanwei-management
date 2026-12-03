@@ -2999,7 +2999,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'        </div>'
     +'        <div v-if="!studies.length" class="swapp-empty">{{studyFiltered?\'当前筛选条件下暂无停班学习任务\':\'暂无停班学习任务\'}}</div>'
     +'      </div>'
-    +'      <p class="swapp-note">昌兴口径：一般三违停岗培训 3 天，严重三违停岗培训 7 天，停岗期间无工资；考试（考核）合格方可返岗，不合格重新培训。特别严重三违调离岗位，红线三违解除劳动合同。</p>'
     +'      <button v-if="!appGroupMode()" class="swapp-fab" data-sw="study-new" aria-label="创建停岗培训任务"><svg class="icon"><use href="#i-plus"/></svg>创建培训任务</button>'
     +'      <div style="height:52px"></div>'
     +'    </template>'
@@ -3024,7 +3023,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'          </div>'
     +'          <div v-if="!warnRows.length" class="swapp-empty">当前筛选条件下暂无预警</div>'
     +'        </div></div>'
-    +'      <p class="swapp-note">自动预警口径：{{rvLabel()}} ≥ {{rvProfile().threshold}} 次（判定窗口 {{rvProfile().windowDays}} 天，随台账实时聚合）。{{rvProfile().basis}}</p>'
     +'    </template>'
     +'  </div>'
     +'</div>';
