@@ -33,7 +33,12 @@ const parts = FRAGMENTS.map(f => {
 });
 
 /* vendor 注入在外壳之后、业务片段之前（EP 样式在 bd 令牌之后加载，两者选择器互不覆盖） */
-const body = `${parts[0]}\n${vendorHtml}\n${parts.slice(1).join('\n')}`;
+const assembled = `${parts[0]}\n${vendorHtml}\n${parts.slice(1).join('\n')}`;
+/* 构建指纹：运行时用它做「新版发布后缓存自愈」校验（shell-tail bdSelfHeal） */
+const crypto = await import('node:crypto');
+const buildId = crypto.createHash('sha256').update(assembled).digest('hex').slice(0, 10);
+const body = assembled.replace('__BD_BUILD__', buildId);
+if (!body.includes(buildId)) throw new Error('构建指纹注入失败');
 
 const out = join(root, OUTPUT);
 if (process.argv.includes('--check')) {

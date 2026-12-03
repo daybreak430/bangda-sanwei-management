@@ -5,6 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
+<meta name="bd-build" content="7809ee3a56">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -771,7 +772,7 @@ let sC=`_Mousewheel`,cC=function(e,t){if(e&&e.addEventListener){lC(e);let n=func
 .sw-kv dt{padding:8px 12px;background:#f7f8fa;color:#909399;border-right:1px solid #ebeef5}
 .sw-kv dd{margin:0;padding:8px 12px;color:#303133;word-break:break-all}
 .sw-kv dt:nth-of-type(n+2),.sw-kv dd:nth-of-type(n+2){border-top:1px solid #ebeef5}
-.sw-dlg-title{margin:16px 0 8px;font-size:14px;font-weight:600;color:#303133}
+.sw-dlg-title{margin:12px 0 6px;font-size:14px;font-weight:600;color:#303133}
 /* 详情抽屉：内容区滚动 + 内边距（el-drawer 默认 body 内边距较小） */
 .el-drawer__body{padding:14px 18px;overflow:auto}
 .sw-btn-sep{display:inline-block;width:1px;height:14px;background:#dcdfe6;margin:0 10px;vertical-align:middle}
@@ -864,8 +865,11 @@ body.app-on .sw-form-grid .sw-dlg-title{margin:4px 0 -2px;padding:6px 9px;font-s
 .sw-timeline p:before{content:"";position:absolute;left:-24px;top:5px;width:9px;height:9px;border-radius:50%;background:#c3d2e8}
 .sw-timeline p.done{color:var(--bd-text)}
 .sw-timeline p.done:before{background:var(--bd-primary)}
-.sw-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+.sw-form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px 18px}
 .sw-form-grid .full{grid-column:1/-1}
+/* 弹窗内 EP 表单项间距交给网格（默认 margin-bottom:18px 叠加网格间距，行距过大） */
+.sw-form-grid .el-form-item{margin-bottom:0}
+.sw-form-grid .el-form-item--label-top .el-form-item__label{padding-bottom:4px;margin-bottom:0;line-height:1.4}
 .sw-form-item{display:grid;gap:6px;align-content:start}
 .sw-form-item>label{font-size:13px;color:#606266;line-height:1.4}
 .sw-form-item>label .req{color:#f56c6c;margin-right:4px}
@@ -1119,7 +1123,7 @@ body.app-on .sw-form-item.invalid>input,
 body.app-on .sw-form-item.invalid>select,
 body.app-on .sw-form-item.invalid>textarea{border-color:#ee0a24!important}
 body.app-on .sw-form-item .sw-err{font-size:12px;color:#ee0a24}
-body.app-on .sw-form-grid{gap:16px}
+body.app-on .sw-form-grid{gap:12px}
 body.app-on .sw-reg-std{font-size:12px;color:var(--app-t3);background:#f7f8fa;border-radius:6px;padding:6px 8px;margin-top:6px}
 /* 弹窗内表单：底部操作区与内容留白 */
 body.app-on .modal-body{padding:16px 16px 8px}
@@ -10337,5 +10341,51 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   renderPcNav();
   renderUser();
   if(window.qaEnterSanwei)window.qaEnterSanwei();
+})();
+</script>
+<script>
+/* ===== 版本自愈（2026-12-03）：单文件 Demo 发新版后，浏览器偶发拿到旧缓存/样式未生效，
+   PC 表单组件退化成裸输入框且不可交互（刷新即恢复）。两道防线：
+   ① Element Plus 样式探针：load 后探测 .el-input__wrapper 的 box-shadow，缺失 → 带时间戳强刷一次；
+   ② 构建指纹校验：Range 拉取线上头部与 meta[bd-build] 比对，不一致 → 强刷一次（每会话一次）。
+   sessionStorage 防循环强刷；探针通过后清除标记，保证后续版本仍可触发。 */
+(function(){
+  function heal(){
+    try{ if(sessionStorage.getItem('bd-heal'))return; sessionStorage.setItem('bd-heal','1'); }catch(e){ return }
+    var u=location.href.split('#')[0];
+    location.replace(u+(u.indexOf('?')>=0?'&':'?')+'v='+Date.now());
+  }
+  function epStyleOk(){
+    var probe=document.createElement('div');
+    probe.className='el-input__wrapper';
+    probe.style.cssText='position:absolute;left:-9999px;top:0';
+    document.body.appendChild(probe);
+    var ok=true;
+    try{ok=getComputedStyle(probe).boxShadow!=='none'}catch(e){ok=true}
+    probe.remove();
+    return ok;
+  }
+  function checkRemote(){
+    var meta=document.querySelector('meta[name="bd-build"]');
+    if(!meta||!meta.content||meta.content==='__BD_BUILD__')return;
+    var seen=null;
+    try{seen=sessionStorage.getItem('bd-build-seen')}catch(e){}
+    if(seen===meta.content)return;
+    try{sessionStorage.setItem('bd-build-seen',meta.content)}catch(e){}
+    var url=location.href.split('#')[0];
+    fetch(url,{cache:'no-store',headers:{Range:'bytes=0-2047'}}).then(function(r){return r.text()}).then(function(t){
+      var m=/bd-build"?\s+content="?([0-9a-f]{6,})/.exec(t)||/bd-build=([0-9a-f]{6,})/.exec(t);
+      if(m&&m[1]!==meta.content)heal();
+    }).catch(function(){});
+  }
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      var ok=true;
+      try{ok=epStyleOk()}catch(e){ok=true}
+      if(!ok){heal();return}
+      try{sessionStorage.removeItem('bd-heal')}catch(e){}
+      checkRemote();
+    },400);
+  });
 })();
 </script>

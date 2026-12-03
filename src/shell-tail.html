@@ -860,3 +860,49 @@
   if(window.qaEnterSanwei)window.qaEnterSanwei();
 })();
 </script>
+<script>
+/* ===== 版本自愈（2026-12-03）：单文件 Demo 发新版后，浏览器偶发拿到旧缓存/样式未生效，
+   PC 表单组件退化成裸输入框且不可交互（刷新即恢复）。两道防线：
+   ① Element Plus 样式探针：load 后探测 .el-input__wrapper 的 box-shadow，缺失 → 带时间戳强刷一次；
+   ② 构建指纹校验：Range 拉取线上头部与 meta[bd-build] 比对，不一致 → 强刷一次（每会话一次）。
+   sessionStorage 防循环强刷；探针通过后清除标记，保证后续版本仍可触发。 */
+(function(){
+  function heal(){
+    try{ if(sessionStorage.getItem('bd-heal'))return; sessionStorage.setItem('bd-heal','1'); }catch(e){ return }
+    var u=location.href.split('#')[0];
+    location.replace(u+(u.indexOf('?')>=0?'&':'?')+'v='+Date.now());
+  }
+  function epStyleOk(){
+    var probe=document.createElement('div');
+    probe.className='el-input__wrapper';
+    probe.style.cssText='position:absolute;left:-9999px;top:0';
+    document.body.appendChild(probe);
+    var ok=true;
+    try{ok=getComputedStyle(probe).boxShadow!=='none'}catch(e){ok=true}
+    probe.remove();
+    return ok;
+  }
+  function checkRemote(){
+    var meta=document.querySelector('meta[name="bd-build"]');
+    if(!meta||!meta.content||meta.content==='__BD_BUILD__')return;
+    var seen=null;
+    try{seen=sessionStorage.getItem('bd-build-seen')}catch(e){}
+    if(seen===meta.content)return;
+    try{sessionStorage.setItem('bd-build-seen',meta.content)}catch(e){}
+    var url=location.href.split('#')[0];
+    fetch(url,{cache:'no-store',headers:{Range:'bytes=0-2047'}}).then(function(r){return r.text()}).then(function(t){
+      var m=/bd-build"?\s+content="?([0-9a-f]{6,})/.exec(t)||/bd-build=([0-9a-f]{6,})/.exec(t);
+      if(m&&m[1]!==meta.content)heal();
+    }).catch(function(){});
+  }
+  window.addEventListener('load',function(){
+    setTimeout(function(){
+      var ok=true;
+      try{ok=epStyleOk()}catch(e){ok=true}
+      if(!ok){heal();return}
+      try{sessionStorage.removeItem('bd-heal')}catch(e){}
+      checkRemote();
+    },400);
+  });
+})();
+</script>
