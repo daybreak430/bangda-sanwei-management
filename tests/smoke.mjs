@@ -58,6 +58,17 @@ step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页
   step((await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').count()) > 2, '台账查处方式下拉有选项');
   await page.keyboard.press('Escape'); await sleep(300);
 }
+// 筛选即时生效：无「查询」按钮，选完即刷
+step((await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' }).count()) === 0, '台账无「查询」按钮（筛选项即时生效）');
+{
+  const b0 = await page.locator('.sw-pc .el-pagination__total').first().innerText();
+  await page.locator('.sw-pc .sw-filterbar .el-select').first().click(); await sleep(350);
+  await page.locator('.el-select-dropdown:visible .el-select-dropdown__item', { hasText: /^严重三违$/ }).click(); await sleep(800);
+  const b1 = await page.locator('.sw-pc .el-pagination__total').first().innerText();
+  step(b0 !== b1, '选级别后自动刷新（不点查询）');
+  await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '重置' }).click(); await sleep(700);
+  step((await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('46'), '重置恢复全部');
+}
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
 step(!(await page.locator('.sw-pc').textContent()).includes('补缴登记'), '台账无「补缴登记」操作');
 step(!(await page.locator('.sw-pc').textContent()).includes('逾期'), '台账无「逾期」状态与统计');

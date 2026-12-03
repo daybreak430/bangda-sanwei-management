@@ -530,7 +530,7 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 @media(max-width:1100px){.sw-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
   .sw-donuts,.sw-boards,.sw-boards.is-group{grid-template-columns:1fr}}
 .sidebar.sw-mode>.side-nav,.sidebar.sw-mode>.side-title{display:none}
-.qa-sw-side{padding:18px 8px 0}
+.qa-sw-side{display:flex;flex-direction:column;min-height:100%;padding:18px 8px 0}
 .qa-sw-side-title{padding:0 12px 12px;font-size:13px;font-weight:600;letter-spacing:.4px;color:var(--bd-text-2)}
 .qa-sw-side-nav{list-style:none;margin:0;padding:0}
 .qa-sw-side-nav button{width:100%;height:40px;padding:0 12px;border:0;border-radius:var(--bd-r-sm);background:transparent;color:var(--bd-text-2);font-size:14px;display:flex;align-items:center;gap:11px;text-align:left;cursor:pointer;transition:background var(--bd-dur) var(--bd-ease),color var(--bd-dur) var(--bd-ease)}
@@ -538,11 +538,15 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .qa-sw-side-nav button.active,.qa-sw-side-nav button.active:hover{background:var(--bd-primary-1);color:var(--bd-primary);font-weight:600}
 .qa-sw-side-nav button.active .icon{color:var(--bd-primary)}
 .qa-sw-side-nav{max-height:calc(100vh - 200px);overflow:auto}
-/* 侧栏底部：产品需求文档入口（与业务菜单区分） */
-.qa-sw-side-foot{margin:10px 8px 0;padding-top:10px;border-top:1px solid var(--bd-split)}
-.qa-sw-side-doc{display:flex;align-items:center;gap:11px;width:100%;height:40px;padding:0 12px;border:0;border-radius:var(--bd-r-sm);background:transparent;color:var(--bd-text-2);font-size:14px;cursor:pointer;text-align:left}
-.qa-sw-side-doc:hover{background:rgba(22,60,153,.06);color:var(--bd-text)}
-.qa-sw-side-doc .icon{width:16px;height:16px}
+/* 侧栏底部：产品需求文档入口——沉底 + 卡片化，与业务菜单明显区分 */
+.qa-sw-side-foot{margin:auto 8px 16px;padding-top:12px;border-top:1px solid var(--bd-split)}
+.qa-sw-side-doc{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border:1px solid var(--bd-border-strong);border-radius:8px;background:#f8fafd;color:var(--bd-text);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,color .15s}
+.qa-sw-side-doc .icon{width:16px;height:16px;flex:none;color:var(--bd-primary)}
+.qa-sw-side-doc span{flex:1}
+.qa-sw-side-doc::after{content:'PDF';font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--bd-text-3);background:#fff;border:1px solid var(--bd-border);border-radius:4px;padding:1px 5px}
+.qa-sw-side-doc:hover{border-color:var(--bd-primary);background:#eef4ff;color:var(--bd-primary)}
+.qa-sw-side-doc:hover .icon,.qa-sw-side-doc:hover::after{color:var(--bd-primary)}
+.qa-sw-side-doc:hover::after{border-color:var(--bd-primary-2)}
 .qa-prd-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
 .qa-prd-hd b{font-size:15px;color:#1f2328}
 .qa-prd-hd span{font-size:12.5px;color:#8a97a8}
@@ -3181,7 +3185,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <div class="sw-fitem"><span class="sw-flabel">缴纳</span><el-select v-model="led.pay" style="width:110px"><el-option v-for="o in payOpts" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">日期</span><el-date-picker v-model="led.dateRange" type="daterange" value-format="YYYY-MM-DD" :shortcuts="ledShortcuts" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:250px"/></div>
         <div class="sw-fitem" style="width:220px"><el-input v-model="led.kw" clearable placeholder="姓名 / 地点 / 内容关键词"/></div>
-        <el-button type="primary" @click="ledgerQuery">查询</el-button>
         <el-button @click="ledgerReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="led.num" v-model:page-size="led.size" :page-sizes="[10,20,50]" :total="ledgerRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3234,7 +3237,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-option v-for="l in store.levels" :key="l" :label="l+'（'+lvCount(l)+'）'" :value="l"/>
         </el-select></div>
         <div class="sw-fitem" style="width:220px"><el-input v-model="stdF.kw" clearable placeholder="条款编号 / 内容关键词"/></div>
-        <el-button type="primary" @click="stdQuery">查询</el-button>
         <el-button @click="stdReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="stdF.num" v-model:page-size="stdF.size" :page-sizes="[10,20,50]" :total="stdRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3262,7 +3264,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="stF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="学习中" value="学习中"/><el-option label="已复岗" value="已复岗"/></el-select></div>
         <div class="sw-fitem" style="width:200px"><el-input v-model="stF.kw" clearable placeholder="姓名 / 事由 / 帮教人"/></div>
-        <el-button type="primary" @click="studyQuery">查询</el-button>
         <el-button @click="studyReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="stF.num" v-model:page-size="stF.size" :page-sizes="[10,20,50]" :total="studyRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3300,7 +3301,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="wnF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待处置" value="待处置"/><el-option label="已确认" value="已确认"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="wnF.team" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="t in warnTeams" :key="t" :label="t" :value="t"/></el-select></div>
         <div class="sw-fitem" style="width:200px"><el-input v-model="wnF.kw" clearable placeholder="姓名 / 条款关键词"/></div>
-        <el-button type="primary" @click="wnQuery">查询</el-button>
         <el-button @click="wnReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="wnF.num" v-model:page-size="wnF.size" :page-sizes="[10,20,50]" :total="warnRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3612,6 +3612,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     template:'#sw-pc-tpl',
     setup(){
       var mineOpts=window.SW_MINES||['昌兴煤矿','红果煤矿'];
+      /* 列表页筛选即时生效：任一筛选项变化后 180ms 自动查询（关键词输入防抖），无需再点「查询」 */
+      function watchFilters(src,keys,fn){
+        var timer=null;
+        watch(function(){
+          return keys.map(function(k){var v=src[k];return Array.isArray(v)?v.join('~'):(v==null?'':v)}).join('\u0001');
+        },function(){
+          if(timer)clearTimeout(timer);
+          timer=setTimeout(fn,180);
+        });
+      }
       var page=computed(function(){return store.ui.page});
       var pageTitle=computed(function(){return store.ui.page});
       /* 角色区分：煤矿管理员=本矿全流程；集团管理员=跨矿只读+督办（缴纳/登记等写操作仅矿端） */
@@ -3825,6 +3835,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       });
       var ledgerPage=computed(function(){return ledgerRows.value.slice((led.num-1)*led.size,led.num*led.size)});
       function ledgerQuery(){Object.assign(ledA,{mine:led.mine,level:led.level,prof:led.prof,source:led.source,method:led.method,pay:led.pay,dateRange:led.dateRange,kw:led.kw});led.num=1}
+      watchFilters(led,['mine','level','prof','source','method','pay','dateRange','kw'],ledgerQuery);
       function ledgerReset(){led.mine='全部';led.level='全部';led.prof='全部';led.source='全部';led.method='全部';led.pay='全部';led.dateRange=null;led.kw='';ledgerQuery()}
 
       /* 重复违规：引擎实时聚合（按当前矿口径档案），处置留痕 store.rv.done */
@@ -3854,6 +3865,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         return {open:open,ok:all.length-open-ignored,ignored:ignored,people:Object.keys(people).length};
       });
       function wnQuery(){wnA.status=wnF.status;wnA.team=wnF.team;wnA.kw=wnF.kw;wnF.num=1}
+      watchFilters(wnF,['status','team','kw'],wnQuery);
       function wnReset(){wnF.status='全部';wnF.team='全部';wnF.kw='';wnQuery()}
 
       /* 标准 */
@@ -3869,6 +3881,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         });
       });
       function stdQuery(){stdA.lv=stdF.lv;stdA.kw=stdF.kw;stdF.num=1}
+      watchFilters(stdF,['lv','kw'],stdQuery);
       function stdReset(){stdF.lv='全部';stdF.kw='';stdQuery()}
       var stdPage=computed(function(){return stdRows.value.slice((stdF.num-1)*stdF.size,stdF.num*stdF.size)});
       function lvCount(l){return store.std.filter(function(x){return x.lv===l}).length}
@@ -3910,6 +3923,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         };
       });
       function studyQuery(){stA.kw=stF.kw.trim();stA.status=stF.status;stF.num=1}
+      watchFilters(stF,['kw','status'],studyQuery);
       function studyReset(){stF.kw='';stF.status='全部';studyQuery()}
 
       /* 弹窗：登记三违（集团角色=代矿登记：先选煤矿，按该矿条款开考核单并留痕） */
