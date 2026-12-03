@@ -1761,6 +1761,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         if(!trigger)return null;
         var k=person+'|'+bucket,d=done[k]||{};
         return {id:'RV|'+k,bucketKey:k,person:g.person,team:g.team,count:g.count,codes:codes,mine:g.mine,
+          dates:g.dates.slice().sort(),
           times:g.dates.slice().sort().reverse().join(' · '),bucket:bucket,
           status:d.status||'待处置',disposeAt:d.at||'',disposeAct:d.act||''};
       }).filter(Boolean).sort(function(a,b){
@@ -1878,6 +1879,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(SWAPP.active)swRender();
   }
 
+  /* 月末日期（APP 筛选的日期区间默认值用） */
+  function appMonthEnd(ms){var y=Number(ms.slice(0,4)),m=Number(ms.slice(5,7));return new Date(Date.UTC(y,m,0)).toISOString().slice(0,10)}
   /* 总览聚合（与 PC 端 dash 同口径）：时间范围 + 煤矿筛选共用；
      未缴=已开单未缴；停岗培训=区间内任务数；预警跟随煤矿筛选（非昌兴无数据） */
   /* 统计时间范围（与 PC rangeOpts 一致）：本月（默认）/ 上月 / 近 3 个月 / 本年 / 全部 / 自定义；
@@ -3118,7 +3121,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   /* ---------- APP 端三违管理（工作台 →「三违管理」二级页；移动版式：卡片列表 / 2 列指标 / 底部子 tab / FAB。
      数据、级联、登记与处置弹窗全部复用 PC 闭包，弹窗在 APP 模式下由外壳 CSS 抽屉化） ---------- */
-  var SWAPP=Vue.reactive({active:false,tab:'overview',ovm:'全部',ovr:'month',ovc:null,led:{kw:'',lv:'全部',prof:'全部',src:'全部',method:'全部',pay:'全部',range:'全部'},warn:{status:'全部',kw:''},study:{kw:'',team:'全部',lv:'全部',code:null,status:'全部'}});
+  var SWAPP=Vue.reactive({active:false,tab:'overview',ovm:'全部',ovr:'month',ovc:null,led:{kw:'',lv:'全部',prof:'全部',src:'全部',method:'全部',pay:'全部',range:'全部'},warn:{status:'全部',team:'全部',code:null,dateRange:null,kw:''},study:{kw:'',team:'全部',lv:'全部',code:null,dateRange:null,status:'全部'}});
   var SWAPP_TITLES={overview:'三违总览',ledger:'三违台账',study:'停班学习',warn:'重复违规'};
   var swElCached=null;
   function swEl(){return swElCached||(swElCached=document.getElementById('appPage'))}
@@ -3265,11 +3268,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     swVueApp.use(window.vant);
     swVueApp.mount(host);
   }
+  function swWarnState(w){return w.status==='待处置'?'待处置':(/^忽略：/.test(w.disposeAct)?'已忽略':'已确认')}
+  /* 重复违规行（APP）：集团按矿隔离 + 状态三态 / 部门 / 违反条款 / 发生日期 / 关键词（同 PC） */
   function swWarnRows(){
-    var st=SWAPP.warn;
+    var st=SWAPP.warn||{};
     return S.rvList().filter(ovMineOk).filter(function(w){
-      if(st.status==='待处置'&&w.status!=='待处置')return false;
-      if(st.status==='已确认'&&w.status==='待处置')return false;
+      if(st.status&&st.status!=='全部'&&swWarnState(w)!==st.status)return false;
+      if(st.team&&st.team!=='全部'&&w.team!==st.team)return false;
+      if(st.code&&!(w.codes||[]).some(function(c){return c.code===st.code}))return false;
+      if(st.dateRange&&st.dateRange.length===2){
+        var rg=st.dateRange;
+        if(!(w.dates||[]).some(function(d){return d>=rg[0]&&d<=rg[1]}))return false;
+      }
       if(st.kw){var hay=w.person+' '+w.codes.map(function(c){return c.code+' '+stdBrief(c.code)}).join(' ');if(hay.indexOf(st.kw)<0)return false}
       return true;
     });
@@ -3282,6 +3292,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(st.team&&st.team!=='全部'&&s.team!==st.team)return false;
       if(st.lv&&st.lv!=='全部'&&(s.lv||'')!==st.lv)return false;
       if(st.code&&s.code!==st.code)return false;
+      if(st.dateRange&&st.dateRange.length===2&&(s.start>st.dateRange[1]||s.end<st.dateRange[0]))return false;
       if(st.status&&st.status!=='全部'&&s.status!==st.status)return false;
       return true;
     });
@@ -3373,13 +3384,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'      <button v-if="!appGroupMode()" class="swapp-fab" data-sw="study-new" aria-label="创建停岗培训任务"><svg class="icon"><use href="#i-plus"/></svg>创建培训任务</button>'
     +'      <div style="height:52px"></div>'
     +'    </template>'
-    /* 重复违规 */
+    /* 重复违规（筛选同 PC：状态 / 部门 / 违反条款 / 发生日期 + 关键词） */
     +'    <template v-else>'
     +'      '+SW_MINE_CHIPS
-    +'      <div class="swapp-filter"><van-search v-model="SWAPP.warn.kw" placeholder="姓名 / 条款搜索"/><button class="swapp-reset" @click="warnClear">重置</button></div>'
-    +'      <div class="swapp-chips">'
-    +'        <button v-for="x in [\'全部\',\'待处置\',\'已确认\']" :key="x" class="swapp-chip" :class="{active:SWAPP.warn.status===x}" @click="SWAPP.warn.status=x">{{x}}</button>'
-    +'      </div>'
+    +'      <div class="swapp-filter"><van-search v-model="SWAPP.warn.kw" placeholder="姓名 / 条款搜索" style="flex:1"/>'
+    +'        <button class="swapp-filter-btn" :class="{on:warnFiltered}" data-swapp="warn-filter" aria-label="打开筛选">筛选<svg class="icon"><use href="#i-chev-down"/></svg></button></div>'
     +'      <div class="swapp-sec" style="margin-top:10px">'
     +'        <div class="swapp-warn-list">'
     +'          <div class="swapp-item" v-for="w in warnRows" :key="w.id">'
@@ -3413,7 +3422,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var studies=Vue.computed(function(){return swStudyRows()});
     var studyFiltered=Vue.computed(function(){
       var st=SWAPP.study;
-      return st.team!=='全部'||st.lv!=='全部'||!!st.code||st.status!=='全部';
+      return st.team!=='全部'||st.lv!=='全部'||!!st.code||!!st.dateRange||st.status!=='全部';
     });
     var draftsN=Vue.computed(function(){return DRAFTS.length});
     /* 总览筛选/指标与 PC 对齐：时间范围 6 档 + 金额千分位 */
@@ -3424,7 +3433,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     function mineCompare(){return ov.value.byMine||[]}
     /* 卡片操作（开单/学习），委托层仍消费 data-sw */
     function ops(r){return recOps(r)}
-    function warnState(w){return w.status==='待处置'?'待处置':(/^忽略：/.test(w.disposeAct)?'已忽略':'已确认')}
+    function warnState(w){return swWarnState(w)}
+    var warnFiltered=Vue.computed(function(){
+      var st=SWAPP.warn;
+      return st.status!=='全部'||st.team!=='全部'||!!st.code||!!st.dateRange;
+    });
     function warnTag(w){return w.status==='待处置'?'warning':(/^忽略：/.test(w.disposeAct)?'info':'success')}
     function rvLabel(){return S.rvKeyLabel()}
     function rvProfile(){return S.rvProfile()}
@@ -3473,7 +3486,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     }
     window.swOpenLedFilter=openLedFilter;
     /* 停班学习筛选（底部面板）：部门 / 违规级别 / 事由（复用登记三违的「考核依据」级联）/ 状态 */
-    var stFilter=Vue.reactive({team:'全部',lv:'全部',code:null,status:'全部'});
+    var stFilter=Vue.reactive({team:'全部',lv:'全部',code:null,dateRange:null,status:'全部'});
     function studyTeams(){
       var m={};store.studies.forEach(function(s){if(s.team)m[s.team]=1});
       return Object.keys(m).sort(function(a,b){return a.localeCompare(b,'zh')});
@@ -3490,22 +3503,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     }
     function stChip(k,v,on){return '<button type="button" class="swapp-chip'+(on?' active':'')+'" data-sw-stf="'+k+'" data-sw-stf-v="'+esc(v)+'">'+esc(v)+'</button>'}
     function openStudyFilter(){
-      stFilter.team=SWAPP.study.team||'全部';stFilter.lv=SWAPP.study.lv||'全部';stFilter.code=SWAPP.study.code||null;stFilter.status=SWAPP.study.status||'全部';
+      stFilter.team=SWAPP.study.team||'全部';stFilter.lv=SWAPP.study.lv||'全部';stFilter.code=SWAPP.study.code||null;stFilter.dateRange=SWAPP.study.dateRange||null;stFilter.status=SWAPP.study.status||'全部';
       var body='<div class="sw-form-grid" style="grid-template-columns:1fr">'
         +'<div class="sw-fgrp"><div class="sw-fgrp-t">部门</div><div class="swapp-chips">'+['全部'].concat(studyTeams()).map(function(o){return stChip('team',o,stFilter.team===o)}).join('')+'</div></div>'
         +'<div class="sw-fgrp"><div class="sw-fgrp-t">违规级别</div><div class="swapp-chips">'+['全部'].concat(LEVELS).map(function(o){return stChip('lv',o,stFilter.lv===o)}).join('')+'</div></div>'
         +'<div class="sw-fgrp"><div class="sw-fgrp-t">事由</div><button type="button" class="swapp-dd" data-sw-st-casc style="width:100%"><span data-sw-st-casc-t>'+(stFilter.code?stdBrief(stFilter.code):'全部')+'</span><svg class="icon"><use href="#i-chev-right"/></svg></button></div>'
+        +'<div class="sw-fgrp"><div class="sw-fgrp-t">起止日期</div><button type="button" class="swapp-dd" data-sw-st-date style="width:100%"><span data-sw-st-date-t>'+(stFilter.dateRange?(stFilter.dateRange[0]+' ~ '+stFilter.dateRange[1]):'全部')+'</span><svg class="icon"><use href="#i-chev-right"/></svg></button></div>'
         +'<div class="sw-fgrp"><div class="sw-fgrp-t">状态</div><div class="swapp-chips">'+['全部','学习中','已复岗'].map(function(o){return stChip('status',o,stFilter.status===o)}).join('')+'</div></div>'
         +'</div>';
       openModal('停班学习筛选',body,'确定',function(){
-        SWAPP.study.team=stFilter.team;SWAPP.study.lv=stFilter.lv;SWAPP.study.code=stFilter.code;SWAPP.study.status=stFilter.status;
+        SWAPP.study.team=stFilter.team;SWAPP.study.lv=stFilter.lv;SWAPP.study.code=stFilter.code;SWAPP.study.dateRange=stFilter.dateRange;SWAPP.study.status=stFilter.status;
         closeModal();refreshView();showToast('筛选已应用。');
       },{cancelText:'重置',resetFn:function(){
-        stFilter.team='全部';stFilter.lv='全部';stFilter.code=null;stFilter.status='全部';
+        stFilter.team='全部';stFilter.lv='全部';stFilter.code=null;stFilter.dateRange=null;stFilter.status='全部';
         var mb2=document.querySelector('#modalBody');
         if(!mb2)return;
         mb2.querySelectorAll('[data-sw-stf]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-sw-stf-v')==='全部')});
         var t2=mb2.querySelector('[data-sw-st-casc-t]');if(t2)t2.textContent='全部';
+        var t4=mb2.querySelector('[data-sw-st-date-t]');if(t4)t4.textContent='全部';
       }});
       var mb=document.querySelector('#modalBody');
       if(mb)mb.addEventListener('click',function(e){
@@ -3524,15 +3539,81 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             var t3=mb.querySelector('[data-sw-st-casc-t]');
             if(t3)t3.textContent=stdBrief(r.value);
           });
+          return;
+        }
+        if(e.target.closest('[data-sw-st-date]')&&window.vb&&window.vb.calendar){
+          window.vb.calendar({title:'选择起止日期',value:stFilter.dateRange||[curMonth()+'-01',appMonthEnd(curMonth())]}).then(function(r){
+            if(!r||!r[0]||!r[1])return;
+            stFilter.dateRange=r.slice();
+            var t5=mb.querySelector('[data-sw-st-date-t]');
+            if(t5)t5.textContent=r[0]+' ~ '+r[1];
+          });
         }
       });
     }
     window.swOpenStudyFilter=openStudyFilter;
+
+    /* 重复违规筛选（底部面板）：状态 / 部门 / 违反条款（考核依据级联）/ 发生日期，与 PC 同维度 */
+    var wnFilter=Vue.reactive({status:'全部',team:'全部',code:null,dateRange:null});
+    var WN_STATUS=['全部','待处置','已确认','已忽略'];
+    function warnTeamsOf(){
+      var m={};S.rvList().forEach(function(w){if(w.team)m[w.team]=1});
+      return Object.keys(m).sort(function(a,b){return a.localeCompare(b,'zh')});
+    }
+    function openWarnFilter(){
+      wnFilter.status=SWAPP.warn.status||'全部';wnFilter.team=SWAPP.warn.team||'全部';wnFilter.code=SWAPP.warn.code||null;wnFilter.dateRange=SWAPP.warn.dateRange||null;
+      var body='<div class="sw-form-grid" style="grid-template-columns:1fr">'
+        +'<div class="sw-fgrp"><div class="sw-fgrp-t">状态</div><div class="swapp-chips">'+WN_STATUS.map(function(o){return stChip('status',o,wnFilter.status===o)}).join('')+'</div></div>'
+        +'<div class="sw-fgrp"><div class="sw-fgrp-t">部门</div><div class="swapp-chips">'+['全部'].concat(warnTeamsOf()).map(function(o){return stChip('team',o,wnFilter.team===o)}).join('')+'</div></div>'
+        +'<div class="sw-fgrp"><div class="sw-fgrp-t">违反条款</div><button type="button" class="swapp-dd" data-sw-wn-casc style="width:100%"><span data-sw-wn-casc-t>'+(wnFilter.code?stdBrief(wnFilter.code):'全部')+'</span><svg class="icon"><use href="#i-chev-right"/></svg></button></div>'
+        +'<div class="sw-fgrp"><div class="sw-fgrp-t">发生日期</div><button type="button" class="swapp-dd" data-sw-wn-date style="width:100%"><span data-sw-wn-date-t>'+(wnFilter.dateRange?(wnFilter.dateRange[0]+' ~ '+wnFilter.dateRange[1]):'全部')+'</span><svg class="icon"><use href="#i-chev-right"/></svg></button></div>'
+        +'</div>';
+      openModal('重复违规筛选',body,'确定',function(){
+        SWAPP.warn.status=wnFilter.status;SWAPP.warn.team=wnFilter.team;SWAPP.warn.code=wnFilter.code;SWAPP.warn.dateRange=wnFilter.dateRange;
+        closeModal();refreshView();showToast('筛选已应用。');
+      },{cancelText:'重置',resetFn:function(){
+        wnFilter.status='全部';wnFilter.team='全部';wnFilter.code=null;wnFilter.dateRange=null;
+        var mb2=document.querySelector('#modalBody');
+        if(!mb2)return;
+        mb2.querySelectorAll('[data-sw-stf]').forEach(function(x){x.classList.toggle('active',x.getAttribute('data-sw-stf-v')==='全部')});
+        var a=mb2.querySelector('[data-sw-wn-casc-t]');if(a)a.textContent='全部';
+        var b2=mb2.querySelector('[data-sw-wn-date-t]');if(b2)b2.textContent='全部';
+      }});
+      var mb=document.querySelector('#modalBody');
+      if(mb)mb.addEventListener('click',function(e){
+        var c=e.target.closest('[data-sw-stf]');
+        if(c){
+          wnFilter[c.getAttribute('data-sw-stf')]=c.getAttribute('data-sw-stf-v');
+          mb.querySelectorAll('[data-sw-stf="'+c.getAttribute('data-sw-stf')+'"]').forEach(function(x){
+            x.classList.toggle('active',x.getAttribute('data-sw-stf-v')===c.getAttribute('data-sw-stf-v'));
+          });
+          return;
+        }
+        if(e.target.closest('[data-sw-wn-casc]')&&window.vb&&window.vb.cascader){
+          window.vb.cascader({title:'选择违反条款（级别 → 性质 → 条款）',options:reasonTree(),value:wnFilter.code||''}).then(function(r){
+            if(!r||!r.value)return;
+            wnFilter.code=r.value;
+            var t3=mb.querySelector('[data-sw-wn-casc-t]');
+            if(t3)t3.textContent=stdBrief(r.value);
+          });
+          return;
+        }
+        if(e.target.closest('[data-sw-wn-date]')&&window.vb&&window.vb.calendar){
+          window.vb.calendar({title:'选择发生日期',value:wnFilter.dateRange||[curMonth()+'-01',appMonthEnd(curMonth())]}).then(function(r){
+            if(!r||!r[0]||!r[1])return;
+            wnFilter.dateRange=r.slice();
+            var t5=mb.querySelector('[data-sw-wn-date-t]');
+            if(t5)t5.textContent=r[0]+' ~ '+r[1];
+          });
+        }
+      });
+    }
+    window.swOpenWarnFilter=openWarnFilter;
     return {SWAPP:SWAPP,T:SWAPP_TITLES,ov:ov,ledRows:ledRows,warnRows:warnRows,warnTop:warnTop,
       srcPie:srcPie,profPie:profPie,lvPie:lvPie,studies:studies,studyFiltered:studyFiltered,draftsN:draftsN,
       mineMetrics:mineMetrics,recentRows:recentRows,mineCompare:mineCompare,ops:ops,
       levelChip:levelChip,payChip:payChip,srcChip:srcChip,statusChip:statusChip,stdBrief:stdBrief,
-      warnState:warnState,warnTag:warnTag,rvLabel:rvLabel,rvProfile:rvProfile,
+      warnState:warnState,warnTag:warnTag,warnFiltered:warnFiltered,rvLabel:rvLabel,rvProfile:rvProfile,
       ledClear:ledClear,warnClear:warnClear,fabClick:fabClick,openLedFilter:openLedFilter,
       appGroupMode:appGroupMode,mineChips:['全部'].concat(window.SW_MINES||['昌兴煤矿','红果煤矿']),esc:esc,
       rangeOpts:rangeOpts,nfv:nfv};
@@ -3586,6 +3667,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     else if(act==='drafts'){openDraftSheet()}
     else if(act==='led-filter'){if(window.swOpenLedFilter)window.swOpenLedFilter()}
     else if(act==='study-filter'){if(window.swOpenStudyFilter)window.swOpenStudyFilter()}
+    else if(act==='warn-filter'){if(window.swOpenWarnFilter)window.swOpenWarnFilter()}
   });
 })();
 </script><script type="text/x-template" id="sw-pc-tpl">
@@ -3814,6 +3896,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <div class="sw-fitem"><span class="sw-flabel">违规级别</span><el-select v-model="stF.lv" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="o in studyLvs" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">事由</span><el-cascader v-model="stF.code" :options="reasonOpts" :props="cascProps" placeholder="级别 → 性质 → 条款" style="width:230px" filterable clearable/></div>
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="stF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="学习中" value="学习中"/><el-option label="已复岗" value="已复岗"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">起止日期</span><el-date-picker v-model="stF.dateRange" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:250px"/></div>
         <div class="sw-fitem" style="width:180px"><el-input v-model="stF.kw" clearable @keyup.enter="studyQuery" placeholder="姓名 / 帮教人"/></div>
         <el-button type="primary" @click="studyQuery">查询</el-button>
         <el-button @click="studyReset">重置</el-button>
@@ -3851,9 +3934,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <section class="page-card">
       <div class="sw-filterbar">
         <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
-        <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="wnF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待处置" value="待处置"/><el-option label="已确认" value="已确认"/></el-select></div>
-        <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="wnF.team" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="t in warnTeams" :key="t" :label="t" :value="t"/></el-select></div>
-        <div class="sw-fitem" style="width:200px"><el-input v-model="wnF.kw" clearable @keyup.enter="wnQuery" placeholder="姓名 / 条款关键词"/></div>
+        <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="wnF.status" style="width:110px"><el-option label="全部" value="全部"/><el-option label="待处置" value="待处置"/><el-option label="已确认" value="已确认"/><el-option label="已忽略" value="已忽略"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="wnF.team" style="width:120px"><el-option label="全部" value="全部"/><el-option v-for="t in warnTeams" :key="t" :label="t" :value="t"/></el-select></div>
+        <div class="sw-fitem"><span class="sw-flabel">违反条款</span><el-cascader v-model="wnF.code" :options="reasonOpts" :props="cascProps" placeholder="级别 → 性质 → 条款" style="width:210px" filterable clearable/></div>
+        <div class="sw-fitem"><span class="sw-flabel">发生日期</span><el-date-picker v-model="wnF.dateRange" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:225px"/></div>
+        <div class="sw-fitem" style="width:150px"><el-input v-model="wnF.kw" clearable @keyup.enter="wnQuery" placeholder="姓名 / 条款"/></div>
         <el-button type="primary" @click="wnQuery">查询</el-button>
         <el-button @click="wnReset">重置</el-button>
       </div>
@@ -4390,8 +4475,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function ledgerReset(){led.mine='全部';led.level='全部';led.prof='全部';led.source='全部';led.method='全部';led.pay='全部';led.dateRange=null;led.kw='';ledgerQuery()}
 
       /* 重复违规：引擎实时聚合（按当前矿口径档案），处置留痕 store.rv.done */
-      var wnF=reactive({status:'全部',team:'全部',kw:'',num:1,size:10});
-      var wnA=reactive({status:'全部',team:'全部',kw:''});
+      var wnF=reactive({status:'全部',team:'全部',code:null,dateRange:null,kw:'',num:1,size:10});
+      var wnA=reactive({status:'全部',team:'全部',code:null,dateRange:null,kw:''});
       var rvKeyLabel=computed(function(){return S.rvKeyLabel()});
       var rvBasis=computed(function(){return S.rvProfile().basis});
       function warnState(w){return w.status==='待处置'?'待处置':(/^忽略：/.test(w.disposeAct)?'已忽略':'已确认')}
@@ -4399,10 +4484,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var warnRows=computed(function(){
         return S.rvList().filter(function(w){
           if(mineF.value!=='全部'&&(w.mine||'昌兴煤矿')!==mineF.value)return false;
-          if(wnA.status==='待处置'&&w.status!=='待处置')return false;
-          if(wnA.status==='已确认'&&w.status==='待处置')return false;
+          /* 状态三态精确匹配：待处置 / 已确认 / 已忽略 */
+          if(wnA.status!=='全部'&&warnState(w)!==wnA.status)return false;
           if(wnA.team!=='全部'&&w.team!==wnA.team)return false;
-          if(wnA.kw&&(w.person+' '+w.key+' '+w.id).indexOf(wnA.kw)<0)return false;
+          /* 违反条款：该人命中条款中包含所选条款 */
+          if(wnA.code&&!(w.codes||[]).some(function(c){return c.code===wnA.code}))return false;
+          /* 发生日期：窗口内任一次发生落在所选区间 */
+          if(wnA.dateRange&&wnA.dateRange.length===2){
+            var rg=wnA.dateRange;
+            if(!(w.dates||[]).some(function(d){return d>=rg[0]&&d<=rg[1]}))return false;
+          }
+          if(wnA.kw){
+            var hay=w.person+' '+(w.team||'')+' '+(w.codes||[]).map(function(c){return c.code+' '+stdBrief(c.code)}).join(' ');
+            if(hay.indexOf(wnA.kw)<0)return false;
+          }
           return true;
         });
       });
@@ -4415,9 +4510,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var people={};all.forEach(function(w){people[w.person]=1});
         return {open:open,ok:all.length-open-ignored,ignored:ignored,people:Object.keys(people).length};
       });
-      function wnQuery(){wnA.status=wnF.status;wnA.team=wnF.team;wnA.kw=wnF.kw;wnF.num=1}
-      watchFilters(wnF,['status','team'],wnQuery);
-      function wnReset(){wnF.status='全部';wnF.team='全部';wnF.kw='';wnQuery()}
+      function wnQuery(){wnA.status=wnF.status;wnA.team=wnF.team;wnA.code=wnF.code||null;wnA.dateRange=wnF.dateRange;wnA.kw=wnF.kw;wnF.num=1}
+      watchFilters(wnF,['status','team','code','dateRange'],wnQuery);
+      function wnReset(){wnF.status='全部';wnF.team='全部';wnF.code=null;wnF.dateRange=null;wnF.kw='';wnQuery()}
 
       /* 标准 */
       var stdF=reactive({lv:'全部',kw:'',num:1,size:20});
@@ -4450,8 +4545,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       });
 
       /* 停班学习筛选 */
-      var stF=reactive({kw:'',team:'全部',lv:'全部',code:null,status:'全部',num:1,size:10});
-      var stA=reactive({kw:'',team:'全部',lv:'全部',code:null,status:'全部'});
+      var stF=reactive({kw:'',team:'全部',lv:'全部',code:null,dateRange:null,status:'全部',num:1,size:10});
+      var stA=reactive({kw:'',team:'全部',lv:'全部',code:null,dateRange:null,status:'全部'});
       var studyTeams=computed(function(){
         var m={};store.studies.forEach(function(s){if(s.team)m[s.team]=1});
         return Object.keys(m).sort(function(a,b){return a.localeCompare(b,'zh')});
@@ -4464,6 +4559,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           if(stA.team!=='全部'&&s.team!==stA.team)return false;
           if(stA.lv!=='全部'&&(s.lv||'')!==stA.lv)return false;
           if(stA.code&&stA.code!==s.code)return false;
+          /* 起止日期：停班区间与所选区间有交集 */
+          if(stA.dateRange&&stA.dateRange.length===2&&(s.start>stA.dateRange[1]||s.end<stA.dateRange[0]))return false;
           if(stA.status!=='全部'&&s.status!==stA.status)return false;
           return true;
         });
@@ -4481,9 +4578,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           avg:avg==null?'—':Math.round(avg*10)/10,
         };
       });
-      function studyQuery(){stA.kw=stF.kw.trim();stA.team=stF.team;stA.lv=stF.lv;stA.code=stF.code||null;stA.status=stF.status;stF.num=1}
-      watchFilters(stF,['team','lv','code','status'],studyQuery);
-      function studyReset(){stF.kw='';stF.team='全部';stF.lv='全部';stF.code=null;stF.status='全部';studyQuery()}
+      function studyQuery(){stA.kw=stF.kw.trim();stA.team=stF.team;stA.lv=stF.lv;stA.code=stF.code||null;stA.dateRange=stF.dateRange;stA.status=stF.status;stF.num=1}
+      watchFilters(stF,['team','lv','code','dateRange','status'],studyQuery);
+      function studyReset(){stF.kw='';stF.team='全部';stF.lv='全部';stF.code=null;stF.dateRange=null;stF.status='全部';studyQuery()}
 
       /* 弹窗：登记三违（集团角色=代矿登记：先选煤矿，按该矿条款开考核单并留痕） */
       var reg=reactive({visible:false,form:{},media:[],groupMode:false,editId:null});

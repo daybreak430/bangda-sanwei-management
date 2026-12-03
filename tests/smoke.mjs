@@ -163,7 +163,7 @@ step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).firs
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('违规级别'), '停班学习含「违规级别」列');
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('培训时长'), '停班学习「时长」改「培训时长」');
 step(!(await page.locator('.sw-pc .el-table__row').first().textContent()).includes('天培训'), '培训时长值不含「培训」二字');
-step((await page.locator('.sw-filterbar:visible .sw-flabel').allInnerTexts()).join() === '部门,违规级别,事由,状态', '停班学习筛选四项（部门/违规级别/事由/状态）');
+step((await page.locator('.sw-filterbar:visible .sw-flabel').allInnerTexts()).join() === '部门,违规级别,事由,状态,起止日期', '停班学习筛选五项（部门/违规级别/事由/状态/起止日期）');
 step((await page.locator('.sw-filterbar:visible .el-cascader').count()) === 1, '事由筛选复用考核依据级联');
 await page.locator('.sw-filterbar:visible .el-select').nth(1).click(); await sleep(300);
 await page.locator('.el-select-dropdown__item', { hasText: '严重三违' }).first().click(); await sleep(600);
@@ -198,6 +198,14 @@ step((await page.locator('.sw-pc').textContent()).includes('HX-05'), '重复违�
 {
   const hd = await page.locator('.sw-pc .el-table__header').textContent();
   step(hd.includes('违反条款') && !hd.includes('触发口径'), '重复违规列「违反条款」替代「触发口径」');
+  step((await page.locator('.sw-filterbar:visible .sw-flabel').allInnerTexts()).join() === '状态,部门,违反条款,发生日期', '重复违规筛选四项（状态/部门/违反条款/发生日期）');
+  step((await page.locator('.sw-filterbar:visible .el-cascader').count()) === 1, '违反条款复用考核依据级联');
+  step((await page.locator('.sw-filterbar:visible .el-date-editor').count()) === 1, '重复违规含发生日期筛选');
+  await page.locator('.sw-filterbar:visible .el-select').nth(0).click(); await sleep(300);
+  step((await page.locator('.el-select-dropdown__item:visible', { hasText: '已忽略' }).count()) >= 1, '状态枚举含「已忽略」');
+  await page.locator('.el-select-dropdown__item:visible', { hasText: '已忽略' }).first().click(); await sleep(600);
+  step(/共 1 条/.test(await page.locator('.sw-pc .el-pagination__total:visible').first().textContent()), '已忽略筛选生效（1 条）');
+  await page.locator('.sw-filterbar:visible button', { hasText: '重置' }).click(); await sleep(500);
   step(hd.includes('处置时间') && hd.includes('处置措施'), '处置情况拆分为「处置时间」「处置措施」');
 }
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().textContent()).includes('YB-04'), '同一人展示违反条款明细（同条款重复 YB-04）');
