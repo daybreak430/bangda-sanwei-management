@@ -26,7 +26,14 @@ step((await page.locator('[data-user-name]').textContent()) === '煤矿管理员
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
 step((await page.locator('.sw-pc .sw-lv-legend li').count()) === 4, '级别分布为堆叠条（图例固定四级）');
 step((await page.locator('.sw-pc .sw-donuts .sw-card').count()) === 3, '来源/专业/类型三环同行');
-step((await page.locator('.sw-pc .sw-boards .sw-rank-row').count()) > 0, '榜单行可点击跳转');
+step((await page.locator('.sw-pc .sw-boards .sw-rank-row').count()) > 0, '榜单区块有数据行');
+step((await page.locator('.sw-pc .sw-boards .sw-rank-row button, .sw-pc .sw-boards button.sw-rank-row').count()) === 0, '榜单行纯展示（不是按钮、不跳转）');
+step((await page.locator('.sw-pc .sw-dash-table .el-table__header th', { hasText: '操作' }).count()) === 0, '最近登记无操作列');
+{
+  await page.locator('.sw-pc .sw-dash-table .el-table__row').first().click(); await sleep(600);
+  step((await page.locator('.el-drawer:visible').count()) === 0 && (await page.locator('.el-dialog:visible').count()) === 0, '点最近登记行不弹详情');
+  step((await page.locator('.qa-sw-side-nav button.active').innerText()) === '三违总览', '点榜单行不跳走页面');
+}
 step((await page.locator('.sw-pc .sw-dash-table .el-table__row').count()) === 5, '最近登记 5 行');
 step((await page.locator('.sw-pc .sw-card-hd h4', { hasText: '最近登记' }).innerText()).includes('5 条'), '最近登记标题注明最新 5 条');
 // 总览时间范围筛选（默认本月）
