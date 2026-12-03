@@ -245,6 +245,18 @@ step(await page.locator('.swapp-head').isVisible(), '选完身份进入三违管
 step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 4, '二级页底部四子 tab（总览/三违台账/停班学习/重复违规）');
 step((await page.locator('.swapp-metrics article').count()) === 5, 'APP 总览指标 5 项');
 step((await page.locator('.swapp-fab').textContent()).includes('上报三违'), '右下角上报三违悬浮按钮');
+/* 2026-12-03：总览筛选改两个按钮并排；列表页煤矿收进「筛选」面板 */
+step((await page.locator('.swapp-ovf .swapp-dd').count()) === 1, 'APP 矿端总览仅「时间」筛选按钮');
+await page.locator('.app-bottom [data-swapp-tab="ledger"]').click(); await sleep(500);
+step((await page.locator('.swapp-chips').count()) === 0, 'APP 台账无煤矿胶囊（已收进筛选面板）');
+step((await page.locator('[data-swapp="led-filter"]').count()) === 1, 'APP 台账保留独立筛选按钮');
+await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sleep(300);
+await page.locator('.swapp-role').click(); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '集团管理员' }).click(); await sleep(900);
+step((await page.locator('.swapp-ovf .swapp-dd').count()) === 2, 'APP 集团总览「时间」「煤矿」两个按钮并排');
+step((await page.locator('.swapp-chips').count()) === 0, 'APP 集团总览不再平铺筛选胶囊');
+await page.locator('.swapp-role').click(); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(900);
 await page.locator('.app-bottom [data-swapp-tab="study"]').click(); await sleep(400);
 step((await page.locator('.swapp-fab').textContent()).includes('创建培训任务'), '停班学习右下角悬浮创建按钮（block-btn 移除）');
 await page.locator('.swapp-fab', { hasText: '创建培训任务' }).click(); await sleep(700);
