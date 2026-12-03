@@ -3157,8 +3157,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       return true;
     }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});
   }
-  /* APP 角色（W2 补回：原定义随视图区间被替换删除，dashAgg/appRecs 依赖） */
-  function appGroupMode(){return window.QA_APP_ROLE==='group'}
+  /* APP 角色（W2 补回：原定义随视图区间被替换删除，dashAgg/appRecs 依赖）。
+     window.QA_APP_ROLE 是普通全局，身份切换不触发 Vue 重算（视图挂载后 swRender 为空操作）→ 页面不刷新；
+     故经响应式 SW_APP_ROLE 取值，由外壳 applyAppRole / askAppRole 同步写入。 */
+  var SW_APP_ROLE=Vue.reactive({v:window.QA_APP_ROLE||'mine'});
+  window.SW_APP_ROLE=SW_APP_ROLE;
+  function appGroupMode(){return SW_APP_ROLE.v==='group'}
   function appRecs(){return appGroupMode()?RECORDS.concat(RECORDS_HG||[]).concat(RECORDS_EXT||[]):RECORDS}
   /* 集团各 tab 顶部煤矿胶囊筛选（SWAPP.ovm：全部/昌兴/红果，煤矿视角恒为全部） */
   function ovMineOk(r){
@@ -9505,13 +9509,20 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       var sf=document.querySelector('.qa-sq-fab');if(sf)sf.style.display='none';
       renderApp('workbench');
       /* 2026-11-26：进入 APP 不再立即选身份——点击 三违管理 / 双全日 / 历史检查 入口时再弹对应身份选择器 */
-      window.QA_APP_ROLE='';
+      setAppRole('');
     }
   }
   /* ===== APP 进入身份选择（van-action-sheet 真组件，2026-11-25 Vant 混合接入） ===== */
   window.QA_APP_ROLE='';
-  function applyAppRole(r){
+  /* 身份写入：QA_APP_ROLE 是普通全局，另同步三违 APP 的响应式角色（否则视图挂载后切换身份不刷新） */
+  function setAppRole(r){
     window.QA_APP_ROLE=r;
+    if(window.SW_APP_ROLE)window.SW_APP_ROLE.v=r;
+    /* 跨身份切换时矿筛选胶囊可能残留（矿端无胶囊但 dashAgg 仍会按 ovm 过滤），回到全部 */
+    if(window.SWAPP)window.SWAPP.ovm='全部';
+  }
+  function applyAppRole(r){
+    setAppRole(r);
     if(window.swApp&&window.swApp.active)window.swApp.render();
     /* 双全日按角色重新进入（重置点检/提交/核查阶段，避免跨角色残留） */
     if(window.sqApp&&window.sqApp.active){window.sqApp.reset();window.sqApp.enter();}
@@ -9531,6 +9542,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     window.vb.sheet({title:sw?'选择三违身份':'选择双全日身份',actions:actions,cancelText:'取消'}).then(function(a){
       if(!a)return;
       window.QA_APP_ROLE=a.role;
+      if(window.SW_APP_ROLE)window.SW_APP_ROLE.v=a.role;
       if(after)after();
       else applyAppRole(a.role);
     });

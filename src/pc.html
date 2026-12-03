@@ -2776,8 +2776,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       return true;
     }).sort(function(a,b){return b.date.localeCompare(a.date)||b.id.localeCompare(a.id)});
   }
-  /* APP 角色（W2 补回：原定义随视图区间被替换删除，dashAgg/appRecs 依赖） */
-  function appGroupMode(){return window.QA_APP_ROLE==='group'}
+  /* APP 角色（W2 补回：原定义随视图区间被替换删除，dashAgg/appRecs 依赖）。
+     window.QA_APP_ROLE 是普通全局，身份切换不触发 Vue 重算（视图挂载后 swRender 为空操作）→ 页面不刷新；
+     故经响应式 SW_APP_ROLE 取值，由外壳 applyAppRole / askAppRole 同步写入。 */
+  var SW_APP_ROLE=Vue.reactive({v:window.QA_APP_ROLE||'mine'});
+  window.SW_APP_ROLE=SW_APP_ROLE;
+  function appGroupMode(){return SW_APP_ROLE.v==='group'}
   function appRecs(){return appGroupMode()?RECORDS.concat(RECORDS_HG||[]).concat(RECORDS_EXT||[]):RECORDS}
   /* 集团各 tab 顶部煤矿胶囊筛选（SWAPP.ovm：全部/昌兴/红果，煤矿视角恒为全部） */
   function ovMineOk(r){

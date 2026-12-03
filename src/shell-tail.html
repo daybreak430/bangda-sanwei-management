@@ -331,13 +331,20 @@
       var sf=document.querySelector('.qa-sq-fab');if(sf)sf.style.display='none';
       renderApp('workbench');
       /* 2026-11-26：进入 APP 不再立即选身份——点击 三违管理 / 双全日 / 历史检查 入口时再弹对应身份选择器 */
-      window.QA_APP_ROLE='';
+      setAppRole('');
     }
   }
   /* ===== APP 进入身份选择（van-action-sheet 真组件，2026-11-25 Vant 混合接入） ===== */
   window.QA_APP_ROLE='';
-  function applyAppRole(r){
+  /* 身份写入：QA_APP_ROLE 是普通全局，另同步三违 APP 的响应式角色（否则视图挂载后切换身份不刷新） */
+  function setAppRole(r){
     window.QA_APP_ROLE=r;
+    if(window.SW_APP_ROLE)window.SW_APP_ROLE.v=r;
+    /* 跨身份切换时矿筛选胶囊可能残留（矿端无胶囊但 dashAgg 仍会按 ovm 过滤），回到全部 */
+    if(window.SWAPP)window.SWAPP.ovm='全部';
+  }
+  function applyAppRole(r){
+    setAppRole(r);
     if(window.swApp&&window.swApp.active)window.swApp.render();
     /* 双全日按角色重新进入（重置点检/提交/核查阶段，避免跨角色残留） */
     if(window.sqApp&&window.sqApp.active){window.sqApp.reset();window.sqApp.enter();}
@@ -357,6 +364,7 @@
     window.vb.sheet({title:sw?'选择三违身份':'选择双全日身份',actions:actions,cancelText:'取消'}).then(function(a){
       if(!a)return;
       window.QA_APP_ROLE=a.role;
+      if(window.SW_APP_ROLE)window.SW_APP_ROLE.v=a.role;
       if(after)after();
       else applyAppRole(a.role);
     });
