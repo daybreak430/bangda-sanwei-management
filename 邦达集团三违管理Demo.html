@@ -2629,14 +2629,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* 导出台账 / 级别管理 / 条款新增编辑已移交 PC Vue 应用（SWH.download 提供 CSV 能力） */
 
   /* ---------- 模拟演示引导：每步高亮目标，全部由用户手动操作（弹窗为 Element el-dialog） ---------- */
-  /* 判定当前是否真的打开了 el-dialog：页面上常驻多个 .el-overlay（Element 组件预建），
-     只看 display 会把它们误判成「弹窗打开」，导致聚光遮罩被整层关掉 */
+  /* 判定当前是否真的打开了弹层（el-dialog / el-drawer）：页面上常驻多个 .el-overlay（Element 组件预建），
+     只看 display 会把它们误判成「弹层打开」，导致聚光遮罩被整层关掉 */
   function dlgEl(){
     var list=document.querySelectorAll('.el-overlay');
     for(var i=0;i<list.length;i++){
       var o=list[i];
       if(o.style.display==='none')continue;
-      var d=o.querySelector('.el-dialog');
+      var d=o.querySelector('.el-dialog')||o.querySelector('.el-drawer');
       if(!d)continue;
       var r=d.getBoundingClientRect();
       if(!r.width||!r.height)continue;
@@ -2644,40 +2644,59 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     }
     return null;
   }
-  function modalPrimary(){var d=dlgEl();return d?d.querySelector('.el-dialog .el-button--primary'):null}
+  /* 弹层主操作：弹窗取 primary；抽屉（停岗培训登记）的主按钮是 success「合格，确认复岗」 */
+  function modalPrimary(){
+    var d=dlgEl();if(!d)return null;
+    return d.querySelector('.el-dialog .el-button--primary')||d.querySelector('.el-drawer .el-button--success')||null;
+  }
   function inModal(){return !!dlgEl()}
   var GUIDE=[
-    {page:'三违总览',title:'本月三违态势',desc:'总览汇总本月登记数、考核金额、未缴、停班学习与待处置预警；「重复违规预警榜」由台账实时聚合（按当前矿口径）。点「下一步」从登记开始走一遍闭环。',
+    {key:'ov',page:'三违总览',title:'本月三违态势',desc:'总览汇总本月登记数、考核金额、未缴、停班学习与待处置预警；「重复违规预警榜」由台账实时聚合（按当前矿口径）。点「下一步」从登记开始走一遍闭环。',
       target:function(){return document.querySelector('.sw-pc .sw-metrics')},manual:true},
-    {page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写（考核金额按条款级别标准带入，可修改），核对后点「确认提交」。',
+    {key:'reg',page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写（考核金额按条款级别标准带入，可修改），核对后点「确认提交」。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="register"],[data-sw="register-group"]')},
       done:function(){return !inModal()&&recTotal()>G.mark}},
-    {page:'三违台账',title:'电子开单',desc:'点击该记录的「开单」，核对《考核通知单》信息后点「确认开单并推送被考核人」。若当事人存在待处置重复违规预警，弹窗会先提示核实。',
+    {key:'ticket',page:'三违台账',title:'电子开单',desc:'点击该记录的「开单」，核对《考核通知单》信息后点「确认开单并推送被考核人」。若当事人存在待处置重复违规预警，弹窗会先提示核实。',
       target:function(){return inModal()?modalPrimary():swIdEl('[data-sw="ticket"]',G.markId)},
       done:function(){var r=RECORDS.filter(function(x){return x.id===G.markId})[0];return (!!r&&r.order==='已开单')||cntOrdered()>G.baseOrdered}},
-    {page:'三违台账',title:'缴纳登记',desc:'点击该记录的「缴纳登记」，确认缴纳方式与日期后点「确认缴纳」（缴纳登记由煤矿管理员执行，APP 职工端不透出此入口）。',
+    {key:'pay',page:'三违台账',title:'缴纳登记',desc:'点击该记录的「缴纳登记」，确认缴纳方式与日期后点「确认缴纳」（缴纳登记由煤矿管理员执行，APP 职工端不透出此入口）。',
       target:function(){return inModal()?modalPrimary():swIdEl('[data-sw="payreg"]',G.markId)},
       done:function(){var r=RECORDS.filter(function(x){return x.id===G.markId})[0];return (!!r&&r.pay!=='未缴')||cntPaid()>G.basePaid}},
-    {page:'三违台账',title:'导出考核台账',desc:'点击页头「导出考核台账」，按当前筛选导出 Excel（昌兴煤矿 YYYY 年 M 月三违考核台账，含专业 / 三违性质 / 查处方式 / 帮教人 / 考试成绩等列，标题月份随筛选单月联动）。看完点「下一步」继续。',
+    {key:'study-new',page:'停班学习',title:'安排停岗培训',desc:'点击「创建培训任务」；弹窗已按演示勾选本次这条一般三违记录、填好起止日期与帮教人，点「批量创建任务」生成停岗培训任务。',
+      target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="study-new"]')},
+      done:function(){return !inModal()&&STUDIES.length>G.baseStudy}},
+    {key:'study-exam',page:'停班学习',title:'考试成绩与复岗',desc:'点击该任务的「登记进度」，录入考试成绩后点「合格，确认复岗」；不合格则继续停岗培训，补考合格方可返岗。',
+      target:function(){
+        var d=inModal()?dlgEl():null;
+        var pass=d&&d.querySelector('[data-guide="study-pass"]');
+        return pass||swIdEl('[data-sw="study"]',G.studyId);
+      },
+      done:function(){var s=STUDIES.filter(function(x){return x.id===G.studyId})[0];return !inModal()&&!!(s&&s.status==='已复岗')}},
+    {key:'export',page:'三违台账',title:'导出考核台账',desc:'点击页头「导出考核台账」，按当前筛选导出 Excel（昌兴煤矿 YYYY 年 M 月三违考核台账，含专业 / 三违性质 / 查处方式 / 帮教人 / 考试成绩等列，标题月份随筛选单月联动）。看完点「下一步」继续。',
       target:function(){return document.querySelector('[data-sw="export"]')},manual:true},
-    {page:'重复违规',title:'重复违规预警',desc:function(){
+    {key:'warn',page:'重复违规',title:'重复违规预警',desc:function(){
         var w=warnOf(G.warnId);
         return '台账按当前矿口径实时聚合重复违规：'+(w?('「'+w.person+'」考核周期内违反 '+w.codes.length+' 项条款、共 '+w.count+' 次'):'同一周期内多次违反')+'。处置措施已自动填写，点「确认处置」留痕——已确认后再次开单将按口径自动加重（红线顶格 / 加倍）。';
       },
       target:function(){return inModal()?modalPrimary():(swIdEl('[data-sw="warn-ok"]',G.warnId)||document.querySelector('[data-sw="warn-ok"]'))},
       done:function(){var w=warnOf(G.warnId);return (!!w&&w.status!=='待处置')||cntWarnOpen()<G.baseOpenWarn}},
-    {page:'三违标准',title:'三违标准维护',desc:'条款为昌矿发〔2026〕39 号原文（无固定金额，按级别挂「考核标准」）；点「级别管理」可查看级别与自定义新增/重命名，关闭后自动继续（也可点「下一步」）。',
+    {key:'std',page:'三违标准',title:'三违标准维护',desc:'条款为昌矿发〔2026〕39 号原文（无固定金额，按级别挂「考核标准」）；点「级别管理」可查看级别与自定义新增/重命名，关闭后自动继续（也可点「下一步」）。',
       target:function(){var d=inModal()?dlgEl():null;return d?d.querySelector('.el-dialog'):document.querySelector('[data-sw="lv-mgr"]')},
       done:function(){return G.opened&&!inModal()},manual:true},
-    {page:'三违总览',title:'演示完成',desc:'已走完登记 → 开单 → 缴纳 → 导出台账 → 预警处置 → 标准维护闭环；APP 端为职工上报视角（上报三违、台账、停班、重复违规），缴纳登记仅在 PC 煤矿管理员端。数据保留在演示环境。',manual:true,end:true}
+    {key:'end',page:'三违总览',title:'演示完成',desc:'已走完登记 → 开单 → 缴纳 → 停岗培训复岗 → 导出台账 → 预警处置 → 标准维护闭环；APP 端为职工上报视角（上报三违、台账、停班、重复违规），缴纳登记仅在 PC 煤矿管理员端。数据保留在演示环境。',manual:true,end:true}
   ];
-  var G={on:false,i:-1,fillDone:false,opened:false,timer:null,hl:null,tip:null,masks:[],mark:-1,markId:'',warnId:'',baseOrdered:0,basePaid:0,baseOpenWarn:0,_adv:false,tipStep:''};
+  var G={on:false,i:-1,fillDone:false,opened:false,timer:null,hl:null,tip:null,masks:[],mark:-1,markId:'',warnId:'',studyId:'',baseOrdered:0,basePaid:0,baseOpenWarn:0,baseStudy:0,_adv:false,tipStep:''};
   function gEl(cls){return document.querySelector('.'+cls)}
-  /* 按 data-sw-id 定位表格行内的操作按钮：引导必须高亮「同一条记录」，不能取全表第一个 */
+  /* 按 data-sw-id 定位表格行内的操作按钮：引导必须高亮「同一条记录」，不能取全表第一个；
+     同名按钮在 APP 端模板里也有（隐藏、宽 0），必须跳过不可见节点 */
   function swIdEl(sel,id){
     if(!id)return null;
     var list=document.querySelectorAll(sel);
-    for(var i=0;i<list.length;i++){if(list[i].getAttribute('data-sw-id')===id)return list[i]}
+    for(var i=0;i<list.length;i++){
+      var e=list[i];
+      if(e.getAttribute('data-sw-id')!==id)continue;
+      if(e.getBoundingClientRect().width)return e;
+    }
     return null;
   }
   function recTotal(){return RECORDS.length+(RECORDS_HG?RECORDS_HG.length:0)}
@@ -2710,13 +2729,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function gShow(i){
     if(G.timer){clearInterval(G.timer);G.timer=null}
     G.i=i;var st=GUIDE[i];G.fillDone=false;G.opened=false;G._adv=false;G.tipStep='';
-    if(i===1)G.mark=recTotal();
-    if(i===2){
+    /* 基线按 key 初始化，插入步骤不会错位 */
+    if(st.key==='reg')G.mark=recTotal();
+    if(st.key==='ticket'){
       var f=RECORDS.filter(function(x){return !x.invalid&&x.order==='未开单'})[0];
       G.markId=f?f.id:'';G.baseOrdered=cntOrdered();
     }
-    if(i===3)G.basePaid=cntPaid();
-    if(i===5){
+    if(st.key==='pay')G.basePaid=cntPaid();
+    if(st.key==='study-new')G.baseStudy=STUDIES.length;
+    if(st.key==='study-exam'){
+      /* 只认本次那条记录对应的培训任务：用户跳过了创建步骤时宁可提示「跳过此步」，也不误取历史任务 */
+      var ts=STUDIES.filter(function(x){return x.recordId===G.markId})[0];
+      G.studyId=ts?ts.id:'';
+    }
+    if(st.key==='warn'){
       var l=S.rvList().filter(function(w){return w.status==='待处置'});
       G.warnId=l[0]?l[0].id:'';G.baseOpenWarn=l.length;
     }
@@ -2736,14 +2762,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   function gAuto(st){
     if(!inModal())return;
-    if(st.title==='登记一条三违'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoRegister){
+    if(st.key==='reg'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoRegister){
       window.swPc.fillDemoRegister();G.fillDone=true;
       showToast('演示：表单已自动填写，请核对后点「确认提交」。');
     }
-    if(st.title==='缴纳登记'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoPay){
+    if(st.key==='pay'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoPay){
       window.swPc.fillDemoPay();G.fillDone=true;
     }
-    if(st.title==='重复违规预警'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoWarn){
+    if(st.key==='study-new'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoStudy){
+      /* 弹窗内表格 v-if 渲染，首次可能未就绪 → 未成功不置位，下一轮重试 */
+      if(window.swPc.fillDemoStudy(G.markId)){
+        G.fillDone=true;
+        showToast('演示：已勾选该记录并填好培训信息，点「批量创建任务」。');
+      }
+    }
+    if(st.key==='study-exam'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoScore){
+      if(window.swPc.fillDemoScore())G.fillDone=true;
+    }
+    if(st.key==='warn'&&!G.fillDone&&window.swPc&&window.swPc.fillDemoWarn){
       window.swPc.fillDemoWarn();G.fillDone=true;
     }
   }
@@ -2802,24 +2838,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var vw=document.documentElement.clientWidth,vh=document.documentElement.clientHeight;
     var tw=tip.offsetWidth||320,th=tip.offsetHeight||180,GAP=14,PAD=12;
     var dRect=null;
-    if(dlg){var dd=dlg.querySelector('.el-dialog');if(dd)dRect=dd.getBoundingClientRect()}
+    if(dlg){var dd=dlg.querySelector('.el-dialog')||dlg.querySelector('.el-drawer');if(dd)dRect=dd.getBoundingClientRect()}
     var cands=[];
     if(rect){
-      var inDlg=!!(dlg&&dlg.contains(el));
       var cx=rect.left+rect.width/2-tw/2,cy=rect.top+rect.height/2-th/2;
       var down={l:rect.width>vw*.6?vw-tw-24:cx,t:rect.bottom+GAP};
       var up={l:rect.width>vw*.6?vw-tw-24:cx,t:rect.top-GAP-th};
       /* 弹窗内目标：左右候选以「弹窗边缘」为基准，直接落在弹窗外的空白区，不压表单 */
       var right={l:(dRect?Math.max(rect.right,dRect.right):rect.right)+GAP,t:cy};
       var left={l:(dRect?Math.min(rect.left,dRect.left):rect.left)-GAP-tw,t:cy};
-      cands=inDlg?[right,down,left,up]:[down,right,left,up];
+      /* 目标在弹窗内时优先落到弹窗下方空白（页脚之外），其次两侧，最后才是弹窗内上方 */
+      cands=[down,right,left,up];
     }else cands=[{l:vw-tw-24,t:vh-th-24}];
     var best=null,bestScore=1e9;
     for(var i2=0;i2<cands.length;i2++){
       var c=cands[i2];
       var cl=Math.min(Math.max(PAD,c.l),Math.max(PAD,vw-tw-8));
       var ct=Math.min(Math.max(PAD,c.t),Math.max(PAD,vh-th-8));
-      var score=(rect?ovArea(cl,ct,tw,th,rect):0)*100+((cl!==c.l||ct!==c.t)?2:0)+i2*.5;
+      var score=(rect?ovArea(cl,ct,tw,th,rect):0)*100+((cl!==c.l||ct!==c.t)?.5:0)+i2*.6;
       if(dRect&&ovArea(cl,ct,tw,th,dRect)>0)score+=30; /* 尽量不压住弹窗表单 */
       if(score<bestScore){bestScore=score;best={l:cl,t:ct}}
     }
@@ -2848,9 +2884,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             if(mi)mi.click();
           }
         }catch(err){}
-        /* 演示从干净状态起步：清空台账筛选与详情弹窗，否则目标行可能被筛掉导致高亮落空 */
+        /* 演示从干净状态起步：清空台账/停班筛选与详情弹窗，否则目标行可能被筛掉导致高亮落空 */
         try{if(window.swPc&&window.swPc.resetLedger)window.swPc.resetLedger()}catch(err){}
-        G.on=true;G._adv=false;G.markId='';G.warnId='';
+        try{if(window.swPc&&window.swPc.resetStudy)window.swPc.resetStudy()}catch(err){}
+        G.on=true;G._adv=false;G.markId='';G.warnId='';G.studyId='';
         var f=gEl('qa-sw-fab');if(f)f.style.display='none';
         gShow(0);
       }
@@ -3668,8 +3705,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </template>
     <template #footer>
       <template v-if="study.s&&study.s.exam&&study.s.status==='学习中'">
-        <el-button type="danger" @click="studySubmit(false)">不合格，继续学习</el-button>
-        <el-button type="success" @click="studySubmit(true)">合格，确认复岗</el-button>
+        <el-button type="danger" data-guide="study-fail" @click="studySubmit(false)">不合格，继续学习</el-button>
+        <el-button type="success" data-guide="study-pass" @click="studySubmit(true)">合格，确认复岗</el-button>
       </template>
       <el-button v-else type="primary" @click="study.visible=false">关闭</el-button>
     </template>
@@ -4537,6 +4574,27 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
       function fillDemoPay(){if(payR.visible&&!payR.form.date)payR.form.date=today()}
       function fillDemoWarn(){if(wok.visible&&!wok.act)wok.act='加倍考核并全队通报（演示处置）'}
+      /* 创建停岗培训：翻到目标记录所在页并勾选、补齐必填（列表按姓名排序，本次记录常在后面的页） */
+      function fillDemoStudy(recId){
+        if(!sn.visible)return false;
+        if(!sn.form.coach)sn.form.coach='刘安邦（包保技术员）';
+        if(!sn.form.range||!sn.form.range[0])sn.form.range=[S.curMonth()+'-12',S.curMonth()+'-14'];
+        var all=snRowsAll.value,idx=-1;
+        for(var i=0;i<all.length;i++){if(all[i].id===recId){idx=i;break}}
+        if(idx<0)return false;
+        if((snSel.value||[]).some(function(x){return x.id===recId}))return true;
+        var page=Math.floor(idx/5)+1;
+        if(snPage.value!==page){snPage.value=page;return false} /* 翻页后等表格重渲染，下一轮再勾 */
+        if(!snTableRef.value)return false;
+        snTableRef.value.toggleRowSelection(all[idx],true);
+        return true;
+      }
+      /* 培训成绩登记：只在未填写时补默认值，不覆盖用户手动输入 */
+      function fillDemoScore(){
+        if(!study.visible||!study.s)return false;
+        if(study.s.status==='学习中'&&(study.score===null||study.score===undefined))study.score=86;
+        return true;
+      }
 
       /* 动作路由（PC 端 document 委托进入） */
       function action(act,id,code){
@@ -4569,7 +4627,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
 
       store.ui.dept=S.isDept();store.ui.role=S.isGroup()?'group':'mine';
-      var api={action:action,fillDemoRegister:fillDemoRegister,fillDemoPay:fillDemoPay,fillDemoWarn:fillDemoWarn,resetLedger:ledgerReset,ready:true};
+      var api={action:action,fillDemoRegister:fillDemoRegister,fillDemoPay:fillDemoPay,fillDemoWarn:fillDemoWarn,fillDemoStudy:fillDemoStudy,fillDemoScore:fillDemoScore,resetLedger:ledgerReset,resetStudy:studyReset,ready:true};
       window.swPc=api;
 
       return {store:store,page:page,pageTitle:pageTitle,go:go,

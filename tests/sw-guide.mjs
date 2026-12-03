@@ -27,7 +27,7 @@ const state = () => page.evaluate(() => {
     maskOn: masks.filter(m => getComputedStyle(m).display !== 'none').length,
     fab: vis(q('.qa-sw-fab')),
     page: q('.qa-sw-side-nav button.active')?.textContent || '',
-    dialog: [...document.querySelectorAll('.el-dialog')].some(d => d.offsetParent),
+    dialog: [...document.querySelectorAll('.el-dialog,.el-drawer')].some(d => d.offsetParent),
   };
 });
 
@@ -77,34 +77,68 @@ step(s.title === '缴纳登记', 'A11 第 4 步：缴纳登记');
 
 await page.locator('[data-sw="payreg"]').first().click(); await sleep(1000);
 await page.locator('.el-dialog:visible .el-button--primary').last().click();
+
+/* 第 5 步：停岗培训（停班学习） */
+s = await waitStep('安排停岗培训');
+step(s.title === '安排停岗培训' && s.page === '停班学习', 'A12 第 5 步：切到停班学习');
+await sleep(700); s = await state();
+step(s.hlRect && s.hlRect.w > 60, 'A13 高亮「创建培训任务」按钮（宽 ' + Math.round(s.hlRect?.w || 0) + '）');
+
+await page.locator('[data-sw="study-new"]').first().click(); await sleep(1400);
+s = await state();
+step(s.dialog && s.maskOn === 0, 'A14 创建任务弹窗打开时关闭页面遮罩');
+step(/已选 1 条/.test(await page.locator('.el-dialog:visible').innerText()), 'A15 弹窗已自动勾选 1 条');
+{
+  const picked = await page.evaluate(() => {
+    const dlg = [...document.querySelectorAll('.el-dialog')].find(d => d.offsetParent);
+    const tr = [...dlg.querySelectorAll('.el-table__body tr')].find(t => t.querySelector('.el-checkbox.is-checked'));
+    return tr ? tr.innerText.replace(/\s+/g, ' ') : '';
+  });
+  step(picked.includes('张卫国') && picked.includes('一般三违'), 'A15b 勾选的是本次登记的「张卫国 / 一般三违」记录');
+}
+step((await page.locator('.el-dialog:visible .el-dialog__title').innerText()).includes('创建停岗培训任务'), 'A16 停岗培训弹窗标题正确');
+await page.locator('.el-dialog:visible .el-button--primary').last().click();
+s = await waitStep('考试成绩与复岗');
+step(s.title === '考试成绩与复岗' && s.page === '停班学习', 'A17 第 6 步：考试成绩与复岗');
+
+/* 第 6 步：登记进度（el-drawer） */
+await sleep(700);
+await page.locator('.el-table__row [data-sw="study"]').first().click(); await sleep(1300);
+s = await state();
+step(s.dialog, 'A18 培训详情抽屉打开（el-drawer 也算弹层）');
+step((await page.locator('.el-drawer:visible .el-input-number input').inputValue()) === '86', 'A19 成绩已自动带入 86 分');
+step(s.tipRect && s.hlRect && !overlap(s.tipRect, s.hlRect), 'A20 说明卡片不压「合格，确认复岗」');
+await page.locator('[data-guide="study-pass"]').click();
 s = await waitStep('导出考核台账');
-step(s.title === '导出考核台账' && s.hasNext, 'A12 第 5 步：导出（可下一步）');
+step(s.title === '导出考核台账' && s.page === '三违台账', 'A21 复岗后进第 7 步（导出）');
+
+step(s.hasNext, 'A22 导出步骤可下一步');
 {
   const dl = page.waitForEvent('download');
   await page.locator('[data-sw="export"]').click();
-  step((await dl).suggestedFilename().includes('三违考核台账'), 'A13 点导出真实下载 xlsx');
+  step((await dl).suggestedFilename().includes('三违考核台账'), 'A23 点导出真实下载 xlsx');
 }
 await sleep(600);
 await page.locator('[data-sw-guide="next"]').click();
 s = await waitStep('重复违规预警');
-step(s.title === '重复违规预警' && s.page === '重复违规', 'A14 第 6 步：重复违规预警');
+step(s.title === '重复违规预警' && s.page === '重复违规', 'A24 第 8 步：重复违规预警');
 
 await page.locator('[data-sw="warn-ok"]').first().click(); await sleep(1100);
 await page.locator('.el-dialog:visible .el-button--primary').last().click();
 s = await waitStep('三违标准维护');
-step(s.title === '三违标准维护' && s.page === '三违标准', 'A15 处置后自动进第 7 步（原会卡死）');
+step(s.title === '三违标准维护' && s.page === '三违标准', 'A25 处置后自动进第 9 步');
 
 await page.locator('[data-sw="lv-mgr"]').click(); await sleep(1000);
-step((await state()).dialog, 'A16 级别管理弹窗打开');
+step((await state()).dialog, 'A26 级别管理弹窗打开');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').last().click();
 s = await waitStep('演示完成');
-step(s.title === '演示完成' && s.page === '三违总览', 'A17 关闭弹窗后进第 8 步（完成）');
-step(await page.locator('.qa-sw-fab').isVisible() === false, 'A18 完成前仍不显示悬浮按钮');
+step(s.title === '演示完成' && s.page === '三违总览', 'A27 关闭弹窗后进第 10 步（完成）');
+step((await page.locator('.qa-sw-guide-tip .gt-step').innerText()).includes('/ 10 步'), 'A28 步骤总数为 10');
+step(await page.locator('.qa-sw-fab').isVisible() === false, 'A29 完成前仍不显示悬浮按钮');
 
 await page.locator('[data-sw-guide="next"]').click(); await sleep(700);
 s = await state();
-step(!s.title && !s.fab === false, 'A19 结束演示后悬浮按钮恢复');
-step(await page.locator('.qa-sw-fab').isVisible(), 'A19b 悬浮按钮恢复可见');
+step(await page.locator('.qa-sw-fab').isVisible(), 'A30 结束演示后悬浮按钮恢复可见');
 
 /* ── B. 跳过演示 ── */
 await page.locator('.qa-sw-fab').click(); await sleep(800);
@@ -142,8 +176,8 @@ s = await waitStep('缴纳登记');
 step(s.title === '缴纳登记', 'D6 缴纳步骤有可点入口（不再需要跳过）');
 await page.locator('[data-sw="payreg"]').first().click(); await sleep(900);
 await page.locator('.el-dialog:visible .el-button--primary').last().click();
-s = await waitStep('导出考核台账');
-step(s.title === '导出考核台账', 'D7 继续第 5 步');
+s = await waitStep('安排停岗培训');
+step(s.title === '安排停岗培训', 'D7 继续第 5 步（停岗培训）');
 await page.locator('[data-sw-guide="skip"]').click(); await sleep(400);
 
 console.log('\nerrors:', errors.length ? errors : 'none');
