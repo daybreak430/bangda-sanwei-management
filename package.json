@@ -8,6 +8,7 @@
     "serve": "node scripts/serve.mjs",
     "check": "npm run build:check && node scripts/check.mjs",
     "test:browser": "node tests/smoke.mjs",
+    "test:guide": "node tests/sw-guide.mjs",
     "publish:axhub": "node scripts/publish-axhub.mjs",
     "test:sq": "node tests/sq.mjs"
   },
@@ -15,6 +16,7 @@
     "playwright": "1.63.0"
   },
   "dependencies": {
+    "acorn": "^8.19.0",
     "element-plus": "^2.14.8",
     "vant": "^4.10.2",
     "vue": "^3.5.45"
