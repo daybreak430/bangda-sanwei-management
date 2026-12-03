@@ -90,6 +90,8 @@ step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿管理
 
 // 停班学习 / 重复违规分页
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
+step((await page.locator('.sw-pc .sw-metrics article').count()) === 4, '停班学习指标 4 项（任务/学习中/已复岗/平均成绩）');
+step((await page.locator('.sw-pc .sw-metrics article').nth(3).innerText()).includes('平均考试成绩'), '停班学习含平均考试成绩卡');
 step(/共 12 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '停班学习 12 条分页');
 step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('培训签到'), '停班学习无「培训签到」列（最新考试成绩列）');
 step(await page.locator('[data-sw="study-export"]').isVisible(), '停班学习导出台账按钮');

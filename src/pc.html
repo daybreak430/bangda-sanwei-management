@@ -296,7 +296,8 @@
 /* 三违管理 PC 端（浅色，复用 bd 令牌） */
 .sw-reg-std{margin-top:4px;font-size:12px;line-height:1.5;color:#86909c}
 /* 指标卡：与双全日 .sq-metrics 同一视觉语言（12px 圆角 + 微阴影）；台账页也用，勿写「5 卡专用」选择器 */
-.sw-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0}
+.sw-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0 0 14px}
+.sw-ov>.sw-metrics{margin-bottom:0}
 .sw-metrics article{position:relative;min-height:92px;padding:13px 16px 12px;border:1px solid #eef0f4;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(18,42,76,.04)}
 .sw-metrics article b{display:block;color:#1f2328;font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.2px;padding-right:56px}
 .sw-metrics article>span{display:block;margin-top:5px;color:#6b7785;font-size:12.5px}
@@ -3040,7 +3041,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <section v-else-if="page==='三违台账'">
     <div class="sw-metrics sw-metrics4">
       <article><b>{{ledgerAgg.cnt}}</b><span>考核单（当前筛选）</span></article>
-      <article><b>{{ledgerAgg.amt}}</b><span>应收金额（元）</span></article>
+      <article><b>{{nf(ledgerAgg.amt)}}</b><span>应收金额（元）</span></article>
       <article><b>{{ledgerAgg.ok}}</b><span>已缴 / 代扣</span></article>
       <article class="warn"><b>{{ledgerAgg.no}}</b><span>未缴</span></article>
     </div>
@@ -3124,6 +3125,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   <!-- 停班学习 -->
   <section v-else-if="page==='停班学习'">
+    <div class="sw-metrics sw-metrics4">
+      <article><b>{{studyAgg.total}}</b><span>培训任务（当前筛选）</span></article>
+      <article><b>{{studyAgg.learning}}</b><span>学习中</span></article>
+      <article><b>{{studyAgg.back}}</b><span>已复岗</span></article>
+      <article :class="{warn:studyAgg.avg!=='—'&&studyAgg.avg<60}"><b>{{studyAgg.avg}}</b><span>平均考试成绩</span></article>
+    </div>
     <section class="page-card">
       <div class="sw-filterbar">
         <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
@@ -3155,13 +3162,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   <!-- 重复违规 -->
   <section v-else-if="page==='重复违规'">
+    <div class="sw-metrics sw-metrics4">
+      <article class="warn"><b>{{warnAgg.open}}</b><span>待处置</span></article>
+      <article><b>{{warnAgg.ok}}</b><span>已确认处置</span></article>
+      <article><b>{{warnAgg.ignored}}</b><span>已忽略</span></article>
+      <article><b>{{warnAgg.people}}</b><span>涉及人员</span></article>
+    </div>
     <section class="page-card">
-      <div class="sw-metrics sw-metrics4">
-        <article class="warn"><b>{{warnAgg.open}}</b><span>待处置</span></article>
-        <article><b>{{warnAgg.ok}}</b><span>已确认处置</span></article>
-        <article><b>{{warnAgg.ignored}}</b><span>已忽略</span></article>
-        <article><b>{{warnAgg.people}}</b><span>涉及人员</span></article>
-      </div>
       <div class="sw-filterbar">
         <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="wnF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待处置" value="待处置"/><el-option label="已确认" value="已确认"/></el-select></div>
@@ -3703,6 +3710,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         });
       });
       var studyPage=computed(function(){return studyRows.value.slice((stF.num-1)*stF.size,stF.num*stF.size)});
+      /* 停班学习指标卡：任务/学习中/已复岗/平均成绩（只算已出成绩的，无成绩记 —） */
+      var studyAgg=computed(function(){
+        var rows=studyRows.value;
+        var scored=rows.filter(function(x){return x.score!==''&&x.score!=null});
+        var avg=scored.length?(scored.reduce(function(a,x){return a+Number(x.score)},0)/scored.length):null;
+        return {
+          total:rows.length,
+          learning:rows.filter(function(x){return x.status==='学习中'}).length,
+          back:rows.filter(function(x){return x.status==='已复岗'}).length,
+          avg:avg==null?'—':Math.round(avg*10)/10,
+        };
+      });
       function studyQuery(){stA.kw=stF.kw.trim();stA.status=stF.status;stF.num=1}
       function studyReset(){stF.kw='';stF.status='全部';studyQuery()}
 
@@ -4303,7 +4322,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         study:study,studySubmit:studySubmit,
         wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,rvKeyLabel:rvKeyLabel,rvBasis:rvBasis,ticketRv:ticketRv,clauseBrief:clauseBrief,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
-        stF:stF,studyRows:studyRows,studyPage:studyPage,studyQuery:studyQuery,studyReset:studyReset,wnQuery:wnQuery,
+        stF:stF,studyRows:studyRows,studyPage:studyPage,studyAgg:studyAgg,studyQuery:studyQuery,studyReset:studyReset,wnQuery:wnQuery,
         warnPage:warnPage,
         sa:sa,confirmStdAdd:confirmStdAdd,
         se:se,confirmStdEdit:confirmStdEdit,
