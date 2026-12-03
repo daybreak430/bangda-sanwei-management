@@ -54,6 +54,7 @@ step((await page.locator('.sw-pc .el-table__row').count()) === 20, '标准库首
 step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('范围'), '标准库「范围」列已移除');
 step(await page.locator('[data-sw="std-export"]').isVisible(), '三违标准导出按钮');
 step(await page.locator('[data-sw="std-import"]').isVisible(), '三违标准导入 CSV 按钮');
+step((await page.locator('[data-sw="lv-mgr"]').count()) === 0, '标准页无「级别管理」入口（级别按制度固定）');
 {
   const dlStd = page.waitForEvent('download');
   await page.locator('[data-sw="std-export"]').click(); await sleep(400);

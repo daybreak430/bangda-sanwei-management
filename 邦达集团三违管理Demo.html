@@ -822,12 +822,6 @@ body.app-on .sw-form-grid .sw-dlg-title{margin:4px 0 -2px;padding:6px 9px;font-s
 .sw-chip.lc-blue{background:rgba(22,104,250,.08);border-color:rgba(22,104,250,.3);color:#1668fa}
 .sw-chip.lc-orange{background:rgba(230,162,60,.12);border-color:rgba(230,162,60,.35);color:#d47806}
 .sw-chip.lc-red{background:rgba(245,108,108,.1);border-color:rgba(245,108,108,.32);color:#e34d59;font-weight:600}
-.lv-swatches{display:flex;gap:6px}
-.lv-swatch{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 8px;border:1px solid #dcdfe6;border-radius:6px;background:#fff;font-size:12px;color:#4e5969;cursor:pointer}
-.lv-swatch i{width:10px;height:10px;border-radius:50%}
-.lv-swatch.on{border-color:#1668fa;background:rgba(22,104,250,.06);color:#1668fa;font-weight:600}
-.lv-cname{display:inline-flex;align-items:center;gap:6px;font-size:12px;color:#4e5969}
-.lv-cname i{width:10px;height:10px;border-radius:50%}
 .swapp-fab.lift{bottom:136px}
 .swapp-draft{position:fixed;right:14px;bottom:86px;z-index:20;height:36px;padding:0 14px;border:1px solid #d7e1f5;border-radius:18px;background:#fff;color:#1f2328;font-size:13px;font-weight:600;box-shadow:0 6px 18px rgba(9,20,48,.12);display:flex;align-items:center;gap:6px;cursor:pointer}
 .swapp-draft em{font-style:normal;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:#e5484d;color:#fff;font-size:11px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
@@ -2626,7 +2620,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     bindCounters(document.querySelector('.modal-body'));
   }
 
-  /* 导出台账 / 级别管理 / 条款新增编辑已移交 PC Vue 应用（SWH.download 提供 CSV 能力） */
+  /* 导出台账 / 条款新增编辑已移交 PC Vue 应用（SWH.download 提供 CSV 能力） */
 
   /* ---------- 模拟演示引导：每步高亮目标，全部由用户手动操作（弹窗为 Element el-dialog） ---------- */
   /* 判定当前是否真的打开了弹层（el-dialog / el-drawer）：页面上常驻多个 .el-overlay（Element 组件预建），
@@ -2680,12 +2674,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       },
       target:function(){return inModal()?modalPrimary():(swIdEl('[data-sw="warn-ok"]',G.warnId)||document.querySelector('[data-sw="warn-ok"]'))},
       done:function(){var w=warnOf(G.warnId);return (!!w&&w.status!=='待处置')||cntWarnOpen()<G.baseOpenWarn}},
-    {key:'std',page:'三违标准',title:'三违标准维护',desc:'条款为昌矿发〔2026〕39 号原文（无固定金额，按级别挂「考核标准」）；点「级别管理」可查看级别与自定义新增/重命名，关闭后自动继续（也可点「下一步」）。',
-      target:function(){var d=inModal()?dlgEl():null;return d?d.querySelector('.el-dialog'):document.querySelector('[data-sw="lv-mgr"]')},
-      done:function(){return G.opened&&!inModal()},manual:true},
+    {key:'std',page:'三违标准',title:'三违标准维护',desc:'条款为昌矿发〔2026〕39 号原文（无固定金额，按级别挂「考核标准」）；级别按制度固定为一般 / 严重 / 特别严重 / 红线四级，条款可新增，也可导出 xlsx 或导入更新（编号留空自动生成、已存在则更新）。看完点「下一步」结束演示。',
+      target:function(){return document.querySelector('[data-sw="std-export"]')},manual:true},
     {key:'end',page:'三违总览',title:'演示完成',desc:'已走完登记 → 开单 → 缴纳 → 停岗培训复岗 → 导出台账 → 预警处置 → 标准维护闭环；APP 端为职工上报视角（上报三违、台账、停班、重复违规），缴纳登记仅在 PC 煤矿管理员端。数据保留在演示环境。',manual:true,end:true}
   ];
-  var G={on:false,i:-1,fillDone:false,opened:false,timer:null,hl:null,tip:null,masks:[],mark:-1,markId:'',warnId:'',studyId:'',baseOrdered:0,basePaid:0,baseOpenWarn:0,baseStudy:0,_adv:false,tipStep:''};
+  var G={on:false,i:-1,fillDone:false,timer:null,hl:null,tip:null,masks:[],mark:-1,markId:'',warnId:'',studyId:'',baseOrdered:0,basePaid:0,baseOpenWarn:0,baseStudy:0,_adv:false,tipStep:''};
   function gEl(cls){return document.querySelector('.'+cls)}
   /* 按 data-sw-id 定位表格行内的操作按钮：引导必须高亮「同一条记录」，不能取全表第一个；
      同名按钮在 APP 端模板里也有（隐藏、宽 0），必须跳过不可见节点 */
@@ -2728,7 +2721,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function swGo(p){setPage(p);window.qaEnterSanwei()}
   function gShow(i){
     if(G.timer){clearInterval(G.timer);G.timer=null}
-    G.i=i;var st=GUIDE[i];G.fillDone=false;G.opened=false;G._adv=false;G.tipStep='';
+    G.i=i;var st=GUIDE[i];G.fillDone=false;G._adv=false;G.tipStep='';
     /* 基线按 key 初始化，插入步骤不会错位 */
     if(st.key==='reg')G.mark=recTotal();
     if(st.key==='ticket'){
@@ -2754,7 +2747,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function gTick(st){
     if(!G.on)return;
     var im=inModal();
-    if(im)G.opened=true;
     gAuto(st);
     gPlace(st);
     /* 弹窗内状态已变也不算完成：等弹窗关闭后再推进，避免跳过关闭动画与确认结果 */
@@ -3282,7 +3274,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-button data-sw="std-export">导出</el-button>
           <el-button data-sw="std-import">导入</el-button>
           <span class="sw-btn-sep" aria-hidden="true"></span>
-          <el-button data-sw="lv-mgr">级别管理</el-button>
           <el-button type="primary" data-sw="std-add">新增条款</el-button>
         </template>
       </template>
@@ -3732,48 +3723,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <el-form label-position="top"><el-form-item label="忽略理由" required><el-input v-model="wig.reason" type="textarea" :maxlength="100" show-word-limit :rows="3"/></el-form-item></el-form>
     <el-alert type="error" :closable="false" title="忽略将留痕（操作人 / 时间 / 理由），预警不再提示。"/>
     <template #footer><el-button @click="wig.visible=false">取消</el-button><el-button type="danger" @click="confirmWarnIgnore">确认忽略</el-button></template>
-  </el-dialog>
-
-  <!-- 弹窗：级别管理 -->
-  <el-dialog v-model="lvDlg.visible" title="三违级别管理" width="760px">
-    <div style="display:flex;justify-content:flex-end;margin-bottom:10px"><el-button type="primary" size="small" @click="lvAddOpen">新增级别</el-button></div>
-    <el-table :data="lvRows" size="small">
-      <el-table-column label="级别" width="170"><template #default="s">
-        <template v-if="lvDlg.editIdx===s.$index"><el-input v-model="lvDlg.draft.name" :maxlength="10" size="small" placeholder="级别名称"/></template>
-        <template v-else><el-tag size="small" :type="lvType(s.row.name)">{{s.row.name}}</el-tag></template>
-      </template></el-table-column>
-      <el-table-column label="条款数" width="90"><template #default="s"><span class="qa-num">{{s.row.count}}</span></template></el-table-column>
-      <el-table-column label="文字颜色" width="220"><template #default="s">
-        <div v-if="lvDlg.editIdx===s.$index" class="lv-swatches">
-          <button v-for="c in colorOpts" :key="c.k" type="button" class="lv-swatch" :class="{on:lvDlg.draft.color===c.k}" @click="lvDlg.draft.color=c.k"><i :style="{background:c.hex}"></i>{{c.label}}</button>
-        </div>
-        <template v-else><span class="lv-cname"><i :style="{background:colorHex(store.lmeta[s.row.name]||'blue')}"></i>{{colorLabel(store.lmeta[s.row.name]||'blue')}}</span></template>
-      </template></el-table-column>
-      <el-table-column label="操作"><template #default="s">
-        <template v-if="lvDlg.editIdx===s.$index">
-          <el-button type="primary" size="small" @click="lvSave(s.$index)">保存</el-button>
-          <el-button size="small" @click="lvDlg.editIdx=-1">取消</el-button>
-        </template>
-        <template v-else>
-          <el-button link type="primary" size="small" @click="lvEdit(s.$index)">编辑</el-button>
-          <el-button link type="danger" size="small" @click="lvDel(s.$index)">删除</el-button>
-        </template>
-      </template></el-table-column>
-    </el-table>
-    <template #footer><el-button @click="lvDlg.visible=false">关闭</el-button></template>
-  </el-dialog>
-
-  <!-- 弹窗：新增级别（独立按钮-表单） -->
-  <el-dialog v-model="lvAddDlg.visible" title="新增级别" width="420px" append-to-body>
-    <el-form label-position="top">
-      <el-form-item label="级别名称" required><el-input v-model="lvAddDlg.name" :maxlength="10" placeholder="如：较严重三违"/></el-form-item>
-      <el-form-item label="文字颜色">
-        <div class="lv-swatches">
-          <button v-for="c in colorOpts" :key="c.k" type="button" class="lv-swatch" :class="{on:lvAddDlg.color===c.k}" @click="lvAddDlg.color=c.k"><i :style="{background:c.hex}"></i>{{c.label}}</button>
-        </div>
-      </el-form-item>
-    </el-form>
-    <template #footer><el-button @click="lvAddDlg.visible=false">取消</el-button><el-button type="primary" @click="lvAddConfirm">确定新增</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：新增条款 -->
@@ -4306,48 +4255,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         wig.visible=false;ElMessage.success('重复违规预警（'+w.person+'）已忽略（留痕）。');
       }
 
-      /* 弹窗：级别管理 / 条款 */
-      var lvDlg=reactive({visible:false,editIdx:-1,draft:{name:'',color:'blue'}});
-      var lvAddDlg=reactive({visible:false,name:'',color:'blue'});
-      var colorOpts=[{k:'blue',label:'蓝',hex:'#409eff'},{k:'orange',label:'橙',hex:'#e6a23c'},{k:'red',label:'红',hex:'#f56c6c'}];
-      function colorHex(k){return ({blue:'#409eff',orange:'#e6a23c',red:'#f56c6c'})[k]||'#409eff'}
-      function colorLabel(k){return ({blue:'蓝',orange:'橙',red:'红'})[k]||'蓝'}
-      var lvRows=computed(function(){return store.levels.map(function(l){return {name:l,count:store.std.filter(function(x){return x.lv===l}).length}})});
-      function openLevelsDlg(){lvDlg.editIdx=-1;lvDlg.visible=true}
-      /* 行内编辑：编辑→进入编辑态（名称 + 颜色）→保存 / 取消；重命名同步更新全部条款归属 */
-      function lvEdit(i){lvDlg.draft={name:store.levels[i],color:store.lmeta[store.levels[i]]||'blue'};lvDlg.editIdx=i}
-      function lvSave(i){
-        var nv=(lvDlg.draft.name||'').trim(),old=store.levels[i];
-        if(!nv){ElMessage.warning('级别名称不能为空。');return}
-        if(store.levels.indexOf(nv)>=0&&nv!==old){ElMessage.warning('级别「'+nv+'」已存在。');return}
-        store.std.forEach(function(x){if(x.lv===old)x.lv=nv});
-        store.levels[i]=nv;
-        if(store.lmeta[old]!=null){store.lmeta[nv]=store.lmeta[old];delete store.lmeta[old]}
-        store.lmeta[nv]=lvDlg.draft.color;
-        lvDlg.editIdx=-1;
-        ElMessage.success('级别「'+nv+'」已保存（名称 / 颜色全端生效）。');
-      }
-      function lvAddOpen(){lvAddDlg.name='';lvAddDlg.color='blue';lvAddDlg.visible=true}
-      function lvAddConfirm(){
-        var nv=lvAddDlg.name.trim();
-        if(!nv){ElMessage.warning('请填写级别名称。');return}
-        if(store.levels.indexOf(nv)>=0){ElMessage.warning('级别「'+nv+'」已存在。');return}
-        store.levels.push(nv);store.lmeta[nv]=lvAddDlg.color;
-        lvAddDlg.visible=false;
-        ElMessage.success('级别「'+nv+'」已新增，可在新增条款时选用。');
-      }
-      function lvDel(i){
-        var name=store.levels[i];
-        if(store.levels.length<=1){ElMessage.warning('至少保留一个级别，不可删除。');return}
-        var n=store.std.filter(function(x){return x.lv===name}).length;
-        if(n>0){ElMessage.warning('「'+name+'」下还有 '+n+' 条条款，请先调整归属后再删除。');return}
-        ElementPlus.ElMessageBox.confirm('确定删除级别「'+name+'」？删除后不可恢复。','删除级别',{type:'warning',confirmButtonText:'确认删除',cancelButtonText:'取消'}).then(function(){
-          store.levels.splice(i,1);
-          delete store.lmeta[name];
-          if(lvDlg.editIdx>=store.levels.length)lvDlg.editIdx=-1;
-          ElMessage.success('级别「'+name+'」已删除。');
-        }).catch(function(){});
-      }
+      /* 弹窗：条款（级别按制度固定，不提供级别维护入口） */
       var sa=reactive({visible:false,form:{lv:'',text:'',std:'',cat:''}});
       function openStdAddDlg(){sa.form={lv:store.levels[0],text:'',std:store.assess[store.levels[0]]||'',cat:store.cats[0]};sa.visible=true}
       /* 级别切换时按制度第九条预填该级别的考核标准原文（可再手动调整） */
@@ -4612,7 +4520,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         else if(act==='std-export')exportStdXlsx();
         else if(act==='std-import')importStd();
         else if(act==='std-edit')openStdEditDlg(code);
-        else if(act==='lv-mgr')openLevelsDlg();
         else if(act==='study-new')openStudyNewDlg();
         else if(act==='study'){
           /* 停班学习页按钮传 SB- 任务 id；台账「学习」按钮传记录 id —— 两种都识别，查不到才落创建表单 */
@@ -4645,7 +4552,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         study:study,studySubmit:studySubmit,
         wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,rvKeyLabel:rvKeyLabel,rvBasis:rvBasis,ticketRv:ticketRv,clauseBrief:clauseBrief,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
-        lvDlg:lvDlg,lvRows:lvRows,lvSave:lvSave,lvDel:lvDel,lvEdit:lvEdit,lvAddDlg:lvAddDlg,lvAddOpen:lvAddOpen,lvAddConfirm:lvAddConfirm,colorOpts:colorOpts,colorHex:colorHex,colorLabel:colorLabel,
         stF:stF,studyRows:studyRows,studyPage:studyPage,studyQuery:studyQuery,studyReset:studyReset,wnQuery:wnQuery,
         warnPage:warnPage,
         sa:sa,confirmStdAdd:confirmStdAdd,

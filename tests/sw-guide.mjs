@@ -128,11 +128,12 @@ await page.locator('.el-dialog:visible .el-button--primary').last().click();
 s = await waitStep('三违标准维护');
 step(s.title === '三违标准维护' && s.page === '三违标准', 'A25 处置后自动进第 9 步');
 
-await page.locator('[data-sw="lv-mgr"]').click(); await sleep(1000);
-step((await state()).dialog, 'A26 级别管理弹窗打开');
-await page.locator('.el-dialog:visible .el-dialog__headerbtn').last().click();
+step((await page.locator('[data-sw="lv-mgr"]').count()) === 0, 'A26 标准页已无「级别管理」入口');
+step(!(await page.locator('.sw-pc').innerText()).includes('级别管理'), 'A26b 页面无「级别管理」文案残留');
+step((await page.locator('[data-sw="std-add"]').count()) === 1, 'A26c 新增条款入口仍在');
+await page.locator('[data-sw-guide="next"]').click();
 s = await waitStep('演示完成');
-step(s.title === '演示完成' && s.page === '三违总览', 'A27 关闭弹窗后进第 10 步（完成）');
+step(s.title === '演示完成' && s.page === '三违总览', 'A27 第 9 步点下一步后进第 10 步（完成）');
 step((await page.locator('.qa-sw-guide-tip .gt-step').innerText()).includes('/ 10 步'), 'A28 步骤总数为 10');
 step(await page.locator('.qa-sw-fab').isVisible() === false, 'A29 完成前仍不显示悬浮按钮');
 
