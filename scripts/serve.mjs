@@ -15,7 +15,8 @@ createServer((req, res) => {
   if (!file.startsWith(root) || !existsSync(file) || !readFileSync && false) { res.writeHead(404); res.end('not found'); return; }
   try {
     const data = readFileSync(file);
-    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream' });
+    /* 本地预览禁用缓存：构建后刷新即可看到最新产物，避免误判「改动没生效」 */
+    res.writeHead(200, { 'Content-Type': TYPES[extname(file)] || 'application/octet-stream', 'Cache-Control': 'no-store, must-revalidate' });
     res.end(data);
   } catch { res.writeHead(404); res.end('not found'); }
 }).listen(PORT, () => console.log(`serve: http://127.0.0.1:${PORT}/`));
