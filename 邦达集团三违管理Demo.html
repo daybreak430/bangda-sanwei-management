@@ -9912,10 +9912,13 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         '<div>'
         +'<template v-if="S.page===\'workbench\'">'
         +'<div class="app-head">工作台</div><div class="app-content">'
-        +'<section class="app-section"><h2>三违管理</h2>'
+        +'<section class="app-section"><h2>常用功能</h2>'
         +'<van-grid :column-num="4" :border="false" :gutter="4">'
         +'<van-grid-item class="app-icon" v-bind="{\'data-swapp-open\':\'\'}">'
         +'<template #default><span class="glyph"><svg class="icon"><use href="#i-alert"/></svg></span><span class="app-icon-t">三违管理</span></template>'
+        +'</van-grid-item>'
+        +'<van-grid-item class="app-icon" v-bind="{\'data-app-hazard\':\'\'}">'
+        +'<template #default><span class="glyph"><svg class="icon"><use href="#i-search"/></svg></span><span class="app-icon-t">隐患排查</span></template>'
         +'</van-grid-item></van-grid></section>'
         +'<section class="app-section"><h2>双全日</h2>'
         +'<van-grid :column-num="4" :border="false" :gutter="4">'
@@ -10015,6 +10018,16 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     if(e.target.closest('[data-swapp-open]')&&window.swApp){askAppRole('sw',function(){window.swApp.reset();window.swApp.enter()});return}
     if(e.target.closest('[data-sqapp-open]')&&window.sqApp){askAppRole('sq',function(){window.sqApp.reset();window.sqApp.enter()});return}
     if(e.target.closest('[data-sqapp-history]')&&window.sqApp){askAppRole('sq',function(){window.sqApp.reset();window.sqApp.openHistory()});return}
+    /* 隐患排查为占位入口（2026-12-03）：排查能力已并入双全日（实测实量 → 问题汇总），提示后跳转已有页面 */
+    if(e.target.closest('[data-app-hazard]')&&window.sqApp){
+      window.vb.confirm({title:'隐患排查',confirmText:'去双全日',cancelText:'知道了',
+        message:'隐患排查已并入「双全日」模块：进入后按地点实测实量，发现不符合项在「问题汇总」登记并转隐患/三违。'
+      }).then(function(ok){
+        if(!ok)return;
+        askAppRole('sq',function(){window.sqApp.reset();window.sqApp.enter()});
+      });
+      return;
+    }
   });
 
   /* ===== 启动 ===== */
