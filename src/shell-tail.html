@@ -390,7 +390,7 @@
       casc:{show:false,title:'',options:[],value:'',resolve:null},
       date:{show:false,title:'',value:null,resolve:null},
       time:{show:false,title:'',cols:[],value:[],resolve:null},
-      cal:{show:false,resolve:null}
+      cal:{show:false,value:null,title:'',resolve:null}
     });
     function closePick(v){B.pick.show=false;var r=B.pick.resolve;B.pick.resolve=null;if(r)r(v)}
     /* 动作面板关闭：vant close-on-click-action 下 update:show(false) 同步先到、select 在 nextTick 才发——
@@ -457,7 +457,7 @@
         +'<div class="vb-time"><van-popup :show="B.time.show" position="bottom" round @update:show="timeHide" :lock-scroll="false">'
         +'<van-picker v-model="B.time.value" :title="B.time.title" :columns="B.time.cols" @confirm="timeOk" @cancel="closeTime(null)"/>'
         +'</van-popup></div>'
-        +'<div class="vb-cal"><van-calendar :show="B.cal.show" type="range" :min-date="calMin" :max-date="calMax" color="#1668fa" :allow-same-day="true" :lock-scroll="false" poppable @confirm="calOk" @update:show="calHide" @close="calHide"/></div>'
+        +'<div class="vb-cal"><van-calendar :default-date="B.cal.value" :title="B.cal.title" :show="B.cal.show" type="range" :min-date="calMin" :max-date="calMax" color="#1668fa" :allow-same-day="true" :lock-scroll="false" poppable @confirm="calOk" @update:show="calHide" @close="calHide"/></div>'
         +'</div>'
     });
     app.use(window.vant);
@@ -555,6 +555,13 @@
       /* 日历（van-calendar type=range）：resolve ['YYYY-MM-DD','YYYY-MM-DD'] 或 null */
       calendar:function(o){
         return new Promise(function(res){
+          /* value=['YYYY-MM-DD','YYYY-MM-DD'] 预填当前区间（与 PC 自定义预填一致）；vant 只吃 Date 对象，缺省不预选 */
+          B.cal.title=(o&&o.title)||'选择日期';
+          var v=o&&o.value;
+          B.cal.value=(v&&v[0]&&v[1])?v.map(function(d){
+            var m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(d);
+            return m?new Date(Number(m[1]),Number(m[2])-1,Number(m[3])):new Date(d);
+          }):null;
           B.cal.resolve=res;
           B.cal.show=true;
         });
@@ -840,14 +847,9 @@
     if(e.target.closest('[data-swapp-open]')&&window.swApp){askAppRole('sw',function(){window.swApp.reset();window.swApp.enter()});return}
     if(e.target.closest('[data-sqapp-open]')&&window.sqApp){askAppRole('sq',function(){window.sqApp.reset();window.sqApp.enter()});return}
     if(e.target.closest('[data-sqapp-history]')&&window.sqApp){askAppRole('sq',function(){window.sqApp.reset();window.sqApp.openHistory()});return}
-    /* 隐患排查为占位入口（2026-12-03）：排查能力已并入双全日（实测实量 → 问题汇总），提示后跳转已有页面 */
-    if(e.target.closest('[data-app-hazard]')&&window.sqApp){
-      window.vb.confirm({title:'隐患排查',confirmText:'去双全日',cancelText:'知道了',
-        message:'隐患排查已并入「双全日」模块：进入后按地点实测实量，发现不符合项在「问题汇总」登记并转隐患/三违。'
-      }).then(function(ok){
-        if(!ok)return;
-        askAppRole('sq',function(){window.sqApp.reset();window.sqApp.enter()});
-      });
+    /* 隐患排查为占位入口（2026-12-03）：排查能力已并入双全日（实测实量 → 问题汇总），轻提示即可 */
+    if(e.target.closest('[data-app-hazard]')){
+      vant.showToast({message:'跳转已有页面',teleport:'.phone'});
       return;
     }
   });
