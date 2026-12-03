@@ -24,6 +24,10 @@ step((await page.locator('.pc-tab.disabled').count()) === 4, '其余 4 项禁用
 step((await page.locator('.qa-sw-side-nav button').count()) === 5, '侧栏 5 菜单（罚款管理并入台账）');
 step((await page.locator('[data-user-name]').textContent()) === '煤矿管理员', '默认角色：煤矿管理员');
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
+step((await page.locator('.sw-pc .sw-lv-legend li').count()) === 4, '级别分布为堆叠条（图例固定四级）');
+step((await page.locator('.sw-pc .sw-donuts .sw-card').count()) === 3, '来源/专业/类型三环同行');
+step((await page.locator('.sw-pc .sw-boards .sw-rank-row').count()) > 0, '榜单行可点击跳转');
+step((await page.locator('.sw-pc .sw-dash-table .el-table__row').count()) === 4, '最近登记 4 行精简表');
 
 // 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);

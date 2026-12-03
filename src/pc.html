@@ -295,12 +295,17 @@
 ::-webkit-scrollbar-thumb:hover{background:#a9b6c5}
 /* 三违管理 PC 端（浅色，复用 bd 令牌） */
 .sw-reg-std{margin-top:4px;font-size:12px;line-height:1.5;color:#86909c}
-.sw-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin:16px 0}
-.sw-metrics article{min-height:96px;padding:16px 18px;border:1px solid #e4e7ed;border-radius:4px;background:#fff}
-.sw-metrics article b{display:block;color:#303133;font-size:24px;font-weight:600;line-height:1.15;font-variant-numeric:tabular-nums}
-.sw-metrics article span{display:block;margin-top:6px;color:#909399;font-size:13px}
-.sw-metrics article.warn b{color:#f56c6c}
-.sw-cards2{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:14px 0}
+/* 指标卡：与双全日 .sq-metrics 同一视觉语言（12px 圆角 + 微阴影）；台账页也用，勿写「5 卡专用」选择器 */
+.sw-metrics{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px;margin:0}
+.sw-metrics article{position:relative;min-height:92px;padding:13px 16px 12px;border:1px solid #eef0f4;border-radius:12px;background:#fff;box-shadow:0 3px 12px rgba(18,42,76,.04)}
+.sw-metrics article b{display:block;color:#1f2328;font-size:26px;font-weight:650;line-height:1.15;font-variant-numeric:tabular-nums;letter-spacing:-.2px;padding-right:56px}
+.sw-metrics article>span{display:block;margin-top:5px;color:#6b7785;font-size:12.5px}
+.sw-metrics article>em{display:block;margin-top:2px;font-style:normal;color:#a8abb2;font-size:11.5px;line-height:1.4;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sw-metrics article.warn b{color:#d4380d}
+.sw-metrics .sw-delta{position:absolute;top:13px;right:13px;height:20px;padding:0 7px;border-radius:10px;font-size:11.5px;font-weight:600;font-style:normal;line-height:20px;font-variant-numeric:tabular-nums}
+.sw-delta.up{color:#d4380d;background:#fdecec}
+.sw-delta.down{color:#0f8a5f;background:#e9f6ef}
+.sw-delta.flat{color:#86909c;background:#f2f4f8}
 .sw-pie-wrap{display:flex;align-items:center;gap:16px}
 .sw-legend{display:flex;flex-direction:column;gap:7px;min-width:0;flex:1}
 .sw-lg-row{display:flex;align-items:center;gap:8px;font-size:13px;color:#4e5969;line-height:1.3}
@@ -312,6 +317,48 @@
 .swapp-card .sw-lg-row{font-size:12px}
 .sw-card{border:1px solid var(--bd-border);border-radius:var(--bd-r-sm);background:#fff;padding:14px 16px}
 .sw-card>h4{margin:0 0 10px;font-size:14px;font-weight:600;color:var(--bd-text)}
+/* ===== 总览 dashboard（2026-12-03 重排）：头带 / KPI / 主图区 / 榜单区 ===== */
+.sw-ov{display:flex;flex-direction:column;gap:12px}
+.sw-ov-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:24px}
+.sw-ov-period{font-size:12.5px;color:#8a97a8}
+.sw-ov-period b{color:#1f2328;font-weight:600;margin-right:6px}
+.sw-ov-main{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,3fr);gap:14px}
+.sw-donuts{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.sw-boards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.sw-boards.is-group{grid-template-columns:repeat(3,minmax(0,1fr))}
+.sw-card-hd{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 8px}
+.sw-card-hd h4{margin:0;font-size:14px;font-weight:600;color:var(--bd-text)}
+.sw-donuts .sw-card{padding:14px}
+.sw-donuts .sw-card-hd h4{font-size:13.5px}
+.sw-donuts .sw-pie-wrap{gap:10px}
+.sw-donuts .sw-pie-wrap svg{flex:none}
+.sw-donuts .sw-legend{gap:4px;max-height:120px;overflow:auto}
+.sw-donuts .sw-lg-row{font-size:11.5px;gap:5px}
+.sw-donuts .sw-lg-row i{width:8px;height:8px;border-radius:2px}
+.sw-donuts .sw-lg-row em{width:auto;margin-left:3px;font-size:10.5px;color:#9aa4b2}
+/* 级别分布：横向堆叠占比条 */
+.sw-lv-total{display:flex;align-items:baseline;gap:6px;margin:0 0 10px}
+.sw-lv-total b{font-size:26px;font-weight:650;line-height:1.15;color:#1f2328;font-variant-numeric:tabular-nums;letter-spacing:-.2px}
+.sw-lv-total span{font-size:12.5px;color:#8a97a8}
+.sw-lv-track{display:flex;gap:2px;height:26px;border-radius:6px;overflow:hidden;background:#f2f4f8}
+.sw-lv-track.is-empty{display:grid;place-items:center;height:30px;border:1px dashed #e4e7ed;background:#fafbfc;color:#a8abb2;font-size:12px}
+.sw-lv-seg{flex-basis:0;min-width:0;transition:flex-grow .2s var(--bd-ease)}
+.sw-lv-legend{display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin:10px 0 0;padding:0;list-style:none}
+.sw-lv-legend li{display:flex;align-items:center;gap:7px;min-width:0;font-size:12.5px;color:#4e5969}
+.sw-lv-legend li>i{width:9px;height:9px;border-radius:2px;flex:none}
+.sw-lv-legend li>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sw-lv-legend li>b{margin-left:auto;color:#1f2328;font-weight:600;font-variant-numeric:tabular-nums}
+.sw-lv-legend li>em{width:34px;text-align:right;font-size:11.5px;font-style:normal;color:#a8abb2}
+.sw-lv-legend li.zero>i{opacity:.28}
+.sw-lv-legend li.zero>b,.sw-lv-legend li.zero>em{color:#c3c8d1}
+/* 榜单行可点击 */
+.sw-rank-row.lnk{display:flex;align-items:center;justify-content:space-between;gap:10px;width:100%;margin:0;padding:4px 8px;border:0;border-bottom:1px dashed #f0f2f6;border-radius:6px;background:none;text-align:left;font:inherit;font-size:13px;cursor:pointer;transition:background .12s}
+.sw-rank-row.lnk:hover{background:#f5f8ff}
+.sw-rank-row.lnk:last-of-type{border-bottom:0}
+.sw-empty{display:grid;place-items:center;min-height:104px;color:#a8abb2;font-size:12.5px}
+.sw-dash-table .el-table__cell{padding:2px 0}
+.sw-dash-table .sw-row-link{cursor:pointer}
+.qa-cell-sub{margin-top:2px;font-size:11.5px;color:#a8abb2;line-height:1.3}
 .sw-bar-row{display:grid;grid-template-columns:110px 1fr 46px;gap:10px;align-items:center;margin:7px 0;font-size:12.5px}
 .sw-bar-row .lb{color:var(--bd-text-2);text-align:right}
 .sw-bar-row .tk{height:10px;border-radius:6px;background:#edf1f7;overflow:hidden}
@@ -458,7 +505,11 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .sw-chip.payVoid{background:#f1f4f9;border-color:var(--bd-border);color:var(--bd-text-3)}
 .sw-chip.srcOut{background:#f1ecfb;border-color:#ddd2f3;color:#7c5cd6}
 .sw-dim td{opacity:.55}
-@media(max-width:1250px){.sw-metrics{grid-template-columns:repeat(3,1fr)}.sw-cards2{grid-template-columns:1fr}}
+/* 总览三档断点：1380 起主图区上下排（窄卡三环图例会截字）、1250 KPI 3 列、1100 全单列 */
+@media(max-width:1380px){.sw-ov-main{grid-template-columns:1fr}.sw-boards.is-group{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:1250px){.sw-metrics{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media(max-width:1100px){.sw-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .sw-donuts,.sw-boards,.sw-boards.is-group{grid-template-columns:1fr}}
 .sidebar.sw-mode>.side-nav,.sidebar.sw-mode>.side-title{display:none}
 .qa-sw-side{padding:18px 8px 0}
 .qa-sw-side-title{padding:0 12px 12px;font-size:13px;font-weight:600;letter-spacing:.4px;color:var(--bd-text-2)}
@@ -1088,6 +1139,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     function fmtMoney(n){return String(n)+' 元'}
     function monthOf(d){return d.slice(0,7)}
     function curMonth(){return '2026-11'}
+    /* 上一个月（跨年安全）：'2026-01' → '2025-12' */
+    function prevMonth(m){
+      m=m||curMonth();
+      var y=Number(m.slice(0,4)),n=Number(m.slice(5,7))-1;
+      if(n<1){n=12;y--}
+      return y+'-'+('0'+n).slice(-2);
+    }
     /* 角色区分：缴纳登记由安监部执行（默认角色=安监部；集团管理员只看数据）；上报三违全员可做 */
     function isGroup(){try{return (JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole)==='group'}catch(e){return false}}
     function isDept(){return !isGroup()}
@@ -1104,21 +1162,26 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var pal=PIE_COLORS[kind]||{},keys=order||Object.keys(map);
       return keys.map(function(k){return {label:k,value:map[k]||0,color:pal[k]||'#909399'}}).filter(function(x){return x.value>0});
     }
-    function donutSvg(items,total){
+    /* 级别配色单一来源：环形图、堆叠条、图例都走这里，避免两套色板漂移 */
+    function lvColor(l){return (PIE_COLORS.lv||{})[l]||'#909399'}
+    /* opt.size 可缩小环形（总览三小环用 104）；不传时与旧版逐像素一致 */
+    function donutSvg(items,total,opt){
       total=total||0;
+      opt=opt||{};
+      var size=opt.size||120,k=size/120,c=size/2;
       var segs='',legend='',off=25;
       items.forEach(function(x){
         var pct=total?x.value/total*100:0,p1=Math.round(pct*10)/10;
         if(p1<=0)return;
-        segs+='<circle cx="60" cy="60" r="46" fill="none" stroke="'+x.color+'" stroke-width="16" pathLength="100" stroke-dasharray="'+p1+' '+(100-p1)+'" stroke-dashoffset="'+off+'"/>';
+        segs+='<circle cx="'+c+'" cy="'+c+'" r="'+(46*k)+'" fill="none" stroke="'+x.color+'" stroke-width="'+(16*k)+'" pathLength="100" stroke-dasharray="'+p1+' '+(100-p1)+'" stroke-dashoffset="'+off+'"/>';
         off-=p1;
         legend+='<span class="sw-lg-row"><i style="background:'+x.color+'"></i><span class="lb">'+x.label+'</span><b>'+x.value+'</b><em>'+Math.round(pct)+'%</em></span>';
       });
-      if(!segs)segs='<circle cx="60" cy="60" r="46" fill="none" stroke="#f2f4f8" stroke-width="16"/>';
-      return '<div class="sw-pie-wrap"><svg width="120" height="120" viewBox="0 0 120 120" role="img" aria-label="占比">'
-        +'<circle cx="60" cy="60" r="46" fill="none" stroke="#f2f4f8" stroke-width="16"/>'+segs
-        +'<text x="60" y="58" text-anchor="middle" font-size="22" font-weight="700" fill="#1f2328">'+total+'</text>'
-        +'<text x="60" y="75" text-anchor="middle" font-size="11" fill="#86909c">本月合计</text></svg>'
+      if(!segs)segs='<circle cx="'+c+'" cy="'+c+'" r="'+(46*k)+'" fill="none" stroke="#f2f4f8" stroke-width="'+(16*k)+'"/>';
+      return '<div class="sw-pie-wrap"><svg width="'+size+'" height="'+size+'" viewBox="0 0 '+size+' '+size+'" role="img" aria-label="占比">'
+        +'<circle cx="'+c+'" cy="'+c+'" r="'+(46*k)+'" fill="none" stroke="#f2f4f8" stroke-width="'+(16*k)+'"/>'+segs
+        +'<text x="'+c+'" y="'+(c-2)+'" text-anchor="middle" font-size="'+(22*k)+'" font-weight="700" fill="#1f2328">'+total+'</text>'
+        +'<text x="'+c+'" y="'+(c+15*k)+'" text-anchor="middle" font-size="'+(11*k)+'" fill="#86909c">本月合计</text></svg>'
         +'<div class="sw-legend">'+legend+'</div></div>';
     }
     function download(name,rows){
@@ -1244,7 +1307,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(applied)return {applied:true,msg:'该当事人已确认重复违规（违反 '+hit.codes.length+' 项条款、共 '+hit.count+' 次）。'+p.basis+' 本单'+p.ticketNote+'。'};
       return {applied:false,msg:'该当事人存在待处置重复违规预警（'+hit.count+' 次），请核实后再开单。'};
     }
-    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,isGroup:isGroup,download:download,downloadXlsx:downloadXlsx,downloadXlsxSheets:downloadXlsxSheets,pieItems:pieItems,donutSvg:donutSvg,
+    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,prevMonth:prevMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,isGroup:isGroup,download:download,downloadXlsx:downloadXlsx,downloadXlsxSheets:downloadXlsxSheets,pieItems:pieItems,donutSvg:donutSvg,lvColor:lvColor,
       rvProfile:rvProfile,rvKeyLabel:rvKeyLabel,rvList:rvList,rvForPerson:rvForPerson};
   })();
 })();
@@ -1260,6 +1323,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function fmtMoney(n){return S.fmtMoney(n)}
   function monthOf(d){return S.monthOf(d)}
   function curMonth(){return S.curMonth()}
+  function prevMonth(){return S.prevMonth()}
   function findStd(code){return S.findStd(code)}
   function stdBrief(code){return S.stdBrief(code)}
   function levelChip(lv){var c=(LMETA&&LMETA[lv])||'blue';return '<span class="sw-chip lc-'+c+'">'+esc(lv)+'</span>'}
@@ -1346,23 +1410,26 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(SWAPP.active)swRender();
   }
 
-  /* 总览聚合（PC 与 APP 端共用同一口径） */
+  /* 总览聚合（PC 与 APP 端共用同一口径）：未缴=已开单未缴；停岗培训=本月任务数；预警跟随煤矿筛选 */
   function dashAgg(){
     /* APP 集团总览按煤矿筛选（SWAPP.ovm=全部/昌兴煤矿/红果煤矿） */
-    var base=appRecs();
-    try{if(window.SWAPP&&window.SWAPP.ovm&&window.SWAPP.ovm!=='全部'){var fm=window.SWAPP.ovm;base=base.filter(function(r){return (r.mine||'昌兴煤矿')===fm})}}catch(e){}
+    var base=appRecs(),fm=null;
+    try{if(window.SWAPP&&window.SWAPP.ovm&&window.SWAPP.ovm!=='全部')fm=window.SWAPP.ovm}catch(e){}
+    if(fm)base=base.filter(function(r){return (r.mine||'昌兴煤矿')===fm});
+    var mineOk=function(x){return !fm||(x.mine||'昌兴煤矿')===fm};
     var cur=base.filter(function(r){return monthOf(r.date)===curMonth()&&!r.invalid});
-    var prev=base.filter(function(r){return monthOf(r.date)==='2026-10'&&!r.invalid});
+    var prev=base.filter(function(r){return monthOf(r.date)===prevMonth()&&!r.invalid});
     var money=cur.reduce(function(s,r){return s+r.amount},0);
-    var unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
-    var stops=cur.filter(function(r){var st=findStd(r.code);return st&&(st.lv==='一般三违'||st.lv==='严重三违')}).length;
-    var openWarns=S.rvList().filter(function(w){return w.status==='待处置'}).length;
+    var unpaid=cur.filter(function(r){return r.order==='已开单'&&r.pay==='未缴'}).length;
+    var tasks=((window.SWStore&&window.SWStore.studies)||[]).filter(function(s){return mineOk(s)&&monthOf(s.start)===curMonth()});
+    var stops=tasks.length;
+    var openWarns=S.rvList().filter(function(w){return w.status==='待处置'&&mineOk(w)}).length;
     var bySrc={},byLv={},byTeam={},byProf={},byStype={};
     cur.forEach(function(r){bySrc[r.source]=(bySrc[r.source]||0)+1;byLv[r.level]=(byLv[r.level]||0)+1;byTeam[r.team]=(byTeam[r.team]||0)+1;byProf[r.prof||'—']=(byProf[r.prof||'—']||0)+1;byStype[r.stype||'—']=(byStype[r.stype||'—']||0)+1});
     var maxSrc=Math.max(1,Math.max.apply(null,Object.keys(bySrc).map(function(k){return bySrc[k]})));
     var lvOrder=LEVELS.slice().reverse();
     var teams=Object.keys(byTeam).sort(function(a,b){return byTeam[b]-byTeam[a]}).slice(0,3);
-    var recent=base.filter(function(r){return !r.invalid}).slice().sort(function(a,b){return b.date.localeCompare(a.date)}).slice(0,5);
+    var recent=base.filter(function(r){return !r.invalid}).slice().sort(function(a,b){return b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))}).slice(0,5);
     return {cur:cur,prev:prev,money:money,unpaid:unpaid,stops:stops,openWarns:openWarns,bySrc:bySrc,byLv:byLv,byTeam:byTeam,byProf:byProf,byStype:byStype,maxSrc:maxSrc,lvOrder:lvOrder,teams:teams,recent:recent};
   }
   function barRow_UNUSED(label,count,max,cls){
@@ -2264,7 +2331,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   function inModal(){return !!dlgEl()}
   var GUIDE=[
-    {key:'ov',page:'三违总览',title:'本月三违态势',desc:'总览汇总本月登记数、考核金额、未缴、停班学习与待处置预警；「重复违规预警榜」由台账实时聚合（按当前矿口径）。点「下一步」从登记开始走一遍闭环。',
+    {key:'ov',page:'三违总览',title:'本月三违态势',desc:'总览汇总本月登记数、考核金额、已开单未缴、停岗培训任务与待处置预警；「重复违规预警榜」由台账实时聚合（按当前矿口径）。点「下一步」从登记开始走一遍闭环。',
       target:function(){return document.querySelector('.sw-pc .sw-metrics')},manual:true},
     {key:'reg',page:'三违台账',title:'登记一条三违',desc:'点击「登记三违」；表单已按演示自动填写（考核金额按条款级别标准带入，可修改），核对后点「确认提交」。',
       target:function(){return inModal()?modalPrimary():document.querySelector('[data-sw="register"],[data-sw="register-group"]')},
@@ -2672,8 +2739,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'      <div class="swapp-metrics">'
     +'        <article class="full"><b>{{ov.cur.length}}</b><span>本月三违（上月 {{ov.prev.length}}）</span></article>'
     +'        <article><b>{{ov.money}}</b><span>本月考核金额（元）</span></article>'
-    +'        <article class="warn"><b>{{ov.unpaid}}</b><span>未缴</span></article>'
-    +'        <article><b>{{ov.stops}}</b><span>停班学习人次</span></article>'
+    +'        <article class="warn"><b>{{ov.unpaid}}</b><span>已开单未缴</span></article>'
+    +'        <article><b>{{ov.stops}}</b><span>停岗培训任务</span></article>'
     +'        <article class="warn"><b>{{ov.openWarns}}</b><span>待处置预警</span></article>'
     +'      </div>'
     +'      <div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>发现来源占比（本月）</h4><div v-html="srcPie"></div></div></div>'
@@ -2692,8 +2759,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'      <div class="swapp-metrics">'
     +'        <article class="full"><b>{{ov.cur.length}}</b><span>本月三违（两矿合计）</span></article>'
     +'        <article><b>{{ov.money}}</b><span>本月考核金额（元）</span></article>'
-    +'        <article class="warn"><b>{{ov.unpaid}}</b><span>未缴</span></article>'
-    +'        <article><b>{{ov.stops}}</b><span>停班学习人次</span></article>'
+    +'        <article class="warn"><b>{{ov.unpaid}}</b><span>已开单未缴</span></article>'
+    +'        <article><b>{{ov.stops}}</b><span>停岗培训任务</span></article>'
     +'      </div>'
     +'      <div class="swapp-sec" style="margin-top:10px"><div class="swapp-card"><h4>各矿本月对比</h4>'
     +'        <div class="swapp-rank" v-for="m in mineCompare()" :key="m.mine"><span class="n">{{m.mine}}</span><span class="c">{{m.cnt}} 起 · {{m.amt}} 元 · 未缴 {{m.unpaid}}</span></div>'
@@ -2905,56 +2972,66 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   </div>
 
   <!-- 三违总览 -->
-  <section v-if="page==='三违总览'">
-    <div v-if="isGroup" class="sw-filterbar" style="margin:2px 0 0">
-      <div class="sw-fitem"><span class="sw-flabel">煤矿</span><el-select v-model="ovMine" style="width:150px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
+  <section v-if="page==='三违总览'" class="sw-ov">
+    <div class="sw-ov-head">
+      <div class="sw-ov-period"><b>{{dash.period}}</b>· 数据截至 {{dash.asOf.slice(5)}}</div>
+      <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span>
+        <el-select v-model="ovMine" style="width:140px"><el-option label="全部" value="全部"/><el-option label="昌兴煤矿" value="昌兴煤矿"/><el-option label="红果煤矿" value="红果煤矿"/></el-select></div>
     </div>
     <div class="sw-metrics">
-      <article><b>{{dash.cur.length}}</b><span>本月三违（上月 {{dash.prev.length}}）</span></article>
-      <article><b>{{dash.money}}</b><span>本月考核金额（元）</span></article>
-      <article class="warn"><b>{{dash.unpaid}}</b><span>未缴</span></article>
-      <article><b>{{dash.stops}}</b><span>停班学习人次</span></article>
-      <article class="warn"><b>{{dash.openWarns}}</b><span>待处置预警</span></article>
+      <article><b>{{dash.cur.length}}</b><i class="sw-delta" :class="dash.d1.cls">{{dash.d1.text}}</i><span>本月三违（起）</span><em>上月 {{dash.prev.length}} 起</em></article>
+      <article><b>{{nf(dash.money)}}</b><i class="sw-delta" :class="dash.d2.cls">{{dash.d2.text}}</i><span>本月考核金额（元）</span><em>人均 {{nf(dash.avgAmt)}} 元</em></article>
+      <article class="warn"><b>{{dash.unpaid}}</b><i class="sw-delta" :class="dash.d3.cls">{{dash.d3.text}}</i><span>已开单未缴（单）</span><em>待开单 {{dash.pending}} · 未缴 {{nf(dash.unpaidAmt)}} 元</em></article>
+      <article><b>{{dash.tasks}}</b><i class="sw-delta" :class="dash.d4.cls">{{dash.d4.text}}</i><span>停岗培训任务（项）</span><em>学习中 {{dash.taskLearning}} · 已复岗 {{dash.taskBack}}</em></article>
+      <article class="warn"><b>{{dash.warnNA?'—':dash.openWarns}}</b><span>待处置预警（条）</span><em>{{dash.warnNA?'红果暂无预警数据':'涉及 '+dash.warnPeople+' 人'}}</em></article>
     </div>
-    <div class="sw-cards2" v-if="isGroup" style="grid-template-columns:1fr">
-      <div class="sw-card"><h4>各矿本月对比</h4>
-        <div class="sw-rank-row" v-for="m in mineAgg" :key="m.mine"><span class="n">{{m.mine}}</span><span class="c">{{m.cnt}} 起 · {{m.amt}} 元 · 未缴 {{m.unpaid}} · 红线 {{m.red}}</span></div>
-        <div class="qa-dim" style="margin-top:8px;font-size:12px">集团口径：所辖两矿汇总，明细见三违台账（可切矿查看）</div>
+    <div class="sw-ov-main">
+      <div class="sw-card">
+        <div class="sw-card-hd"><h4>级别分布</h4><el-button link type="primary" size="small" data-sw="page" data-sw-page="三违台账">明细</el-button></div>
+        <div class="sw-lv-total"><b>{{dash.cur.length}}</b><span>起 · 红线 {{dash.redCount}} 起</span></div>
+        <div class="sw-lv-track" :class="{'is-empty':!dash.cur.length}" role="img" :aria-label="dash.lvAria">
+          <i v-for="l in dash.lvBars" :key="l.label" class="sw-lv-seg" :style="{flexGrow:l.value,background:l.color}" :title="l.label+'：'+l.value+' 起（'+l.pct+'%）'"></i>
+          <template v-if="!dash.cur.length">本月暂无登记</template>
+        </div>
+        <ul class="sw-lv-legend">
+          <li v-for="l in dash.lvSegs" :key="l.label" :class="{zero:!l.value}"><i :style="{background:l.color}"></i><span>{{l.label}}</span><b>{{l.value}}</b><em>{{l.pct}}%</em></li>
+        </ul>
+      </div>
+      <div class="sw-donuts">
+        <div class="sw-card"><div class="sw-card-hd"><h4>发现来源</h4></div><div v-html="srcPieHtml"></div></div>
+        <div class="sw-card"><div class="sw-card-hd"><h4>专业分布</h4></div><div v-html="profPieHtml"></div></div>
+        <div class="sw-card"><div class="sw-card-hd"><h4>三违类型</h4></div><div v-html="stypePieHtml"></div></div>
       </div>
     </div>
-    <div class="sw-cards2">
-      <div class="sw-card"><h4>发现来源占比（本月）</h4><div v-html="srcPieHtml"></div></div>
-      <div class="sw-card"><h4>级别分布（本月）</h4><div v-html="lvPieHtml"></div></div>
-      <div class="sw-card"><h4>专业分布（本月）</h4><div v-html="profPieHtml"></div></div>
-      <div class="sw-card"><h4>三违类型分布（本月）</h4><div v-html="stypePieHtml"></div></div>
-      <div class="sw-card"><h4>重复违规预警榜</h4>
-        <div v-for="w in warnRows.slice(0,5)" :key="w.id" class="sw-rank-row"><span class="n">{{w.person}} · {{w.team}}</span><span class="c">违反 {{w.codes.length}} 项条款 · {{w.count}} 次</span></div>
+    <div class="sw-boards" :class="{'is-group':isGroup&&ovMine==='全部'}">
+      <div class="sw-card" v-if="isGroup&&ovMine==='全部'">
+        <div class="sw-card-hd"><h4>各矿本月对比</h4></div>
+        <div class="sw-rank-row" v-for="m in mineAgg" :key="m.mine"><span class="n">{{m.mine}}</span><span class="c">{{m.cnt}} 起 · {{nf(m.amt)}} 元 · 未缴 {{m.unpaid}} · 红线 {{m.red}}</span></div>
       </div>
-      <div class="sw-card"><h4>高频条款（本月）</h4>
-        <div v-for="h in hotClauses" :key="h.code" class="sw-rank-row"><span class="n">{{h.label}}</span><span class="c">{{h.count}} 次 · {{h.amt}} 元</span></div>
+      <div class="sw-card">
+        <div class="sw-card-hd"><h4>重复违规预警</h4><el-button link type="primary" size="small" data-sw="page" data-sw-page="重复违规">全部 {{dash.openWarns}}</el-button></div>
+        <button type="button" class="sw-rank-row lnk" v-for="w in dash.warnTop" :key="w.id" data-sw="page" data-sw-page="重复违规"><span class="n">{{w.person}} · {{w.team}}</span><span class="c">{{w.codes.length}} 项 · {{w.count}} 次</span></button>
+        <div class="sw-empty" v-if="!dash.warnTop.length">暂无待处置预警</div>
+      </div>
+      <div class="sw-card">
+        <div class="sw-card-hd"><h4>高频条款</h4><el-button link type="primary" size="small" data-sw="page" data-sw-page="三违标准">标准库</el-button></div>
+        <button type="button" class="sw-rank-row lnk" v-for="h in hotClauses" :key="h.code" data-sw="page" data-sw-page="三违标准"><span class="n">{{h.label}}</span><span class="c">{{h.count}} 次 · {{nf(h.amt)}} 元</span></button>
+        <div class="sw-empty" v-if="!hotClauses.length">本月暂无高频条款</div>
       </div>
     </div>
-    <section class="page-card" style="margin-top:16px">
-      <div class="sw-sub" style="margin:0 0 10px"><b>最近登记</b><el-button link type="primary" data-sw="page" data-sw-page="三违台账">进入三违台账 →</el-button></div>
-      <el-table :data="dash.recent" style="width:100%">
-        <el-table-column v-if="isGroup" label="煤矿" width="100"><template #default="s">{{s.row.mine||'昌兴煤矿'}}</template></el-table-column>
-        <el-table-column label="考核日期" width="110"><template #default="s">{{s.row.date}}</template></el-table-column>
-        <el-table-column label="发生时间" width="86"><template #default="s">{{s.row.time}}</template></el-table-column>
-        <el-table-column prop="person" label="姓名" width="90"/>
+    <section class="page-card" style="padding:14px 16px">
+      <div class="sw-card-hd"><h4>最近登记</h4><el-button link type="primary" size="small" data-sw="page" data-sw-page="三违台账">进入三违台账 →</el-button></div>
+      <el-table class="sw-dash-table" :data="dash.recent" size="small" style="width:100%" :row-class-name="dashRowCls" empty-text="当前筛选暂无记录" @row-click="openDashRow">
+        <el-table-column v-if="isGroup" label="煤矿" width="92"><template #default="s">{{s.row.mine||'昌兴煤矿'}}</template></el-table-column>
+        <el-table-column label="考核时间" width="112"><template #default="s"><span class="qa-num" :title="s.row.date+' '+s.row.time">{{s.row.date.slice(5)}} {{s.row.time}}</span></template></el-table-column>
+        <el-table-column label="人员" width="120"><template #default="s"><div>{{s.row.person}}</div><div class="qa-cell-sub">{{s.row.team}}</div></template></el-table-column>
         <el-table-column label="考核依据" show-overflow-tooltip><template #default="s">{{s.row.content}}</template></el-table-column>
-        <el-table-column label="级别" width="120"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
-        <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
-        <el-table-column label="开票情况" width="100"><template #default="s">
-          <template v-if="s.row.invalid"><el-tag size="small" type="info">已作废</el-tag></template>
-          <template v-else-if="s.row.order==='未开单'"><el-tag size="small" type="info">待开单</el-tag></template>
-          <template v-else><el-tag size="small">已开票</el-tag></template>
+        <el-table-column label="级别" width="112"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag></template></el-table-column>
+        <el-table-column label="金额（元）" width="92" align="right"><template #default="s"><span class="qa-num">{{nf(s.row.amount)}}</span></template></el-table-column>
+        <el-table-column label="票据 / 缴纳" width="150"><template #default="s">
+          <el-tag size="small" :type="dashPayType(s.row)">{{dashPayText(s.row)}}</el-tag>
+          <div class="qa-cell-sub">{{(s.row.invalid||s.row.order==='未开单')?'—':payTime(s.row)}}</div>
         </template></el-table-column>
-        <el-table-column label="缴纳状态" width="100"><template #default="s">
-          <template v-if="s.row.invalid">—</template>
-          <template v-else-if="s.row.order==='未开单'">—</template>
-          <template v-else><el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag></template>
-        </template></el-table-column>
-        <el-table-column label="缴纳时间" width="110"><template #default="s">{{payTime(s.row)}}</template></el-table-column>
       </el-table>
     </section>
   </section>
@@ -3215,7 +3292,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </template>
     <template #footer>
       <el-button v-for="o in detailOps" :key="o.act" :type="o.primary?'primary':''" :data-sw="o.act" :data-sw-id="detail.r.id">{{o.label}}</el-button>
-      <el-button v-if="detail.r&&!detail.r.invalid" type="danger" plain data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button>
+      <el-button v-if="detail.r&&!detail.r.invalid&&!isGroup" type="danger" plain data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button>
       <el-button @click="detail.visible=false">关闭</el-button>
     </template>
   </el-drawer>
@@ -3445,39 +3522,89 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var AMT_BY_LV=store.amt;
       function canStudy(r){if(r.invalid)return false;var x=S.findStd(r.code);return !!(x&&(x.lv==='一般三违'||x.lv==='严重三违'))}
 
-      /* 总览聚合（与 APP 端 dashAgg 同口径） */
+      /* 总览聚合（与 APP 端 dashAgg 同口径）：未缴=已开单未缴；停岗培训=本月任务数；预警跟随煤矿筛选 */
+      function nf(n){return String(Math.round(n||0)).replace(/\B(?=(\d{3})+(?!\d))/g,',')}
+      function deltaCnt(a,b){
+        if(!b)return {text:a?'新增':'持平',cls:a?'up':'flat'};
+        var d=a-b;if(!d)return {text:'持平',cls:'flat'};
+        return {text:(d>0?'+':'−')+Math.abs(d)+' 起',cls:d>0?'up':'down'};
+      }
+      function deltaPct(a,b){
+        if(!b)return {text:a?'新增':'持平',cls:a?'up':'flat'};
+        var p=Math.round((a-b)/b*100);if(!p)return {text:'持平',cls:'flat'};
+        return {text:(p>0?'+':'−')+Math.abs(p)+'%',cls:p>0?'up':'down'};
+      }
       var dash=computed(function(){
-        var cur=scopedOvRecs.value.filter(function(r){return S.monthOf(r.date)===S.curMonth()&&!r.invalid});
-        var prev=scopedOvRecs.value.filter(function(r){return S.monthOf(r.date)==='2026-10'&&!r.invalid});
+        var cm=S.curMonth(),pm=S.prevMonth();
+        var mineOk=function(x){return ovMine.value==='全部'||(x.mine||'昌兴煤矿')===ovMine.value};
+        var cur=scopedOvRecs.value.filter(function(r){return S.monthOf(r.date)===cm&&!r.invalid});
+        var prev=scopedOvRecs.value.filter(function(r){return S.monthOf(r.date)===pm&&!r.invalid});
         var money=cur.reduce(function(s,r){return s+r.amount},0);
-        var unpaid=cur.filter(function(r){return r.pay==='未缴'}).length;
-        var stops=cur.filter(function(r){var st=S.findStd(r.code);return st&&st.lv!=='一般三违'}).length;
-        var openWarns=S.rvList().filter(function(w){return w.status==='待处置'}).length;
+        var prevMoney=prev.reduce(function(s,r){return s+r.amount},0);
+        var unpaidRows=cur.filter(function(r){return r.order==='已开单'&&r.pay==='未缴'});
+        var unpaid=unpaidRows.length,unpaidAmt=unpaidRows.reduce(function(s,r){return s+r.amount},0);
+        var prevUnpaid=prev.filter(function(r){return r.order==='已开单'&&r.pay==='未缴'}).length;
+        var pending=cur.filter(function(r){return r.order==='未开单'}).length;
+        var tasks=store.studies.filter(function(x){return S.monthOf(x.start)===cm&&mineOk(x)});
+        var prevTasks=store.studies.filter(function(x){return S.monthOf(x.start)===pm&&mineOk(x)}).length;
+        var warns=S.rvList().filter(function(w){return w.status==='待处置'&&mineOk(w)});
         var bySrc={},byLv={},byTeam={},byProf={},byStype={};
         cur.forEach(function(r){bySrc[r.source]=(bySrc[r.source]||0)+1;byLv[r.level]=(byLv[r.level]||0)+1;byTeam[r.team]=(byTeam[r.team]||0)+1;byProf[r.prof||'—']=(byProf[r.prof||'—']||0)+1;byStype[r.stype||'—']=(byStype[r.stype||'—']||0)+1});
         var maxSrc=Math.max(1,Math.max.apply(null,Object.keys(bySrc).map(function(k){return bySrc[k]})));
-        var recent=scopedOvRecs.value.filter(function(r){return !r.invalid}).slice().sort(function(x,y){return y.date.localeCompare(x.date)}).slice(0,5);
-        return {cur:cur,prev:prev,money:money,unpaid:unpaid,stops:stops,openWarns:openWarns,bySrc:bySrc,byLv:byLv,byTeam:byTeam,byProf:byProf,byStype:byStype,maxSrc:maxSrc,recent:recent};
+        var lvSegs=store.levels.map(function(l){
+          var v=byLv[l]||0;
+          return {label:l,value:v,pct:cur.length?Math.round(v/cur.length*100):0,color:S.lvColor(l)};
+        });
+        var recent=scopedOvRecs.value.filter(function(r){return !r.invalid}).slice()
+          .sort(function(a,b){return b.date.localeCompare(a.date)||String(b.id).localeCompare(String(a.id))})
+          .slice(0,4);
+        var asOf='';
+        scopedOvRecs.value.forEach(function(r){if(!r.invalid&&r.date>asOf)asOf=r.date});
+        return {cur:cur,prev:prev,money:money,avgAmt:cur.length?Math.round(money/cur.length):0,
+          unpaid:unpaid,unpaidAmt:unpaidAmt,pending:pending,
+          tasks:tasks.length,taskLearning:tasks.filter(function(x){return x.status==='学习中'}).length,
+          taskBack:tasks.filter(function(x){return x.status==='已复岗'}).length,prevTasks:prevTasks,
+          openWarns:warns.length,warnPeople:Object.keys(warns.reduce(function(o,w){o[w.person]=1;return o},{})).length,
+          warnNA:isGroup.value&&ovMine.value==='红果煤矿',warnTop:warns.slice(0,4),
+          bySrc:bySrc,byLv:byLv,byTeam:byTeam,byProf:byProf,byStype:byStype,maxSrc:maxSrc,
+          lvSegs:lvSegs,lvBars:lvSegs.filter(function(x){return x.value>0}),redCount:(byLv['红线三违']||0),
+          lvAria:lvSegs.map(function(x){return x.label+' '+x.value+' 起'}).join('，'),
+          recent:recent,asOf:asOf||'—',period:cm.slice(0,4)+' 年 '+Number(cm.slice(5,7))+' 月',
+          d1:deltaCnt(cur.length,prev.length),d2:deltaPct(money,prevMoney),
+          d3:deltaCnt(unpaid,prevUnpaid),d4:deltaCnt(tasks.length,prevTasks)};
       });
       var mineAgg=computed(function(){
         var m={};
         dash.value.cur.forEach(function(r){
           var key=r.mine||'昌兴煤矿',x=m[key]||(m[key]={mine:key,cnt:0,amt:0,unpaid:0,red:0});
-          x.cnt++;x.amt+=r.amount;if(r.pay==='未缴')x.unpaid++;if(r.level==='红线三违')x.red++;
+          x.cnt++;x.amt+=r.amount;if(r.order==='已开单'&&r.pay==='未缴')x.unpaid++;if(r.level==='红线三违')x.red++;
         });
+        /* 集团固定预置两矿（无数据也显示 0），避免筛单矿时整卡消失造成误判 */
+        if(isGroup.value&&ovMine.value==='全部')['昌兴煤矿','红果煤矿'].forEach(function(k){if(!m[k])m[k]={mine:k,cnt:0,amt:0,unpaid:0,red:0}});
         return Object.keys(m).map(function(k){return m[k]}).sort(function(a,b){return b.cnt-a.cnt});
       });
       var hotClauses=computed(function(){
         var m={};
         dash.value.cur.forEach(function(r){var x=m[r.code]||(m[r.code]={code:r.code,count:0,amt:0});x.count++;x.amt+=r.amount});
         return Object.keys(m).map(function(k){return m[k]})
-          .sort(function(a,b){return b.count-a.count||b.amt-a.amt}).slice(0,5)
+          .sort(function(a,b){return b.count-a.count||b.amt-a.amt}).slice(0,4)
           .map(function(x){var t=S.findStd(x.code);x.label=t?t.text:x.code;if(x.label.length>15)x.label=x.label.slice(0,15)+'…';return x});
       });
-      var srcPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.bySrc,'src'),dash.value.cur.length)});
-      var lvPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byLv,'lv',store.levels.slice().reverse()),dash.value.cur.length)});
-      var profPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byProf,'prof',store.profs),dash.value.cur.length)});
-      var stypePieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byStype||{},'stype',store.stypes),dash.value.cur.length)});
+      var srcPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.bySrc,'src'),dash.value.cur.length,{size:92})});
+      var profPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byProf,'prof',store.profs),dash.value.cur.length,{size:92})});
+      var stypePieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byStype||{},'stype',store.stypes),dash.value.cur.length,{size:92})});
+      /* 最近登记行 → 详情抽屉（红果行也能打开，见 openDetailDlg） */
+      function openDashRow(row){if(row&&row.id)openDetailDlg(row.id)}
+      function dashRowCls(){return 'sw-row-link'}
+      function dashPayText(r){
+        if(r.invalid)return '已作废';
+        if(r.order==='未开单')return '待开单';
+        return '已开票 · '+(r.pay==='工资代扣'?'代扣':r.pay);
+      }
+      function dashPayType(r){
+        if(r.invalid||r.order==='未开单')return 'info';
+        return {'未缴':'warning','工资代扣':'primary','已缴':'success'}[r.pay]||'info';
+      }
 
       /* 台账 */
       var led=reactive({mine:'全部',level:'全部',prof:'全部',source:'全部',method:'全部',pay:'全部',dateRange:null,kw:'',num:1,size:20});
@@ -3682,13 +3809,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var r=detail.r;if(!r)return null;
         return store.studies.filter(function(s){return s.recordId===r.id})[0]||null;
       });
-      function openDetailDlg(id){var r=store.records.filter(function(x){return x.id===id})[0];if(!r)return;detail.r=r;detail.visible=true}
+      /* 详情抽屉：集团台账含红果（recordsHG），只查 records 会让集团点红果行静默无反应 */
+      function openDetailDlg(id){
+        var r=store.records.filter(function(x){return x.id===id})[0]||(store.recordsHG||[]).filter(function(x){return x.id===id})[0];
+        if(!r)return;detail.r=r;detail.visible=true;
+      }
       var detailOps=computed(function(){
         var r=detail.r,ops=[];
         if(!r||r.invalid)return ops;
+        if(!store.ui.dept)return ops; /* 集团只读：不提供开单/缴纳/组织学习（与台账操作列同门禁） */
         if(r.order==='未开单')ops.push({act:'ticket',label:'开单',primary:true});
         else if(r.order==='已开单'){
-          if(store.ui.dept&&r.pay==='未缴')ops.push({act:'payreg',label:'缴纳登记'});
+          if(r.pay==='未缴')ops.push({act:'payreg',label:'缴纳登记'});
           var x=S.findStd(r.code);
           if(x&&(x.lv==='一般三违'||x.lv==='严重三违'))ops.push({act:'study',label:'组织学习'});
         }
@@ -4157,7 +4289,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       window.swPc=api;
 
       return {store:store,page:page,pageTitle:pageTitle,go:go,
-        dash:dash,mineAgg:mineAgg,srcPieHtml:srcPieHtml,lvPieHtml:lvPieHtml,profPieHtml:profPieHtml,stypePieHtml:stypePieHtml,hotClauses:hotClauses,ovMine:ovMine,
+        dash:dash,mineAgg:mineAgg,srcPieHtml:srcPieHtml,profPieHtml:profPieHtml,stypePieHtml:stypePieHtml,hotClauses:hotClauses,ovMine:ovMine,nf:nf,openDashRow:openDashRow,dashRowCls:dashRowCls,dashPayText:dashPayText,dashPayType:dashPayType,
         led:led,levelOpts:levelOpts,sourceOpts:sourceOpts,sourceList:sourceList,payOpts:payOpts,ledShortcuts:ledShortcuts,
         ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,ledgerQuery:ledgerQuery,rowCls:rowCls,canStudy:canStudy,ledgerAgg:ledgerAgg,dept:dept,isGroup:isGroup,
         stdF:stdF,stdRows:stdRows,stdPage:stdPage,lvCount:lvCount,stdQuery:stdQuery,stdReset:stdReset,
