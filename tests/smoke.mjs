@@ -58,8 +58,8 @@ step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页
   step((await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').count()) > 2, '台账查处方式下拉有选项');
   await page.keyboard.press('Escape'); await sleep(300);
 }
-// 筛选即时生效：无「查询」按钮，选完即刷
-step((await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' }).count()) === 0, '台账无「查询」按钮（筛选项即时生效）');
+// 筛选：选择型即时生效，输入型由「查询」/回车触发
+step((await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' }).count()) === 1, '台账保留「查询」按钮（输入型筛选）');
 {
   const b0 = await page.locator('.sw-pc .el-pagination__total').first().innerText();
   await page.locator('.sw-pc .sw-filterbar .el-select').first().click(); await sleep(350);
@@ -68,6 +68,11 @@ step((await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' 
   step(b0 !== b1, '选级别后自动刷新（不点查询）');
   await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '重置' }).click(); await sleep(700);
   step((await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('46'), '重置恢复全部');
+  await page.locator('.sw-pc .sw-filterbar .el-input input').fill('张卫国'); await sleep(900);
+  step((await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('46'), '关键词未点查询时列表不变');
+  await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' }).click(); await sleep(700);
+  step(!(await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('46'), '点「查询」后关键词生效');
+  await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '重置' }).click(); await sleep(700);
 }
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
 step(!(await page.locator('.sw-pc').textContent()).includes('补缴登记'), '台账无「补缴登记」操作');

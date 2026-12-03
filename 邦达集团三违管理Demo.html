@@ -3565,7 +3565,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <div class="sw-fitem"><span class="sw-flabel">查处方式</span><el-select v-model="led.method" style="width:120px"><el-option v-for="o in methodOpts" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">缴纳</span><el-select v-model="led.pay" style="width:110px"><el-option v-for="o in payOpts" :key="o" :label="o" :value="o"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">日期</span><el-date-picker v-model="led.dateRange" type="daterange" value-format="YYYY-MM-DD" :shortcuts="ledShortcuts" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:250px"/></div>
-        <div class="sw-fitem" style="width:220px"><el-input v-model="led.kw" clearable placeholder="姓名 / 地点 / 内容关键词"/></div>
+        <div class="sw-fitem" style="width:220px"><el-input v-model="led.kw" clearable @keyup.enter="ledgerQuery" placeholder="姓名 / 地点 / 内容关键词"/></div>
+        <el-button type="primary" @click="ledgerQuery">查询</el-button>
         <el-button @click="ledgerReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="led.num" v-model:page-size="led.size" :page-sizes="[10,20,50]" :total="ledgerRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3617,7 +3618,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-option :label="'全部（'+store.std.length+'）'" value="全部"/>
           <el-option v-for="l in store.levels" :key="l" :label="l+'（'+lvCount(l)+'）'" :value="l"/>
         </el-select></div>
-        <div class="sw-fitem" style="width:220px"><el-input v-model="stdF.kw" clearable placeholder="条款编号 / 内容关键词"/></div>
+        <div class="sw-fitem" style="width:220px"><el-input v-model="stdF.kw" clearable @keyup.enter="stdQuery" placeholder="条款编号 / 内容关键词"/></div>
+        <el-button type="primary" @click="stdQuery">查询</el-button>
         <el-button @click="stdReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="stdF.num" v-model:page-size="stdF.size" :page-sizes="[10,20,50]" :total="stdRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3644,7 +3646,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <div class="sw-filterbar">
         <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="stF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="学习中" value="学习中"/><el-option label="已复岗" value="已复岗"/></el-select></div>
-        <div class="sw-fitem" style="width:200px"><el-input v-model="stF.kw" clearable placeholder="姓名 / 事由 / 帮教人"/></div>
+        <div class="sw-fitem" style="width:200px"><el-input v-model="stF.kw" clearable @keyup.enter="studyQuery" placeholder="姓名 / 事由 / 帮教人"/></div>
+        <el-button type="primary" @click="studyQuery">查询</el-button>
         <el-button @click="studyReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="stF.num" v-model:page-size="stF.size" :page-sizes="[10,20,50]" :total="studyRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3681,7 +3684,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="mineF" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="m in mineOpts" :key="m" :label="m" :value="m"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="wnF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待处置" value="待处置"/><el-option label="已确认" value="已确认"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="wnF.team" style="width:140px"><el-option label="全部" value="全部"/><el-option v-for="t in warnTeams" :key="t" :label="t" :value="t"/></el-select></div>
-        <div class="sw-fitem" style="width:200px"><el-input v-model="wnF.kw" clearable placeholder="姓名 / 条款关键词"/></div>
+        <div class="sw-fitem" style="width:200px"><el-input v-model="wnF.kw" clearable @keyup.enter="wnQuery" placeholder="姓名 / 条款关键词"/></div>
+        <el-button type="primary" @click="wnQuery">查询</el-button>
         <el-button @click="wnReset">重置</el-button>
       </div>
       <el-pagination v-model:current-page="wnF.num" v-model:page-size="wnF.size" :page-sizes="[10,20,50]" :total="warnRows.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
@@ -3993,7 +3997,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     template:'#sw-pc-tpl',
     setup(){
       var mineOpts=window.SW_MINES||['昌兴煤矿','红果煤矿'];
-      /* 列表页筛选即时生效：任一筛选项变化后 180ms 自动查询（关键词输入防抖），无需再点「查询」 */
+      /* 列表页筛选：下拉/日期等选择型改动后 180ms 自动查询；关键词属输入型，按「查询」或回车触发（避免边打字边刷新） */
       function watchFilters(src,keys,fn){
         var timer=null;
         watch(function(){
@@ -4216,7 +4220,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       });
       var ledgerPage=computed(function(){return ledgerRows.value.slice((led.num-1)*led.size,led.num*led.size)});
       function ledgerQuery(){Object.assign(ledA,{mine:led.mine,level:led.level,prof:led.prof,source:led.source,method:led.method,pay:led.pay,dateRange:led.dateRange,kw:led.kw});led.num=1}
-      watchFilters(led,['mine','level','prof','source','method','pay','dateRange','kw'],ledgerQuery);
+      watchFilters(led,['mine','level','prof','source','method','pay','dateRange'],ledgerQuery);
       function ledgerReset(){led.mine='全部';led.level='全部';led.prof='全部';led.source='全部';led.method='全部';led.pay='全部';led.dateRange=null;led.kw='';ledgerQuery()}
 
       /* 重复违规：引擎实时聚合（按当前矿口径档案），处置留痕 store.rv.done */
@@ -4246,7 +4250,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         return {open:open,ok:all.length-open-ignored,ignored:ignored,people:Object.keys(people).length};
       });
       function wnQuery(){wnA.status=wnF.status;wnA.team=wnF.team;wnA.kw=wnF.kw;wnF.num=1}
-      watchFilters(wnF,['status','team','kw'],wnQuery);
+      watchFilters(wnF,['status','team'],wnQuery);
       function wnReset(){wnF.status='全部';wnF.team='全部';wnF.kw='';wnQuery()}
 
       /* 标准 */
@@ -4262,7 +4266,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         });
       });
       function stdQuery(){stdA.lv=stdF.lv;stdA.kw=stdF.kw;stdF.num=1}
-      watchFilters(stdF,['lv','kw'],stdQuery);
+      watchFilters(stdF,['lv'],stdQuery);
       function stdReset(){stdF.lv='全部';stdF.kw='';stdQuery()}
       var stdPage=computed(function(){return stdRows.value.slice((stdF.num-1)*stdF.size,stdF.num*stdF.size)});
       function lvCount(l){return store.std.filter(function(x){return x.lv===l}).length}
@@ -4304,7 +4308,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         };
       });
       function studyQuery(){stA.kw=stF.kw.trim();stA.status=stF.status;stF.num=1}
-      watchFilters(stF,['kw','status'],studyQuery);
+      watchFilters(stF,['status'],studyQuery);
       function studyReset(){stF.kw='';stF.status='全部';studyQuery()}
 
       /* 弹窗：登记三违（集团角色=代矿登记：先选煤矿，按该矿条款开考核单并留痕） */
