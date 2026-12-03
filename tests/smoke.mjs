@@ -27,22 +27,37 @@ step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览�
 step((await page.locator('.sw-pc .sw-lv-legend li').count()) === 4, '级别分布为堆叠条（图例固定四级）');
 step((await page.locator('.sw-pc .sw-donuts .sw-card').count()) === 3, '来源/专业/类型三环同行');
 step((await page.locator('.sw-pc .sw-boards .sw-rank-row').count()) > 0, '榜单行可点击跳转');
-step((await page.locator('.sw-pc .sw-dash-table .el-table__row').count()) === 4, '最近登记 4 行精简表');
+step((await page.locator('.sw-pc .sw-dash-table .el-table__row').count()) === 5, '最近登记 5 行');
+step((await page.locator('.sw-pc .sw-card-hd h4', { hasText: '最近登记' }).innerText()).includes('5 条'), '最近登记标题注明最新 5 条');
 // 总览时间范围筛选（默认本月）
-step((await page.locator('.sw-ov-period').innerText()).includes('11 月'), '总览默认统计本月');
-await page.locator('.sw-ov-filters .el-select').first().click(); await sleep(400);
-step((await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').count()) === 5, '时间范围 5 档（本月/上月/近3月/本年/全部）');
-await page.locator('.el-select-dropdown:visible .el-select-dropdown__item', { hasText: '近 3 个月' }).click(); await sleep(700);
-step((await page.locator('.sw-ov-period').innerText()).includes('2026-09 ~ 2026-11'), '切「近 3 个月」：区间文字与指标联动');
-await page.locator('.sw-ov-filters .el-select').first().click(); await sleep(400);
-await page.locator('.el-select-dropdown:visible .el-select-dropdown__item', { hasText: '本月' }).click(); await sleep(600);
-step((await page.locator('.sw-ov-period').innerText()).includes('11 月'), '切回本月恢复默认');
+step((await page.locator('.sw-ov-asof').innerText()).includes('11 月'), '总览默认统计本月');
+step((await page.locator('.sw-ov-chip').filter({ hasText: '本月' }).first().getAttribute('class')).includes('active'), '时间 chips 平铺且本月高亮');
+step((await page.locator('.sw-ov-fgrp').first().locator('.sw-ov-chip').count()) === 6, '时间范围 6 档（含自定义）');
+await page.locator('.sw-ov-chip', { hasText: '近 3 个月' }).click(); await sleep(700);
+step((await page.locator('.sw-ov-asof').innerText()).includes('2026-09 ~ 2026-11'), '切「近 3 个月」：区间文字与指标联动');
+await page.locator('.sw-ov-chip', { hasText: '自定义' }).click(); await sleep(500);
+step((await page.locator('.sw-ov-fgrp .el-date-editor').count()) === 1, '自定义显示日期区间选择器');
+await page.locator('.sw-ov-chip', { hasText: '本月' }).first().click(); await sleep(600);
+step((await page.locator('.sw-ov-asof').innerText()).includes('11 月'), '切回本月恢复默认');
+
+// 侧栏产品需求文档入口（占位）
+await page.locator('.qa-sw-side-doc').click(); await sleep(600);
+step((await page.locator('.el-dialog:visible').innerText()).includes('文档编制中'), '侧栏「产品需求文档」打开占位文档');
+await page.locator('.el-dialog:visible .el-button').last().click(); await sleep(400);
 
 // 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 4, '台账收缴指标 4 项');
 step(/共 46 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '台账 46 条分页');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页 20 行');
+{ // 台账筛选项：专业/查处方式此前因 setup 未导出而空
+  await page.locator('.sw-pc .sw-filterbar .el-select').nth(1).click(); await sleep(400);
+  step((await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').count()) === 7, '台账专业下拉 7 项（全部+6 专业）');
+  await page.keyboard.press('Escape'); await sleep(300);
+  await page.locator('.sw-pc .sw-filterbar .el-select').nth(3).click(); await sleep(400);
+  step((await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').count()) > 2, '台账查处方式下拉有选项');
+  await page.keyboard.press('Escape'); await sleep(300);
+}
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
 step(!(await page.locator('.sw-pc').textContent()).includes('补缴登记'), '台账无「补缴登记」操作');
 step(!(await page.locator('.sw-pc').textContent()).includes('逾期'), '台账无「逾期」状态与统计');
