@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="80c71b9a2c">
+<meta name="bd-build" content="d2c3950647">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -859,7 +859,6 @@ body.app-on .sw-form-grid .sw-dlg-title{margin:4px 0 -2px;padding:6px 9px;font-s
 .sw-table-ops{display:flex;align-items:center;gap:10px}
 /* 合并列单元格：主文案单行省略（全文走 tooltip）+ 副行小字 */
 .sw-cell-clip{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.sw-colset-body{display:flex;flex-direction:column;gap:8px;padding:2px 2px 4px}
 /* 按人勾选后该人全部行一起高亮（勾选列/姓名等已合并，需要整组可辨） */
 .sw-study-dlg .el-table__row.is-picked td{background:#f2f7ff}
 .sw-sel{position:relative}
@@ -1495,7 +1494,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <section id="prd-s62">
         <h3>6.2 三违台账（核心页）</h3>
         <h4>收缴指标与列表</h4>
-        <p>顶部 4 指标卡（本月起数 / 考核金额 / 未缴 / 已缴）随筛选联动。列表<strong>默认 9 列</strong>（集团视角 +1 煤矿列）：煤矿 · 考核日期 · 姓名 · 部门 · <strong>考核依据 / 地点</strong>（主行条款、副行地点，悬停看全文）· <strong>级别 / 性质</strong>（标签 + 副行三违性质）· 金额 · <strong>收缴</strong>（状态标签 + 副行缴纳日期 / 代扣月份）· <strong>学习状态</strong> · 操作。合并前分散的「发生时间 / 专业 / 考核人 / 上报人」收进<strong>「列设置」</strong>（工具行，勾选即显示、偏好记本地），「职务」列已移除（详情抽屉与导出仍保留）。</p>
+        <p>顶部 4 指标卡（本月起数 / 考核金额 / 未缴 / 已缴）随筛选联动。列表<strong>默认 9 列</strong>（集团视角 +1 煤矿列）：煤矿 · 考核日期 · 姓名 · 部门 · <strong>考核依据 / 地点</strong>（主行条款、副行地点，悬停看全文）· <strong>级别 / 性质</strong>（标签 + 副行三违性质）· 金额 · <strong>收缴</strong>（状态标签 + 副行缴纳日期 / 代扣月份）· <strong>学习状态</strong> · 操作。<strong>不提供列设置</strong>：列表固定该 9 列；「发生时间 / 专业 / 考核人 / 职务」在详情抽屉与导出（20 列）中查看，「上报人」仍可通过筛选条过滤。「职务」列已移除（详情与导出保留）。</p>
         <p>筛选：煤矿（集团）/ 级别 / 专业 / 发现来源 / 查处方式 / 缴纳 / <strong>上报人</strong> / 时间范围 + 关键词；下拉类即时生效，关键词与日期由「查询」按钮或回车触发；完整分页器（总数 / 每页 10·20·50 / 跳页）。主操作（登记 / 导出）置于表格上方左侧工具行，与分页同排。</p>
         <p>操作列（煤矿管理员）：详情 · 编辑（未开单且未作废）· 开单 · 缴纳登记（安监部 + 已开单 + 未缴）· 组织学习（可培训记录）；集团视角仅「详情」。</p>
         <p><strong>学习状态（2026-12-04）</strong>：直接取该记录关联停岗培训任务的状态（<strong>学习中 / 已复岗</strong>），无任务显示「—」；关联口径优先记录 `studyId`（按人员建任务后同人全部记录共享同一任务），回退按任务 `recordId`。总览「最近登记」同列展示以保持字段一致；APP 台账卡片同口径在级别旁显示状态胶囊。</p>
@@ -4364,18 +4363,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-table class="sw-dash-table" :data="dash.recent" size="small" style="width:100%" empty-text="当前筛选暂无记录">
         <el-table-column v-if="isGroup" label="煤矿" width="100"><template #default="s">{{s.row.mine||'昌兴煤矿'}}</template></el-table-column>
         <el-table-column label="考核日期" width="110"><template #default="s">{{s.row.date}}</template></el-table-column>
-        <el-table-column v-if="ledCols.time" label="发生时间" width="86"><template #default="s">{{s.row.time}}</template></el-table-column>
         <el-table-column prop="person" label="姓名" width="90"/>
         <el-table-column prop="team" label="部门" width="95"/>
-        <el-table-column v-if="ledCols.prof" label="专业" width="90"><template #default="s">{{s.row.prof||'—'}}</template></el-table-column>
-        <el-table-column v-if="ledCols.punisher" prop="punisher" label="考核人" width="82"/>
         <el-table-column label="考核依据 / 地点" min-width="260"><template #default="s">
           <el-tooltip :content="s.row.content" placement="top" :show-after="200"><div class="sw-cell-clip">{{s.row.content}}</div></el-tooltip>
           <div class="qa-cell-sub">{{s.row.place}}</div>
         </template></el-table-column>
         <el-table-column label="级别 / 性质" width="152"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag><div class="qa-cell-sub">{{s.row.cat||'—'}}</div></template></el-table-column>
         <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
-        <el-table-column v-if="ledCols.reporter" prop="reporter" label="上报人" width="90"/>
         <el-table-column label="收缴" width="132"><template #default="s">
           <el-tag size="small" :type="collectType(s.row)">{{collectLabel(s.row)}}</el-tag>
           <div class="qa-cell-sub" v-if="!s.row.invalid&&s.row.order!=='未开单'&&payTime(s.row)!=='—'">{{payTime(s.row)}}</div>
@@ -4415,33 +4410,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <el-button v-if="canWrite" type="primary" data-sw="register">登记三违</el-button>
           <el-button v-else-if="isGroup" type="primary" data-sw="register-group">代矿登记</el-button>
           <el-button data-sw="export">导出考核台账</el-button>
-          <el-popover placement="bottom-start" :width="176" trigger="click">
-            <div class="sw-colset-body">
-              <el-checkbox v-model="ledCols.time">发生时间</el-checkbox>
-              <el-checkbox v-model="ledCols.prof">专业</el-checkbox>
-              <el-checkbox v-model="ledCols.punisher">考核人</el-checkbox>
-              <el-checkbox v-model="ledCols.reporter">上报人</el-checkbox>
-            </div>
-            <template #reference><el-button data-sw="cols">列设置</el-button></template>
-          </el-popover>
         </div>
         <el-pagination v-model:current-page="led.num" v-model:page-size="led.size" :page-sizes="[10,20,50]" :total="ledgerRows.length" layout="total, sizes, prev, pager, next, jumper" background/>
       </div>
       <el-table :data="ledgerPage" style="width:100%" :row-class-name="rowCls">
         <el-table-column v-if="isGroup" label="煤矿" width="100"><template #default="s">{{s.row.mine||'昌兴煤矿'}}</template></el-table-column>
         <el-table-column label="考核日期" width="110"><template #default="s">{{s.row.date}}</template></el-table-column>
-        <el-table-column v-if="ledCols.time" label="发生时间" width="86"><template #default="s">{{s.row.time}}</template></el-table-column>
         <el-table-column prop="person" label="姓名" width="90"/>
         <el-table-column prop="team" label="部门" width="95"/>
-        <el-table-column v-if="ledCols.prof" label="专业" width="90"><template #default="s">{{s.row.prof||'—'}}</template></el-table-column>
-        <el-table-column v-if="ledCols.punisher" prop="punisher" label="考核人" width="82"/>
         <el-table-column label="考核依据 / 地点" min-width="260"><template #default="s">
           <el-tooltip :content="s.row.content" placement="top" :show-after="200"><div class="sw-cell-clip">{{s.row.content}}</div></el-tooltip>
           <div class="qa-cell-sub">{{s.row.place}}</div>
         </template></el-table-column>
         <el-table-column label="级别 / 性质" width="152"><template #default="s"><el-tag size="small" :type="lvType(s.row.level)">{{s.row.level}}</el-tag><div class="qa-cell-sub">{{s.row.cat||'—'}}</div></template></el-table-column>
         <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
-        <el-table-column v-if="ledCols.reporter" prop="reporter" label="上报人" width="90"/>
         <el-table-column label="收缴" width="132"><template #default="s">
           <el-tag size="small" :type="collectType(s.row)">{{collectLabel(s.row)}}</el-tag>
           <div class="qa-cell-sub" v-if="!s.row.invalid&&s.row.order!=='未开单'&&payTime(s.row)!=='—'">{{payTime(s.row)}}</div>
@@ -5095,14 +5077,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var srcPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.bySrc,'src'),dash.value.cur.length,{size:92})});
       var profPieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byProf,'prof',store.profs),dash.value.cur.length,{size:92})});
       var stypePieHtml=computed(function(){return SWH.donutSvg(SWH.pieItems(dash.value.byStype||{},'stype',store.stypes),dash.value.cur.length,{size:92})});
-
-      /* 台账列显隐：默认精简（发生时间/专业/考核人/上报人收起），偏好记 localStorage */
-      var LED_COLS_KEY='bd.sw.ledgerCols';
-      function readLedCols(){
-        try{var o=JSON.parse(localStorage.getItem(LED_COLS_KEY)||'{}');return {time:!!o.time,prof:!!o.prof,punisher:!!o.punisher,reporter:!!o.reporter}}catch(e){return {time:false,prof:false,punisher:false,reporter:false}}
-      }
-      var ledCols=reactive(readLedCols());
-      watch(ledCols,function(v){try{localStorage.setItem(LED_COLS_KEY,JSON.stringify(v))}catch(e){}},{deep:true});
 
       /* 台账 */
       var led=reactive({mine:'全部',level:'全部',prof:'全部',source:'全部',method:'全部',pay:'全部',reporter:'全部',dateRange:null,kw:'',num:1,size:20});
@@ -5960,7 +5934,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         reporterFilterOpts:reporterFilterOpts,ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,ledgerQuery:ledgerQuery,rowCls:rowCls,canStudy:canStudy,ledgerAgg:ledgerAgg,dept:dept,isGroup:isGroup,
         stdF:stdF,stdRows:stdRows,stdPage:stdPage,lvCount:lvCount,stdQuery:stdQuery,stdReset:stdReset,
         personOpts:personOpts,punisherOpts:punisherOpts,reporterOpts:reporterOpts,placeOpts:placeOpts,reasonOpts:reasonOpts,cascProps:cascProps,
-        studyStatus:studyStatus,collectLabel:collectLabel,collectType:collectType,ledCols:ledCols,isWorker:isWorker,canWrite:canWrite,lvType:lvType,payType:payType,payLabel:payLabel,payTime:payTime,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
+        studyStatus:studyStatus,collectLabel:collectLabel,collectType:collectType,isWorker:isWorker,canWrite:canWrite,lvType:lvType,payType:payType,payLabel:payLabel,payTime:payTime,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
         reg:reg,regFormRef:regFormRef,regRules:regRules,regStd:regStd,onRegCode:onRegCode,mockMedia:mockMedia,rmMedia2:rmMedia2,viewRegMedia:viewRegMedia,saveReg:saveReg,
         detail:detail,ticket:ticket,ticketHist:ticketHist,confirmTicket:confirmTicket,
         payR:payR,deductMonths:deductMonths,confirmPay:confirmPay,
