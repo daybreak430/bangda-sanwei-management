@@ -89,9 +89,14 @@ await pickSel('专业','采掘');
 await pickSel('三违类型','违反劳动纪律');
 const casVals=[];
 for(let i=0;i<5;i++)casVals.push(await cas.nth(i).locator('input').inputValue());
+console.log('  casVals:', JSON.stringify(casVals));
 step(casVals.every(v=>v.length>0),'五个级联全部有值（hover 逐列点选）');
 await dlg.getByRole('button',{name:'确认提交'}).click(); await sleep(900);
 step(/已登记三违记录/.test(await page.evaluate(()=>[...document.querySelectorAll('.el-message')].map(m=>m.textContent).join('|'))),'登记保存成功');
+/* 2026-12-04：提交后若命中历史违规/重复违规会弹「重复违规提醒」，此处选择暂不处置后继续后续用例 */
+if(await page.locator('.el-message-box:visible').count()){
+  await page.locator('.el-message-box:visible button',{hasText:'暂不处置'}).click(); await sleep(500);
+}
 
 /* ---------- APP：Vant 底部弹层 ---------- */
 await page.click('#toApp'); await sleep(700);

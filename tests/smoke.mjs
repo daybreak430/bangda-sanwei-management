@@ -85,6 +85,18 @@ step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页
   step((await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').count()) > 2, '台账查处方式下拉有选项');
   await page.keyboard.press('Escape'); await sleep(300);
 }
+// 2026-12-04：主操作/导出迁到表格上方左侧工具行；台账筛选增加上报人
+step((await page.locator('.sw-pc .page-title button').count()) === 0, '页头右上角不再放操作按钮');
+step((await page.locator('.sw-table-bar .sw-table-ops [data-sw="register"]').count()) === 1, '登记三违在表格上方左侧工具行');
+step((await page.locator('.sw-table-bar .sw-table-ops [data-sw="export"]').count()) === 1, '导出考核台账在表格上方左侧工具行');
+step((await page.locator('.sw-filterbar:visible .sw-flabel').allInnerTexts()).includes('上报人'), '台账筛选含「上报人」');
+{
+  const opts = await page.locator('.sw-filterbar:visible .el-select').nth(5).locator('xpath=..').innerText();
+  await page.locator('.sw-filterbar:visible .el-select').nth(5).click(); await sleep(350);
+  const items = await page.locator('.el-select-dropdown:visible .el-select-dropdown__item').allInnerTexts();
+  step(items.length > 2 && items.includes('张卫国') === false, '上报人下拉有候选（' + items.length + ' 项）');
+  await page.keyboard.press('Escape'); await sleep(300);
+}
 // 筛选：选择型即时生效，输入型由「查询」/回车触发
 step((await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' }).count()) === 1, '台账保留「查询」按钮（输入型筛选）');
 {
@@ -133,8 +145,9 @@ step((await page.locator('[data-sw="lv-mgr"]').count()) === 0, '标准页无「�
 }
 step(await page.evaluate(() => {
   const ps=[...document.querySelectorAll('.sw-pc .el-pagination')];
-  return ps.length===1 && ps[0].nextElementSibling && ps[0].nextElementSibling.classList.contains('el-table');
-}), '标准库分页组件在表格上方');
+  const bar=ps.length===1&&ps[0].closest('.sw-table-bar');
+  return !!bar && bar.nextElementSibling && bar.nextElementSibling.classList.contains('el-table');
+}), '标准库分页在表格上方工具行内（主操作同侧）');
 
 // 台账收缴：导出考核台账 xlsx + 缴纳登记角色门禁（煤矿管理员可见，集团管理员隐藏）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
@@ -175,17 +188,18 @@ step(await page.locator('[data-sw="study-export"]').isVisible(), '停班学习�
 }
 step(await page.evaluate(() => {
   const p=document.querySelector('.sw-pc .el-pagination');
-  return !!p && p.nextElementSibling && p.nextElementSibling.classList.contains('el-table');
-}), '停班学习分页组件在表格上方');
-step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(6).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
-step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(6).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
+  const bar=p&&p.closest('.sw-table-bar');
+  return !!bar && bar.nextElementSibling && bar.nextElementSibling.classList.contains('el-table');
+}), '停班学习分页在表格上方工具行内');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(7).locator('span.qa-danger').count()) === 1, '不合格分数红色样式');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).first().locator('td').nth(7).locator('span.qa-ok').count()) === 1, '合格分数绿色样式');
 /* 2026-12-03：新增违规级别列、时长→培训时长（值不带「培训」）、部门/级别/事由筛选 */
 step(!(await page.locator('.sw-pc .el-table__header').textContent()).includes('违规级别'), '停班学习列表不再显示「违规级别」列');
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('培训时长'), '停班学习「时长」改「培训时长」');
 step(!(await page.locator('.sw-pc .el-table__row').first().textContent()).includes('天培训'), '培训时长值不含「培训」二字');
-step((await page.locator('.sw-filterbar:visible .sw-flabel').allInnerTexts()).join() === '部门,违规级别,事由,状态,起止日期', '停班学习筛选五项（部门/违规级别/事由/状态/起止日期）');
+step((await page.locator('.sw-filterbar:visible .sw-flabel').allInnerTexts()).join() === '部门,批次,违规级别,事由,状态,起止日期', '停班学习筛选六项（部门/批次/违规级别/事由/状态/起止日期）');
 step((await page.locator('.sw-filterbar:visible .el-cascader').count()) === 1, '事由筛选复用考核依据级联');
-await page.locator('.sw-filterbar:visible .el-select').nth(1).click(); await sleep(300);
+await page.locator('.sw-filterbar:visible .el-select').nth(2).click(); await sleep(300);
 await page.locator('.el-select-dropdown__item', { hasText: '严重三违' }).first().click(); await sleep(600);
 step(/共 5 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '违规级别筛选生效（严重三违 5 条）');
 await page.locator('.sw-filterbar:visible button', { hasText: '重置' }).click(); await sleep(500);
@@ -233,7 +247,7 @@ step((await page.locator('.el-drawer:visible .el-drawer__footer button').allText
 step(/el-button--danger/.test(await dualBtn.getAttribute('class')), '不合格按钮红色（danger）');
 step(/el-button--success/.test(await page.locator('.el-drawer:visible .el-drawer__footer button', { hasText: '合格，确认复岗' }).getAttribute('class')), '合格按钮绿色（success）');
 await dualBtn.click(); await sleep(400);
-step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(7).locator('.el-tag').textContent()) === '学习中', '不合格继续学习后仍学习中');
+step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(8).locator('.el-tag').textContent()) === '学习中', '不合格继续学习后仍学习中');
 /* 2026-12-04 回归：创建停岗培训任务后「事由/级别」数据仍须落库（列表已不显示级别列，但筛选、导出与 APP 级别胶囊依赖 lv/code） */
 await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
 await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(4).click(); await sleep(300);
@@ -243,8 +257,8 @@ await page.locator('.el-dialog:visible button', { hasText: '批量创建任务' 
   const lv = await page.evaluate(() => window.SWStore.studies[0].lv);
   step(['一般三违', '严重三违', '特别严重三违', '红线三违'].includes(lv), '新建培训任务落库违规级别（' + lv + '）');
   step(!!(await page.evaluate(() => window.SWStore.studies[0].code)), '新建培训任务落库条款 code（事由筛选可用）');
-  step(!!(await page.locator('.sw-pc .el-table__row').first().locator('td').nth(2).innerText()).trim(), '新建任务列表「事由」列有值');
-  await page.locator('.sw-filterbar:visible .el-select').nth(1).click(); await sleep(300);
+  step(!!(await page.locator('.sw-pc .el-table__row').first().locator('td').nth(3).innerText()).trim(), '新建任务列表「事由」列有值');
+  await page.locator('.sw-filterbar:visible .el-select').nth(2).click(); await sleep(300);
   await page.locator('.el-select-dropdown__item', { hasText: lv }).first().click(); await sleep(500);
   const who = await page.evaluate(() => window.SWStore.studies[0].person);
   step((await page.locator('.sw-pc .el-table__row', { hasText: who }).count()) > 0, '按级别筛选能命中新建任务（' + who + '）');
@@ -283,8 +297,9 @@ step((await page.locator('.sw-pc .el-table:visible').count()) > 0 && (await page
 }
 step(await page.evaluate(() => {
   const p=document.querySelector('.sw-pc .el-pagination');
-  return !!p && p.nextElementSibling && p.nextElementSibling.classList.contains('el-table');
-}), '重复违规分页组件在表格上方');
+  const bar=p&&p.closest('.sw-table-bar');
+  return !!bar && bar.nextElementSibling && bar.nextElementSibling.classList.contains('el-table');
+}), '重复违规分页在表格上方工具行内');
 
 // 引导按钮
 step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');
@@ -293,7 +308,7 @@ step(await page.locator('.qa-sw-fab').isVisible(), '模拟演示按钮可见');
 await page.locator('#toApp').click(); await sleep(700);
 step((await page.locator('.van-action-sheet').count()) === 0, '进入 APP 工作台不弹身份选择（入口时才弹）');
 step(await page.locator('.phone').isVisible(), 'APP 手机壳显示');
-step((await page.locator('.app-bottom [data-tab]').count()) === 4, 'APP 底部四页签（van-tabbar）');
+step((await page.locator('.app-bottom [data-tab]').count()) === 5, 'APP 底部五页签（工作台/统计/消息/通讯录/我的）');
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.van-action-sheet').isVisible(), '三违入口弹出身份选择器');
@@ -357,7 +372,7 @@ step((await page.locator('.sw-draft-sheet').count()) === 0, '遮罩点击关闭�
 step(await page.evaluate(() => document.getElementById('appBottom').style.visibility !== 'hidden'), '关闭后底部子 tab 恢复');
 
 await page.locator('.swapp-back').click(); await sleep(400);
-step((await page.locator('.app-bottom [data-tab]').count()) === 4, '返回工作台恢复全局页签');
+step((await page.locator('.app-bottom [data-tab]').count()) === 5, '返回工作台恢复全局五页签');
 
 // APP 端登记经 vanilla 链路保存 → PC Vue 同步
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(400);
@@ -372,9 +387,9 @@ step(/请完善|必填/.test(await page.locator('.van-toast').textContent()), 'A
 await page.keyboard.press('Escape'); await sleep(400);
 /* 2026-12-04：消息中心 M01~M05（PRD 7.2）+ 去处理跳业务页 */
 await page.locator('.swapp-back').click(); await sleep(500);
-await page.locator('.app-bottom [data-tab="my"]').click(); await sleep(500);
-step((await page.locator('.my-badge').first().innerText()).trim() === '9', '我的 → 消息中心未读角标 9');
-await page.locator('[data-app-msgs]').click(); await sleep(500);
+step((await page.locator('.app-bottom [data-tab="messages"]').innerText()).includes('消息'), '消息中心为底部独立页签（统计右侧）');
+step((await page.locator('.app-bottom [data-tab="messages"]').innerText()).includes('9'), '消息页签带未读角标 9');
+await page.locator('.app-bottom [data-tab="messages"]').click(); await sleep(600);
 const msgTitles = await page.locator('.qa-msg-item h3').allInnerTexts();
 step(msgTitles.length === 9, '消息中心 9 条（M01×5 / M02×1 / M03+M04+M05）');
 step(['考核通知单', '作废通知', '停岗培训通知', '补考通知', '复岗通知'].every(t => msgTitles.some(x => x.includes(t))), 'M01~M05 五类消息齐全');
@@ -388,8 +403,7 @@ step((await page.locator('#modalBody').innerText()).includes('已作废'), '详�
 await page.keyboard.press('Escape'); await sleep(400);
 // 回消息中心：已读按 key 保留（列表 9 条，未读 8）
 await page.locator('.swapp-back').click(); await sleep(500);
-await page.locator('.app-bottom [data-tab="my"]').click(); await sleep(400);
-await page.locator('[data-app-msgs]').click(); await sleep(500);
+await page.locator('.app-bottom [data-tab="messages"]').click(); await sleep(600);
 step((await page.locator('.qa-msg-item.unread').count()) === 8, '点开过的消息保持已读（未读 8）');
 await page.locator('#toPc').click(); await sleep(700);
 step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
