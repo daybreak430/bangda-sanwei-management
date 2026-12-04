@@ -51,22 +51,23 @@ step((await page.locator('.sw-ov-asof').innerText()).includes('11 月'), '切回
 await page.locator('.qa-sw-side-doc').click(); await sleep(700);
 step(page.locator('#prdPage').isVisible() && (await page.locator('.prd-top h1').innerText()).includes('三违管理 · 产品需求文档'), '侧栏「产品需求文档」跳转独立文档页');
 step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('active'), 'PRD 打开时侧栏入口高亮');
-await page.locator('.prd-toc button', { hasText: '5.3 三违标准库' }).click(); await sleep(900);
+await page.locator('.prd-toc button', { hasText: '6.3 三违标准库' }).click(); await sleep(900);
 step(await page.evaluate(() => document.getElementById('prdBody').scrollTop > 60), '目录锚点跳转生效');
-/* 2026-12-04：修订记录节（只记功能/业务/流程/字段层面变更，口径写进文档） */
-step((await page.locator('.prd-toc button').allInnerTexts()).includes('10 修订记录'), '目录含「10 修订记录」');
-await page.locator('.prd-toc button', { hasText: '10 修订记录' }).click(); await sleep(900);
-step((await page.locator('#prd-s10 .prd-note').innerText()).includes('不入表'), '修订记录含记录口径（不入表范围）');
-step((await page.locator('#prd-s10 table').count()) === 2, '修订记录两张表（版本修订 / 基线前变更）');
-step((await page.locator('#prd-s10 table').first().locator('tr').count()) >= 3, '版本修订表含 V1.1 与 V1.0 行');
+/* 2026-12-04：修订记录移到 §3 并清空（只留口径 + 空表） */
+const tocNames = await page.locator('.prd-toc button').allInnerTexts();
+step(tocNames[2] === '3 修订记录', '目录第 3 项为修订记录（排在文档信息/产品定位之后）');
+await page.locator('.prd-toc button', { hasText: '3 修订记录' }).click(); await sleep(900);
+step((await page.locator('#prd-s3 h2').innerText()).includes('修订记录'), '锚点跳到 §3 修订记录');
+step((await page.locator('#prd-s3 .prd-note').innerText()).includes('不入表'), '修订记录含记录口径（不入表范围）');
+step((await page.locator('#prd-s3 table tr').count()) === 2, '修订记录已清空（仅表头 + 暂无登记项）');
 step((await page.locator('.prd-top p').innerText()).includes('V1.2'), '文档头版本号 V1.2');
-/* 2026-12-04：§6.2 消息通知清单（一期 5 类 + 二期候选 + 明确不推） */
-step((await page.locator('.prd-toc button').allInnerTexts()).includes('6.2 消息通知清单'), '目录含「6.2 消息通知清单」');
-await page.locator('.prd-toc button', { hasText: '6.2 消息通知清单' }).click(); await sleep(900);
-step((await page.locator('#prd-s62').innerText()).includes('消息通知清单'), '锚点跳到 6.2');
-step((await page.locator('#prd-s6 table').nth(1).locator('tr').count()) === 6, '一期推送清单 5 条（M01~M05）');
-step((await page.locator('#prd-s6').innerText()).includes('明确不推送'), '含明确不推送项及理由');
-step((await page.locator('#prd-s6').innerText()).includes('去处理'), '消息只读 + 去处理跳业务页口径');
+/* 2026-12-04：§7.2 消息通知清单（一期 5 类 + 二期候选 + 明确不推） */
+step(tocNames.includes('7.2 消息通知清单'), '目录含「7.2 消息通知清单」');
+await page.locator('.prd-toc button', { hasText: '7.2 消息通知清单' }).click(); await sleep(900);
+step((await page.locator('#prd-s72').innerText()).includes('消息通知清单'), '锚点跳到 7.2');
+step((await page.locator('#prd-s7 table').nth(1).locator('tr').count()) === 6, '一期推送清单 5 条（M01~M05）');
+step((await page.locator('#prd-s7').innerText()).includes('明确不推送'), '含明确不推送项及理由');
+step((await page.locator('#prd-s7').innerText()).includes('去处理'), '消息只读 + 去处理跳业务页口径');
 await page.locator('[data-prd-back]').click(); await sleep(500);
 step(page.locator('#prdPage').isHidden() && page.locator('#main').isVisible(), '返回按钮回到三违管理页面');
 step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('active') === false, '返回后侧栏入口取消高亮');
@@ -74,7 +75,7 @@ step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('act
 // 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 4, '台账收缴指标 4 项');
-step(/共 46 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '台账 46 条分页');
+step(/共 47 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '台账 47 条分页');
 step((await page.locator('.sw-pc .el-table__row').count()) === 20, '台账每页 20 行');
 { // 台账筛选项：专业/查处方式此前因 setup 未导出而空
   await page.locator('.sw-pc .sw-filterbar .el-select').nth(1).click(); await sleep(400);
@@ -93,11 +94,11 @@ step((await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' 
   const b1 = await page.locator('.sw-pc .el-pagination__total').first().innerText();
   step(b0 !== b1, '选级别后自动刷新（不点查询）');
   await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '重置' }).click(); await sleep(700);
-  step((await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('46'), '重置恢复全部');
+  step((await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('47'), '重置恢复全部');
   await page.locator('.sw-pc .sw-filterbar .el-input input').fill('张卫国'); await sleep(900);
-  step((await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('46'), '关键词未点查询时列表不变');
+  step((await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('47'), '关键词未点查询时列表不变');
   await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' }).click(); await sleep(700);
-  step(!(await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('46'), '点「查询」后关键词生效');
+  step(!(await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('47'), '点「查询」后关键词生效');
   await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '重置' }).click(); await sleep(700);
 }
 step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
@@ -342,6 +343,27 @@ await page.locator('.vb-time .van-picker__confirm').click(); await sleep(500);
 await page.locator('#modalConfirm').click(); await sleep(700);
 step(/请完善|必填/.test(await page.locator('.van-toast').textContent()), 'APP 表单校验提示（van-toast）');
 await page.keyboard.press('Escape'); await sleep(400);
+/* 2026-12-04：消息中心 M01~M05（PRD 7.2）+ 去处理跳业务页 */
+await page.locator('.swapp-back').click(); await sleep(500);
+await page.locator('.app-bottom [data-tab="my"]').click(); await sleep(500);
+step((await page.locator('.my-badge').first().innerText()).trim() === '9', '我的 → 消息中心未读角标 9');
+await page.locator('[data-app-msgs]').click(); await sleep(500);
+const msgTitles = await page.locator('.qa-msg-item h3').allInnerTexts();
+step(msgTitles.length === 9, '消息中心 9 条（M01×5 / M02×1 / M03+M04+M05）');
+step(['考核通知单', '作废通知', '停岗培训通知', '补考通知', '复岗通知'].every(t => msgTitles.some(x => x.includes(t))), 'M01~M05 五类消息齐全');
+step((await page.locator('.qa-msg-item.unread').count()) === 9, '进入列表不置已读（全部未读）');
+await page.locator('.qa-msg-item', { hasText: '作废通知' }).first().click(); await sleep(400);
+step((await page.locator('.qa-msg-detail').innerText()).includes('作废理由'), 'M02 详情含作废理由');
+await page.locator('[data-msg-go]').click(); await sleep(900);
+step(await page.locator('.swapp-head').isVisible(), '「去处理」进入三违模块');
+step(await page.locator('#modalMask').isVisible(), '并弹出对应记录详情');
+step((await page.locator('#modalBody').innerText()).includes('已作废'), '详情标注记录已作废');
+await page.keyboard.press('Escape'); await sleep(400);
+// 回消息中心：已读按 key 保留（列表 9 条，未读 8）
+await page.locator('.swapp-back').click(); await sleep(500);
+await page.locator('.app-bottom [data-tab="my"]').click(); await sleep(400);
+await page.locator('[data-app-msgs]').click(); await sleep(500);
+step((await page.locator('.qa-msg-item.unread').count()) === 8, '点开过的消息保持已读（未读 8）');
 await page.locator('#toPc').click(); await sleep(700);
 step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
 

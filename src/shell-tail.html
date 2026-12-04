@@ -29,6 +29,14 @@
 .qa-msg-item.unread .qa-msg-dot{display:block;position:absolute;top:18px;right:15px;width:8px;height:8px;border-radius:50%;background:#e5484d}
 .qa-msg-state{display:inline-block;margin-left:6px;padding:2px 8px;border-radius:9px;background:#f2f4f8;color:#8e95a2;font-size:11.5px}
 .qa-msg-state.ok{background:rgba(7,160,110,.1);color:#07905f}
+/* 消息类型角标（M01 开单 / M02 作废 / M03 停岗 / M04 补考 / M05 复岗） */
+.qa-msg-item .qa-msg-type{display:inline-block;margin-right:6px;padding:1px 6px;border-radius:4px;font-size:10.5px;font-weight:700;vertical-align:1px;background:#eaf2ff;color:#2469da}
+.qa-msg-type.M02{background:#eef1f6;color:#5b6472}
+.qa-msg-type.M03{background:#fff4e6;color:#c96a00}
+.qa-msg-type.M04{background:#fdecec;color:#d9382c}
+.qa-msg-type.M05{background:rgba(7,160,110,.1);color:#07905f}
+.qa-msg-go{display:block;width:100%;height:42px;margin-top:14px;border:0;border-radius:10px;background:#1668fa;color:#fff;font-size:14px;font-weight:600;cursor:pointer}
+.qa-msg-go:active{filter:brightness(.95)}
 .qa-msg-detail{padding:16px;background:#fff;border:1px solid #edf0f4;border-radius:12px}
 .qa-msg-detail .tag{display:inline-block;padding:3px 8px;border-radius:12px;background:#eaf2ff;color:#2469da;font-size:11px;font-weight:700}
 .qa-msg-detail h3{margin:10px 0 12px;font-size:17px;color:#1f2328}
@@ -668,15 +676,74 @@
   var SW_TABS=[['overview','#i-dash','总览'],['ledger','#i-list','三违台账'],['study','#i-cap','停班学习'],['warn','#i-repeat','重复违规']];
   var SQ_TABS=[['task','#i-list','实测实量'],['record','#i-alert','问题汇总']];
   var G_TABS=[['workbench','#i-home','工作台'],['stats','#i-chart','统计'],['contacts','#i-phone','通讯录'],['my','#i-user','我的']];
+  /* ===== 消息中心（PRD 7.2）：M01 考核通知单 / M02 作废 / M03 停岗 / M04 补考 / M05 复岗 =====
+     全部由本人业务数据实时派生（不存快照，金额与状态随记录变化）；已读按消息 key 记（演示层内存，刷新重置）；
+     去重键=业务对象 ID + 事件（成绩按第 N 次，不合并）。 */
   var SW_MSG_READ={};
   function swMe(){return {name:'张卫国',duty:'掘进工',team:'掘进一队'}}
-  function swMyTickets(){
-    try{
-      var st=window.SWStore;if(!st)return [];
-      return st.records.filter(function(r){return r.person===swMe().name&&r.order==='已开单'});
-    }catch(e){return []}
+  function swMessages(){
+    var st=window.SWStore;if(!st||!st.records)return [];
+    var me=swMe().name,out=[];
+    st.records.forEach(function(r){
+      if(r.person!==me)return;
+      if(r.invalid){
+        out.push({key:'M02-'+r.id,type:'M02',tag:'作废',title:'考核单作废通知',time:r.date,
+          brief:'原考核单已作废：'+(r.voidReason||'—'),state:'已作废',recId:r.id});
+      }else if(r.order==='已开单'){
+        var ps=payState(r);
+        out.push({key:'M01-'+r.id,type:'M01',tag:'开单',title:'三违考核通知单',time:r.date,
+          brief:r.content,state:ps[0],ok:ps[1]==='ok',recId:r.id});
+      }
+    });
+    (st.studies||[]).forEach(function(s){
+      if(s.person!==me)return;
+      out.push({key:'M03-'+s.id,type:'M03',tag:'停岗',title:'停岗培训通知',time:s.start,
+        brief:s.days+' 天 · '+s.start+' ~ '+s.end+' · 帮教人 '+s.coach,state:s.status,studyId:s.id});
+      (s.scoreHistory||[]).forEach(function(h,i){
+        var pass=Number(h.score)>=60;
+        out.push({key:(pass?'M05':'M04')+'-'+s.id+'-'+(i+1),type:pass?'M05':'M04',
+          tag:pass?'复岗':'补考',title:pass?'复岗通知':'补考通知',time:h.date,
+          brief:'成绩 '+h.score+' 分（'+(pass?'合格':'不合格')+'）'+(pass?'，已复岗':'，继续停岗培训'),
+          state:pass?'已复岗':'不合格',ok:pass,studyId:s.id,score:h.score});
+      });
+    });
+    return out.sort(function(a,b){return (b.time||'').localeCompare(a.time||'')});
   }
-  function swMyUnread(){return swMyTickets().filter(function(r){return !SW_MSG_READ[r.id]}).length}
+  function swMsgDetail(key){
+    var st=window.SWStore;if(!st)return null;
+    var m=swMessages().filter(function(x){return x.key===key})[0];if(!m)return null;
+    if(m.type==='M01'||m.type==='M02'){
+      var r=st.records.filter(function(x){return x.id===m.recId})[0];if(!r)return null;
+      var ps=payState(r);
+      if(m.type==='M02')return {tag:'考核单作废',title:'考核单作废通知',recId:r.id,go:'ledger',goText:'查看记录',
+        fields:[['原记录编号',r.id],['当事人',r.person+'（'+r.duty+' · '+r.team+'）'],
+          ['考核日期',r.date+' · '+(r.time||'')],['条款编号',r.code],['级别',r.level],
+          ['考核金额',r.amount+' 元'],['作废理由',r.voidReason||'—'],['推送方','安监科 · 作废即推送']],
+        body:'该考核单已作废，不再作为考核依据。',
+        note:'已缴纳款项由财务按线下冲抵 / 退还处理，凭据交回安监科。',state:'已作废',ok:false};
+      return {tag:'三违开单推送',title:'三违考核通知单',recId:r.id,go:'ledger',goText:'查看记录',
+        fields:[['当事人',r.person+'（'+r.duty+' · '+r.team+'）'],['考核日期',r.date+' · '+(r.time||'')],
+          ['条款编号',r.code],['级别',r.level],['考核金额',r.amount+' 元'],['推送方','安监科 · 开单即推送']],
+        body:r.content,
+        note:'请于告知后 '+payDays()+' 日内到财务缴纳考核款并返回收据；逾期不缴纳的停止工作，按考核金额两倍移交财务。一联存安监科（白）· 二联送被考核人（红）· 三联送财务（黄）。',
+        state:ps[0],ok:ps[1]==='ok'};
+    }
+    var s=st.studies.filter(function(x){return x.id===m.studyId})[0];if(!s)return null;
+    if(m.type==='M03')return {tag:'停岗',title:'停岗培训通知',studyId:s.id,go:'study',goText:'查看培训任务',
+      fields:[['当事人',s.person+'（'+s.team+'）'],['违规级别',s.lv||'—'],['事由',s.reason],
+        ['停班起止',s.start+' ~ '+s.end+'（'+s.days+' 天）'],['帮教人',s.coach],['停岗期间','无工资'],['任务状态',s.status]],
+      body:'请按停班起止日期参加培训，培训结束后参加考试，考试合格方可复岗。',
+      note:'',state:''};
+    if(m.type==='M04')return {tag:'补考通知',title:'补考通知',studyId:s.id,go:'study',goText:'查看培训任务',
+      fields:[['当事人',s.person+'（'+s.team+'）'],['本次成绩',m.score+' 分'],['判定','不合格'],
+        ['停班起止',s.start+' ~ '+s.end+'（'+s.days+' 天）'],['帮教人',s.coach]],
+      body:'本次考试不合格，继续停岗培训；补考合格后方可复岗。',note:'',state:'不合格',ok:false};
+    return {tag:'复岗通知',title:'复岗通知',studyId:s.id,go:'study',goText:'查看培训任务',
+      fields:[['当事人',s.person+'（'+s.team+'）'],['本次成绩',m.score+' 分'],['判定','合格'],
+        ['复岗日期',s.end],['帮教人',s.coach]],
+      body:'本次考试合格，已办理复岗，可返岗作业。',note:'',state:'已复岗',ok:true};
+  }
+  function swMyUnread(){return swMessages().filter(function(m){return !SW_MSG_READ[m.key]}).length}
   function payState(r){
     if(r.order==='未开单')return ['待开单',''];
     if(r.pay==='已缴')return ['已缴纳 · '+(r.payDate||''),'ok'];
@@ -724,18 +791,14 @@
     if(!host||!window.vant)return;
     window.__shellApp=Vue.createApp({
       setup:function(){
-        var tickets=Vue.computed(function(){
-          return swMyTickets().map(function(r){return {r:r,un:!SW_MSG_READ[r.id],st:payState(r)}});
+        var msgs=Vue.computed(function(){
+          return swMessages().map(function(m){return {m:m,un:!SW_MSG_READ[m.key]}});
         });
-        var msg=Vue.computed(function(){
-          if(SHELL.page!=='msgDetail')return null;
-          var st=window.SWStore;
-          var r=st?st.records.filter(function(x){return x.id===SHELL.msgId})[0]:null;
-          if(!r)return null;
-          var text='';try{var x=st.std.filter(function(t2){return t2.code===r.code})[0];text=x?x.text:''}catch(e){}
-          return {r:r,text:text,st:payState(r)};
+        var md=Vue.computed(function(){
+          if(SHELL.page!=='msgDetail'||!SHELL.msgId)return null;
+          return swMsgDetail(SHELL.msgId);
         });
-        return {S:SHELL,tickets:tickets,msg:msg,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays};
+        return {S:SHELL,msgs:msgs,md:md,swMe:swMe,swMyUnread:swMyUnread,payDays:payDays};
       },
       template:
         '<div>'
@@ -772,24 +835,20 @@
         +'</van-cell-group></template>'
         +'<template v-else-if="S.page===\'messages\'">'
         +'<div class="app-head"><button class="back" data-app-back-my type="button" aria-label="返回">‹</button>消息中心</div><div class="app-content qa-msg-wrap">'
-        +'<template v-if="tickets.length">'
-        +'<article v-for="t2 in tickets" :key="t2.r.id" class="qa-msg-item" :class="{unread:t2.un}" :data-app-msg="t2.r.id">'
-        +'<span class="qa-msg-dot"></span><h3>三违考核通知单推送</h3>'
-        +'<p>{{t2.r.content}}</p><p>{{t2.r.date}}<span class="qa-msg-state" :class="{ok:t2.st[1]}">{{t2.st[0]}}</span></p></article>'
+        +'<template v-if="msgs.length">'
+        +'<article v-for="x in msgs" :key="x.m.key" class="qa-msg-item" :class="{unread:x.un}" :data-app-msg="x.m.key">'
+        +'<span class="qa-msg-dot"></span><h3><span class="qa-msg-type" :class="x.m.type">{{x.m.tag}}</span>{{x.m.title}}</h3>'
+        +'<p>{{x.m.brief}}</p><p>{{x.m.time}}<span class="qa-msg-state" :class="{ok:x.m.ok}">{{x.m.state}}</span></p></article>'
         +'</template>'
         +'<van-empty v-else description="暂无消息"/></div></template>'
-        +'<template v-else-if="S.page===\'msgDetail\'&&msg">'
+        +'<template v-else-if="S.page===\'msgDetail\'&&md">'
         +'<div class="app-head"><button class="back" data-app-back-msgs type="button" aria-label="返回">‹</button>消息详情</div><div class="app-content qa-msg-wrap">'
-        +'<section class="qa-msg-detail"><span class="tag">三违开单推送</span><h3>三违考核通知单</h3>'
-        +'<dl><dt>当事人</dt><dd>{{msg.r.person}}（{{msg.r.duty}} · {{msg.r.team}}）</dd>'
-        +'<dt>考核日期</dt><dd>{{msg.r.date}} · {{msg.r.time||\'\'}}</dd>'
-        +'<dt>条款编号</dt><dd>{{msg.r.code}}</dd>'
-        +'<dt>级别</dt><dd>{{msg.r.level}}</dd>'
-        +'<dt>考核金额</dt><dd><b>{{msg.r.amount}} 元</b></dd>'
-        +'<dt>推送方</dt><dd>安监科 · 开单即推送</dd></dl>'
-        +'<div class="qa-msg-body">{{msg.text||msg.r.content}}</div>'
-        +'<div class="qa-msg-body" style="margin-top:10px">请于告知后 {{payDays()}} 日内到财务缴纳考核款并返回收据；逾期不缴纳的停止工作，按考核金额两倍移交财务。一联存安监科（白）· 二联送被考核人（红）· 三联送财务（黄）。</div>'
-        +'<p class="qa-msg-confirmed">{{msg.st[1]?\'✓ \':\'\'}}{{msg.st[0]}}</p>'
+        +'<section class="qa-msg-detail"><span class="tag">{{md.tag}}</span><h3>{{md.title}}</h3>'
+        +'<dl><template v-for="(f,i) in md.fields" :key="i"><dt>{{f[0]}}</dt><dd>{{f[1]}}</dd></template></dl>'
+        +'<div class="qa-msg-body">{{md.body}}</div>'
+        +'<div class="qa-msg-body" v-if="md.note" style="margin-top:10px">{{md.note}}</div>'
+        +'<p class="qa-msg-confirmed" v-if="md.state">{{md.ok?\'✓ \':\'\'}}{{md.state}}</p>'
+        +'<button class="qa-msg-go" type="button" data-msg-go>{{md.goText}}</button>'
         +'</section></div></template>'
         +'</div>'
     });
@@ -801,12 +860,26 @@
     SHELL.page='messages';mountShell();
     appTab='my';renderBottom();
   };
-  window.swAppOpenMsgDetail=function(id){
-    var st=window.SWStore,r=st?st.records.filter(function(x){return x.id===id})[0]:null;
-    if(!r){window.swAppOpenMessages();return}
-    SW_MSG_READ[id]=true;
-    SHELL.msgId=id;SHELL.page='msgDetail';mountShell();
+  window.swAppOpenMsgDetail=function(key){
+    /* 兼容旧调用：传消息 key（M01-SW-…）或记录 id 都能定位 */
+    var list=swMessages();
+    var m=list.filter(function(x){return x.key===key})[0]||list.filter(function(x){return x.recId===key})[0];
+    if(!m){window.swAppOpenMessages();return}
+    SW_MSG_READ[m.key]=true;
+    SHELL.msgId=m.key;SHELL.page='msgDetail';mountShell();
   };
+  /* 「去处理」：关掉消息，进三违模块对应页并打开详情（PRD 7.2 规则①：处理动作仍走原入口） */
+  function swMsgGoHandle(key){
+    var m=swMessages().filter(function(x){return x.key===key})[0];if(!m)return;
+    var go=function(){
+      if(!window.swApp)return;
+      window.swApp.enter();
+      if(m.recId&&window.swAppOpenRec){window.swAppOpenRec(m.recId);return}
+      if(m.studyId&&window.swAppOpenStudy){window.swAppOpenStudy(m.studyId);return}
+      window.swApp.go(m.recId?'ledger':'study');
+    };
+    if(window.QA_APP_ROLE)go(); else askAppRole('sw',go);
+  }
   function renderApp(tab){
     appTab=tab||'workbench';
     SHELL.page=appTab;
@@ -842,6 +915,7 @@
     if((b=e.target.closest('[data-app-back-my]'))){renderApp('my');return}
     if((b=e.target.closest('[data-app-back-msgs]'))){window.swAppOpenMessages();return}
     if((b=e.target.closest('[data-app-msg]'))){window.swAppOpenMsgDetail(b.getAttribute('data-app-msg'));return}
+    if(e.target.closest('[data-msg-go]')){swMsgGoHandle(SHELL.msgId);return}
     if(e.target.closest('[data-app-msgs]')){window.swAppOpenMessages();return}
     /* 入口进入前先重置模块状态（清除上次浏览残留的页签/草稿视图），再按所选身份进入 */
     if(e.target.closest('[data-swapp-open]')&&window.swApp){askAppRole('sw',function(){window.swApp.reset();window.swApp.enter()});return}

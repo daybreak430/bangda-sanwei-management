@@ -584,7 +584,7 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .prd-tbl th{padding:8px 11px;background:#f6f8fb;border:1px solid var(--bd-border);font-size:12.5px;color:var(--bd-text-2);text-align:left;font-weight:600;white-space:nowrap}
 .prd-tbl td{padding:8px 11px;border:1px solid var(--bd-border);font-size:13px;color:var(--bd-text);vertical-align:top;line-height:1.6}
 .prd-tbl td.dim,.prd-tbl td.em{color:var(--bd-text-3)}
-/* PRD 正文弱化文字（§9/§10 说明行）：此前 p.dim 无对应规则，写成 class 却不生效 */
+/* PRD 正文弱化文字（§9 演示约束 / §3 修订记录说明行）：此前 p.dim 无对应规则，写成 class 却不生效 */
 .prd-body .dim{color:var(--bd-text-3)}
 .prd-note{margin:10px 0 14px;padding:9px 13px;border-left:3px solid var(--bd-primary);background:#f3f7ff;border-radius:0 6px 6px 0;font-size:12.5px;color:var(--bd-text-2);line-height:1.7}
 .prd-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px}
@@ -958,21 +958,21 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <b>目录</b>
     <button type="button" data-prd-nav="#prd-s1">1 文档信息</button>
     <button type="button" data-prd-nav="#prd-s2">2 产品定位与业务背景</button>
-    <button type="button" data-prd-nav="#prd-s3">3 用户角色与权限</button>
-    <button type="button" data-prd-nav="#prd-s4">4 业务流程与状态机</button>
-    <button type="button" data-prd-nav="#prd-s5">5 PC 端功能需求</button>
-    <button type="button" class="sub" data-prd-nav="#prd-s51">5.1 三违总览</button>
-    <button type="button" class="sub" data-prd-nav="#prd-s52">5.2 三违台账</button>
-    <button type="button" class="sub" data-prd-nav="#prd-s53">5.3 三违标准库</button>
-    <button type="button" class="sub" data-prd-nav="#prd-s54">5.4 停班学习</button>
-    <button type="button" class="sub" data-prd-nav="#prd-s55">5.5 重复违规</button>
-    <button type="button" data-prd-nav="#prd-s6">6 APP 端功能需求</button>
-    <button type="button" class="sub" data-prd-nav="#prd-s6">6.1 功能页面</button>
-    <button type="button" class="sub" data-prd-nav="#prd-s62">6.2 消息通知清单</button>
-    <button type="button" data-prd-nav="#prd-s7">7 数据口径与统计定义</button>
-    <button type="button" data-prd-nav="#prd-s8">8 MVP 边界与非功能约束</button>
-    <button type="button" data-prd-nav="#prd-s9">9 验收与演示</button>
-    <button type="button" data-prd-nav="#prd-s10">10 修订记录</button>
+    <button type="button" data-prd-nav="#prd-s3">3 修订记录</button>
+    <button type="button" data-prd-nav="#prd-s4">4 用户角色与权限</button>
+    <button type="button" data-prd-nav="#prd-s5">5 业务流程与状态机</button>
+    <button type="button" data-prd-nav="#prd-s6">6 PC 端功能需求</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s61">6.1 三违总览</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s62">6.2 三违台账</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s63">6.3 三违标准库</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s64">6.4 停班学习</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s65">6.5 重复违规</button>
+    <button type="button" data-prd-nav="#prd-s7">7 APP 端功能需求</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s7">7.1 功能页面</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s72">7.2 消息通知清单</button>
+    <button type="button" data-prd-nav="#prd-s8">8 数据口径与统计定义</button>
+    <button type="button" data-prd-nav="#prd-s9">9 MVP 边界与非功能约束</button>
+    <button type="button" data-prd-nav="#prd-s10">10 验收与演示</button>
   </nav>
   <div class="prd-body" id="prdBody">
 
@@ -983,7 +983,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <tr><th>产品范围</th><td>三违管理模块（PC 端五页面 + APP 端四子 Tab），含角色权限、业务流程、字段口径与统计定义</td></tr>
         <tr><th>读者</th><td>产品 / 开发 / 测试 / 矿方业务评审</td></tr>
         <tr><th>配套文档</th><td>《三违管理产品功能说明.md》《交接文档-HANDOFF.md》（技术实现与代码地图）、昌矿发〔2026〕39 号制度原文</td></tr>
-        <tr><th>修订记录</th><td>见第 10 节：只记功能 / 业务 / 流程 / 字段层面的变更，demo 缺陷修复与体验微调不入表</td></tr>
+        <tr><th>修订记录</th><td>见第 3 节：只记功能 / 业务 / 流程 / 字段层面的变更，demo 缺陷修复与体验微调不入表</td></tr>
         <tr><th>范围边界</th><td class="dim">双全日模块联动（转三违等）不在本文范围，另行设计后补充；本文仅覆盖三违管理模块内部</td></tr>
       </table>
     </section>
@@ -1012,7 +1012,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </section>
 
     <section id="prd-s3">
-      <h2><span class="no">3</span>用户角色与权限</h2>
+      <h2><span class="no">3</span>修订记录</h2>
+      <div class="prd-note">
+        <strong>记录口径</strong>：只记录会影响研发实现、测试用例或数据口径的变更——<strong>功能增删</strong>、<strong>业务规则与处置口径</strong>、<strong>流程与状态</strong>、<strong>字段与枚举</strong>、<strong>权限与数据范围</strong>、<strong>导出格式</strong>。<br>
+        <strong>不入表</strong>：demo 缺陷修复、样式与布局调整、文案微调、交互手感优化、测试与构建改动——这类改动以代码提交记录为准。<br>
+        <strong>判断标准</strong>：研发是否需要据此改代码、测试是否需要据此改用例；两者都不需要就不记。每条须标类别、影响端与关联章节。
+      </div>
+      <table class="prd-tbl">
+        <tr><th style="width:66px">版本</th><th style="width:104px">日期</th><th style="width:92px">类别</th><th>变更内容（研发 / 测试需要知道的部分）</th><th style="width:78px">影响端</th><th style="width:96px">关联章节</th></tr>
+        <tr><td colspan="6" class="dim">暂无登记项：自 2026-12-04 起按上述口径登记。</td></tr>
+      </table>
+    </section>
+
+    <section id="prd-s4">
+      <h2><span class="no">4</span>用户角色与权限</h2>
       <p>PC 端两档角色经顶部角色胶囊切换；APP 端每次进入模块先选身份（选「取消」不进入）。集团管理员所辖 6 矿固定顺序：昌兴 / 红果 / 东李 / 谢家河沟 / 老洼地 / 苞谷山。</p>
       <table class="prd-tbl">
         <tr><th>功能</th><th>煤矿管理员（PC）</th><th>集团管理员（PC）</th><th>APP（煤矿身份）</th><th>APP（集团身份）</th></tr>
@@ -1028,9 +1041,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <div class="prd-note">数据隔离：煤矿管理员仅见本矿数据；集团管理员见 6 矿汇总，各列表带「煤矿」列与矿筛选；集团代矿登记记录留痕「集团代录」。三违台账的集团督办入口已移除（2026-11-26 拍板），集团侧仅浏览与导出。</div>
     </section>
 
-    <section id="prd-s4">
-      <h2><span class="no">4</span>业务流程与状态机</h2>
-      <h3>4.1 端到端流程</h3>
+    <section id="prd-s5">
+      <h2><span class="no">5</span>业务流程与状态机</h2>
+      <h3>5.1 端到端流程</h3>
       <div class="prd-flow">
         <span class="st">发现（矿自查 / 集团公司 / 监管部门）</span><span class="ar">→</span>
         <span class="st">登记台账</span><span class="ar">→</span>
@@ -1043,7 +1056,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <span class="st">月度对账导出</span>
       </div>
       <p>发现渠道中「视频倒查」等查处手段归入「矿自查」来源；双全日检查中发现的三违转入本模块处理时来源登记为「矿自查」。</p>
-      <h3>4.2 台账状态机（全枚举）</h3>
+      <h3>5.2 台账状态机（全枚举）</h3>
       <table class="prd-tbl">
         <tr><th>字段</th><th>枚举</th><th>口径</th></tr>
         <tr><td>开票情况</td><td>未开单 / 已开单</td><td>确认开单后生成《考核通知单》并推送被考核人；开单前记录可编辑，开单后不可编辑</td></tr>
@@ -1053,11 +1066,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <p>状态样例置顶顺序：待开单 → 未缴 → 代扣 → 已缴 → 已作废。<strong>不设「逾期」系统状态</strong>——逾期缴纳为线下电话沟通，制度原文的「三日内缴纳 / 逾期双倍」警示保留在考核通知单文案中。</p>
     </section>
 
-    <section id="prd-s5">
-      <h2><span class="no">5</span>PC 端功能需求</h2>
+    <section id="prd-s6">
+      <h2><span class="no">6</span>PC 端功能需求</h2>
 
-      <section id="prd-s51">
-        <h3>5.1 三违总览</h3>
+      <section id="prd-s61">
+        <h3>6.1 三违总览</h3>
         <p>本矿 / 集团共用的态势看板，全部统计排除已作废记录。</p>
         <h4>指标卡（5 项，含环比）</h4>
         <table class="prd-tbl">
@@ -1082,8 +1095,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <p>集团视角页头提供煤矿筛选胶囊（全部 / 各矿），筛选作用于全部指标与图表。</p>
       </section>
 
-      <section id="prd-s52">
-        <h3>5.2 三违台账（核心页）</h3>
+      <section id="prd-s62">
+        <h3>6.2 三违台账（核心页）</h3>
         <h4>收缴指标与列表</h4>
         <p>顶部 4 指标卡（本月起数 / 考核金额 / 未缴 / 已缴）随筛选联动。列表 17 列（集团视角 +1 煤矿列）：煤矿 · 考核日期 · 发生时间 · 姓名 · 部门 · 职务 · 专业 · 考核人 · 地点 · 考核依据 · 级别 · 三违性质 · 金额 · 上报人 · 开票情况 · 缴纳状态 · 缴纳时间 · 操作。</p>
         <p>筛选：煤矿（集团）/ 级别 / 专业 / 发现来源 / 查处方式 / 缴纳 / 时间范围 + 关键词；下拉类即时生效，关键词与日期由「查询」按钮或回车触发；完整分页器（总数 / 每页 10·20·50 / 跳页）。</p>
@@ -1117,8 +1130,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <p>「导出考核台账」为唯一台账导出入口：导出当前筛选内<strong>已开单且未作废</strong>的记录，xlsx 20 列（序号 / 被考核人 / 部门·职务 / 专业 / 发生时间 / 考核日期 / 考核人 / 考核人职务部门 / 发现来源 / 查处方式 / 三违性质 / 三违类型 / 地点 / 考核依据 / 考核金额 / 帮教人 / 最新考试成绩 / 考试合格 / 开票情况 / 备注），标题「矿名 YYYY 年 M 月三违考核台账」随筛选单月联动（筛选跨月或全部时按本月）；最新考试成绩 / 考试合格由停岗培训任务自动带出（无任务留空）。</p>
       </section>
 
-      <section id="prd-s53">
-        <h3>5.3 三违标准库</h3>
+      <section id="prd-s63">
+        <h3>6.3 三违标准库</h3>
         <p><strong>各家煤矿各自维护自己的一套标准，集团只能看各家的。</strong>矿端（煤矿管理员）承担条款维护；集团端只读浏览，可按矿切换查看（未接入的矿在下拉中禁用展示，不显示空数据冒充）。</p>
         <h4>条款结构</h4>
         <table class="prd-tbl">
@@ -1139,8 +1152,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <p>筛选：级别 + 条款编号 / 内容关键词 + 查询 / 重置；分页 10 / 20 / 50。</p>
       </section>
 
-      <section id="prd-s54">
-        <h3>5.4 停班学习（停岗培训）</h3>
+      <section id="prd-s64">
+        <h3>6.4 停班学习（停岗培训）</h3>
         <p>4 指标卡（培训任务（当前筛选）/ 学习中 / 已复岗 / 平均考试成绩，均分 &lt; 60 警示色）。</p>
         <h4>创建培训任务</h4>
         <p>从台账「组织学习」或本页「创建停班培训任务」进入：按违规记录逐条分行勾选（同人多条分行、级别标色，支持分页选择，每页 5/10/20 条可切），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
@@ -1150,8 +1163,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <p>列：当事人 · 部门 · 违规级别 · 事由 · 培训时长 · 起止日期 · 帮教人 · 最新考试成绩 · 状态。筛选：煤矿（集团）/ 部门 / 违规级别 / 事由（条款级联）/ 状态 / 起止日期 + 姓名帮教人关键词。导出「停班学习台账.xlsx」9 列。</p>
       </section>
 
-      <section id="prd-s55">
-        <h3>5.5 重复违规</h3>
+      <section id="prd-s65">
+        <h3>6.5 重复违规</h3>
         <p>无独立档案录入——由台账按<strong>当前矿口径档案</strong>实时聚合（rv 引擎），判定窗口 30 天（窗口与阈值均为数据口径，适配各矿制度）。</p>
         <table class="prd-tbl">
           <tr><th style="width:110px">矿</th><th>判定口径</th><th>触发与加重</th><th>依据</th></tr>
@@ -1167,9 +1180,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </section>
     </section>
 
-    <section id="prd-s6">
-      <h2><span class="no">6</span>APP 端功能需求</h2>
-      <h3>6.1 功能页面</h3>
+    <section id="prd-s7">
+      <h2><span class="no">7</span>APP 端功能需求</h2>
+      <h3>7.1 功能页面</h3>
       <p>APP 端为 Vant 4 组件实现，进入模块先选身份（煤矿 = 职工视角 / 集团 = 汇总视角，取消不进入）。主界面四子 Tab + 悬浮按钮。</p>
       <table class="prd-tbl">
         <tr><th style="width:110px">功能</th><th>说明</th></tr>
@@ -1179,11 +1192,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <tr><td>重复违规</td><td>预警列表与处置（矿身份）；筛选与 PC 对齐</td></tr>
         <tr><td>上报三违（FAB）</td><td>煤矿身份 = 上报三违（上报人 = 本人自动带入，条款级联带档位金额提示）；集团身份 = 代矿登记；断网可先存草稿</td></tr>
         <tr><td>草稿箱</td><td>底部滑出弹层；草稿只能「补充完善」→ 必填校验后提交，不可直接提交</td></tr>
-        <tr><td>消息中心</td><td>5 类业务消息（考核通知单 / 作废 / 停岗 / 补考 / 复岗），未读角标；清单与规则见 6.2</td></tr>
+        <tr><td>消息中心</td><td>5 类业务消息（考核通知单 / 作废 / 停岗 / 补考 / 复岗），未读角标；清单与规则见 7.2</td></tr>
       </table>
       <div class="prd-note">APP 职工端不透出缴纳登记（缴纳由 PC 煤矿管理员安监部执行）。</div>
 
-      <h3 id="prd-s62">6.2 消息通知清单</h3>
+      <h3 id="prd-s72">7.2 消息通知清单</h3>
       <p>消息入口=「我的 → 消息中心」，按人展示、带未读角标。<strong>一期只做流程闭环必需、接收人为当事人本人的 5 类消息</strong>（2026-12-04 拍板）；重复违规加重不单发，并入考核通知单文案。</p>
       <table class="prd-tbl">
         <tr><th style="width:56px">编号</th><th style="width:150px">触发节点（端）</th><th style="width:88px">接收人</th><th>消息标题与内容要点</th><th style="width:110px">落地页</th><th style="width:104px">去重键</th></tr>
@@ -1233,7 +1246,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <p><strong>明确不推送</strong>（记录理由，避免后续反复讨论）：</p>
       <table class="prd-tbl">
         <tr><th style="width:56px">编号</th><th style="width:180px">触发节点</th><th style="width:110px">接收人</th><th>不推理由</th></tr>
-        <tr><td>M11</td><td>开单满 3 日未缴</td><td>当事人 / 安监科</td><td>逾期为线下电话沟通，<strong>不设逾期状态、不发系统提醒</strong>（2026-12-04 拍板，与 4.2 状态机一致）</td></tr>
+        <tr><td>M11</td><td>开单满 3 日未缴</td><td>当事人 / 安监科</td><td>逾期为线下电话沟通，<strong>不设逾期状态、不发系统提醒</strong>（2026-12-04 拍板，与 5.2 状态机一致）</td></tr>
         <tr><td>M12</td><td>预警生成</td><td>当事人</td><td>核实阶段通知当事人易引发对抗，只作内部预警</td></tr>
         <tr><td>M13</td><td>预警处置完成（确认 / 忽略）</td><td>当事人</td><td>内部留痕，不对外通知</td></tr>
         <tr><td>M14</td><td>开单前编辑记录</td><td>被考核人</td><td>未开单 = 未送达，推送即噪声</td></tr>
@@ -1243,9 +1256,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </table>
     </section>
 
-    <section id="prd-s7">
-      <h2><span class="no">7</span>数据口径与统计定义</h2>
-      <h3>7.1 指标公式</h3>
+    <section id="prd-s8">
+      <h2><span class="no">8</span>数据口径与统计定义</h2>
+      <h3>8.1 指标公式</h3>
       <table class="prd-tbl">
         <tr><th>指标</th><th>公式（V = 有效记录集合 = 未作废且满足时间范围与矿筛选）</th></tr>
         <tr><td>起数</td><td>|V|</td></tr>
@@ -1256,7 +1269,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <tr><td>待处置预警</td><td>重复违规引擎输出中 status=待处置 的条数；涉及人数 = 去重人数</td></tr>
         <tr><td>环比</td><td>本期值 vs 紧邻上一等长区间值（起数 / 金额 / 未缴 / 培训四项）；本年 / 全部 / 自定义区间不环比</td></tr>
       </table>
-      <h3>7.2 关键枚举汇总</h3>
+      <h3>8.2 关键枚举汇总</h3>
       <table class="prd-tbl">
         <tr><th style="width:130px">字段</th><th>枚举值</th></tr>
         <tr><td>发现来源</td><td>矿自查 / 集团公司 / 监管部门</td></tr>
@@ -1267,9 +1280,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <tr><td>缴纳状态</td><td>未缴 / 已缴 / 工资代扣</td></tr>
         <tr><td>培训状态</td><td>学习中 / 已复岗</td></tr>
         <tr><td>预警处置状态</td><td>待处置 / 已确认（含忽略留痕）</td></tr>
-        <tr><td>消息类型</td><td>考核通知单 / 作废通知 / 停岗通知 / 补考通知 / 复岗通知（一期 5 类，见 6.2）</td></tr>
+        <tr><td>消息类型</td><td>考核通知单 / 作废通知 / 停岗通知 / 补考通知 / 复岗通知（一期 5 类，见 7.2）</td></tr>
       </table>
-      <h3>7.3 多矿口径差异</h3>
+      <h3>8.3 多矿口径差异</h3>
       <table class="prd-tbl">
         <tr><th style="width:130px">口径点</th><th>昌兴煤矿</th><th>红果煤矿</th></tr>
         <tr><td>重复违规判定 / 加重</td><td>周期内一般累计 ≥ 2 → 红线 HX-05 顶格 + 解除劳动合同</td><td>同条款再犯 → 金额 × 2（档案入从业通）</td></tr>
@@ -1278,97 +1291,29 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </table>
     </section>
 
-    <section id="prd-s8">
-      <h2><span class="no">8</span>MVP 边界与非功能约束</h2>
-      <h3>8.1 演示环境约束</h3>
+    <section id="prd-s9">
+      <h2><span class="no">9</span>MVP 边界与非功能约束</h2>
+      <h3>9.1 演示环境约束</h3>
       <ul>
-        <li>台账种子 56 条（昌兴 46 + 红果 10）、停班学习任务、重复违规处置留痕均为演示种子，状态样例按流程顺序置顶；</li>
+        <li>台账种子 57 条（昌兴 47 + 红果 10）、停班学习任务、重复违规处置留痕均为演示种子，状态样例按流程顺序置顶；</li>
         <li>登记附件为模拟生成占位（图 / 视频），无真实上传通道；</li>
         <li>标准库 29 条为制度节选，受构建断言保护（条文原文不得改动）；</li>
         <li>界面遵循项目设计令牌：PC = Element Plus 组件规范，APP = Vant 4 移动端规范（详见项目约定）；</li>
-        <li>消息中心当前仅实现 M01 考核通知单推送（含缴纳须知与已读角标），M02~M05（作废 / 停岗 / 补考 / 复岗）为 6.2 定义的一期需求，尚未在 demo 落地；已读状态存内存，刷新即重置。</li>
+        <li>消息中心 M01~M05 均已落地：消息由本人业务数据实时派生（记录 / 培训任务），已读状态存内存、刷新重置；「去处理」跳台账或停班学习对应详情。</li>
       </ul>
     </section>
 
-    <section id="prd-s9">
-      <h2><span class="no">9</span>验收与演示</h2>
-      <h3>9.1 演示引导（10 步）</h3>
+    <section id="prd-s10">
+      <h2><span class="no">10</span>验收与演示</h2>
+      <h3>10.1 演示引导（10 步）</h3>
       <p>各页「▶ 模拟演示」走查完整闭环：本月态势 → 登记三违 → 电子开单（含重复违规预检）→ 缴纳登记 → 安排停岗培训 → 考试成绩与复岗 → 导出考核台账 → 重复违规预警处置 → 三违标准维护 → 完成。引导自动填表演示关键口径（金额按级别档位预填等）。</p>
-      <h3>9.2 回归基线</h3>
+      <h3>10.2 回归基线</h3>
       <ul>
         <li>构建检查：语法分段校验 + 29 条制度节选断言；</li>
         <li>浏览器 smoke：导航 / 台账 / 登记 / 标准导入导出 / 引导 / APP 链路 / 双端同步；</li>
         <li>级联链路：登记表单级联 + APP 级联 + 附件生成。</li>
       </ul>
       <p class="dim" style="margin-top:26px;border-top:1px solid var(--bd-split);padding-top:12px">本文由侧栏「产品需求文档」入口进入；内容与《交接文档-HANDOFF.md》§4 口径同步维护。</p>
-    </section>
-
-    <section id="prd-s10">
-      <h2><span class="no">10</span>修订记录</h2>
-      <div class="prd-note">
-        <strong>记录口径</strong>：只记录会影响研发实现、测试用例或数据口径的变更——<strong>功能增删</strong>、<strong>业务规则与处置口径</strong>、<strong>流程与状态</strong>、<strong>字段与枚举</strong>、<strong>权限与数据范围</strong>、<strong>导出格式</strong>。<br>
-        <strong>不入表</strong>：demo 缺陷修复、样式与布局调整、文案微调、交互手感优化、测试与构建改动——这类改动以代码提交记录为准。<br>
-        <strong>判断标准</strong>：研发是否需要据此改代码、测试是否需要据此改用例；两者都不需要就不记。每条须标类别、影响端与关联章节。
-      </div>
-      <h3>10.1 版本修订</h3>
-      <table class="prd-tbl">
-        <tr><th style="width:66px">版本</th><th style="width:104px">日期</th><th style="width:92px">类别</th><th>变更内容（研发 / 测试需要知道的部分）</th><th style="width:78px">影响端</th><th style="width:96px">关联章节</th></tr>
-        <tr>
-          <td>V1.2</td><td>2026-12-04</td><td>功能</td>
-          <td>新增 §6.2 消息通知清单：一期 5 类业务消息（考核通知单 / 作废 / 停岗 / 补考 / 复岗），接收人=当事人本人；消息只读、底部「去处理」跳业务页，进入列表不置已读、点开详情才置已读，按「业务对象 + 事件」去重。重复违规加重并入考核通知单文案，不单发。逾期未缴<strong>不设系统提醒</strong>；重复违规预警<strong>不推当事人</strong>，仅 PC 铃铛（安监科身份就绪后二期上 APP）。消息类型枚举见 7.2。</td>
-          <td>APP</td><td>6.2 / 7.2</td>
-        </tr>
-        <tr>
-          <td>V1.1</td><td>2026-12-04</td><td>功能</td>
-          <td>创建停岗培训任务：待培训违规记录分页支持每页条数（5 / 10 / 20 条）；切换条数或任一筛选条件后回到第 1 页；已勾选记录跨页保留。</td>
-          <td>PC</td><td>5.4</td>
-        </tr>
-        <tr>
-          <td>V1.0</td><td>2026-12-04</td><td>基线</td>
-          <td>首版：三违管理全量功能基线（PC 五页面 + APP 四子 Tab；角色与权限、端到端流程与台账状态机、字段口径、统计定义、MVP 边界）。</td>
-          <td>双端</td><td>全文</td>
-        </tr>
-      </table>
-      <h3>10.2 基线前定稿变更（2026-11-26 ~ 12-03）</h3>
-      <p class="dim">以下变更已并入 V1.0 正文，此处仅列出供对照历史演示版本评估回归范围。</p>
-      <table class="prd-tbl">
-        <tr><th style="width:104px">日期</th><th style="width:92px">类别</th><th>变更内容</th><th style="width:78px">影响端</th><th style="width:96px">关联章节</th></tr>
-        <tr>
-          <td>2026-12-03</td><td>功能</td>
-          <td>移除三违级别管理功能：级别按制度固定四级，不提供新增 / 改名 / 删除（2026-11 拍板，12-03 落地）。</td>
-          <td>PC</td><td>2 / 5.3</td>
-        </tr>
-        <tr>
-          <td>2026-12-03</td><td>业务</td>
-          <td>集团所辖由 2 矿扩为 6 矿（昌兴 / 红果 / 东李 / 谢家河沟 / 老洼地 / 苞谷山）；总览各矿本月对比改横向堆叠条，各列表补「煤矿」列与矿筛选。</td>
-          <td>双端</td><td>3 / 5.1</td>
-        </tr>
-        <tr>
-          <td>2026-12-03</td><td>字段</td>
-          <td>停岗培训任务新增「违规级别」「违反条款」两个独立字段（取自源违规记录，创建时同步写入）；列表补违规级别列，新增级别 / 事由 / 部门筛选；「时长」更名「培训时长」。</td>
-          <td>双端</td><td>5.4 / 6</td>
-        </tr>
-        <tr>
-          <td>2026-12-03</td><td>功能</td>
-          <td>重复违规补「违反条款」「发生日期」筛选与「已忽略」状态；停班学习补起止日期筛选（区间与停班区间有交集即命中）。</td>
-          <td>双端</td><td>5.4 / 5.5</td>
-        </tr>
-        <tr>
-          <td>2026-12-03</td><td>功能</td>
-          <td>总览支持统计时间范围筛选（本月 / 上月 / 近 3 月 / 本年 / 全部）；APP 总览指标与筛选对齐 PC（5 项指标含环比、时间范围 + 煤矿）。</td>
-          <td>双端</td><td>5.1 / 6</td>
-        </tr>
-        <tr>
-          <td>2026-11-26</td><td>权限</td>
-          <td>集团侧三违台账督办入口移除，集团仅浏览与导出（不再写督办意见）。</td>
-          <td>PC</td><td>3 / 5.2</td>
-        </tr>
-        <tr>
-          <td>2026-11-26</td><td>流程</td>
-          <td>APP 进入三违模块改为先选身份（煤矿 / 集团，选「取消」不进入），替代进入后在页内切换。</td>
-          <td>APP</td><td>3 / 6</td>
-        </tr>
-      </table>
     </section>
 
   </div>
@@ -1517,6 +1462,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     add('2026-11-10','中班',6,'YZ-05','监管转办','工资代扣','已开单','2026-11',[{type:'img',name:'监控截图_2245.jpg',url:swMockShot('2026-11-10 22:45','皮带机尾违章开机')},{type:'img',name:'整改后现场照片.jpg',url:swMockShot('2026-11-10 23:10','整改确认')}]);
     add('2026-11-09','中班',2,'YB-03','矿自查','已缴','已开单','2026-11-10',[{type:'video',name:'视频倒查片段.mp4',url:swMockShot('2026-11-09 03:40','视频倒查 · 井下睡岗')}]);
     add('2026-11-08','早班',7,'YB-05','矿自查','未缴','已开单');
+    /* 11-08 张卫国「安全帽」：重复登记样本，下面置为已作废（APP 消息 M02 演示样本） */
+    add('2026-11-08','中班',0,'YB-05','矿自查','已缴','已开单','2026-11-09');
     /* —— 11 月批量（本月口径：总览 / APP 台账页按当月聚合） —— */
     add('2026-11-07','夜班',0,'YB-03','视频倒查','未缴','未开单');
     add('2026-11-06','中班',3,'YB-04','矿自查','未缴','未开单');
@@ -1530,6 +1477,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     /* 已作废演示：11-08 肖志远「安全帽」记录为重复登记，覆盖「已作废」状态 */
     var voided=RECORDS.filter(function(x){return x.id==='SW-20261108-001'})[0];
     if(voided){voided.invalid=true;voided.voidReason='重复登记，与 SW-20261107-001 为同一事项'}
+    /* 已作废演示②（APP 消息 M02 样本，当事人=演示账号张卫国）：11-08 张卫国「安全帽」与 11-01 为同一事项，重复登记作废 */
+    var voided2=RECORDS.filter(function(x){return x.id==='SW-20261108-002'})[0];
+    if(voided2){voided2.invalid=true;voided2.voidReason='重复登记，与 SW-20261101-002 为同一事项'}
     /* —— 10 月（13 条） —— */
     add('2026-10-23','早班',1,'YZ-02','双全日现场','工资代扣','已开单','2026-10');
     add('2026-10-21','中班',3,'YB-05','双全日现场','已缴','已开单','2026-10-23');
@@ -2686,6 +2636,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     openModal('三违记录详情',
       '<div class="sw-dlg-title">基本信息</div>'
       +'<dl class="sw-kv">'
+      +(r.invalid?'<dt>记录状态</dt><dd style="color:#f56c6c;font-weight:600">已作废 · '+esc(r.voidReason||'—')+'</dd>':'')
       +'<dt>被考核人</dt><dd>'+esc(r.person)+'</dd>'
       +'<dt>部门</dt><dd>'+esc(r.team)+'</dd>'
       +'<dt>职务</dt><dd>'+esc(r.duty)+'</dd>'
@@ -3777,6 +3728,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   }
   window.swApp={enter:swAppEnter,go:swAppGo,exit:swAppExit,render:swRender,reset:function(){SWAPP.active=false;SWAPP.tab='overview'},
     get active(){return SWAPP.active},get tab(){return SWAPP.tab}};
+  /* 消息中心「去处理」（PRD 7.2）：打开对应业务页并直接弹出详情，处理动作仍走原入口 */
+  window.swAppOpenRec=function(id){if(!SWAPP.active)SWAPP.active=true;SWAPP.tab='ledger';swRender();openDetail(id)};
+  window.swAppOpenStudy=function(id){if(!SWAPP.active)SWAPP.active=true;SWAPP.tab='study';swRender();var s=STUDIES.filter(function(x){return x.id===id})[0];if(s)openStudy(s.id)};
   window.SWAPP=SWAPP; /* 供 SWH.dashAgg 读取集团总览矿筛选（SWAPP.ovm） */
   /* 总览时间范围按钮：van-picker 选档位；「自定义」再拉 van-calendar 区间 */
   function swPickOvRangeByPicker(){

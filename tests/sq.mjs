@@ -431,7 +431,7 @@ await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(
 await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(700);
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step((await page.locator('.sw-pc [data-sw="register"]').count()) === 0, '集团端隐藏登记三违');
-step(/共 56 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '集团三违台账跨矿 56 条');
+step(/共 72 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '集团三违台账跨矿 72 条（6 矿：47+10+15）');
 step((await page.locator('.sw-pc .el-table__header').first().textContent()).includes('煤矿'), '集团台账含煤矿列');
 // APP 角色：每次进入先选；集团视图
 await page.locator('#toApp').click(); await sleep(600);
@@ -439,10 +439,10 @@ step(!(await page.locator('.van-action-sheet').isVisible().catch(() => false)), 
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.van-action-sheet').isVisible(), '三违入口弹出身份选择器');
 await page.locator('.van-action-sheet__item', { hasText: '集团管理员' }).click(); await sleep(500);
-step((await page.locator('#appPage').innerText()).includes('两矿合计'), 'APP 集团三违为跨矿汇总');
+step((await page.locator('.swapp-ovf .swapp-dd').count()) === 2, 'APP 集团总览含「时间 + 煤矿」两个筛选（跨矿汇总）');
 step((await page.locator('.swapp-role').first().textContent()).includes('集团'), 'APP 模块内角色胶囊显示集团');
 await page.locator('.app-bottom [data-swapp-tab="ledger"]').click(); await sleep(400);
-step((await page.locator('#appPage').innerText()).includes('56 条'), 'APP 集团台账 56 条');
+step((await page.locator('#appPage').innerText()).includes('72 条'), 'APP 集团台账 72 条');
 step((await page.locator('.swapp-fab').textContent()).includes('代矿登记'), '集团 APP 为代矿登记入口（SW-14）');
 await page.locator('[data-swapp="exit"]').click(); await sleep(300);
 await page.locator('[data-sqapp-open]').click(); await sleep(500);
