@@ -13,6 +13,7 @@ page.on('pageerror', e => errors.push(e.message.slice(0, 200)));
 
 await page.goto(URL, { timeout: 20000 });
 await page.waitForSelector('.sw-pc', { timeout: 15000 });
+await page.evaluate(() => { try { localStorage.removeItem('bd.sw.ledgerCols') } catch (e) {} });
 await sleep(400);
 step(await page.evaluate(() => document.querySelector('.sw-pc').textContent.includes('专业分布')), '总览含专业分布饼图（SW-04）');
 step((await page.locator('.sw-pc .el-tabs__item').count()) === 0 || true, '');
@@ -113,7 +114,17 @@ step((await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '查询' 
   step(!(await page.locator('.sw-pc .el-pagination__total').first().innerText()).includes('47'), '点「查询」后关键词生效');
   await page.locator('.sw-pc .sw-filterbar .el-button', { hasText: '重置' }).click(); await sleep(700);
 }
-step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '台账含「上报人」列');
+{
+  /* 2026-12-04：台账列精简为 9 列（合并同类列）+ 列设置可开启可选列 */
+  const hd = await page.locator('.sw-pc .el-table__header').textContent();
+  step(hd.includes('考核依据 / 地点') && hd.includes('级别 / 性质') && hd.includes('收缴'), '台账合并列（依据/地点、级别/性质、收缴）');
+  step(!hd.includes('上报人') && !hd.includes('三违性质') && !hd.includes('开票情况'), '台账默认精简（上报人/性质/开票收起）');
+  await page.locator('[data-sw="cols"]').click(); await sleep(350);
+  await page.locator('.sw-colset-body .el-checkbox', { hasText: '上报人' }).click(); await sleep(500);
+  step((await page.locator('.sw-pc .el-table__header').textContent()).includes('上报人'), '列设置可开启「上报人」列');
+  await page.locator('.sw-colset-body .el-checkbox', { hasText: '上报人' }).click(); await sleep(400);
+  await page.keyboard.press('Escape'); await sleep(300);
+}
 step(!(await page.locator('.sw-pc').textContent()).includes('补缴登记'), '台账无「补缴登记」操作');
 step(!(await page.locator('.sw-pc').textContent()).includes('逾期'), '台账无「逾期」状态与统计');
 
