@@ -4073,8 +4073,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-alert v-if="detail.r.invalid" type="warning" :closable="false" title="该记录已作废，仅留档查询。" style="margin-top:8px"/>
     </template>
     <template #footer>
-      <el-button v-for="o in detailOps" :key="o.act" :type="o.primary?'primary':''" :data-sw="o.act" :data-sw-id="detail.r.id">{{o.label}}</el-button>
-      <el-button v-if="detail.r&&!detail.r.invalid&&!isGroup" type="danger" plain data-sw="void" :data-sw-id="detail.r.id">作废记录</el-button>
+      <!-- el-drawer 根元素 onClick.stop（EP 防误触遮罩关闭）会拦掉 document 委托，footer 必须直接绑定 -->
+      <el-button v-for="o in detailOps" :key="o.act" :type="o.primary?'primary':''" @click="detailOp(o.act)">{{o.label}}</el-button>
+      <el-button v-if="detail.r&&!detail.r.invalid&&!isGroup" type="danger" plain @click="detailOp('void')">作废记录</el-button>
       <el-button @click="detail.visible=false">关闭</el-button>
     </template>
   </el-drawer>
@@ -4686,6 +4687,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var r=store.records.concat(store.recordsHG||[],store.recordsExt||[]).filter(function(x){return x.id===id})[0];
         if(!r)return;detail.r=r;detail.visible=true;
       }
+      /* 详情抽屉 footer 直连动作路由（不走 document 委托，见模板注释） */
+      function detailOp(act){if(detail.r)action(act,detail.r.id)}
       var detailOps=computed(function(){
         var r=detail.r,ops=[];
         if(!r||r.invalid)return ops;
@@ -5176,7 +5179,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         study:study,studySubmit:studySubmit,
         wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,rvKeyLabel:rvKeyLabel,rvBasis:rvBasis,ticketRv:ticketRv,clauseBrief:clauseBrief,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
-        stF:stF,studyRows:studyRows,studyPage:studyPage,studyAgg:studyAgg,studyQuery:studyQuery,studyReset:studyReset,studyTeams:studyTeams,studyLvs:studyLvs,wnQuery:wnQuery,
+        stF:stF,studyRows:studyRows,studyPage:studyPage,studyAgg:studyAgg,studyQuery:studyQuery,studyReset:studyReset,studyTeams:studyTeams,studyLvs:studyLvs,detailOp:detailOp,wnQuery:wnQuery,
         warnPage:warnPage,
         sa:sa,confirmStdAdd:confirmStdAdd,
         se:se,confirmStdEdit:confirmStdEdit,
