@@ -53,6 +53,13 @@ step(page.locator('#prdPage').isVisible() && (await page.locator('.prd-top h1').
 step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('active'), 'PRD 打开时侧栏入口高亮');
 await page.locator('.prd-toc button', { hasText: '5.3 三违标准库' }).click(); await sleep(900);
 step(await page.evaluate(() => document.getElementById('prdBody').scrollTop > 60), '目录锚点跳转生效');
+/* 2026-12-04：修订记录节（只记功能/业务/流程/字段层面变更，口径写进文档） */
+step((await page.locator('.prd-toc button').allInnerTexts()).includes('10 修订记录'), '目录含「10 修订记录」');
+await page.locator('.prd-toc button', { hasText: '10 修订记录' }).click(); await sleep(900);
+step((await page.locator('#prd-s10 .prd-note').innerText()).includes('不入表'), '修订记录含记录口径（不入表范围）');
+step((await page.locator('#prd-s10 table').count()) === 2, '修订记录两张表（版本修订 / 基线前变更）');
+step((await page.locator('#prd-s10 table').first().locator('tr').count()) >= 3, '版本修订表含 V1.1 与 V1.0 行');
+step((await page.locator('.prd-top p').innerText()).includes('V1.1'), '文档头版本号 V1.1');
 await page.locator('[data-prd-back]').click(); await sleep(500);
 step(page.locator('#prdPage').isHidden() && page.locator('#main').isVisible(), '返回按钮回到三违管理页面');
 step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('active') === false, '返回后侧栏入口取消高亮');

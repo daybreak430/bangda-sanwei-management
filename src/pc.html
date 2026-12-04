@@ -584,6 +584,8 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .prd-tbl th{padding:8px 11px;background:#f6f8fb;border:1px solid var(--bd-border);font-size:12.5px;color:var(--bd-text-2);text-align:left;font-weight:600;white-space:nowrap}
 .prd-tbl td{padding:8px 11px;border:1px solid var(--bd-border);font-size:13px;color:var(--bd-text);vertical-align:top;line-height:1.6}
 .prd-tbl td.dim,.prd-tbl td.em{color:var(--bd-text-3)}
+/* PRD 正文弱化文字（§9/§10 说明行）：此前 p.dim 无对应规则，写成 class 却不生效 */
+.prd-body .dim{color:var(--bd-text-3)}
 .prd-note{margin:10px 0 14px;padding:9px 13px;border-left:3px solid var(--bd-primary);background:#f3f7ff;border-radius:0 6px 6px 0;font-size:12.5px;color:var(--bd-text-2);line-height:1.7}
 .prd-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px}
 .prd-flow .st{display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1px solid var(--bd-border);border-radius:15px;background:#fff;font-size:12.5px;color:var(--bd-text);white-space:nowrap}
@@ -948,7 +950,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <button type="button" class="prd-back" data-prd-back><svg class="icon"><use href="#i-chev-left"/></svg>返回三违管理</button>
   <div>
     <h1>三违管理 · 产品需求文档</h1>
-    <p>PRD V1.0 · 2026-12-04 · 贵州邦达能源集团（PC + APP）· 覆盖三违管理模块全量功能</p>
+    <p>PRD V1.1 · 2026-12-04 · 贵州邦达能源集团（PC + APP）· 覆盖三违管理模块全量功能</p>
   </div>
 </header>
 <div class="prd-wrap">
@@ -968,16 +970,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <button type="button" data-prd-nav="#prd-s7">7 数据口径与统计定义</button>
     <button type="button" data-prd-nav="#prd-s8">8 MVP 边界与非功能约束</button>
     <button type="button" data-prd-nav="#prd-s9">9 验收与演示</button>
+    <button type="button" data-prd-nav="#prd-s10">10 修订记录</button>
   </nav>
   <div class="prd-body" id="prdBody">
 
     <section id="prd-s1">
       <h2><span class="no">1</span>文档信息</h2>
       <table class="prd-tbl">
-        <tr><th style="width:130px">文档版本</th><td>V1.0（2026-12-04 首版）</td></tr>
+        <tr><th style="width:130px">文档版本</th><td>V1.1（2026-12-04 起维护修订记录）</td></tr>
         <tr><th>产品范围</th><td>三违管理模块（PC 端五页面 + APP 端四子 Tab），含角色权限、业务流程、字段口径与统计定义</td></tr>
         <tr><th>读者</th><td>产品 / 开发 / 测试 / 矿方业务评审</td></tr>
         <tr><th>配套文档</th><td>《三违管理产品功能说明.md》《交接文档-HANDOFF.md》（技术实现与代码地图）、昌矿发〔2026〕39 号制度原文</td></tr>
+        <tr><th>修订记录</th><td>见第 10 节：只记功能 / 业务 / 流程 / 字段层面的变更，demo 缺陷修复与体验微调不入表</td></tr>
         <tr><th>范围边界</th><td class="dim">双全日模块联动（转三违等）不在本文范围，另行设计后补充；本文仅覆盖三违管理模块内部</td></tr>
       </table>
     </section>
@@ -1233,6 +1237,69 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <li>级联链路：登记表单级联 + APP 级联 + 附件生成。</li>
       </ul>
       <p class="dim" style="margin-top:26px;border-top:1px solid var(--bd-split);padding-top:12px">本文由侧栏「产品需求文档」入口进入；内容与《交接文档-HANDOFF.md》§4 口径同步维护。</p>
+    </section>
+
+    <section id="prd-s10">
+      <h2><span class="no">10</span>修订记录</h2>
+      <div class="prd-note">
+        <strong>记录口径</strong>：只记录会影响研发实现、测试用例或数据口径的变更——<strong>功能增删</strong>、<strong>业务规则与处置口径</strong>、<strong>流程与状态</strong>、<strong>字段与枚举</strong>、<strong>权限与数据范围</strong>、<strong>导出格式</strong>。<br>
+        <strong>不入表</strong>：demo 缺陷修复、样式与布局调整、文案微调、交互手感优化、测试与构建改动——这类改动以代码提交记录为准。<br>
+        <strong>判断标准</strong>：研发是否需要据此改代码、测试是否需要据此改用例；两者都不需要就不记。每条须标类别、影响端与关联章节。
+      </div>
+      <h3>10.1 版本修订</h3>
+      <table class="prd-tbl">
+        <tr><th style="width:66px">版本</th><th style="width:104px">日期</th><th style="width:92px">类别</th><th>变更内容（研发 / 测试需要知道的部分）</th><th style="width:78px">影响端</th><th style="width:96px">关联章节</th></tr>
+        <tr>
+          <td>V1.1</td><td>2026-12-04</td><td>功能</td>
+          <td>创建停岗培训任务：待培训违规记录分页支持每页条数（5 / 10 / 20 条）；切换条数或任一筛选条件后回到第 1 页；已勾选记录跨页保留。</td>
+          <td>PC</td><td>5.4</td>
+        </tr>
+        <tr>
+          <td>V1.0</td><td>2026-12-04</td><td>基线</td>
+          <td>首版：三违管理全量功能基线（PC 五页面 + APP 四子 Tab；角色与权限、端到端流程与台账状态机、字段口径、统计定义、MVP 边界）。</td>
+          <td>双端</td><td>全文</td>
+        </tr>
+      </table>
+      <h3>10.2 基线前定稿变更（2026-11-26 ~ 12-03）</h3>
+      <p class="dim">以下变更已并入 V1.0 正文，此处仅列出供对照历史演示版本评估回归范围。</p>
+      <table class="prd-tbl">
+        <tr><th style="width:104px">日期</th><th style="width:92px">类别</th><th>变更内容</th><th style="width:78px">影响端</th><th style="width:96px">关联章节</th></tr>
+        <tr>
+          <td>2026-12-03</td><td>功能</td>
+          <td>移除三违级别管理功能：级别按制度固定四级，不提供新增 / 改名 / 删除（2026-11 拍板，12-03 落地）。</td>
+          <td>PC</td><td>2 / 5.3</td>
+        </tr>
+        <tr>
+          <td>2026-12-03</td><td>业务</td>
+          <td>集团所辖由 2 矿扩为 6 矿（昌兴 / 红果 / 东李 / 谢家河沟 / 老洼地 / 苞谷山）；总览各矿本月对比改横向堆叠条，各列表补「煤矿」列与矿筛选。</td>
+          <td>双端</td><td>3 / 5.1</td>
+        </tr>
+        <tr>
+          <td>2026-12-03</td><td>字段</td>
+          <td>停岗培训任务新增「违规级别」「违反条款」两个独立字段（取自源违规记录，创建时同步写入）；列表补违规级别列，新增级别 / 事由 / 部门筛选；「时长」更名「培训时长」。</td>
+          <td>双端</td><td>5.4 / 6</td>
+        </tr>
+        <tr>
+          <td>2026-12-03</td><td>功能</td>
+          <td>重复违规补「违反条款」「发生日期」筛选与「已忽略」状态；停班学习补起止日期筛选（区间与停班区间有交集即命中）。</td>
+          <td>双端</td><td>5.4 / 5.5</td>
+        </tr>
+        <tr>
+          <td>2026-12-03</td><td>功能</td>
+          <td>总览支持统计时间范围筛选（本月 / 上月 / 近 3 月 / 本年 / 全部）；APP 总览指标与筛选对齐 PC（5 项指标含环比、时间范围 + 煤矿）。</td>
+          <td>双端</td><td>5.1 / 6</td>
+        </tr>
+        <tr>
+          <td>2026-11-26</td><td>权限</td>
+          <td>集团侧三违台账督办入口移除，集团仅浏览与导出（不再写督办意见）。</td>
+          <td>PC</td><td>3 / 5.2</td>
+        </tr>
+        <tr>
+          <td>2026-11-26</td><td>流程</td>
+          <td>APP 进入三违模块改为先选身份（煤矿 / 集团，选「取消」不进入），替代进入后在页内切换。</td>
+          <td>APP</td><td>3 / 6</td>
+        </tr>
+      </table>
     </section>
 
   </div>
