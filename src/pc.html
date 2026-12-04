@@ -833,10 +833,13 @@ body.app-on .modal-foot .sw-void-btn{height:38px}
 .sq-pick-row .l1 em{font-style:normal;font-size:12px;font-weight:600}
 .sq-pick-row .l1 em.d{color:#8a97a8;font-weight:400;margin-left:auto;font-size:12px}
 .sq-pick-row .l2{display:block;margin-top:2px;color:#8a97a8;font-size:12px}
-.sq-pick-row .l3{display:flex;align-items:baseline;gap:6px;margin-top:6px;color:#4a5160;font-size:12.5px;line-height:1.55}
+/* 每人一行一条违规：级别/日期单独一行，条款整行宽度完整显示（不再挤在级别右侧被截断） */
+.sq-pick-row .l3{display:block;margin-top:9px;color:#3d4450;font-size:12.5px;line-height:1.55}
+.sq-pick-row .l3 + .l3{padding-top:9px;border-top:1px solid #f1f3f6}
+.sq-pick-row .l3 .m{display:flex;align-items:center;gap:6px;margin-bottom:3px}
 .sq-pick-row .l3 em{flex:none;font-style:normal;font-size:11px;line-height:17px;padding:0 5px;border-radius:4px;font-weight:600}
 .sq-pick-row .l3 i{flex:none;font-style:normal;color:#a3abb8;font-size:11.5px;font-variant-numeric:tabular-nums}
-.sq-pick-row .l3 .tx{flex:1;min-width:0;word-break:break-all}
+.sq-pick-row .l3 .tx{display:block;word-break:break-all}
 .sq-pick-more{width:100%;height:38px;margin-top:2px;border:1px solid #e2e6ee;border-radius:10px;background:#fff;color:#4e5969;font-size:12.5px;cursor:pointer}
 .sq-pick-more:active{background:#f5f7fa}
 /* APP 台账筛选按钮（搜索旁，替代横向滚动筛选行） */
@@ -1162,7 +1165,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <h3>6.4 停班学习（停岗培训）</h3>
         <p>4 指标卡（培训任务（当前筛选）/ 学习中 / 已复岗 / 平均考试成绩，均分 &lt; 60 警示色）。</p>
         <h4>创建培训任务</h4>
-        <p>从台账「组织学习」或本页「创建停班培训任务」进入：<strong>勾选以人员为单位</strong>（同一人员的多条待培训违规<strong>逐条成行</strong>显示违反条款与级别，勾选 / 姓名 / 部门 / 违规次数列按人合并，点该人任意一行即勾选整人；分页按人切，每页 5/10/20 人可切），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建——<strong>一人一个任务</strong>，该人全部待培训违规一并挂到该任务；条款仅作参考，不单独建任务。APP 同口径：人员卡片标注「违规 N 条」，每条违规一行并带级别标签与登记日期。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
+        <p>从台账「组织学习」或本页「创建停班培训任务」进入：<strong>勾选以人员为单位</strong>（同一人员的多条待培训违规<strong>逐条成行</strong>显示违反条款与级别，勾选 / 姓名 / 部门 / 违规次数列按人合并，点该人任意一行即勾选整人；分页按人切，每页 5/10/20 人可切），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建——<strong>一人一个任务</strong>，该人全部待培训违规一并挂到该任务；条款仅作参考，不单独建任务。APP 同口径：人员卡片标注「违规 N 条」，每条违规独立成块（级别标签 + 登记日期，条款全文换行显示不截断）。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
         <h4>考试与复岗</h4>
         <p>任务详情「登记进度」录入考试成绩（0–100 整数），双按钮人工判定：<strong>「不合格，继续学习」</strong>（红，留班补考）与<strong>「合格，确认复岗」</strong>（绿，状态置已复岗）；每次成绩均记入历史考试时间轴。</p>
         <h4>列表与导出</h4>
@@ -1379,7 +1382,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   STD.forEach(function(x){x.std=ASSESS_BY_LV[x.lv]});
 
   /* ---------- 演示数据 ---------- */
-  var WORKERS=[['张卫国','掘进工','掘进一队'],['李长顺','运输工','运输队'],['赵铁柱','瓦检工','通风队'],['杨明礼','采煤工','采煤一队'],['吴天佑','机电工','机电队'],['郑安平','放炮员','通防队'],['冯建军','皮带工','运输队'],['肖志远','支护工','掘进二队']];
+  var WORKERS=[['张卫国','掘进工','掘进一队'],['李长顺','运输工','运输队'],['赵铁柱','瓦检工','通风队'],['杨明礼','采煤工','采煤一队'],['吴天佑','机电工','机电队'],['郑安平','放炮员','通防队'],['冯建军','皮带工','运输队'],['肖志远','支护工','掘进二队'],['白志刚','掘进工','掘进一队'],['陈立国','电工','机电队']];
   var PUN=[['朱孔令','安监科'],['侯开海','安监科'],['翟正飞','安监科'],['余吉理','通防队'],['张大军','安监科'],['田润','安监科']];
   var CONTENT={
     'YB-01':'早班迟到 25 分钟，未履行请假手续且未参加班前会。',
@@ -1504,20 +1507,20 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     add('2026-09-28','早班',1,'YZ-05','矿自查','工资代扣','已开单','2026-09');
     add('2026-09-25','中班',4,'YB-05','矿自查','已缴','已开单','2026-09-27');
     add('2026-09-22','夜班',0,'YB-03','视频倒查','已缴','已开单','2026-09-23',[{type:'video',name:'视频倒查片段.mp4',url:swMockShot('2026-09-22 03:40','视频倒查 · 井下睡岗')}]);
-    add('2026-09-20','早班',1,'YZ-02','矿自查','工资代扣','已开单','2026-09');
+    add('2026-09-20','早班',9,'YZ-02','矿自查','工资代扣','已开单','2026-09');
     add('2026-09-18','中班',2,'YB-02','集团转办','工资代扣','已开单','2026-09');
     add('2026-09-15','早班',5,'YB-03','矿自查','已缴','已开单','2026-09-17');
     add('2026-09-12','夜班',5,'TB-04','矿自查','未缴','已开单');
     add('2026-09-10','早班',7,'YB-01','矿自查','已缴','已开单','2026-09-12');
-    add('2026-09-08','中班',1,'YZ-07','矿自查','工资代扣','已开单','2026-09');
+    add('2026-09-08','中班',9,'YZ-07','矿自查','工资代扣','已开单','2026-09');
     add('2026-09-05','早班',4,'YB-03','矿自查','已缴','已开单','2026-09-07');
     add('2026-09-03','夜班',6,'YB-04','视频倒查','已缴','已开单','2026-09-05');
     /* —— 8 月（8 条） —— */
-    add('2026-08-28','早班',2,'YB-01','矿自查','已缴','已开单','2026-08-30');
+    add('2026-08-28','早班',8,'YB-01','矿自查','已缴','已开单','2026-08-30');
     add('2026-08-25','中班',5,'TB-04','矿自查','工资代扣','已开单','2026-08');
     add('2026-08-22','早班',0,'YB-03','矿自查','已缴','已开单','2026-08-24');
     add('2026-08-20','夜班',3,'YB-06','矿自查','工资代扣','已开单','2026-08');
-    add('2026-08-18','早班',6,'YZ-08','矿自查','工资代扣','已开单','2026-08');
+    add('2026-08-18','早班',8,'YZ-08','矿自查','工资代扣','已开单','2026-08');
     add('2026-08-15','中班',4,'HX-05','视频倒查','工资代扣','已开单','2026-08');
     add('2026-08-12','早班',7,'YB-09','视频倒查','已缴','已开单','2026-08-14');
     add('2026-08-10','夜班',0,'YB-01','矿自查','已缴','已开单','2026-08-12');
@@ -2748,7 +2751,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         recs.forEach(function(r){
           var x=findStd(r.code)||{};
           if(x.lv&&lvs.indexOf(x.lv)<0)lvs.push(x.lv);
-          lines.push({lv:x.lv||'',lc:x.lv==='严重三违'?'#f56c6c':'#e6a23c',date:r.date,text:r.code?stdBrief(r.code):'—'});
+          /* 条款给全文（不截断）：移动端卡片里每条独占一行，避免「…」看不全 */
+          lines.push({lv:x.lv||'',lc:x.lv==='严重三违'?'#f56c6c':'#e6a23c',date:r.date,text:x.text||r.code||'—'});
         });
         return {key:k,person:g.person,team:g.team,recs:recs,top:recs[0],count:recs.length,lvs:lvs,lines:lines};
       });
@@ -2822,8 +2826,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         /* 同人多条违规逐条列出：级别 + 登记日期 + 条款（仅作参考，避免糊成一段） */
         var lines=(o.lines&&o.lines.length?o.lines:[{lv:'',lc:'#8a97a8',date:'',text:'—'}]).map(function(l){
           return '<span class="l3">'
+            +'<span class="m">'
             +(l.lv?'<em style="color:'+l.lc+';background:'+l.lc+'1a">'+esc(l.lv)+'</em>':'')
             +(l.date?'<i>'+esc(l.date)+'</i>':'')
+            +'</span>'
             +'<span class="tx">'+esc(l.text)+'</span></span>';
         }).join('');
         return '<label class="sq-pick-row'+checked+'"><input type="checkbox" data-sqp="'+esc(o.key)+'"'+checked+'><span class="bd">'

@@ -191,19 +191,25 @@ step(/共 5 条/.test(await page.locator('.sw-pc .el-pagination__total').first()
 await page.locator('.sw-filterbar:visible button', { hasText: '重置' }).click(); await sleep(500);
 // 批量创建表单：条款逐条成行（姓名/部门/次数按人合并）+ 勾选按人 + 分页
 await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
-step(/共 8 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训人员 8 人（分页按人切）');
+step(/共 10 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训人员 10 人（分页按人切，含 1/2/3/4 条违规的人）');
 step((await page.locator('.el-dialog:visible .sw-pick-hd').innerText()).includes('待培训人员'), '记录区标题为「待培训人员」');
-step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(1).getAttribute('rowspan')) === '4', '冯建军 4 条违规姓名合并 4 行（条款逐条成行）');
-step((await page.locator('.el-dialog:visible .el-table__row').nth(2).locator('td').count()) === 3, '续行只保留级别/条款/日期 3 列（按人合并前 4 列）');
+const snGrp = await page.evaluate(() => {
+  const dlg = [...document.querySelectorAll('.el-dialog')].find(d => d.offsetParent);
+  const rows = [...dlg.querySelectorAll('.el-table__body tr')];
+  const span = +(rows[0].querySelector('td').getAttribute('rowspan') || 1);
+  return { span, first: rows[0].querySelectorAll('td').length, second: rows[1] ? rows[1].querySelectorAll('td').length : 0 };
+});
+step(snGrp.span >= 2, '同人多条违规姓名合并 ' + snGrp.span + ' 行（条款逐条成行）');
+step(snGrp.first === 7 && snGrp.second === 3, '组内首行 7 列 / 续行只留级别/条款/日期 3 列');
 step(await page.evaluate(() => {
   const dlg = [...document.querySelectorAll('.el-dialog')].find(d => d.offsetParent);
   return dlg.querySelectorAll('.el-checkbox').length === 5;
-}), '勾选列按人合并（5 人 5 个复选框，非 19 行 19 个）');
+}), '勾选列按人合并（首屏 5 人 5 个复选框）');
 step((await page.locator('.el-dialog:visible .el-table__header').innerText()).includes('违规次数'), '含「违规次数」列');
 step((await page.locator('.el-dialog:visible .el-table__header').innerText()).includes('违反条款（参考）'), '条款列标注「（参考）」');
-await page.locator('.el-dialog:visible .el-table__row').nth(2).locator('td').last().click(); await sleep(300);
+await page.locator('.el-dialog:visible .el-table__row').nth(1).locator('td').last().click(); await sleep(300);
 step((await page.locator('.el-dialog:visible .el-checkbox.is-checked').count()) === 1, '点续行也按人勾选（checkbox 只有一个）');
-step((await page.locator('.el-dialog:visible .el-table__row.is-picked').count()) === 4, '勾选后该人 4 行整组高亮');
+step((await page.locator('.el-dialog:visible .el-table__row.is-picked').count()) === snGrp.span, '勾选后该人 ' + snGrp.span + ' 行整组高亮');
 step((await page.locator('.el-dialog:visible .sw-pick-hd .cnt').innerText()).includes('已选 1 人'), '已选计数按人计（1 人）');
 step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('.el-tag').getAttribute('class')).includes('el-tag--danger'), '三违级别列（严重红 tag）');
 step(!(await page.locator('.el-dialog:visible .el-table__header').textContent()).includes('待培训记录'), '人员列表无「待培训记录」列');
@@ -240,7 +246,8 @@ await page.locator('.el-dialog:visible button', { hasText: '批量创建任务' 
   step(!!(await page.locator('.sw-pc .el-table__row').first().locator('td').nth(2).innerText()).trim(), '新建任务列表「事由」列有值');
   await page.locator('.sw-filterbar:visible .el-select').nth(1).click(); await sleep(300);
   await page.locator('.el-select-dropdown__item', { hasText: lv }).first().click(); await sleep(500);
-  step((await page.locator('.sw-pc .el-table__row', { hasText: '冯建军' }).count()) > 0, '按级别筛选能命中新建任务');
+  const who = await page.evaluate(() => window.SWStore.studies[0].person);
+  step((await page.locator('.sw-pc .el-table__row', { hasText: who }).count()) > 0, '按级别筛选能命中新建任务（' + who + '）');
   await page.locator('.sw-filterbar:visible button', { hasText: '重置' }).click(); await sleep(400);
 }
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
@@ -313,12 +320,14 @@ step((await page.locator('.swapp-fab').textContent()).includes('创建培训任�
 step(!(await page.locator('.swapp-item .row1').first().innerText()).includes('三违'), 'APP 停班学习卡片不再显示违规级别（仅状态）');
 await page.locator('.swapp-fab', { hasText: '创建培训任务' }).click(); await sleep(700);
 {
-  /* 卡片需体现「同一人多条违规」：条数文案与实际条款行数一致，且每条带级别标签 */
-  const card = page.locator('.modal-body .sq-pick-row').first();
-  const n = await card.locator('.l3').count();
-  step(n >= 2, 'APP 同人多条违规逐条成行（首张卡片 ' + n + ' 条）');
+  /* 卡片需体现「同一人多条违规」：取条数最多的一张卡，校验条数文案与实际行数一致、每条带级别标签、条款不截断 */
+  const counts = await page.locator('.modal-body .sq-pick-row').evaluateAll(els => els.map(e => e.querySelectorAll('.l3').length));
+  const n = Math.max(...counts);
+  const card = page.locator('.modal-body .sq-pick-row').nth(counts.indexOf(n));
+  step(n >= 2, 'APP 同人多条违规逐条成行（最多一张卡 ' + n + ' 条）');
   step((await card.innerText()).includes('违规 ' + n + ' 条'), 'APP 人员卡片标注违规条数（' + n + ' 条）');
   step((await card.locator('.l3 em').count()) === n, '每条违规带级别标签');
+  step(!(await card.innerText()).includes('…'), 'APP 卡片条款不截断（无省略号）');
 }
 await page.locator('.sq-pick-row').first().click(); await sleep(300);
 step((await page.locator('.sq-pick-row.checked').count()) === 1 && await page.locator('.sq-pick-row input').first().isChecked(), '待培训列表勾选（卡片化样式+选中高亮）');
