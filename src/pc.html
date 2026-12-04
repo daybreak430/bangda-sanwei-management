@@ -4834,7 +4834,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           if(!rec)return;
           /* 流水号防撞：mock 已占 SB-YYYYMM-01…N，跳过已存在 id（否则 data-sw-id 重复导致委托打开错任务） */
           do{store.seq.sb++;var id='SB-'+S.curMonth().replace('-','')+'-'+String(store.seq.sb).padStart(2,'0')}while(store.studies.some(function(x){return x.id===id}));
-          store.studies.unshift({id:id,person:rec.person,team:rec.team,reason:S.stdBrief(rec.code),recordId:rec.id,days:days,exam:1,start:st,end:ed,coach:f.coach,status:'学习中',score:'',scoreHistory:[]});
+          /* lv / code 必须与记录同步落库（2026-12-04 修复）：这两个字段是列表「违规级别」列与级别/事由筛选、
+             导出与 APP 级别胶囊的唯一来源，漏写会让新建任务永远筛不出、列空白（APP 创建路径早已带 lv/code） */
+          store.studies.unshift({id:id,person:rec.person,team:rec.team,reason:S.stdBrief(rec.code),recordId:rec.id,lv:rec.level,code:rec.code,days:days,exam:1,start:st,end:ed,coach:f.coach,status:'学习中',score:'',scoreHistory:[]});
           rec.studyId=id;
           created++;
         });

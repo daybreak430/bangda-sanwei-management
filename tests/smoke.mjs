@@ -197,6 +197,20 @@ step(/el-button--danger/.test(await dualBtn.getAttribute('class')), '不合格�
 step(/el-button--success/.test(await page.locator('.el-drawer:visible .el-drawer__footer button', { hasText: '合格，确认复岗' }).getAttribute('class')), '合格按钮绿色（success）');
 await dualBtn.click(); await sleep(400);
 step((await page.locator('.sw-pc .el-table__row', { hasText: '杨明礼' }).first().locator('td').nth(8).locator('.el-tag').textContent()) === '学习中', '不合格继续学习后仍学习中');
+/* 2026-12-04 回归：创建停岗培训任务后「违规级别」必须有值（lv/code 与记录同步落库，缺失会让列空白且级别/事由筛选永远筛不出） */
+await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
+await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(4).click(); await sleep(300);
+await page.locator('.el-dialog:visible .el-form-item', { hasText: '帮教人' }).locator('input').fill('刘安邦（包保技术员）');
+await page.locator('.el-dialog:visible button', { hasText: '批量创建任务' }).click(); await sleep(800);
+{
+  const lvCell = await page.locator('.sw-pc .el-table__row').first().locator('td').nth(2).locator('.el-tag').innerText();
+  step(['一般三违', '严重三违', '特别严重三违', '红线三违'].includes(lvCell.trim()), '新建培训任务「违规级别」列有值（' + lvCell.trim() + '）');
+  step(!!(await page.evaluate(() => window.SWStore.studies[0].code)), '新建培训任务落库条款 code（事由筛选可用）');
+  await page.locator('.sw-filterbar:visible .el-select').nth(1).click(); await sleep(300);
+  await page.locator('.el-select-dropdown__item', { hasText: lvCell.trim() }).first().click(); await sleep(500);
+  step((await page.locator('.sw-pc .el-table__row', { hasText: '冯建军' }).count()) > 0, '按级别筛选能命中新建任务');
+  await page.locator('.sw-filterbar:visible button', { hasText: '重置' }).click(); await sleep(400);
+}
 await page.locator('.qa-sw-side-nav button', { hasText: '重复违规' }).click(); await sleep(600);
 step(/共 4 条/.test(await page.locator('.sw-pc .el-pagination__total:visible').first().textContent()), '重复违规引擎聚合 4 条（随台账实时计算）');
 step((await page.locator('.sw-pc').textContent()).includes('HX-05'), '重复违规页展示当前矿口径依据（昌兴 HX-05）');
