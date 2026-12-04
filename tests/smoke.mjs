@@ -59,7 +59,14 @@ await page.locator('.prd-toc button', { hasText: '10 修订记录' }).click(); a
 step((await page.locator('#prd-s10 .prd-note').innerText()).includes('不入表'), '修订记录含记录口径（不入表范围）');
 step((await page.locator('#prd-s10 table').count()) === 2, '修订记录两张表（版本修订 / 基线前变更）');
 step((await page.locator('#prd-s10 table').first().locator('tr').count()) >= 3, '版本修订表含 V1.1 与 V1.0 行');
-step((await page.locator('.prd-top p').innerText()).includes('V1.1'), '文档头版本号 V1.1');
+step((await page.locator('.prd-top p').innerText()).includes('V1.2'), '文档头版本号 V1.2');
+/* 2026-12-04：§6.2 消息通知清单（一期 5 类 + 二期候选 + 明确不推） */
+step((await page.locator('.prd-toc button').allInnerTexts()).includes('6.2 消息通知清单'), '目录含「6.2 消息通知清单」');
+await page.locator('.prd-toc button', { hasText: '6.2 消息通知清单' }).click(); await sleep(900);
+step((await page.locator('#prd-s62').innerText()).includes('消息通知清单'), '锚点跳到 6.2');
+step((await page.locator('#prd-s6 table').nth(1).locator('tr').count()) === 6, '一期推送清单 5 条（M01~M05）');
+step((await page.locator('#prd-s6').innerText()).includes('明确不推送'), '含明确不推送项及理由');
+step((await page.locator('#prd-s6').innerText()).includes('去处理'), '消息只读 + 去处理跳业务页口径');
 await page.locator('[data-prd-back]').click(); await sleep(500);
 step(page.locator('#prdPage').isHidden() && page.locator('#main').isVisible(), '返回按钮回到三违管理页面');
 step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('active') === false, '返回后侧栏入口取消高亮');

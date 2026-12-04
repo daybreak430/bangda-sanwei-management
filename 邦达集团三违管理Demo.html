@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="d150e710f3">
+<meta name="bd-build" content="74734c8289">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -1332,7 +1332,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <button type="button" class="prd-back" data-prd-back><svg class="icon"><use href="#i-chev-left"/></svg>返回三违管理</button>
   <div>
     <h1>三违管理 · 产品需求文档</h1>
-    <p>PRD V1.1 · 2026-12-04 · 贵州邦达能源集团（PC + APP）· 覆盖三违管理模块全量功能</p>
+    <p>PRD V1.2 · 2026-12-04 · 贵州邦达能源集团（PC + APP）· 覆盖三违管理模块全量功能</p>
   </div>
 </header>
 <div class="prd-wrap">
@@ -1349,6 +1349,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <button type="button" class="sub" data-prd-nav="#prd-s54">5.4 停班学习</button>
     <button type="button" class="sub" data-prd-nav="#prd-s55">5.5 重复违规</button>
     <button type="button" data-prd-nav="#prd-s6">6 APP 端功能需求</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s6">6.1 功能页面</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s62">6.2 消息通知清单</button>
     <button type="button" data-prd-nav="#prd-s7">7 数据口径与统计定义</button>
     <button type="button" data-prd-nav="#prd-s8">8 MVP 边界与非功能约束</button>
     <button type="button" data-prd-nav="#prd-s9">9 验收与演示</button>
@@ -1359,7 +1361,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <section id="prd-s1">
       <h2><span class="no">1</span>文档信息</h2>
       <table class="prd-tbl">
-        <tr><th style="width:130px">文档版本</th><td>V1.1（2026-12-04 起维护修订记录）</td></tr>
+        <tr><th style="width:130px">文档版本</th><td>V1.2（2026-12-04 起维护修订记录）</td></tr>
         <tr><th>产品范围</th><td>三违管理模块（PC 端五页面 + APP 端四子 Tab），含角色权限、业务流程、字段口径与统计定义</td></tr>
         <tr><th>读者</th><td>产品 / 开发 / 测试 / 矿方业务评审</td></tr>
         <tr><th>配套文档</th><td>《三违管理产品功能说明.md》《交接文档-HANDOFF.md》（技术实现与代码地图）、昌矿发〔2026〕39 号制度原文</td></tr>
@@ -1549,6 +1551,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
     <section id="prd-s6">
       <h2><span class="no">6</span>APP 端功能需求</h2>
+      <h3>6.1 功能页面</h3>
       <p>APP 端为 Vant 4 组件实现，进入模块先选身份（煤矿 = 职工视角 / 集团 = 汇总视角，取消不进入）。主界面四子 Tab + 悬浮按钮。</p>
       <table class="prd-tbl">
         <tr><th style="width:110px">功能</th><th>说明</th></tr>
@@ -1558,9 +1561,68 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <tr><td>重复违规</td><td>预警列表与处置（矿身份）；筛选与 PC 对齐</td></tr>
         <tr><td>上报三违（FAB）</td><td>煤矿身份 = 上报三违（上报人 = 本人自动带入，条款级联带档位金额提示）；集团身份 = 代矿登记；断网可先存草稿</td></tr>
         <tr><td>草稿箱</td><td>底部滑出弹层；草稿只能「补充完善」→ 必填校验后提交，不可直接提交</td></tr>
-        <tr><td>消息中心</td><td>考核单推送（含缴纳须知）、预警通知，未读角标</td></tr>
+        <tr><td>消息中心</td><td>5 类业务消息（考核通知单 / 作废 / 停岗 / 补考 / 复岗），未读角标；清单与规则见 6.2</td></tr>
       </table>
       <div class="prd-note">APP 职工端不透出缴纳登记（缴纳由 PC 煤矿管理员安监部执行）。</div>
+
+      <h3 id="prd-s62">6.2 消息通知清单</h3>
+      <p>消息入口=「我的 → 消息中心」，按人展示、带未读角标。<strong>一期只做流程闭环必需、接收人为当事人本人的 5 类消息</strong>（2026-12-04 拍板）；重复违规加重不单发，并入考核通知单文案。</p>
+      <table class="prd-tbl">
+        <tr><th style="width:56px">编号</th><th style="width:150px">触发节点（端）</th><th style="width:88px">接收人</th><th>消息标题与内容要点</th><th style="width:110px">落地页</th><th style="width:104px">去重键</th></tr>
+        <tr>
+          <td>M01</td><td>确认开单（PC 台账 / 详情抽屉）</td><td>被考核人</td>
+          <td><strong>三违考核通知单</strong>：当事人 / 考核日期 / 条款编号 / 级别 / 考核金额；三日内缴纳、逾期双倍、三联单（白存安监科 · 红送被考核人 · 黄送财务）说明。<strong>命中待处置重复违规时追加「本次按加重口径考核」</strong>（不单发加重消息）。</td>
+          <td>消息详情（含缴纳须知）</td><td>记录 ID + 开单</td>
+        </tr>
+        <tr>
+          <td>M02</td><td>作废记录（PC 台账 / 详情抽屉）</td><td>被考核人</td>
+          <td><strong>考核单作废通知</strong>：原记录编号 + 作废理由；已缴纳款项按线下冲抵 / 退还处理，凭据回安监科。</td>
+          <td>记录详情</td><td>记录 ID + 作废</td>
+        </tr>
+        <tr>
+          <td>M03</td><td>创建停岗培训任务（PC 停班学习 / APP FAB）</td><td>当事人</td>
+          <td><strong>停岗培训通知</strong>：起止日期、培训时长（一般 3 天 / 严重 7 天）、帮教人、停岗期间无工资、考试合格后方可复岗。</td>
+          <td>停班学习详情</td><td>任务 ID + 创建</td>
+        </tr>
+        <tr>
+          <td>M04</td><td>录入成绩且不合格（PC / APP 培训详情）</td><td>当事人</td>
+          <td><strong>补考通知</strong>：本次成绩 X 分（不合格），继续停岗培训，补考合格方可复岗。</td>
+          <td>停班学习详情</td><td>任务 ID + 第 N 次成绩</td>
+        </tr>
+        <tr>
+          <td>M05</td><td>录入成绩且合格复岗（PC / APP 培训详情）</td><td>当事人</td>
+          <td><strong>复岗通知</strong>：本次成绩 X 分（合格），已复岗，可返岗作业。</td>
+          <td>停班学习详情</td><td>任务 ID + 复岗</td>
+        </tr>
+      </table>
+      <div class="prd-note">
+        <strong>交互与规则</strong><br>
+        ① <strong>只读</strong>：消息详情不可改业务数据，底部「去处理」跳对应业务页（台账详情 / 停班学习详情），处理动作仍走原入口，权限与校验不重复实现。<br>
+        ② <strong>已读</strong>：进入消息列表不置已读，点开详情才置已读；角标 = 未读数，按人保存。<br>
+        ③ <strong>去重</strong>：同一「业务对象 + 事件」只推一次；重复录入成绩按第 N 次区分，不合并。<br>
+        ④ <strong>数据一致</strong>：消息不存金额 / 状态的快照，详情按记录 ID 实时取；记录作废后原开单消息标「已作废」态。<br>
+        ⑤ <strong>触发端</strong>：均为安监科侧操作（PC，或 APP 停班学习创建 / 成绩录入）；<strong>本人上报三违不给自己发消息</strong>。
+      </div>
+      <p><strong>二期候选</strong>（本期不做，需先补接收人身份与待办模型）：</p>
+      <table class="prd-tbl">
+        <tr><th style="width:56px">编号</th><th style="width:180px">触发节点</th><th style="width:110px">接收人</th><th>结论与理由</th></tr>
+        <tr><td>M06</td><td>集团代矿登记（集团录入某矿）</td><td>该矿安监科</td><td>二期：需新增「安监科」接收身份与矿端待办模型</td></tr>
+        <tr><td>M07</td><td>缴纳登记（已缴 / 工资代扣）</td><td>被考核人</td><td>二期：闭环反馈价值高但不阻塞流程</td></tr>
+        <tr><td>M08</td><td>创建停岗培训任务</td><td>帮教人</td><td>二期：帮教人为包保技术员，非登录身份，需先接人员主数据</td></tr>
+        <tr><td>M09</td><td>停岗到期未复岗 / 未录成绩</td><td>安监科 + 帮教人</td><td>二期：依赖 M06 的安监科身份；PC 铃铛可先承担</td></tr>
+        <tr><td>M10</td><td>重复违规预警生成（同人 30 天内 ≥2 次）</td><td>矿安监科 / 矿领导</td><td>二期：现已由 PC 顶栏铃铛聚合，<strong>不对当事人推送</strong>（核实阶段避免对抗）</td></tr>
+      </table>
+      <p><strong>明确不推送</strong>（记录理由，避免后续反复讨论）：</p>
+      <table class="prd-tbl">
+        <tr><th style="width:56px">编号</th><th style="width:180px">触发节点</th><th style="width:110px">接收人</th><th>不推理由</th></tr>
+        <tr><td>M11</td><td>开单满 3 日未缴</td><td>当事人 / 安监科</td><td>逾期为线下电话沟通，<strong>不设逾期状态、不发系统提醒</strong>（2026-12-04 拍板，与 4.2 状态机一致）</td></tr>
+        <tr><td>M12</td><td>预警生成</td><td>当事人</td><td>核实阶段通知当事人易引发对抗，只作内部预警</td></tr>
+        <tr><td>M13</td><td>预警处置完成（确认 / 忽略）</td><td>当事人</td><td>内部留痕，不对外通知</td></tr>
+        <tr><td>M14</td><td>开单前编辑记录</td><td>被考核人</td><td>未开单 = 未送达，推送即噪声</td></tr>
+        <tr><td>M15</td><td>月度对账 / 导出</td><td>财务 / 矿领导</td><td>人工导出 + 线下对账，无系统接收端</td></tr>
+        <tr><td>M16</td><td>标准库条款新增 / 导入 / 停用</td><td>全矿</td><td>低频，且维护者即安监科本人</td></tr>
+        <tr><td>M17</td><td>草稿未提交</td><td>本人</td><td>由页内草稿箱承担，不走消息</td></tr>
+      </table>
     </section>
 
     <section id="prd-s7">
@@ -1587,6 +1649,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <tr><td>缴纳状态</td><td>未缴 / 已缴 / 工资代扣</td></tr>
         <tr><td>培训状态</td><td>学习中 / 已复岗</td></tr>
         <tr><td>预警处置状态</td><td>待处置 / 已确认（含忽略留痕）</td></tr>
+        <tr><td>消息类型</td><td>考核通知单 / 作废通知 / 停岗通知 / 补考通知 / 复岗通知（一期 5 类，见 6.2）</td></tr>
       </table>
       <h3>7.3 多矿口径差异</h3>
       <table class="prd-tbl">
@@ -1604,7 +1667,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <li>台账种子 56 条（昌兴 46 + 红果 10）、停班学习任务、重复违规处置留痕均为演示种子，状态样例按流程顺序置顶；</li>
         <li>登记附件为模拟生成占位（图 / 视频），无真实上传通道；</li>
         <li>标准库 29 条为制度节选，受构建断言保护（条文原文不得改动）；</li>
-        <li>界面遵循项目设计令牌：PC = Element Plus 组件规范，APP = Vant 4 移动端规范（详见项目约定）。</li>
+        <li>界面遵循项目设计令牌：PC = Element Plus 组件规范，APP = Vant 4 移动端规范（详见项目约定）；</li>
+        <li>消息中心当前仅实现 M01 考核通知单推送（含缴纳须知与已读角标），M02~M05（作废 / 停岗 / 补考 / 复岗）为 6.2 定义的一期需求，尚未在 demo 落地；已读状态存内存，刷新即重置。</li>
       </ul>
     </section>
 
@@ -1631,6 +1695,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <h3>10.1 版本修订</h3>
       <table class="prd-tbl">
         <tr><th style="width:66px">版本</th><th style="width:104px">日期</th><th style="width:92px">类别</th><th>变更内容（研发 / 测试需要知道的部分）</th><th style="width:78px">影响端</th><th style="width:96px">关联章节</th></tr>
+        <tr>
+          <td>V1.2</td><td>2026-12-04</td><td>功能</td>
+          <td>新增 §6.2 消息通知清单：一期 5 类业务消息（考核通知单 / 作废 / 停岗 / 补考 / 复岗），接收人=当事人本人；消息只读、底部「去处理」跳业务页，进入列表不置已读、点开详情才置已读，按「业务对象 + 事件」去重。重复违规加重并入考核通知单文案，不单发。逾期未缴<strong>不设系统提醒</strong>；重复违规预警<strong>不推当事人</strong>，仅 PC 铃铛（安监科身份就绪后二期上 APP）。消息类型枚举见 7.2。</td>
+          <td>APP</td><td>6.2 / 7.2</td>
+        </tr>
         <tr>
           <td>V1.1</td><td>2026-12-04</td><td>功能</td>
           <td>创建停岗培训任务：待培训违规记录分页支持每页条数（5 / 10 / 20 条）；切换条数或任一筛选条件后回到第 1 页；已勾选记录跨页保留。</td>
