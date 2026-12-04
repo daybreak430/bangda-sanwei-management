@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="0896e72c49">
+<meta name="bd-build" content="bf53eea3fa">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -1215,7 +1215,10 @@ body.app-on .modal-foot .sw-void-btn{height:38px}
 .sq-pick-row .l1 em{font-style:normal;font-size:12px;font-weight:600}
 .sq-pick-row .l1 em.d{color:#8a97a8;font-weight:400;margin-left:auto;font-size:12px}
 .sq-pick-row .l2{display:block;margin-top:2px;color:#8a97a8;font-size:12px}
-.sq-pick-row .l3{display:block;margin-top:5px;color:#4a5160;font-size:12.5px;line-height:1.6;word-break:break-all}
+.sq-pick-row .l3{display:flex;align-items:baseline;gap:6px;margin-top:6px;color:#4a5160;font-size:12.5px;line-height:1.55}
+.sq-pick-row .l3 em{flex:none;font-style:normal;font-size:11px;line-height:17px;padding:0 5px;border-radius:4px;font-weight:600}
+.sq-pick-row .l3 i{flex:none;font-style:normal;color:#a3abb8;font-size:11.5px;font-variant-numeric:tabular-nums}
+.sq-pick-row .l3 .tx{flex:1;min-width:0;word-break:break-all}
 .sq-pick-more{width:100%;height:38px;margin-top:2px;border:1px solid #e2e6ee;border-radius:10px;background:#fff;color:#4e5969;font-size:12.5px;cursor:pointer}
 .sq-pick-more:active{background:#f5f7fa}
 /* APP 台账筛选按钮（搜索旁，替代横向滚动筛选行） */
@@ -1404,6 +1407,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </div>
       <table class="prd-tbl">
         <tr><th style="width:66px">版本</th><th style="width:104px">日期</th><th style="width:92px">类别</th><th>变更内容（研发 / 测试需要知道的部分）</th><th style="width:78px">影响端</th><th style="width:96px">关联章节</th></tr>
+        <tr><td>V1.2</td><td>2026-12-04</td><td>字段</td><td>停班学习列表<strong>去掉「违规级别」字段</strong>（PC 列与 APP 卡片同步移除，仅保留状态；级别仍用于筛选与导出，任务数据字段 lv 保留）</td><td>PC / APP</td><td>§6.4</td></tr>
         <tr><td>V1.2</td><td>2026-12-04</td><td>业务规则</td><td>创建停岗培训任务改以<strong>人员</strong>为单位（一人一个任务，该人全部待培训违规一并挂到任务；违反条款仍<strong>逐条成行</strong>展示供参考，但默认勾选与建任务单位是人员，不再按记录逐条建任务）</td><td>PC / APP</td><td>§6.4</td></tr>
       </table>
     </section>
@@ -1540,11 +1544,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <h3>6.4 停班学习（停岗培训）</h3>
         <p>4 指标卡（培训任务（当前筛选）/ 学习中 / 已复岗 / 平均考试成绩，均分 &lt; 60 警示色）。</p>
         <h4>创建培训任务</h4>
-        <p>从台账「组织学习」或本页「创建停班培训任务」进入：<strong>勾选以人员为单位</strong>（同一人员的多条待培训违规<strong>逐条成行</strong>显示违反条款与级别，勾选 / 姓名 / 部门 / 违规次数列按人合并，点该人任意一行即勾选整人；分页按人切，每页 5/10/20 人可切），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建——<strong>一人一个任务</strong>，该人全部待培训违规一并挂到该任务；条款仅作参考，不单独建任务。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
+        <p>从台账「组织学习」或本页「创建停班培训任务」进入：<strong>勾选以人员为单位</strong>（同一人员的多条待培训违规<strong>逐条成行</strong>显示违反条款与级别，勾选 / 姓名 / 部门 / 违规次数列按人合并，点该人任意一行即勾选整人；分页按人切，每页 5/10/20 人可切），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建——<strong>一人一个任务</strong>，该人全部待培训违规一并挂到该任务；条款仅作参考，不单独建任务。APP 同口径：人员卡片标注「违规 N 条」，每条违规一行并带级别标签与登记日期。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
         <h4>考试与复岗</h4>
         <p>任务详情「登记进度」录入考试成绩（0–100 整数），双按钮人工判定：<strong>「不合格，继续学习」</strong>（红，留班补考）与<strong>「合格，确认复岗」</strong>（绿，状态置已复岗）；每次成绩均记入历史考试时间轴。</p>
         <h4>列表与导出</h4>
-        <p>列：当事人 · 部门 · 违规级别 · 事由 · 培训时长 · 起止日期 · 帮教人 · 最新考试成绩 · 状态。筛选：煤矿（集团）/ 部门 / 违规级别 / 事由（条款级联）/ 状态 / 起止日期 + 姓名帮教人关键词。导出「停班学习台账.xlsx」9 列。</p>
+        <p>列：当事人 · 部门 · 事由 · 培训时长 · 起止日期 · 帮教人 · 最新考试成绩 · 状态（<strong>不显示违规级别</strong>，级别仅用于筛选与导出；APP 卡片同口径，右侧只留状态）。筛选：煤矿（集团）/ 部门 / 违规级别 / 事由（条款级联）/ 状态 / 起止日期 + 姓名帮教人关键词。导出「停班学习台账.xlsx」9 列。</p>
       </section>
 
       <section id="prd-s65">
@@ -3122,16 +3126,13 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         var recs=g.recs.slice().sort(function(a,b){
           return lvRank((findStd(b.code)||{}).lv)-lvRank((findStd(a.code)||{}).lv)||b.date.localeCompare(a.date);
         });
-        var lvs=[],terms=[];
+        var lvs=[],lines=[];
         recs.forEach(function(r){
           var x=findStd(r.code)||{};
           if(x.lv&&lvs.indexOf(x.lv)<0)lvs.push(x.lv);
-          var brief=r.code?stdBrief(r.code):'';
-          if(brief&&terms.indexOf(brief)<0)terms.push(brief);
+          lines.push({lv:x.lv||'',lc:x.lv==='严重三违'?'#f56c6c':'#e6a23c',date:r.date,text:r.code?stdBrief(r.code):'—'});
         });
-        return {key:k,person:g.person,team:g.team,recs:recs,top:recs[0],count:recs.length,lvs:lvs,
-          lc:lvs.indexOf('严重三违')>=0?'#f56c6c':'#e6a23c',
-          terms:terms};
+        return {key:k,person:g.person,team:g.team,recs:recs,top:recs[0],count:recs.length,lvs:lvs,lines:lines};
       });
     }
     function personRows(){
@@ -3200,11 +3201,17 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var rows=personRows(),shown=rows.slice(0,showCnt);
       list.innerHTML=shown.length?shown.map(function(o){
         var checked=picked[o.key]?' checked':'';
-        var terms=(o.terms&&o.terms.length?o.terms:['—']).map(function(t){return '<span class="l3">'+esc(t)+'</span>'}).join('');
+        /* 同人多条违规逐条列出：级别 + 登记日期 + 条款（仅作参考，避免糊成一段） */
+        var lines=(o.lines&&o.lines.length?o.lines:[{lv:'',lc:'#8a97a8',date:'',text:'—'}]).map(function(l){
+          return '<span class="l3">'
+            +(l.lv?'<em style="color:'+l.lc+';background:'+l.lc+'1a">'+esc(l.lv)+'</em>':'')
+            +(l.date?'<i>'+esc(l.date)+'</i>':'')
+            +'<span class="tx">'+esc(l.text)+'</span></span>';
+        }).join('');
         return '<label class="sq-pick-row'+checked+'"><input type="checkbox" data-sqp="'+esc(o.key)+'"'+checked+'><span class="bd">'
-          +'<span class="l1"><b>'+esc(o.person)+'</b><em style="color:'+o.lc+'">'+esc(o.lvs.join('、'))+'</em><em class="d">违规 '+o.count+' 次</em></span>'
+          +'<span class="l1"><b>'+esc(o.person)+'</b><em class="d">违规 '+o.count+' 条</em></span>'
           +'<span class="l2">'+esc(o.team)+'</span>'
-          +terms+'</span></label>';
+          +lines+'</span></label>';
       }).join(''):'<div class="swapp-empty">无匹配人员</div>'
         +(rows.length>showCnt?'<button class="swapp-block-btn" data-sqp-more="1">加载更多（还有 '+(rows.length-showCnt)+' 条）</button>':'');
       list.querySelectorAll('input[data-sqp]').forEach(function(cb){
@@ -3858,7 +3865,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'      </div>'
     +'      <div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">学习任务（{{studies.length}} 条）</div>'
     +'        <div class="swapp-item" v-for="s2 in studies" :key="s2.id" :data-sw="appGroupMode()?null:\'study\'" :data-sw-id="s2.id" role="button">'
-    +'          <div class="row1"><span class="who">{{s2.person}}<small>{{s2.team}}</small></span><span v-html="(s2.lv?levelChip(s2.lv):\'\')+statusChip(s2.status)"></span></div>'
+    +'          <div class="row1"><span class="who">{{s2.person}}<small>{{s2.team}}</small></span><span v-html="statusChip(s2.status)"></span></div>'
     +'          <div class="reason">{{s2.reason}}</div>'
     +'          <div class="meta"><span>培训时长 {{s2.days===7?\'7 天\':\'3 天\'}}</span><span>{{s2.start}} ~ {{s2.end}}</span></div>'
     +'          <div class="foot"><span class="meta" style="margin:0">帮教人 {{s2.coach}}</span>'
@@ -4417,7 +4424,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-table :data="studyPage" style="width:100%">
         <el-table-column prop="person" label="当事人" width="90"/>
         <el-table-column prop="team" label="部门" width="84"/>
-        <el-table-column label="违规级别" width="110"><template #default="s"><el-tag size="small" :type="lvType(s.row.lv)">{{s.row.lv}}</el-tag></template></el-table-column>
         <el-table-column label="事由" min-width="200" show-overflow-tooltip><template #default="s">{{s.row.reason}}</template></el-table-column>
         <el-table-column label="培训时长" width="100"><template #default="s">{{s.row.days}} 天</template></el-table-column>
         <el-table-column label="起止" width="200"><template #default="s">{{s.row.start}} ~ {{s.row.end}}</template></el-table-column>
