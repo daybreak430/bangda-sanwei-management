@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="ff3fde4b19">
+<meta name="bd-build" content="be714e95f0">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -4376,9 +4376,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </div>
       <div class="sw-table-bar">
         <div class="sw-table-ops">
-          <el-button data-sw="export">导出考核台账</el-button>
           <el-button v-if="!isGroup" type="primary" data-sw="register">登记三违</el-button>
           <el-button v-else type="primary" data-sw="register-group">代矿登记</el-button>
+          <el-button data-sw="export">导出考核台账</el-button>
         </div>
         <el-pagination v-model:current-page="led.num" v-model:page-size="led.size" :page-sizes="[10,20,50]" :total="ledgerRows.length" layout="total, sizes, prev, pager, next, jumper" background/>
       </div>
@@ -4436,9 +4436,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </div>
       <div class="sw-table-bar">
         <div class="sw-table-ops" v-if="!isGroup">
+          <el-button type="primary" data-sw="std-add">新增条款</el-button>
           <el-button data-sw="std-export">导出</el-button>
           <el-button data-sw="std-import">导入</el-button>
-          <el-button type="primary" data-sw="std-add">新增条款</el-button>
         </div>
         <div v-else class="sw-table-ops"><span class="qa-dim">集团只读浏览</span></div>
         <el-pagination v-model:current-page="stdF.num" v-model:page-size="stdF.size" :page-sizes="[10,20,50]" :total="stdRows.length" layout="total, sizes, prev, pager, next, jumper" background/>
@@ -4477,8 +4477,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </div>
       <div class="sw-table-bar">
         <div class="sw-table-ops">
-          <el-button data-sw="study-export">导出台账</el-button>
           <el-button v-if="!isGroup" type="primary" data-sw="study-new">创建停岗培训任务</el-button>
+          <el-button data-sw="study-export">导出台账</el-button>
         </div>
         <el-pagination v-model:current-page="stF.num" v-model:page-size="stF.size" :page-sizes="[10,20,50]" :total="studyRows.length" layout="total, sizes, prev, pager, next, jumper" background/>
       </div>
