@@ -441,6 +441,19 @@ await page.locator('.app-bottom [data-tab="messages"]').click(); await sleep(600
 step((await page.locator('.qa-msg-item.unread').count()) === 8, '点开过的消息保持已读（未读 8）');
 await page.locator('#toPc').click(); await sleep(700);
 step(await page.locator('.qa-sw-side-nav').isVisible(), '切回 PC 恢复');
+/* 2026-12-05：按批次批量登记考试成绩（同批人员一表打分，60 分自动预判） */
+await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
+step((await page.locator('[data-sw="study-batch-score"]').count()) === 1, '停班学习工具行有「按批次登记成绩」');
+await page.locator('[data-sw="study-batch-score"]').click(); await sleep(700);
+step((await page.locator('.el-dialog:visible .el-dialog__title').innerText()).includes('按批次'), '弹出按批次登记成绩弹窗');
+const bsRows = await page.locator('.el-dialog:visible .el-table__body tr').count();
+step(bsRows >= 1, '弹窗按批次列出待登记人员（' + bsRows + ' 人）');
+await page.locator('.el-dialog:visible .el-input-number input').nth(0).fill('90');
+await page.keyboard.press('Tab'); await sleep(300);
+step((await page.locator('.el-dialog:visible .el-table__body tr').first().innerText()).includes('合格复岗'), '填分后自动预判为合格复岗');
+await page.locator('.el-dialog:visible button', { hasText: '保存本批成绩' }).click(); await sleep(800);
+step((await page.locator('.el-message').first().innerText()).includes('本批成绩已登记'), '批量成绩保存成功（含复岗/留班统计）');
+step((await page.locator('.el-dialog:visible').count()) === 0, '保存后关闭弹窗');
 
 // 双全日 · 包保管理（关系表维护 + 按包保人查看负责范围与考核动态）
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);

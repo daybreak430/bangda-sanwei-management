@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="d2c3950647">
+<meta name="bd-build" content="9ec25a1d0f">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -1558,6 +1558,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <p>从台账「组织学习」或本页「创建停班培训任务」进入：<strong>勾选以人员为单位</strong>（同一人员的多条待培训违规<strong>逐条成行</strong>显示违反条款与级别，勾选 / 姓名 / 部门 / 违规次数列按人合并，点该人任意一行即勾选整人；分页按人切，每页 5/10/20 人可切），填写<strong>停班起止日期</strong>（日期区间）、<strong>帮教人</strong>与<strong>学习批次</strong>（必填，默认「当月 第 N 批」，同批人员共用一个批次）批量创建——<strong>一人一个任务</strong>，该人全部待培训违规一并挂到该任务；条款仅作参考，不单独建任务。APP 同口径：人员卡片标注「违规 N 条」，每条违规独立成块（级别标签 + 登记日期，条款全文换行显示不截断），表单同样填「学习批次」。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
         <h4>考试与复岗</h4>
         <p>任务详情「登记进度」录入考试成绩（0–100 整数），双按钮人工判定：<strong>「不合格，继续学习」</strong>（红，留班补考）与<strong>「合格，确认复岗」</strong>（绿，状态置已复岗）；每次成绩均记入历史考试时间轴。</p>
+        <p><strong>按批次批量打分（2026-12-05）</strong>：停班学习工具行「按批次登记成绩」打开批次弹窗，按「学习批次」列出该批全部<strong>学习中且需考试</strong>的人员（姓名 / 部门 / 事由 / 本次成绩 / 判定）。填分后按 <strong>60 分自动预判</strong>（合格复岗 / 不合格留班），可逐人改判；<strong>留空不提交</strong>（已带入该人上次成绩供复核），保存时逐条写成绩、成绩历史与状态，并提示本批「合格复岗 X 人 / 留班 Y 人」。</p>
         <h4>列表与导出</h4>
         <p>列：当事人 · 部门 · <strong>学习批次</strong> · 事由 · 培训时长 · 起止日期 · 帮教人 · 最新考试成绩 · 状态（<strong>不显示违规级别</strong>，级别仅用于筛选与导出；APP 卡片同口径，右侧只留状态，卡片副行显示批次）。筛选：煤矿（集团）/ 部门 / <strong>批次</strong> / 违规级别 / 事由（条款级联）/ 状态 / 起止日期 + 姓名帮教人关键词；指标卡随筛选联动，选批次即按批次统计。导出「停班学习台账.xlsx」10 列（含学习批次）。</p>
         <p><strong>学习批次（2026-12-04）</strong>：一次创建操作 = 一个批次，批次名默认「YYYY-MM 第 N 批」可改；任务详情展示所属批次，并列出该人员<strong>过往学习批次</strong>（批次 / 起止 / 成绩 / 状态），便于连续停岗人员回看历史成绩。</p>
@@ -4502,6 +4503,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <div class="sw-table-bar">
         <div class="sw-table-ops">
           <el-button v-if="canWrite" type="primary" data-sw="study-new">创建停岗培训任务</el-button>
+          <el-button v-if="canWrite" data-sw="study-batch-score">按批次登记成绩</el-button>
           <el-button data-sw="study-export">导出台账</el-button>
         </div>
         <el-pagination v-model:current-page="stF.num" v-model:page-size="stF.size" :page-sizes="[10,20,50]" :total="studyRows.length" layout="total, sizes, prev, pager, next, jumper" background/>
@@ -4753,6 +4755,25 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <template #footer>
       <el-button @click="sn.visible=false">取消</el-button>
       <el-button type="primary" @click="confirmStudyNew">批量创建任务</el-button>
+    </template>
+  </el-dialog>
+
+  <!-- 弹窗：按批次批量登记考试成绩（同批人员一次打分，60 分自动预判、可逐人改判） -->
+  <el-dialog v-model="bs.visible" title="按批次登记考试成绩" width="820px" destroy-on-close>
+    <div class="sw-filterbar" style="margin:0 0 12px">
+      <div class="sw-fitem"><span class="sw-flabel">学习批次</span><el-select v-model="bs.batch" style="width:220px" @change="bsLoad"><el-option v-for="o in bsBatches" :key="o" :label="o" :value="o"/></el-select></div>
+      <span class="qa-dim">本批待登记 {{bs.rows.length}} 人 · 合格线 60 分（已带入上次成绩，留空不提交）</span>
+    </div>
+    <el-table :data="bs.rows" size="small" max-height="380" empty-text="该批次没有待登记成绩的人员">
+      <el-table-column label="姓名" width="92"><template #default="s">{{s.row.person}}</template></el-table-column>
+      <el-table-column label="部门" width="98"><template #default="s">{{s.row.team}}</template></el-table-column>
+      <el-table-column label="事由" show-overflow-tooltip><template #default="s">{{s.row.reason}}</template></el-table-column>
+      <el-table-column label="本次成绩" width="126"><template #default="s"><el-input-number v-model="s.row.score" :min="0" :max="100" :controls="false" placeholder="0–100" style="width:100px" @change="s.row.pass=s.row.score==null?null:(s.row.score>=60)"/></template></el-table-column>
+      <el-table-column label="判定" width="150"><template #default="s"><el-select v-model="s.row.pass" size="small" placeholder="按分数预判" style="width:128px"><el-option :value="true" label="合格复岗"/><el-option :value="false" label="不合格留班"/></el-select></template></el-table-column>
+    </el-table>
+    <template #footer>
+      <el-button @click="bs.visible=false">取消</el-button>
+      <el-button type="primary" :disabled="!bs.rows.length" @click="bsSave">保存本批成绩</el-button>
     </template>
   </el-dialog>
 
@@ -5606,6 +5627,44 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         study.visible=false;
       }
 
+      /* 按批次批量登记成绩（2026-12-05）：同批"学习中且需考试"的任务一表打分；60 分自动预判合格，可逐人改判 */
+      var bs=reactive({visible:false,batch:'',rows:[]});
+      var bsBatches=computed(function(){return batchOpts.value.filter(function(x){return x!=='全部'})});
+      function openBatchScore(){
+        if(!S.canWrite()){ElMessage.warning('只读身份不能登记成绩，请切换到煤矿安监科。');return}
+        var opts=bsBatches.value;
+        if(!opts.length){ElMessage.info('暂无停岗培训批次。');return}
+        /* 默认取最近一个仍有待考试人员的批次 */
+        var pick='';
+        for(var i=0;i<opts.length;i++){
+          if(store.studies.some(function(x){return x.batch===opts[i]&&x.status==='学习中'&&x.exam})){pick=opts[i];break}
+        }
+        bs.batch=pick||opts[0];bs.visible=true;bsLoad();
+      }
+      function bsLoad(){
+        bs.rows=store.studies.filter(function(x){return x.batch===bs.batch&&x.status==='学习中'&&x.exam})
+          .map(function(x){return {id:x.id,person:x.person,team:x.team,reason:x.reason,
+            score:(x.score===''||x.score==null?null:x.score),pass:(x.score===''||x.score==null?null:Number(x.score)>=60)}});
+      }
+      function bsSave(){
+        if(!S.canWrite()){ElMessage.warning('只读身份不能登记成绩。');return}
+        var rows=bs.rows.filter(function(r){return r.score!=null&&r.score!==''});
+        if(!rows.length){ElMessage.warning('请至少为一人填写本次成绩。');return}
+        var bad=rows.filter(function(r){return !(Number.isInteger(r.score)&&r.score>=0&&r.score<=100)});
+        if(bad.length){ElMessage.warning('成绩须为 0–100 的整数：'+bad.map(function(r){return r.person}).join('、'));return}
+        var ok=0,no=0;
+        rows.forEach(function(r){
+          var s2=store.studies.filter(function(x){return x.id===r.id})[0];if(!s2)return;
+          if(s2.score!==r.score)(s2.scoreHistory||(s2.scoreHistory=[])).push({date:s2.end,score:r.score});
+          s2.score=r.score;
+          var pass=(r.pass==null)?(r.score>=60):!!r.pass;
+          s2.status=pass?'已复岗':'学习中';
+          if(pass)ok++;else no++;
+        });
+        bs.visible=false;
+        ElMessage.success('本批成绩已登记 '+rows.length+' 人：合格复岗 '+ok+' 人 / 留班 '+no+' 人。');
+      }
+
       /* 弹窗：预警处置（条目为引擎聚合结果，处置写留痕表，重算后状态保持） */
       var wok=reactive({visible:false,w:null,act:''});
       function openWarnOkDlg(id){var w=S.rvList().filter(function(x){return x.id===id})[0];if(!w)return;wok.w=w;wok.act='';wok.visible=true}
@@ -5887,7 +5946,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
       /* 动作路由（PC 端 document 委托进入） */
       /* 写操作清单：只读身份（煤矿普通职工）一律拦截 —— 并在台账/标准/停班/预警按钮层隐藏 */
-      var WRITE_ACTS={register:1,'register-group':1,edit:1,ticket:1,payreg:1,void:1,'study-new':1,'std-add':1,'std-import':1,'std-edit':1,'warn-ok':1,'warn-ignore':1};
+      var WRITE_ACTS={register:1,'register-group':1,edit:1,ticket:1,payreg:1,void:1,'study-new':1,'study-batch-score':1,'std-add':1,'std-import':1,'std-edit':1,'warn-ok':1,'warn-ignore':1};
       function action(act,id,code){
         /* 写权：安监科全放行；集团仅放行「代矿登记」；普通职工全拦（APP 上报走另一条委托，不经此处） */
         var wr=S.pcRole();
@@ -5919,6 +5978,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           if(r&&r.studyId)openStudyDlg(r.studyId);
           else openStudyNewDlg(id);
         }
+        else if(act==='study-batch-score')openBatchScore();
         else if(act==='warn-ok')openWarnOkDlg(id);
         else if(act==='warn-ignore')openWarnIgnoreDlg(id);
       }
@@ -5943,7 +6003,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         study:study,studyHistory:studyHistory,studySubmit:studySubmit,
         wok:wok,viewMedia:viewMedia,exportMedia:exportMedia,detailOps:detailOps,AMT_BY_LV:AMT_BY_LV,confirmWarnOk:confirmWarnOk,wnF:wnF,warnRows:warnRows,warnAgg:warnAgg,warnTeams:warnTeams,wnReset:wnReset,warnState:warnState,warnTag:warnTag,rvKeyLabel:rvKeyLabel,rvBasis:rvBasis,ticketRv:ticketRv,clauseBrief:clauseBrief,
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
-        batchOpts:batchOpts,stF:stF,studyRows:studyRows,studyPage:studyPage,studyAgg:studyAgg,studyQuery:studyQuery,studyReset:studyReset,studyTeams:studyTeams,studyLvs:studyLvs,detailOp:detailOp,wnQuery:wnQuery,
+        batchOpts:batchOpts,bsBatches:bsBatches,bs:bs,openBatchScore:openBatchScore,bsLoad:bsLoad,bsSave:bsSave,stF:stF,studyRows:studyRows,studyPage:studyPage,studyAgg:studyAgg,studyQuery:studyQuery,studyReset:studyReset,studyTeams:studyTeams,studyLvs:studyLvs,detailOp:detailOp,wnQuery:wnQuery,
         warnPage:warnPage,
         sa:sa,confirmStdAdd:confirmStdAdd,
         se:se,confirmStdEdit:confirmStdEdit,
