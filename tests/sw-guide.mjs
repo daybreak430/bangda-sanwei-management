@@ -156,12 +156,12 @@ step(await page.evaluate(() => !document.getElementById('sqPage').hidden), 'C2 �
 await page.locator('.pc-tab[data-tab="三违管理"]').click(); await sleep(700);
 step(await page.locator('.qa-sw-fab').isVisible(), 'C3 回到三违模块后悬浮按钮可用');
 
-/* ── D. 集团角色启动演示：自动切回煤矿管理员，闭环不受影响 ── */
+/* ── D. 集团角色启动演示：自动切回煤矿安监科，闭环不受影响 ── */
 await page.evaluate(() => { const f = JSON.parse(localStorage.getItem('bonda-qa-flow') || '{}'); f.pcRole = 'group'; localStorage.setItem('bonda-qa-flow', JSON.stringify(f)); });
 await page.reload(); await page.waitForSelector('.sw-pc'); await sleep(700);
-step((await page.locator('[data-user-name]').textContent()) === '集团管理员', 'D1 前置：当前为集团管理员');
+step((await page.locator('[data-user-name]').textContent()) === '集团人员', 'D1 前置：当前为集团人员');
 await page.locator('.qa-sw-fab').click(); await sleep(1000);
-step((await page.locator('[data-user-name]').textContent()) === '煤矿管理员', 'D2 启动演示自动切回煤矿管理员（保证登记/缴纳入口可用）');
+step((await page.locator('[data-user-name]').textContent()) === '煤矿安监科', 'D2 启动演示自动切回煤矿安监科（保证登记/缴纳入口可用）');
 step((await state()).title === '本月三违态势', 'D3 演示正常从第 1 步开始');
 await page.locator('[data-sw-guide="next"]').click();
 s = await waitStep('登记一条三违');

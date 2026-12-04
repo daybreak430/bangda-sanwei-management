@@ -60,8 +60,9 @@
     {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'双全日'},{t:'数据采集',off:1},{t:'基本信息'},{t:'通知中心',off:1}
   ];
   var ROLES=[
-    {id:'mine',name:'煤矿管理员',sub:'红果煤矿 · 三违台账、开单与缴纳登记'},
-    {id:'group',name:'集团管理员',sub:'贵州邦达能源 · 集团数据'}
+    {id:'safety',name:'煤矿安监科',sub:'红果煤矿 · 三违台账、开单、缴纳、停班全流程'},
+    {id:'worker',name:'煤矿普通职工',sub:'红果煤矿 · APP 上报 + 只读查询'},
+    {id:'group',name:'集团人员',sub:'贵州邦达能源 · 集团汇总、只读与督办'}
   ];
 
   var nav=document.getElementById('pcNav');
@@ -199,7 +200,7 @@
     try{return JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}')}catch(e){return {}}
   }
   function renderUser(){
-    var role=flow().pcRole||'mine';
+    var role=flow().pcRole==='worker'||flow().pcRole==='group'?flow().pcRole:'safety'; /* 旧值 mine 归一为 safety */
     var cur=ROLES.filter(function(r){return r.id===role})[0]||ROLES[0];
     userEl.innerHTML='<span class="pc-user-name" data-user-name>'+cur.name+'</span>'
       +'<div class="pc-user-menu" role="menu"><div class="pc-user-menu-head">切换用户</div>'
@@ -362,12 +363,13 @@
   function askAppRole(kind,after){
     var sw=(kind!=='sq');
     var actions=sw?[
-      {name:'煤矿管理员',subname:'红果煤矿 · 本矿台账 / 登记 / 开单全流程',role:'mine'},
-      {name:'集团管理员',subname:'所辖两矿汇总 · 只读 / 督办 / 代矿登记',role:'group'}
+      {name:'煤矿安监科',subname:'红果煤矿 · 本矿台账 / 登记 / 开单 / 缴纳 / 停班全流程',role:'mine'},
+      {name:'煤矿普通职工',subname:'红果煤矿 · 仅上报三违，其余只读',role:'worker'},
+      {name:'集团人员',subname:'所辖两矿汇总 · 只读 / 督办 / 代矿登记',role:'group'}
     ]:[
       {name:'煤矿端检查组长',subname:'张大军 · 第一组组长：点检、提交、汇总核查与签字',role:'leader'},
       {name:'煤矿端检查组员',subname:'朱孔令 · 第一组组员：点检与离线保存、提交本组结果',role:'member'},
-      {name:'集团管理员',subname:'所辖煤矿汇总 · 只读与督办',role:'group'}
+      {name:'集团人员',subname:'所辖煤矿汇总 · 只读与督办',role:'group'}
     ];
     window.vb.sheet({title:sw?'选择三违身份':'选择双全日身份',actions:actions,cancelText:'取消'}).then(function(a){
       if(!a)return;
@@ -778,8 +780,10 @@
     if(mode==='sanwei'){
       appBottom.style.display='';
       var cur2=(window.swApp&&window.swApp.tab)||'overview';
-      setBar(SW_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
-        Math.max(0,SW_TABS.map(function(x){return x[0]}).indexOf(cur2)),'data-swapp-tab');
+      /* 普通职工无「三违总览」（2026-12-04 权限口径） */
+      var tabs=SW_TABS.filter(function(x){return !(window.QA_APP_ROLE==='worker'&&x[0]==='overview')});
+      setBar(tabs.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
+        Math.max(0,tabs.map(function(x){return x[0]}).indexOf(cur2)),'data-swapp-tab');
       return;
     }
     renderBottom();

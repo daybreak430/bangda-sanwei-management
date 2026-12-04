@@ -101,7 +101,7 @@ if(await page.locator('.el-message-box:visible').count()){
 /* ---------- APP：Vant 底部弹层 ---------- */
 await page.click('#toApp'); await sleep(700);
 await page.click('.app-icon[data-swapp-open]'); await sleep(500);
-await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿安监科' }).click(); await sleep(500);
 await page.click('.swapp-fab'); await sleep(600);
 /* van-cascader（V1b 真组件）：只点最后一组面板的选项（旧面板选项留在 DOM 但已移出可视区） */
 await page.locator('.modal-body [data-sw-cascade="person"] [data-sw-cv]').click(); await sleep(500);

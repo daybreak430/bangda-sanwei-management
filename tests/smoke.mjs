@@ -23,7 +23,7 @@ step((await page.locator('.pc-tab').count()) === 7, '顶部导航 7 项（含双
 step(await page.locator('.pc-tab.active').textContent() === '三违管理', '三违管理为当前模块');
 step((await page.locator('.pc-tab.disabled').count()) === 4, '其余 4 项禁用占位（基本信息已开放）');
 step((await page.locator('.qa-sw-side-nav button').count()) === 5, '侧栏 5 菜单（罚款管理并入台账）');
-step((await page.locator('[data-user-name]').textContent()) === '煤矿管理员', '默认角色：煤矿管理员');
+step((await page.locator('[data-user-name]').textContent()) === '煤矿安监科', '默认角色：煤矿安监科');
 step((await page.locator('.sw-pc .sw-metrics article').count()) === 5, '总览指标 5 项（Vue 挂载）');
 step((await page.locator('.sw-pc .sw-lv-legend li').count()) === 4, '级别分布为堆叠条（图例固定四级）');
 step((await page.locator('.sw-pc .sw-donuts .sw-card').count()) === 3, '来源/专业/类型三环同行');
@@ -160,16 +160,16 @@ step(await page.evaluate(() => {
   return !!bar && bar.nextElementSibling && bar.nextElementSibling.classList.contains('el-table');
 }), '标准库分页在表格上方工具行内（主操作同侧）');
 
-// 台账收缴：导出考核台账 xlsx + 缴纳登记角色门禁（煤矿管理员可见，集团管理员隐藏）
+// 台账收缴：导出考核台账 xlsx + 缴纳登记角色门禁（煤矿安监科可见，集团人员隐藏）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
 step(await page.locator('[data-sw="export"]').isVisible(), '台账页头导出按钮');
 const dl = page.waitForEvent('download');
 await page.locator('[data-sw="export"]').click(); await sleep(400);
 step((await dl).suggestedFilename().indexOf('三违考核台账.xlsx') >= 0, '导出三违考核台账 xlsx');
-step((await page.locator('[data-sw="payreg"]').count()) > 0, '煤矿管理员角色可见缴纳登记');
+step((await page.locator('[data-sw="payreg"]').count()) > 0, '煤矿安监科角色可见缴纳登记');
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600);
-step((await page.locator('[data-sw="payreg"]').count()) === 0, '集团管理员无缴纳登记');
+step((await page.locator('[data-sw="payreg"]').count()) === 0, '集团人员无缴纳登记');
 // 集团代矿登记（SW-09）：先选煤矿再按该矿条款开考核单
 await page.locator('[data-sw="register-group"]').first().click(); await sleep(700);
 step((await page.locator('.el-dialog:visible .el-dialog__title').textContent()).includes('代矿登记（三违考核）'), '集团代矿登记弹窗打开');
@@ -181,9 +181,26 @@ step((await page.locator('.sw-pc .sw-minebar').count()) === 6, '集团总览各�
 step((await page.locator('.sw-pc .sw-mine-sum').innerText()).includes('6 矿'), '各矿对比标题汇总 6 矿');
 step((await page.locator('.sw-pc .sw-minebar .mb-fill i').count()) > 6, '堆叠条按级别分段着色');
 await page.locator('#pcUser').click(); await sleep(300);
-await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(600);
+await page.locator('.pc-user-item[data-role="safety"]').click(); await sleep(600);
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);
-step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿管理员恢复缴纳登记');
+step((await page.locator('[data-sw="payreg"]').count()) > 0, '切回煤矿安监科恢复缴纳登记');
+/* 2026-12-04 角色三档：煤矿普通职工 = 无总览 + 全只读（仅 APP 可上报） */
+await page.locator('#pcUser').click(); await sleep(300);
+await page.locator('.pc-user-item[data-role="worker"]').click(); await sleep(700);
+step(!(await page.locator('.qa-sw-side-nav button').allInnerTexts()).join().includes('三违总览'), '普通职工侧栏无「三违总览」');
+step((await page.locator('.sw-table-ops [data-sw="register"]').count()) === 0, '普通职工 PC 无「登记三违」入口');
+step((await page.locator('.sw-pc .page-card .el-table__row').first().locator('[data-sw="ticket"]').count()) === 0, '普通职工台账无开单按钮');
+step((await page.locator('.sw-pc .page-card .el-table__row').first().locator('[data-sw="detail"]').count()) === 1, '普通职工台账保留「详情」（只读）');
+step((await page.locator('.sw-table-ops [data-sw="export"]').count()) === 1, '普通职工保留导出（只读能力）');
+await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
+step((await page.locator('.sw-table-ops [data-sw="study-new"]').count()) === 0, '普通职工不能创建停岗培训任务');
+await page.locator('.sw-pc .page-card .el-table__row').first().locator('[data-sw="study"]').click(); await sleep(600);
+step((await page.locator('.el-drawer:visible').innerText()).includes('详情') === false, '普通职工培训详情打开为只读（无登记进度）');
+step((await page.locator('.el-drawer:visible [data-guide="study-pass"]').count()) === 0, '普通职工无法判定复岗（无成绩按钮）');
+await page.locator('.el-drawer:visible .el-drawer__footer button').first().click(); await sleep(400);
+await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(500);
+await page.locator('#pcUser').click(); await sleep(300);
+await page.locator('.pc-user-item[data-role="safety"]').click(); await sleep(700);
 
 // 停班学习 / 重复违规分页
 await page.locator('.qa-sw-side-nav button', { hasText: '停班学习' }).click(); await sleep(600);
@@ -323,8 +340,8 @@ step((await page.locator('.app-bottom [data-tab]').count()) === 5, 'APP 底部�
 step((await page.locator('.app-icon[data-swapp-open]').count()) === 1, '工作台三违功能组单一入口');
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.van-action-sheet').isVisible(), '三违入口弹出身份选择器');
-step((await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).count()) === 1, '三违身份=煤矿管理员/集团管理员');
-await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(500);
+step((await page.locator('.van-action-sheet__item', { hasText: '煤矿安监科' }).count()) === 1 && (await page.locator('.van-action-sheet__item', { hasText: '煤矿普通职工' }).count()) === 1 && (await page.locator('.van-action-sheet__item', { hasText: '集团人员' }).count()) === 1, '三违身份三档（安监科/普通职工/集团）');
+await page.locator('.van-action-sheet__item', { hasText: '煤矿安监科' }).click(); await sleep(500);
 step(await page.locator('.swapp-head').isVisible(), '选完身份进入三违管理二级页');
 step((await page.locator('.app-bottom [data-swapp-tab]').count()) === 4, '二级页底部四子 tab（总览/三违台账/停班学习/重复违规）');
 step((await page.locator('.swapp-metrics article').count()) === 5, 'APP 总览指标 5 项');
@@ -336,11 +353,11 @@ step((await page.locator('.swapp-chips').count()) === 0, 'APP 台账无煤矿胶
 step((await page.locator('[data-swapp="led-filter"]').count()) === 1, 'APP 台账保留独立筛选按钮');
 await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sleep(300);
 await page.locator('.swapp-role').click(); await sleep(500);
-await page.locator('.van-action-sheet__item', { hasText: '集团管理员' }).click(); await sleep(900);
+await page.locator('.van-action-sheet__item', { hasText: '集团人员' }).click(); await sleep(900);
 step((await page.locator('.swapp-ovf .swapp-dd').count()) === 2, 'APP 集团总览「时间」「煤矿」两个按钮并排');
 step((await page.locator('.swapp-chips').count()) === 0, 'APP 集团总览不再平铺筛选胶囊');
 await page.locator('.swapp-role').click(); await sleep(500);
-await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(900);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿安监科' }).click(); await sleep(900);
 await page.locator('.app-bottom [data-swapp-tab="study"]').click(); await sleep(400);
 step((await page.locator('.swapp-fab').textContent()).includes('创建培训任务'), '停班学习右下角悬浮创建按钮（block-btn 移除）');
 step(!(await page.locator('.swapp-item .row1').first().innerText()).includes('三违'), 'APP 停班学习卡片不再显示违规级别（仅状态）');
@@ -358,6 +375,17 @@ await page.locator('.swapp-fab', { hasText: '创建培训任务' }).click(); awa
 await page.locator('.sq-pick-row').first().click(); await sleep(300);
 step((await page.locator('.sq-pick-row.checked').count()) === 1 && await page.locator('.sq-pick-row input').first().isChecked(), '待培训列表勾选（卡片化样式+选中高亮）');
 await page.locator('[data-modal-close]').first().click(); await sleep(400);
+/* 2026-12-04 角色三档（APP）：普通职工无总览、卡片只读、仅保留上报 */
+await page.locator('.swapp-role').click(); await sleep(600);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿普通职工' }).click(); await sleep(900);
+step(!(await page.locator('.app-bottom [data-swapp-tab]').allInnerTexts()).join().includes('总览'), 'APP 普通职工无「总览」子页签');
+await page.locator('.app-bottom [data-swapp-tab="ledger"]').click(); await sleep(500);
+step((await page.locator('.swapp-item').first().locator('.ops button').count()) === 0, 'APP 普通职工台账卡片无写操作');
+step((await page.locator('.swapp-fab').innerText()).includes('上报'), 'APP 普通职工保留「上报三违」');
+await page.locator('.app-bottom [data-swapp-tab="warn"]').click(); await sleep(500);
+step((await page.locator('.swapp-warn-list').innerText()).includes('只读'), 'APP 普通职工重复违规只读');
+await page.locator('.swapp-role').click(); await sleep(600);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿安监科' }).click(); await sleep(900);
 await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sleep(300);
 await page.locator('.swapp-fab').click(); await sleep(700);
 step(await page.locator('#modalMask.open').isVisible(), 'APP 登记抽屉打开（vanilla 链路）');
@@ -387,7 +415,7 @@ step((await page.locator('.app-bottom [data-tab]').count()) === 5, '返回工作
 
 // APP 端登记经 vanilla 链路保存 → PC Vue 同步
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(400);
-await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿安监科' }).click(); await sleep(500);
 await page.locator('.app-bottom [data-swapp-tab="overview"]').click(); await sleep(400);
 await page.locator('.swapp-fab').click(); await sleep(600);
 // 发生时间已改为 van-picker 时:分选择（W5）：弹起并确认回填

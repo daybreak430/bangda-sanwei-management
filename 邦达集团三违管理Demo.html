@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="06e5ff3cd3">
+<meta name="bd-build" content="80c71b9a2c">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -1423,19 +1423,19 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
     <section id="prd-s4">
       <h2><span class="no">4</span>用户角色与权限</h2>
-      <p>PC 端两档角色经顶部角色胶囊切换；APP 端每次进入模块先选身份（选「取消」不进入）。集团管理员所辖 6 矿固定顺序：昌兴 / 红果 / 东李 / 谢家河沟 / 老洼地 / 苞谷山。</p>
+      <p>三档角色（2026-12-04）：<strong>煤矿安监科</strong>（全流程办理）、<strong>煤矿普通职工</strong>（只读，仅 APP 可上报三违）、<strong>集团人员</strong>（跨矿只读 + 督办 + 代矿登记）。PC 端经右上角角色胶囊切换，APP 端每次进入模块先选身份（选「取消」不进入）。集团所辖 6 矿固定顺序：昌兴 / 红果 / 东李 / 谢家河沟 / 老洼地 / 苞谷山。</p>
       <table class="prd-tbl">
-        <tr><th>功能</th><th>煤矿管理员（PC）</th><th>集团管理员（PC）</th><th>APP（煤矿身份）</th><th>APP（集团身份）</th></tr>
-        <tr><td>三违总览</td><td>本矿看板</td><td>6 矿汇总 + 各矿对比 + 煤矿筛选</td><td>本矿（口径与 PC 一致）</td><td>6 矿汇总</td></tr>
-        <tr><td>登记三违</td><td>登记 / 编辑（未开单）</td><td>代矿登记（选煤矿，留痕=集团代录）</td><td>上报三违（FAB）</td><td>代矿登记</td></tr>
-        <tr><td>确认开单</td><td>✔</td><td class="dim">只读</td><td class="dim">—</td><td class="dim">—</td></tr>
-        <tr><td>缴纳登记</td><td>✔（限安监部）</td><td class="dim">—</td><td class="dim">—（职工端不透出）</td><td class="dim">—</td></tr>
-        <tr><td>停班学习</td><td>创建 / 成绩 / 复岗</td><td>只读 + 煤矿筛选</td><td>查看 / 创建（本人及全矿）</td><td>只读 + 矿胶囊</td></tr>
-        <tr><td>重复违规处置</td><td>确认 / 忽略（留痕）</td><td class="dim">只读</td><td>查看</td><td class="dim">只读</td></tr>
-        <tr><td>三违标准库</td><td>新增 / 编辑 / 导入 / 导出</td><td><strong>只读浏览（按矿切换）</strong></td><td class="dim">—</td><td class="dim">—</td></tr>
-        <tr><td>台账 / 停班 / 重复违规 / 标准导出</td><td>✔</td><td>✔（按筛选范围）</td><td class="dim">—</td><td class="dim">—</td></tr>
+        <tr><th style="width:150px">功能</th><th>煤矿安监科</th><th>煤矿普通职工</th><th>集团人员</th></tr>
+        <tr><td>三违总览</td><td>本矿看板（PC / APP）</td><td class="dim">两端均<strong>不可见</strong>（侧栏与 APP 子页签均隐藏）</td><td>6 矿汇总 + 各矿对比 + 煤矿筛选</td></tr>
+        <tr><td>登记三违</td><td>PC 登记 / 编辑（未开单）；APP 上报</td><td><strong>仅 APP 上报</strong>（FAB），PC 无登记入口</td><td>PC 代矿登记（留痕「集团代录」）；APP 代矿登记</td></tr>
+        <tr><td>确认开单</td><td>✔（含历史考核参考、金额可编辑、开单备注）</td><td class="dim">只读</td><td class="dim">只读</td></tr>
+        <tr><td>缴纳登记</td><td>✔（PC，安监科归口）</td><td class="dim">只读</td><td class="dim">—</td></tr>
+        <tr><td>停班学习</td><td>创建任务 / 批次 / 成绩 / 复岗（PC + APP）</td><td class="dim">只读（无创建、无成绩录入）</td><td>只读 + 煤矿筛选</td></tr>
+        <tr><td>重复违规处置</td><td>确认 / 忽略（留痕）</td><td class="dim">只读</td><td class="dim">只读</td></tr>
+        <tr><td>三违标准库</td><td>新增 / 编辑 / 导入 / 导出</td><td class="dim">只读</td><td><strong>只读浏览（按矿切换）</strong></td></tr>
+        <tr><td>台账 / 停班 / 重复违规 / 标准导出</td><td>✔</td><td>✔（只读导出）</td><td>✔（按筛选范围）</td></tr>
       </table>
-      <div class="prd-note">数据隔离：煤矿管理员仅见本矿数据；集团管理员见 6 矿汇总，各列表带「煤矿」列与矿筛选；集团代矿登记记录留痕「集团代录」。三违台账的集团督办入口已移除（2026-11-26 拍板），集团侧仅浏览与导出。</div>
+      <div class="prd-note">数据隔离：煤矿两角色仅见本矿数据（普通职工同样可见本矿全量台账，只是全部只读）；集团人员见 6 矿汇总，各列表带「煤矿」列与矿筛选，代矿登记留痕「集团代录」。三违台账的集团督办入口已移除（2026-11-26 拍板），集团侧仅浏览与导出。<br><strong>只读实现口径</strong>：普通职工在 PC 台账 / 标准 / 停班 / 重复违规页的写操作按钮全部不渲染，直接调用动作路由也会被拦截并提示切换身份；APP 端台账卡片不出现「开单 / 组织学习」，停班页无创建 FAB，预警页显示「只读（处置由安监科办理）」。</div>
     </section>
 
     <section id="prd-s5">
@@ -1584,7 +1584,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <section id="prd-s7">
       <h2><span class="no">7</span>APP 端功能需求</h2>
       <h3>7.1 功能页面</h3>
-      <p>APP 端为 Vant 4 组件实现，进入模块先选身份（煤矿 = 职工视角 / 集团 = 汇总视角，取消不进入）。主界面四子 Tab + 悬浮按钮。底部全局导航 5 项：工作台 · 统计 · <strong>消息</strong> · 通讯录 · 我的（消息中心为独立页签，位于「统计」右侧，带未读角标）。</p>
+      <p>APP 端为 Vant 4 组件实现，进入模块先选身份（<strong>煤矿安监科 / 煤矿普通职工 / 集团人员</strong>三档，取消不进入）；普通职工无「总览」子页签、默认落台账、仅保留上报入口。主界面四子 Tab（普通职工三项）+ 悬浮按钮。底部全局导航 5 项：工作台 · 统计 · <strong>消息</strong> · 通讯录 · 我的（消息中心为独立页签，位于「统计」右侧，带未读角标）。</p>
       <table class="prd-tbl">
         <tr><th style="width:110px">功能</th><th>说明</th></tr>
         <tr><td>三违总览</td><td>与 PC 同口径 5 项指标（含环比）；「时间范围 + 煤矿」两个并排筛选按钮（集团煤矿筛选收进筛选面板 / 列表页）</td></tr>
@@ -2071,9 +2071,18 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(n<1){n=12;y--}
       return y+'-'+('0'+n).slice(-2);
     }
-    /* 角色区分：缴纳登记由安监部执行（默认角色=安监部；集团管理员只看数据）；上报三违全员可做 */
-    function isGroup(){try{return (JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole)==='group'}catch(e){return false}}
-    function isDept(){return !isGroup()}
+    /* 角色三档（2026-12-04）：safety=煤矿安监科（全流程）/ worker=煤矿普通职工（只读，仅 APP 上报）/ group=集团人员（只读+督办+代矿登记）
+       兼容旧值：历史存过 'mine' 一律按 safety 处理 */
+    function pcRole(){
+      var r='';try{r=JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole||''}catch(e){}
+      if(r==='group'||r==='worker')return r;
+      return 'safety';
+    }
+    function isGroup(){return pcRole()==='group'}
+    function isWorker(){return pcRole()==='worker'}
+    function isDept(){return pcRole()==='safety'}
+    /* 可写：仅煤矿安监科（开单/缴纳/作废/停班任务/成绩/标准维护） */
+    function canWrite(){return pcRole()==='safety'}
     function findStd(code){return window.SWStore.std.filter(function(x){return x.code===code})[0]}
     function stdBrief(code){var x=findStd(code);if(!x)return code||'—';var t=x.text;return t.length>24?t.slice(0,24)+'…':t}
     /* 饼图（SVG 环形，无图表库）：kind='src' 发现来源配色 / 'lv' 级别配色 / 'prof' 专业配色 / 'stype' 三违类型配色 */
@@ -2233,7 +2242,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(applied)return {applied:true,msg:'该当事人已确认重复违规（违反 '+hit.codes.length+' 项条款、共 '+hit.count+' 次）。'+p.basis+' 本单'+p.ticketNote+'。'};
       return {applied:false,msg:'该当事人存在待处置重复违规预警（'+hit.count+' 次），请核实后再开单。'};
     }
-    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,prevMonth:prevMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,isGroup:isGroup,download:download,downloadXlsx:downloadXlsx,downloadXlsxSheets:downloadXlsxSheets,pieItems:pieItems,donutSvg:donutSvg,lvColor:lvColor,
+    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,prevMonth:prevMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,isGroup:isGroup,isWorker:isWorker,canWrite:canWrite,pcRole:pcRole,download:download,downloadXlsx:downloadXlsx,downloadXlsxSheets:downloadXlsxSheets,pieItems:pieItems,donutSvg:donutSvg,lvColor:lvColor,
       rvProfile:rvProfile,rvKeyLabel:rvKeyLabel,rvList:rvList,rvForPerson:rvForPerson};
   })();
 })();
@@ -2245,6 +2254,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   var RECORDS=store.records,STD=store.std,LEVELS=store.levels,STUDIES=store.studies,SEQS=store.seq,RULE=store.rule,CATS=store.cats,MONTHS=store.months,WORKERS=store.workers,PUN=store.pun,AMT_BY_LV=store.amt,DRAFTS=store.drafts,LMETA=store.lmeta,
       PROFS=store.profs,SRC_TYPES=store.srcTypes,METHODS=store.methods,STYPES=store.stypes,RECORDS_HG=store.recordsHG,RECORDS_EXT=store.recordsExt||[];
   var MENU=[['三违总览','#i-chart'],['三违台账','#i-list'],['三违标准','#i-book'],['停班学习','#i-cap'],['重复违规','#i-bell']];
+  /* 菜单按角色裁剪：普通职工不显示「三违总览」（2026-12-04 权限口径） */
+  function menuItems(){return MENU.filter(function(m){return !(S.isWorker()&&m[0]==='三违总览')})}
   function esc(v){return S.esc(v)}
   function fmtMoney(n){return S.fmtMoney(n)}
   function monthOf(d){return S.monthOf(d)}
@@ -2291,13 +2302,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     prdOpen=false;prdHideDom();renderSide();
     var f=document.querySelector('.qa-sw-fab');if(f&&!G.on)f.style.display='block';
   }
-  function setPage(p){store.ui.page=p;if(prdOpen)prdExit();else renderSide()}
+  function setPage(p){
+    if(p==='三违总览'&&S.isWorker())p='三违台账'; /* 普通职工无总览（直接访问兜底） */
+    store.ui.page=p;if(prdOpen)prdExit();else renderSide();
+  }
   function renderSide(){
     var sb=document.querySelector('.sidebar');if(!sb)return;
     if(swSideEl&&swSideEl.parentNode)swSideEl.parentNode.removeChild(swSideEl);
     swSideEl=document.createElement('div');swSideEl.className='qa-sw-side';sb.appendChild(swSideEl);
     swSideEl.innerHTML='<div class="qa-sw-side-title">三违管理</div><ul class="qa-sw-side-nav">'
-      +MENU.map(function(m){return '<li><button'+(m[0]===store.ui.page&&!prdOpen?' class="active"':'')+' data-qa-top-module="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>'}).join('')
+      +menuItems().map(function(m){return '<li><button'+(m[0]===store.ui.page&&!prdOpen?' class="active"':'')+' data-qa-top-module="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>'}).join('')
       +'</ul>'
       +'<div class="qa-sw-side-foot"><button type="button" class="qa-sw-side-doc'+(prdOpen?' active':'')+'" data-sw="prd"><svg class="icon"><use href="#i-book"/></svg><span>产品需求文档</span></button></div>';
     sb.classList.add('sw-mode');
@@ -2323,7 +2337,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(m.type==='qa-goto-quality'||m.type==='qa-goto-notices'||m.type==='qa-goto-baseinfo'||m.type==='qa-goto-datacollect'){swExit();return}
     /* 角色切换：缴纳登记门禁（安监部）随角色刷新，PC 端 Vue 经 store.ui.dept 响应 */
     if(m.type==='qa-role-switch'){
-      store.ui.role=m.role==='group'?'group':'mine';store.ui.dept=S.isDept();
+      store.ui.role=m.role==='group'||m.role==='worker'?m.role:'mine';
+      store.ui.dept=S.isDept();
+      /* 普通职工隐藏总览：当前停在总览时跳到台账，并重绘侧栏菜单 */
+      if(store.ui.role==='worker'&&store.ui.page==='三违总览')store.ui.page='三违台账';
+      renderSide();
       if(window.SQStore){
         window.SQStore.ui.role=store.ui.role;
         if(store.ui.role==='group'){var HID=['检查表','三大清单','包保管理'];
@@ -2347,6 +2365,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     var act=a.getAttribute('data-sw'),id=a.getAttribute('data-sw-id');
     if(act==='page'){setPage(a.getAttribute('data-sw-page'));return}
     if(act==='prd'){prdEnter();return}
+    /* 普通职工（APP）：只读，仅允许上报与查看详情 —— 写操作在此统一拦截（按钮层已隐藏，防委托兜底） */
+    if(window.QA_APP_ROLE==='worker'){
+      var W={ticket:1,payreg:1,void:1,'study-new':1,'study-create':1,'warn-ok':1,'warn-ignore':1,'std-add':1,'std-import':1,'std-edit':1};
+      if(W[act]&&act!=='register'){showToast('只读身份：煤矿普通职工仅可上报三违，办理请切换到煤矿安监科。');return}
+    }
     if(SWAPP.active||(window.SQAPP&&window.SQAPP.active)){
       if(act==='register')openRegister();
       else if(act==='register-group')openRegister(null,true);
@@ -2663,7 +2686,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     groupMode=!!groupMode||(appGroupMode()&&!draft);
     var mineField=groupMode?fItem({key:'mine',label:'煤矿（代矿登记）',required:true,err:'请选择煤矿',control:'<select data-sw-f="mine" aria-label="煤矿"><option>昌兴煤矿</option><option>红果煤矿</option></select>'}):'';
     var reporterField=groupMode
-      ?fItem({key:'reporter',label:'登记人（集团）',control:'<input data-sw-f="reporter" value="集团管理员" readonly aria-label="登记人">'})
+      ?fItem({key:'reporter',label:'登记人（集团）',control:'<input data-sw-f="reporter" value="集团人员" readonly aria-label="登记人">'})
       :fItem({key:'reporter',label:'上报人（本人自动带入，有效上报按制度奖励）',control:'<input data-sw-f="reporter" value="张卫国" readonly aria-label="上报人">'});
     openModal(groupMode?'代矿登记（三违考核）':'上报三违',
       '<div class="sw-form-grid">'
@@ -3646,7 +3669,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
            否则缴纳步骤没有可点入口、后续步骤也会错位 */
         try{
           if(S.isGroup()){
-            var mi=document.querySelector('.pc-user-item[data-role="mine"]');
+            var mi=document.querySelector('.pc-user-item[data-role="safety"]');
             if(mi)mi.click();
           }
         }catch(err){}
@@ -3678,6 +3701,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* 卡片操作（W2 补回：原定义随视图区间被替换删除）：开单 / 学习；APP 职工视角不透出缴纳 */
   function recOps(r){
     var ops=[];
+    if(SW_APP_ROLE&&SW_APP_ROLE.v==='worker')return ops; /* 普通职工只读 */
     if(!r||r.invalid)return ops;
     /* 开单与组织学习共存（一般/严重三违开单前后均可安排停岗培训，2026-11-26） */
     if(r.order==='未开单')ops.push({act:'ticket',label:'开单',primary:true});
@@ -3798,9 +3822,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* APP 角色（W2 补回：原定义随视图区间被替换删除，dashAgg/appRecs 依赖）。
      window.QA_APP_ROLE 是普通全局，身份切换不触发 Vue 重算（视图挂载后 swRender 为空操作）→ 页面不刷新；
      故经响应式 SW_APP_ROLE 取值，由外壳 applyAppRole / askAppRole 同步写入。 */
-  var SW_APP_ROLE=Vue.reactive({v:window.QA_APP_ROLE||'mine'});
+  var SW_APP_ROLE=Vue.reactive({v:window.QA_APP_ROLE||'mine'}); /* mine=煤矿安监科 / worker=煤矿普通职工 / group=集团 */
   window.SW_APP_ROLE=SW_APP_ROLE;
   function appGroupMode(){return SW_APP_ROLE.v==='group'}
+  function appWorkerMode(){return SW_APP_ROLE.v==='worker'}
+  /* 只读身份：普通职工除上报外全部只读 */
+  function appReadOnly(){return SW_APP_ROLE.v==='worker'}
   function appRecs(){return appGroupMode()?RECORDS.concat(RECORDS_HG||[]).concat(RECORDS_EXT||[]):RECORDS}
   /* 集团视角：总览用 SWAPP.ovm，列表页各用自己的 mine（2026-12-03 收进「筛选」面板） */
   function ovMineOk(r){
@@ -3867,7 +3894,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'  <div class="swapp-head">'
     +'    <button class="swapp-back" data-swapp="exit" aria-label="返回工作台"><svg class="icon"><use href="#i-chev-left"/></svg></button>'
     +'    <b>{{T[SWAPP.tab]||\'三违管理\'}}</b>'
-    +'    <button class="swapp-role" data-app-role-switch="sw" type="button">{{appGroupMode()?\'集团\':\'煤矿\'}}</button>'
+    +'    <button class="swapp-role" data-app-role-switch="sw" type="button">{{appGroupMode()?\'集团\':(appWorkerMode()?\'煤矿·职工\':\'煤矿·安监科\')}}</button>'
     +'  </div>'
     +'  <div class="swapp-body">'
     /* 总览（筛选与指标同 PC：时间范围 + 煤矿；5 项指标含环比与明细副行） */
@@ -3936,7 +3963,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'        </div>'
     +'        <div v-if="!studies.length" class="swapp-empty">{{studyFiltered?\'当前筛选条件下暂无停班学习任务\':\'暂无停班学习任务\'}}</div>'
     +'      </div>'
-    +'      <button v-if="!appGroupMode()" class="swapp-fab" data-sw="study-new" aria-label="创建停岗培训任务"><svg class="icon"><use href="#i-plus"/></svg>创建培训任务</button>'
+    +'      <button v-if="!appGroupMode()&&!appWorkerMode()" class="swapp-fab" data-sw="study-new" aria-label="创建停岗培训任务"><svg class="icon"><use href="#i-plus"/></svg>创建培训任务</button>'
     +'      <div style="height:52px"></div>'
     +'    </template>'
     /* 重复违规（筛选同 PC：状态 / 部门 / 违反条款 / 发生日期 + 关键词） */
@@ -3952,7 +3979,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'            <div class="meta"><span>共 <b style="color:#e34d59;font-weight:600">{{w.count}}</b> 次 · 发生记录</span></div>'
     +'            <div class="swapp-dates"><span v-for="(d,i) in w.times.split(\' · \')" :key="i">{{d}}</span></div>'
     +'            <template v-if="w.status===\'待处置\'">'
-    +'              <div class="meta" v-if="appGroupMode()"><span>待矿端处置</span></div>'
+    +'              <div class="meta" v-if="appGroupMode()||appWorkerMode()"><span>{{appWorkerMode()?\'只读（处置由安监科办理）\':\'待矿端处置\'}}</span></div>'
     +'              <div class="ops-line" v-else><button class="mini-btn primary" data-sw="warn-ok" :data-sw-id="w.id">确认处置</button><button class="mini-btn" data-sw="warn-ignore" :data-sw-id="w.id">忽略</button></div>'
     +'            </template>'
     +'            <template v-else><div class="meta"><span>{{w.disposeAt}}</span></div><div class="reason" style="color:#5b6472">{{w.disposeAct}}</div></template>'
@@ -4186,7 +4213,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       levelChip:levelChip,payChip:payChip,srcChip:srcChip,statusChip:statusChip,studyChip:studyChip,stdBrief:stdBrief,
       warnState:warnState,warnTag:warnTag,warnFiltered:warnFiltered,rvLabel:rvLabel,rvProfile:rvProfile,
       ledClear:ledClear,warnClear:warnClear,fabClick:fabClick,openLedFilter:openLedFilter,
-      appGroupMode:appGroupMode,mineChips:['全部'].concat(window.SW_MINES||['昌兴煤矿','红果煤矿']),esc:esc,
+      appGroupMode:appGroupMode,appWorkerMode:appWorkerMode,mineChips:['全部'].concat(window.SW_MINES||['昌兴煤矿','红果煤矿']),esc:esc,
       rangeOpts:rangeOpts,rangeLabel:rangeLabel,nfv:nfv};
   }
 
@@ -4194,7 +4221,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   /* APP 端控制流与事件（进入 / 子 tab / 返回由外壳触发；台账筛选输入即筛局部重绘保焦点） */
   function swAppEnter(){
     if(SWAPP.active)return;
-    SWAPP.active=true;SWAPP.tab='overview';
+    SWAPP.active=true;SWAPP.tab=appWorkerMode()?'ledger':'overview';
     swRender();
   }
   function swAppExit(){
@@ -4385,8 +4412,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </div>
       <div class="sw-table-bar">
         <div class="sw-table-ops">
-          <el-button v-if="!isGroup" type="primary" data-sw="register">登记三违</el-button>
-          <el-button v-else type="primary" data-sw="register-group">代矿登记</el-button>
+          <el-button v-if="canWrite" type="primary" data-sw="register">登记三违</el-button>
+          <el-button v-else-if="isGroup" type="primary" data-sw="register-group">代矿登记</el-button>
           <el-button data-sw="export">导出考核台账</el-button>
           <el-popover placement="bottom-start" :width="176" trigger="click">
             <div class="sw-colset-body">
@@ -4425,7 +4452,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </template></el-table-column>
         <el-table-column label="操作" :width="isGroup?120:236" fixed="right"><template #default="s">
           <el-button link type="primary" size="small" data-sw="detail" :data-sw-id="s.row.id">详情</el-button>
-          <template v-if="!isGroup">
+          <template v-if="canWrite">
             <el-button v-if="!s.row.invalid&&s.row.order==='未开单'" link type="primary" size="small" data-sw="edit" :data-sw-id="s.row.id">编辑</el-button>
             <el-button v-if="!s.row.invalid&&s.row.order==='未开单'" link type="primary" size="small" data-sw="ticket" :data-sw-id="s.row.id">开单</el-button>
             <el-button v-if="dept&&!s.row.invalid&&s.row.order==='已开单'&&s.row.pay==='未缴'" link size="small" data-sw="payreg" :data-sw-id="s.row.id">缴纳登记</el-button>
@@ -4450,12 +4477,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-button @click="stdReset">重置</el-button>
       </div>
       <div class="sw-table-bar">
-        <div class="sw-table-ops" v-if="!isGroup">
+        <div class="sw-table-ops" v-if="canWrite">
           <el-button type="primary" data-sw="std-add">新增条款</el-button>
           <el-button data-sw="std-export">导出</el-button>
           <el-button data-sw="std-import">导入</el-button>
         </div>
-        <div v-else class="sw-table-ops"><span class="qa-dim">集团只读浏览</span></div>
+        <div v-else-if="isGroup" class="sw-table-ops"><span class="qa-dim">集团只读浏览</span></div>
         <el-pagination v-model:current-page="stdF.num" v-model:page-size="stdF.size" :page-sizes="[10,20,50]" :total="stdRows.length" layout="total, sizes, prev, pager, next, jumper" background/>
       </div>
       <el-table :data="stdPage" style="width:100%">
@@ -4464,7 +4491,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="条款内容（条文为矿发文件原文）" show-overflow-tooltip><template #default="s">{{s.row.text}}</template></el-table-column>
         <el-table-column prop="grp" label="行为类别" width="150"/>
         <el-table-column label="考核标准" width="250" show-overflow-tooltip><template #default="s">{{s.row.std||'—'}}</template></el-table-column>
-        <el-table-column label="操作" width="90" fixed="right"><template #default="s"><el-button v-if="!isGroup" link type="primary" size="small" data-sw="std-edit" :data-sw-code="s.row.code">编辑</el-button><span v-else class="qa-dim">只读</span></template></el-table-column>
+        <el-table-column label="操作" width="90" fixed="right"><template #default="s"><el-button v-if="canWrite" link type="primary" size="small" data-sw="std-edit" :data-sw-code="s.row.code">编辑</el-button><span v-else class="qa-dim">只读</span></template></el-table-column>
       </el-table>
     </section>
   </section>
@@ -4492,7 +4519,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </div>
       <div class="sw-table-bar">
         <div class="sw-table-ops">
-          <el-button v-if="!isGroup" type="primary" data-sw="study-new">创建停岗培训任务</el-button>
+          <el-button v-if="canWrite" type="primary" data-sw="study-new">创建停岗培训任务</el-button>
           <el-button data-sw="study-export">导出台账</el-button>
         </div>
         <el-pagination v-model:current-page="stF.num" v-model:page-size="stF.size" :page-sizes="[10,20,50]" :total="studyRows.length" layout="total, sizes, prev, pager, next, jumper" background/>
@@ -4513,7 +4540,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <template v-else>—</template>
         </template></el-table-column>
         <el-table-column label="状态" width="80"><template #default="s"><el-tag size="small" :type="s.row.status==='学习中'?'warning':(s.row.status==='已复岗'?'success':'info')">{{s.row.status}}</el-tag></template></el-table-column>
-        <el-table-column v-if="!isGroup" label="操作" width="88" fixed="right"><template #default="s"><el-button link type="primary" size="small" data-sw="study" :data-sw-id="s.row.id">{{s.row.status==='学习中'?'登记进度':'详情'}}</el-button></template></el-table-column>
+        <el-table-column label="操作" width="88" fixed="right"><template #default="s"><el-button link type="primary" size="small" data-sw="study" :data-sw-id="s.row.id">{{canWrite&&s.row.status==='学习中'?'登记进度':'详情'}}</el-button></template></el-table-column>
       </el-table>
     </section>
   </section>
@@ -4559,7 +4586,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="处置时间" width="130"><template #default="s">{{s.row.disposeAt||'—'}}</template></el-table-column>
         <el-table-column label="处置措施" min-width="190"><template #default="s">{{s.row.disposeAct||'—'}}</template></el-table-column>
         <el-table-column label="操作" width="170" fixed="right"><template #default="s">
-          <template v-if="s.row.status==='待处置'&&!isGroup">
+          <template v-if="s.row.status==='待处置'&&canWrite">
             <el-button link type="primary" size="small" data-sw="warn-ok" :data-sw-id="s.row.id">确认处置</el-button>
             <el-button link size="small" data-sw="warn-ignore" :data-sw-id="s.row.id">忽略</el-button>
           </template>
@@ -4763,8 +4790,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-descriptions-item label="最新考试成绩">
           <template v-if="study.s.exam">
             <template v-if="study.s.status==='学习中'">
-              <el-input-number v-model="study.score" :min="0" :max="100" :controls="false" placeholder="0–100" style="width:110px"/>
-              <span v-if="study.s.score!==''" class="qa-dim" style="margin-left:8px">上次 {{study.s.score}} 分（不合格）</span>
+              <template v-if="canWrite">
+                <el-input-number v-model="study.score" :min="0" :max="100" :controls="false" placeholder="0–100" style="width:110px"/>
+                <span v-if="study.s.score!==''" class="qa-dim" style="margin-left:8px">上次 {{study.s.score}} 分（不合格）</span>
+              </template>
+              <span v-else class="qa-dim">{{study.s.score!==''?('上次 '+study.s.score+' 分'):'学习中（成绩由安监科登记）'}}</span>
             </template>
             <template v-else><span :class="study.s.status==='已复岗'?'qa-ok':'qa-danger'">{{study.s.score}} 分{{study.s.status==='已复岗'?'（合格 · 返岗）':'（不合格 · 重新培训）'}}</span></template>
           </template>
@@ -4788,7 +4818,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </template>
     </template>
     <template #footer>
-      <template v-if="study.s&&study.s.exam&&study.s.status==='学习中'">
+      <template v-if="canWrite&&study.s&&study.s.exam&&study.s.status==='学习中'">
         <el-button type="danger" data-guide="study-fail" @click="studySubmit(false)">不合格，继续学习</el-button>
         <el-button type="success" data-guide="study-pass" @click="studySubmit(true)">合格，确认复岗</el-button>
       </template>
@@ -4877,6 +4907,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       /* 角色区分：煤矿管理员=本矿全流程；集团管理员=跨矿只读+督办（缴纳/登记等写操作仅矿端） */
       var dept=computed(function(){return store.ui.dept});
       var isGroup=computed(function(){return store.ui.role==='group'});
+      /* 只读身份：煤矿普通职工（2026-12-04）——除 APP 上报外全部只读 */
+      var isWorker=computed(function(){return store.ui.role==='worker'});
+      var canWrite=computed(function(){return store.ui.role==='mine'&&!!store.ui.dept});
       var scopedRecs=computed(function(){return isGroup.value?store.records.concat(store.recordsHG||[]).concat(store.recordsExt||[]):store.records});
       /* 集团总览支持按煤矿筛选（全部/昌兴/红果），作用于指标卡/分布图/最近登记 */
       var ovMine=ref('全部');
@@ -4888,7 +4921,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         return base;
       });
       /* 集团督办入口已移除（2026-11-26 用户口径：三违台账不做集团督办留痕，仅浏览/导出） */
-      function go(p){store.ui.page=p}
+      function go(p){
+        if(p==='三违总览'&&S.isWorker())p='三违台账';
+        store.ui.page=p;
+      }
 
       /* 级联树 */
       function groupTree(list,deptIdx,nameIdx){
@@ -5294,7 +5330,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             /* 集团代矿考核（红果）：记录入红果档案并留痕；与矿端重复考核时以集团为准 */
             while(store.recordsHG.some(function(x){return x.id==='HG-'+dk+'-'+String(n).padStart(3,'0')}))n++;
             store.recordsHG.unshift({id:'HG-'+dk+'-'+String(n).padStart(3,'0'),mine:'红果煤矿',byGroup:'集团代录',date:f.date,time:f.time,person:f.person,duty:w[1]||'',team:w[2]||'',prof:f.prof,stype:f.stype,place:f.place,content:s.text,code:f.code,
-              level:s.lv,cat:f.cat,punisher:f.punisher,amount:f.amount,reporter:f.reporter||'集团管理员',source:f.source,method:f.method,coach:f.coach||'',pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:f.remark,
+              level:s.lv,cat:f.cat,punisher:f.punisher,amount:f.amount,reporter:f.reporter||'集团人员',source:f.source,method:f.method,coach:f.coach||'',pay:'未缴',order:'未开单',archive:true,invalid:false,payDate:'',receipt:'',orderNo:'',remark:f.remark,
               media:reg.media.map(function(m){return {type:m.video?'video':'img',name:m.name,url:m.url}})});
             reg.visible=false;
             ElMessage.success('集团代矿考核已留痕（红果煤矿，未开单）；与矿端重复考核时以集团为准。');
@@ -5423,7 +5459,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       var deductMonths=store.months.concat(['2026-12']);
       function openPayDlg(id){
         /* 角色区分：缴纳登记由安监部执行（全员可上报，收缴归口安监部） */
-        if(!store.ui.dept){ElMessage.warning('缴纳登记由煤矿管理员执行，请切换右上角角色。');return}
+        if(!store.ui.dept){ElMessage.warning('缴纳登记由煤矿安监科执行，请切换右上角角色。');return}
         var r=store.records.filter(function(x){return x.id===id})[0];if(!r)return;
         payR.r=r;
         payR.form={way:r.amount<=store.rule.cashMax?'现金自缴':'工资代扣',date:today(),month:''};
@@ -5584,6 +5620,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       /* 双按钮语义：继续学习=本次分数不合格（留班）；确认复岗=本次分数合格（复岗）。分数均记入历史时间轴 */
       function studySubmit(pass){
         var s=study.s;if(!s)return;
+        if(!S.canWrite()){ElMessage.warning('只读身份不能登记成绩，请切换到煤矿安监科。');return}
         if(s.exam&&s.status==='学习中'){
           var v=study.score;
           if(!(Number.isInteger(v)&&v>=0&&v<=100)){ElMessage.warning('最新考试成绩须为 0–100 的整数。');return}
@@ -5875,7 +5912,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
 
       /* 动作路由（PC 端 document 委托进入） */
+      /* 写操作清单：只读身份（煤矿普通职工）一律拦截 —— 并在台账/标准/停班/预警按钮层隐藏 */
+      var WRITE_ACTS={register:1,'register-group':1,edit:1,ticket:1,payreg:1,void:1,'study-new':1,'std-add':1,'std-import':1,'std-edit':1,'warn-ok':1,'warn-ignore':1};
       function action(act,id,code){
+        /* 写权：安监科全放行；集团仅放行「代矿登记」；普通职工全拦（APP 上报走另一条委托，不经此处） */
+        var wr=S.pcRole();
+        var wrOk=(wr==='safety')||(wr==='group'&&act==='register-group');
+        if(!wrOk&&WRITE_ACTS[act]){
+          ElMessage.warning(wr==='worker'?'当前身份为只读。煤矿普通职工仅可在 APP 上报三违，办理请切换到煤矿安监科。':'集团身份只读，仅支持代矿登记。');
+          return;
+        }
         if(act==='register')openReg(false);
         else if(act==='register-group')openReg(true);
         else if(act==='edit'){var er=store.records.filter(function(x){return x.id===id})[0];if(er)openEditRec(er)}
@@ -5903,7 +5949,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         else if(act==='warn-ignore')openWarnIgnoreDlg(id);
       }
 
-      store.ui.dept=S.isDept();store.ui.role=S.isGroup()?'group':'mine';
+      store.ui.dept=S.isDept();store.ui.role=S.isGroup()?'group':(S.isWorker()?'worker':'mine');
       function resetOverview(){ovRange.value='month';ovMine.value='全部'}
       var api={action:action,resetOverview:resetOverview,fillDemoRegister:fillDemoRegister,fillDemoPay:fillDemoPay,fillDemoWarn:fillDemoWarn,fillDemoStudy:fillDemoStudy,fillDemoScore:fillDemoScore,resetLedger:ledgerReset,resetStudy:studyReset,ready:true};
       window.swPc=api;
@@ -5914,7 +5960,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         reporterFilterOpts:reporterFilterOpts,ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,ledgerQuery:ledgerQuery,rowCls:rowCls,canStudy:canStudy,ledgerAgg:ledgerAgg,dept:dept,isGroup:isGroup,
         stdF:stdF,stdRows:stdRows,stdPage:stdPage,lvCount:lvCount,stdQuery:stdQuery,stdReset:stdReset,
         personOpts:personOpts,punisherOpts:punisherOpts,reporterOpts:reporterOpts,placeOpts:placeOpts,reasonOpts:reasonOpts,cascProps:cascProps,
-        studyStatus:studyStatus,collectLabel:collectLabel,collectType:collectType,ledCols:ledCols,lvType:lvType,payType:payType,payLabel:payLabel,payTime:payTime,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
+        studyStatus:studyStatus,collectLabel:collectLabel,collectType:collectType,ledCols:ledCols,isWorker:isWorker,canWrite:canWrite,lvType:lvType,payType:payType,payLabel:payLabel,payTime:payTime,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
         reg:reg,regFormRef:regFormRef,regRules:regRules,regStd:regStd,onRegCode:onRegCode,mockMedia:mockMedia,rmMedia2:rmMedia2,viewRegMedia:viewRegMedia,saveReg:saveReg,
         detail:detail,ticket:ticket,ticketHist:ticketHist,confirmTicket:confirmTicket,
         payR:payR,deductMonths:deductMonths,confirmPay:confirmPay,
@@ -8536,7 +8582,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     var ms=groupMinesLocal();
     return '<div class="swapp-card" style="margin-bottom:12px"><div style="display:flex;gap:12px;align-items:center">'
       +'<div style="width:48px;height:48px;border-radius:50%;background:#eef2fb;color:#1668fa;display:grid;place-items:center;font-size:18px;font-weight:700">集</div>'
-      +'<div><div style="font-size:16px;font-weight:700">集团管理员</div><div class="qa-dim" style="font-size:12px">贵州邦达能源 · 安监局</div></div></div></div>'
+      +'<div><div style="font-size:16px;font-weight:700">集团人员</div><div class="qa-dim" style="font-size:12px">贵州邦达能源 · 安监局</div></div></div></div>'
       +'<div class="sq-sec-t">所辖煤矿</div>'
       +ms.map(function(m){return '<div class="sq-sign-row"><span class="nm">'+esc(m.mine)+'</span><span class="qa-dim">'+(m.plan?('计划 '+esc(m.status)):'未建计划')+'</span></div>'}).join('')
       +'<div class="sq-sec-t" style="margin-top:14px">消息与待办</div>'
@@ -10253,8 +10299,9 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     {t:'隐患排查',off:1},{t:'质量标准化',off:1},{t:'三违管理'},{t:'双全日'},{t:'数据采集',off:1},{t:'基本信息'},{t:'通知中心',off:1}
   ];
   var ROLES=[
-    {id:'mine',name:'煤矿管理员',sub:'红果煤矿 · 三违台账、开单与缴纳登记'},
-    {id:'group',name:'集团管理员',sub:'贵州邦达能源 · 集团数据'}
+    {id:'safety',name:'煤矿安监科',sub:'红果煤矿 · 三违台账、开单、缴纳、停班全流程'},
+    {id:'worker',name:'煤矿普通职工',sub:'红果煤矿 · APP 上报 + 只读查询'},
+    {id:'group',name:'集团人员',sub:'贵州邦达能源 · 集团汇总、只读与督办'}
   ];
 
   var nav=document.getElementById('pcNav');
@@ -10392,7 +10439,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     try{return JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}')}catch(e){return {}}
   }
   function renderUser(){
-    var role=flow().pcRole||'mine';
+    var role=flow().pcRole==='worker'||flow().pcRole==='group'?flow().pcRole:'safety'; /* 旧值 mine 归一为 safety */
     var cur=ROLES.filter(function(r){return r.id===role})[0]||ROLES[0];
     userEl.innerHTML='<span class="pc-user-name" data-user-name>'+cur.name+'</span>'
       +'<div class="pc-user-menu" role="menu"><div class="pc-user-menu-head">切换用户</div>'
@@ -10555,12 +10602,13 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   function askAppRole(kind,after){
     var sw=(kind!=='sq');
     var actions=sw?[
-      {name:'煤矿管理员',subname:'红果煤矿 · 本矿台账 / 登记 / 开单全流程',role:'mine'},
-      {name:'集团管理员',subname:'所辖两矿汇总 · 只读 / 督办 / 代矿登记',role:'group'}
+      {name:'煤矿安监科',subname:'红果煤矿 · 本矿台账 / 登记 / 开单 / 缴纳 / 停班全流程',role:'mine'},
+      {name:'煤矿普通职工',subname:'红果煤矿 · 仅上报三违，其余只读',role:'worker'},
+      {name:'集团人员',subname:'所辖两矿汇总 · 只读 / 督办 / 代矿登记',role:'group'}
     ]:[
       {name:'煤矿端检查组长',subname:'张大军 · 第一组组长：点检、提交、汇总核查与签字',role:'leader'},
       {name:'煤矿端检查组员',subname:'朱孔令 · 第一组组员：点检与离线保存、提交本组结果',role:'member'},
-      {name:'集团管理员',subname:'所辖煤矿汇总 · 只读与督办',role:'group'}
+      {name:'集团人员',subname:'所辖煤矿汇总 · 只读与督办',role:'group'}
     ];
     window.vb.sheet({title:sw?'选择三违身份':'选择双全日身份',actions:actions,cancelText:'取消'}).then(function(a){
       if(!a)return;
@@ -10971,8 +11019,10 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     if(mode==='sanwei'){
       appBottom.style.display='';
       var cur2=(window.swApp&&window.swApp.tab)||'overview';
-      setBar(SW_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
-        Math.max(0,SW_TABS.map(function(x){return x[0]}).indexOf(cur2)),'data-swapp-tab');
+      /* 普通职工无「三违总览」（2026-12-04 权限口径） */
+      var tabs=SW_TABS.filter(function(x){return !(window.QA_APP_ROLE==='worker'&&x[0]==='overview')});
+      setBar(tabs.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
+        Math.max(0,tabs.map(function(x){return x[0]}).indexOf(cur2)),'data-swapp-tab');
       return;
     }
     renderBottom();

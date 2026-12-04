@@ -438,7 +438,7 @@ await page.locator('#toApp').click(); await sleep(600);
 step(!(await page.locator('.van-action-sheet').isVisible().catch(() => false)), '进入 APP 工作台不弹身份选择（模块入口时才弹）');
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.van-action-sheet').isVisible(), '三违入口弹出身份选择器');
-await page.locator('.van-action-sheet__item', { hasText: '集团管理员' }).click(); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '集团人员' }).click(); await sleep(500);
 step((await page.locator('.swapp-ovf .swapp-dd').count()) === 2, 'APP 集团总览含「时间 + 煤矿」两个筛选（跨矿汇总）');
 step((await page.locator('.swapp-role').first().textContent()).includes('集团'), 'APP 模块内角色胶囊显示集团');
 await page.locator('.app-bottom [data-swapp-tab="ledger"]').click(); await sleep(400);
@@ -446,12 +446,12 @@ step((await page.locator('#appPage').innerText()).includes('72 条'), 'APP 集�
 step((await page.locator('.swapp-fab').textContent()).includes('代矿登记'), '集团 APP 为代矿登记入口（SW-14）');
 await page.locator('[data-swapp="exit"]').click(); await sleep(300);
 await page.locator('[data-sqapp-open]').click(); await sleep(500);
-await page.locator('.van-action-sheet__item', { hasText: '集团管理员' }).click(); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '集团人员' }).click(); await sleep(500);
 step((await page.locator('#appPage').innerText()).includes('各矿进度'), 'APP 集团双全日为各矿进度');
 step((await page.locator('#appPage').innerText()).includes('昌兴煤矿'), 'APP 集团双全日含昌兴煤矿');
 await page.locator('.swapp-back').click(); await sleep(400);
 await page.locator('[data-sqapp-history]').click(); await sleep(500);
-await page.locator('.van-action-sheet__item', { hasText: '集团管理员' }).click(); await sleep(500);
+await page.locator('.van-action-sheet__item', { hasText: '集团人员' }).click(); await sleep(500);
 step((await page.locator('#appPage .sq-iss-card').count()) === 2, '集团端历史列表两矿 2 条');
 step((await page.locator('[data-sqapp-hist-mine]').allTextContents()).join('/') === '全部/红果煤矿/昌兴煤矿', '集团历史列表含煤矿筛选 chips');
 await page.locator('[data-sqapp-hist-mine="昌兴煤矿"]').click(); await sleep(400);
@@ -474,11 +474,11 @@ step((await page.locator('#sqApp .el-table:visible .el-table__row').first().text
 await page.locator('.qa-sw-side-nav button[data-sq-menu="三大清单"]').click(); await sleep(500);
 step((await page.locator('#sqApp .page-title button', { hasText: '新增' }).count()) === 0, '集团端三大清单无新增入口（只读）');
 await page.locator('#pcUser').click(); await sleep(300);
-await page.locator('.pc-user-item[data-role="mine"]').click(); await sleep(500);
+await page.locator('.pc-user-item[data-role="safety"]').click(); await sleep(500);
 await page.locator('#toApp').click(); await sleep(600);
 await page.locator('.app-icon[data-swapp-open]').click(); await sleep(500);
 step(await page.locator('.van-action-sheet').isVisible(), '再次进入 APP 入口重新选择身份');
-await page.locator('.van-action-sheet__item', { hasText: '煤矿管理员' }).click(); await sleep(400);
+await page.locator('.van-action-sheet__item', { hasText: '煤矿安监科' }).click(); await sleep(400);
 await page.locator('#toPc').click(); await sleep(500);
 
 await page.locator('.qa-sq-fab').click(); await sleep(900);
