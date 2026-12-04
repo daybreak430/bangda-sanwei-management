@@ -1110,9 +1110,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <section id="prd-s62">
         <h3>6.2 三违台账（核心页）</h3>
         <h4>收缴指标与列表</h4>
-        <p>顶部 4 指标卡（本月起数 / 考核金额 / 未缴 / 已缴）随筛选联动。列表 17 列（集团视角 +1 煤矿列）：煤矿 · 考核日期 · 发生时间 · 姓名 · 部门 · 职务 · 专业 · 考核人 · 地点 · 考核依据 · 级别 · 三违性质 · 金额 · 上报人 · 开票情况 · 缴纳状态 · 缴纳时间 · 操作。</p>
+        <p>顶部 4 指标卡（本月起数 / 考核金额 / 未缴 / 已缴）随筛选联动。列表 17 列（集团视角 +1 煤矿列）：煤矿 · 考核日期 · 发生时间 · 姓名 · 部门 · 专业 · 考核人 · 地点 · 考核依据 · 级别 · 三违性质 · 金额 · 上报人 · 开票情况 · 缴纳状态 · 缴纳时间 · <strong>学习状态</strong> · 操作（<strong>「职务」列已移除</strong>，职务仍在详情抽屉 / 导出中保留）。</p>
         <p>筛选：煤矿（集团）/ 级别 / 专业 / 发现来源 / 查处方式 / 缴纳 / <strong>上报人</strong> / 时间范围 + 关键词；下拉类即时生效，关键词与日期由「查询」按钮或回车触发；完整分页器（总数 / 每页 10·20·50 / 跳页）。主操作（登记 / 导出）置于表格上方左侧工具行，与分页同排。</p>
         <p>操作列（煤矿管理员）：详情 · 编辑（未开单且未作废）· 开单 · 缴纳登记（安监部 + 已开单 + 未缴）· 组织学习（可培训记录）；集团视角仅「详情」。</p>
+        <p><strong>学习状态（2026-12-04）</strong>：直接取该记录关联停岗培训任务的状态（<strong>学习中 / 已复岗</strong>），无任务显示「—」；关联口径优先记录 `studyId`（按人员建任务后同人全部记录共享同一任务），回退按任务 `recordId`。总览「最近登记」同列展示以保持字段一致；APP 台账卡片同口径在级别旁显示状态胶囊。</p>
         <h4>登记表单（15 字段，四组分组）</h4>
         <p>PC（el-dialog）与 APP 弹窗双端同构；集团代矿登记增加「煤矿」字段。分组：基本信息 / 三违认定 / 考核信息 / 附件与备注。</p>
         <table class="prd-tbl">
@@ -3385,6 +3386,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(range==='近 3 个月')return [new Date(Date.UTC(y,m-3,1)).toISOString().slice(0,10),mEnd(y,m)];
     return null;
   }
+  /* 列表「学习状态」：取停岗培训任务状态（优先 studyId，回退 recordId 种子关联） */
+  function studyStateOf(r){
+    var st=null;
+    if(r.studyId)st=STUDIES.filter(function(x){return x.id===r.studyId})[0];
+    if(!st)st=STUDIES.filter(function(x){return x.recordId===r.id})[0];
+    return st?st.status:'';
+  }
+  function studyChip(r){var v=studyStateOf(r);return v?statusChip(v):''}
   function swLedgerRows(){
     var k=SWAPP.led.kw,lv=SWAPP.led.lv,pay=SWAPP.led.pay,src=SWAPP.led.src,method=SWAPP.led.method,rep=SWAPP.led.reporter||'全部',prof=SWAPP.led.prof||'全部',rg=ledRangeBounds(SWAPP.led.range);
     return appRecs().filter(function(r){if(!tabMineOk(SWAPP.led.mine,r))return false;return true}).filter(function(r){
@@ -3512,7 +3521,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     +'      <div class="swapp-sec" style="margin-top:10px"><div class="swapp-sec-t">三违台账（{{ledRows.length}} 条）</div>'
     +'        <div class="swapp-led-list">'
     +'          <div class="swapp-item" v-for="r in ledRows" :key="r.id" data-sw="detail" :data-sw-id="r.id" role="button">'
-    +'            <div class="row1"><span class="who">{{r.person}}<small>{{r.team}} · {{r.duty}}</small></span><span v-html="levelChip(r.level)"></span></div>'
+    +'            <div class="row1"><span class="who">{{r.person}}<small>{{r.team}}</small></span><span v-html="levelChip(r.level)+studyChip(r)"></span></div>'
     +'            <div class="reason">{{r.content}}</div>'
     +'            <div class="meta"><span>{{appGroupMode()?(r.mine||\'昌兴煤矿\')+\' · \':\'\'}}{{r.date}} · {{r.time||\'\'}}</span><span>{{r.place}}</span></div>'
     +'            <div class="foot"><span class="amt">{{r.amount}} 元</span><span v-html="payChip(r)"></span>'
@@ -3789,7 +3798,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     return {SWAPP:SWAPP,T:SWAPP_TITLES,ov:ov,ledRows:ledRows,warnRows:warnRows,warnTop:warnTop,
       srcPie:srcPie,profPie:profPie,lvPie:lvPie,studies:studies,studyFiltered:studyFiltered,draftsN:draftsN,
       mineMetrics:mineMetrics,recentRows:recentRows,mineCompare:mineCompare,ops:ops,
-      levelChip:levelChip,payChip:payChip,srcChip:srcChip,statusChip:statusChip,stdBrief:stdBrief,
+      levelChip:levelChip,payChip:payChip,srcChip:srcChip,statusChip:statusChip,studyChip:studyChip,stdBrief:stdBrief,
       warnState:warnState,warnTag:warnTag,warnFiltered:warnFiltered,rvLabel:rvLabel,rvProfile:rvProfile,
       ledClear:ledClear,warnClear:warnClear,fabClick:fabClick,openLedFilter:openLedFilter,
       appGroupMode:appGroupMode,mineChips:['全部'].concat(window.SW_MINES||['昌兴煤矿','红果煤矿']),esc:esc,
@@ -3946,7 +3955,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="发生时间" width="86"><template #default="s">{{s.row.time}}</template></el-table-column>
         <el-table-column prop="person" label="姓名" width="90"/>
         <el-table-column prop="team" label="部门" width="95"/>
-        <el-table-column prop="duty" label="职务" width="90"/>
         <el-table-column label="专业" width="90"><template #default="s">{{s.row.prof||'—'}}</template></el-table-column>
         <el-table-column prop="punisher" label="考核人" width="82"/>
         <el-table-column prop="place" label="地点" width="110" show-overflow-tooltip/>
@@ -3966,6 +3974,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <template v-else><el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag></template>
         </template></el-table-column>
         <el-table-column label="缴纳" width="110"><template #default="s">{{payTime(s.row)}}</template></el-table-column>
+        <el-table-column label="学习状态" width="100"><template #default="s">
+          <el-tag v-if="studyStatus(s.row)" size="small" :type="studyStatus(s.row).type">{{studyStatus(s.row).label}}</el-tag>
+          <span v-else class="qa-dim">—</span>
+        </template></el-table-column>
       </el-table>
     </section>
   </section>
@@ -4006,7 +4018,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-table-column label="发生时间" width="86"><template #default="s">{{s.row.time}}</template></el-table-column>
         <el-table-column prop="person" label="姓名" width="90"/>
         <el-table-column prop="team" label="部门" width="95"/>
-        <el-table-column prop="duty" label="职务" width="90"/>
         <el-table-column label="专业" width="90"><template #default="s">{{s.row.prof||'—'}}</template></el-table-column>
         <el-table-column prop="punisher" label="考核人" width="82"/>
         <el-table-column prop="place" label="地点" width="110" show-overflow-tooltip/>
@@ -4026,6 +4037,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <template v-else><el-tag size="small" :type="payType(s.row)">{{payLabel(s.row)}}</el-tag></template>
         </template></el-table-column>
         <el-table-column label="缴纳" width="110"><template #default="s">{{payTime(s.row)}}</template></el-table-column>
+        <el-table-column label="学习状态" width="100"><template #default="s">
+          <el-tag v-if="studyStatus(s.row)" size="small" :type="studyStatus(s.row).type">{{studyStatus(s.row).label}}</el-tag>
+          <span v-else class="qa-dim">—</span>
+        </template></el-table-column>
         <el-table-column label="操作" :width="isGroup?120:236" fixed="right"><template #default="s">
           <el-button link type="primary" size="small" data-sw="detail" :data-sw-id="s.row.id">详情</el-button>
           <template v-if="!isGroup">
@@ -5405,7 +5420,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function mdDate(d){return Number(d.slice(5,7))+'月'+Number(d.slice(8,10))+'日'}
       function invLabel(r){return r.invalid?'已作废':(r.order==='已开单'?'已开票':'待开单')}
       function punisherDept(name){var p=store.pun.filter(function(x){return x[0]===name})[0];return p?(p[1]||''):'安监科'}
-      function studyOf(r){return store.studies.filter(function(s){return s.recordId===r.id})[0]||null}
+      /* 记录 → 停岗培训任务：优先 studyId（一人一任务后同人全部记录都挂同一任务），回退按 recordId 种子关联 */
+      function studyOf(r){
+        if(r.studyId){var a=store.studies.filter(function(s){return s.id===r.studyId})[0];if(a)return a}
+        return store.studies.filter(function(s){return s.recordId===r.id})[0]||null;
+      }
+      /* 列表「学习状态」：直接取停岗培训任务状态（学习中 / 已复岗），无任务返回 null 显示 — */
+      function studyStatus(r){
+        var st=studyOf(r);if(!st)return null;
+        return {label:st.status,type:st.status==='已复岗'?'success':'warning'};
+      }
       function examCell(r){var st=studyOf(r);if(!st||!st.exam||st.score==='')return ['',''];return [st.score+' 分',st.status==='已复岗'?'是':'否']}
       function exportLedgerXlsx(){
         var rows=ledgerRows.value.filter(function(r){return !r.invalid&&r.order==='已开单'});
@@ -5497,7 +5521,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         reporterFilterOpts:reporterFilterOpts,ledgerRows:ledgerRows,ledgerPage:ledgerPage,ledgerReset:ledgerReset,ledgerQuery:ledgerQuery,rowCls:rowCls,canStudy:canStudy,ledgerAgg:ledgerAgg,dept:dept,isGroup:isGroup,
         stdF:stdF,stdRows:stdRows,stdPage:stdPage,lvCount:lvCount,stdQuery:stdQuery,stdReset:stdReset,
         personOpts:personOpts,punisherOpts:punisherOpts,reporterOpts:reporterOpts,placeOpts:placeOpts,reasonOpts:reasonOpts,cascProps:cascProps,
-        lvType:lvType,payType:payType,payLabel:payLabel,payTime:payTime,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
+        studyStatus:studyStatus,lvType:lvType,payType:payType,payLabel:payLabel,payTime:payTime,payStamp:payStamp,stdText:stdText,stdBrief:stdBrief,stdRow:stdRow,
         reg:reg,regFormRef:regFormRef,regRules:regRules,regStd:regStd,onRegCode:onRegCode,mockMedia:mockMedia,rmMedia2:rmMedia2,viewRegMedia:viewRegMedia,saveReg:saveReg,
         detail:detail,ticket:ticket,ticketHist:ticketHist,confirmTicket:confirmTicket,
         payR:payR,deductMonths:deductMonths,confirmPay:confirmPay,
