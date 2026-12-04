@@ -47,10 +47,15 @@ step((await page.locator('.sw-ov-fgrp .el-date-editor').count()) === 1, '自定�
 await page.locator('.sw-ov-chip', { hasText: '本月' }).first().click(); await sleep(600);
 step((await page.locator('.sw-ov-asof').innerText()).includes('11 月'), '切回本月恢复默认');
 
-// 侧栏产品需求文档入口（占位）
-await page.locator('.qa-sw-side-doc').click(); await sleep(600);
-step((await page.locator('.el-dialog:visible').innerText()).includes('文档编制中'), '侧栏「产品需求文档」打开占位文档');
-await page.locator('.el-dialog:visible .el-button').last().click(); await sleep(400);
+// 侧栏产品需求文档入口（独立页跳转 + 锚点导航 + 返回）
+await page.locator('.qa-sw-side-doc').click(); await sleep(700);
+step(page.locator('#prdPage').isVisible() && (await page.locator('.prd-top h1').innerText()).includes('三违管理 · 产品需求文档'), '侧栏「产品需求文档」跳转独立文档页');
+step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('active'), 'PRD 打开时侧栏入口高亮');
+await page.locator('.prd-toc button', { hasText: '5.3 三违标准库' }).click(); await sleep(900);
+step(await page.evaluate(() => document.getElementById('prdBody').scrollTop > 60), '目录锚点跳转生效');
+await page.locator('[data-prd-back]').click(); await sleep(500);
+step(page.locator('#prdPage').isHidden() && page.locator('#main').isVisible(), '返回按钮回到三违管理页面');
+step((await page.locator('.qa-sw-side-doc').getAttribute('class')).includes('active') === false, '返回后侧栏入口取消高亮');
 
 // 台账（收缴指标 + 上报人列 + 分页）
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(600);

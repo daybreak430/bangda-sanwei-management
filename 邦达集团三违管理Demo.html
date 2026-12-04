@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="7809ee3a56">
+<meta name="bd-build" content="4d2d92009d">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -924,14 +924,47 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 .qa-sw-side-doc{display:flex;align-items:center;gap:10px;width:100%;height:44px;padding:0 12px;border:1px solid var(--bd-border-strong);border-radius:8px;background:#f8fafd;color:var(--bd-text);font-size:13.5px;font-weight:500;cursor:pointer;text-align:left;transition:border-color .15s,background .15s,color .15s}
 .qa-sw-side-doc .icon{width:16px;height:16px;flex:none;color:var(--bd-primary)}
 .qa-sw-side-doc span{flex:1}
-.qa-sw-side-doc::after{content:'PDF';font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--bd-text-3);background:#fff;border:1px solid var(--bd-border);border-radius:4px;padding:1px 5px}
+.qa-sw-side-doc::after{content:'PRD';font-size:10px;font-weight:600;letter-spacing:.4px;color:var(--bd-text-3);background:#fff;border:1px solid var(--bd-border);border-radius:4px;padding:1px 5px}
 .qa-sw-side-doc:hover{border-color:var(--bd-primary);background:#eef4ff;color:var(--bd-primary)}
 .qa-sw-side-doc:hover .icon,.qa-sw-side-doc:hover::after{color:var(--bd-primary)}
 .qa-sw-side-doc:hover::after{border-color:var(--bd-primary-2)}
-.qa-prd-hd{display:flex;align-items:baseline;gap:10px;margin-bottom:14px}
-.qa-prd-hd b{font-size:15px;color:#1f2328}
-.qa-prd-hd span{font-size:12.5px;color:#8a97a8}
-.qa-prd-outline{margin:0;padding-left:18px;color:#4e5969;font-size:13px;line-height:2}
+.qa-sw-side-doc.active,.qa-sw-side-doc.active:hover{border-color:var(--bd-primary);background:#eef4ff;color:var(--bd-primary)}
+/* 产品需求文档独立页（#prdPage 挂 .pc-body，与 #main 互斥；注意 [hidden] 需保持 display:none 生效） */
+.prd-main{padding:0;overflow:hidden}
+.prd-main:not([hidden]){display:flex;flex-direction:column}
+.prd-top{flex:none;display:flex;align-items:center;gap:16px;padding:13px 24px;background:#fff;border-bottom:1px solid var(--bd-split)}
+.prd-back{display:inline-flex;align-items:center;gap:6px;height:32px;padding:0 13px;border:1px solid var(--bd-border);border-radius:var(--bd-r-sm);background:#fff;color:var(--bd-text-2);font-size:13px;cursor:pointer;white-space:nowrap}
+.prd-back:hover{border-color:var(--bd-primary);color:var(--bd-primary)}
+.prd-back .icon{width:14px;height:14px}
+.prd-top h1{margin:0;font-size:17px;font-weight:600;color:var(--bd-text)}
+.prd-top p{margin:2px 0 0;font-size:12.5px;color:var(--bd-text-3)}
+.prd-wrap{flex:1;min-height:0;display:flex}
+.prd-toc{flex:none;width:210px;overflow:auto;padding:14px 8px 20px;background:#fff;border-right:1px solid var(--bd-split)}
+.prd-toc b{display:block;padding:6px 10px;font-size:12px;color:var(--bd-text-3);letter-spacing:.5px}
+.prd-toc button{display:block;width:100%;padding:7px 10px;border:0;border-radius:var(--bd-r-sm);background:transparent;color:var(--bd-text-2);font-size:13px;text-align:left;cursor:pointer}
+.prd-toc button:hover{background:rgba(22,60,153,.06);color:var(--bd-text)}
+.prd-toc button.sub{padding-left:25px;font-size:12.5px;color:var(--bd-text-3)}
+.prd-body{flex:1;min-width:0;overflow:auto;padding:20px 34px 90px;scroll-behavior:smooth}
+.prd-body section{margin:0 0 36px;max-width:900px}
+.prd-body h2{margin:0 0 8px;font-size:17.5px;font-weight:600;color:var(--bd-text)}
+.prd-body h2 .no{color:var(--bd-primary);margin-right:9px;font-family:inherit}
+.prd-body h3{margin:20px 0 6px;font-size:15px;font-weight:600;color:var(--bd-text)}
+.prd-body h3::before{content:'';display:inline-block;width:3px;height:12px;border-radius:2px;background:var(--bd-primary);margin:0 8px 0 0;vertical-align:-1px}
+.prd-body p{margin:6px 0;font-size:13.5px;line-height:1.75;color:var(--bd-text-2)}
+.prd-body p strong,.prd-body li strong{color:var(--bd-text);font-weight:600}
+.prd-body ul{margin:6px 0 10px;padding-left:19px;font-size:13.5px;line-height:1.8;color:var(--bd-text-2)}
+.prd-tbl{width:100%;border-collapse:collapse;margin:10px 0 14px;background:#fff;border:1px solid var(--bd-border)}
+.prd-tbl th{padding:8px 11px;background:#f6f8fb;border:1px solid var(--bd-border);font-size:12.5px;color:var(--bd-text-2);text-align:left;font-weight:600;white-space:nowrap}
+.prd-tbl td{padding:8px 11px;border:1px solid var(--bd-border);font-size:13px;color:var(--bd-text);vertical-align:top;line-height:1.6}
+.prd-tbl td.dim,.prd-tbl td.em{color:var(--bd-text-3)}
+.prd-note{margin:10px 0 14px;padding:9px 13px;border-left:3px solid var(--bd-primary);background:#f3f7ff;border-radius:0 6px 6px 0;font-size:12.5px;color:var(--bd-text-2);line-height:1.7}
+.prd-flow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:10px 0 6px}
+.prd-flow .st{display:inline-flex;align-items:center;height:30px;padding:0 13px;border:1px solid var(--bd-border);border-radius:15px;background:#fff;font-size:12.5px;color:var(--bd-text);white-space:nowrap}
+.prd-flow .st.hl{border-color:var(--bd-primary);color:var(--bd-primary);background:#eef4ff}
+.prd-flow .ar{color:var(--bd-text-3);font-size:12px}
+.prd-lv{display:inline-flex;gap:0;border-radius:5px;overflow:hidden;margin:8px 0 4px}
+.prd-lv i{font-style:normal;padding:5px 12px;font-size:12px;color:#fff}
+.prd-lv i.b1{background:#1668fa}.prd-lv i.b2{background:#c96a00}.prd-lv i.b3{background:#d9382c}
 .sq-nav-group{display:flex;align-items:center;gap:11px;height:40px;margin:2px 0 0;padding:0 12px;font-size:14px;color:var(--bd-text-2);cursor:pointer;border-radius:var(--bd-r-sm);transition:background var(--bd-dur) var(--bd-ease),color var(--bd-dur) var(--bd-ease)}
 .sq-nav-group:hover{background:rgba(22,60,153,.06);color:var(--bd-text)}
 .sq-nav-group.active{color:var(--bd-primary);font-weight:600}
@@ -1283,6 +1316,319 @@ body.app-on .qa-pc-table-wrap{border:0}
 body.app-on .qa-pc-table-wrap table{font-size:12px}
 body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 </style>
+<script type="text/x-template" id="prd-tpl">
+<header class="prd-top">
+  <button type="button" class="prd-back" data-prd-back><svg class="icon"><use href="#i-chev-left"/></svg>返回三违管理</button>
+  <div>
+    <h1>三违管理 · 产品需求文档</h1>
+    <p>PRD V1.0 · 2026-12-04 · 贵州邦达能源集团（PC + APP）· 覆盖三违管理模块全量功能</p>
+  </div>
+</header>
+<div class="prd-wrap">
+  <nav class="prd-toc" aria-label="文档目录">
+    <b>目录</b>
+    <button type="button" data-prd-nav="#prd-s1">1 文档信息</button>
+    <button type="button" data-prd-nav="#prd-s2">2 产品定位与业务背景</button>
+    <button type="button" data-prd-nav="#prd-s3">3 用户角色与权限</button>
+    <button type="button" data-prd-nav="#prd-s4">4 业务流程与状态机</button>
+    <button type="button" data-prd-nav="#prd-s5">5 PC 端功能需求</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s51">5.1 三违总览</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s52">5.2 三违台账</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s53">5.3 三违标准库</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s54">5.4 停班学习</button>
+    <button type="button" class="sub" data-prd-nav="#prd-s55">5.5 重复违规</button>
+    <button type="button" data-prd-nav="#prd-s6">6 APP 端功能需求</button>
+    <button type="button" data-prd-nav="#prd-s7">7 数据口径与统计定义</button>
+    <button type="button" data-prd-nav="#prd-s8">8 MVP 边界与非功能约束</button>
+    <button type="button" data-prd-nav="#prd-s9">9 验收与演示</button>
+  </nav>
+  <div class="prd-body" id="prdBody">
+
+    <section id="prd-s1">
+      <h2><span class="no">1</span>文档信息</h2>
+      <table class="prd-tbl">
+        <tr><th style="width:130px">文档版本</th><td>V1.0（2026-12-04 首版）</td></tr>
+        <tr><th>产品范围</th><td>三违管理模块（PC 端五页面 + APP 端四子 Tab），含角色权限、业务流程、字段口径与统计定义</td></tr>
+        <tr><th>读者</th><td>产品 / 开发 / 测试 / 矿方业务评审</td></tr>
+        <tr><th>配套文档</th><td>《三违管理产品功能说明.md》《交接文档-HANDOFF.md》（技术实现与代码地图）、昌矿发〔2026〕39 号制度原文</td></tr>
+        <tr><th>范围边界</th><td class="dim">双全日模块联动（转三违等）不在本文范围，另行设计后补充；本文仅覆盖三违管理模块内部</td></tr>
+      </table>
+    </section>
+
+    <section id="prd-s2">
+      <h2><span class="no">2</span>产品定位与业务背景</h2>
+      <p><strong>三违</strong> = 违反劳动纪律、违章作业、违章指挥。三违管理是<strong>每日高频</strong>的「登记 → 考核 → 闭环」流水线，替代矿方纸质手写考核单（每日几十份、月考核三四百起）的台账方式。全端术语口径统一为「处罚 → 考核」（2026-11 集团沟通会拍板）。</p>
+      <h3>制度依据与标准库归属</h3>
+      <p><strong>各家煤矿各自维护一套三违标准库</strong>：三违条款、级别与考核标准由各矿依据本矿适用的制度文件自行维护，集团不建统一标准库，<strong>集团管理员仅按矿只读浏览各矿标准</strong>。</p>
+      <table class="prd-tbl">
+        <tr><th style="width:150px">煤矿</th><th>制度依据</th><th>标准库接入状态（本期）</th></tr>
+        <tr><td>昌兴煤矿</td><td>《昌兴煤矿全员查"三违"反"三违"管理制度》（昌矿发〔2026〕39 号）</td><td>已接入，演示节选 29 条（条文为文件原文，系统内不得杜撰）</td></tr>
+        <tr><td>红果煤矿</td><td>邦达能源〔2025〕171 号《员工严重违规违纪管理制度（试行）》</td><td class="dim">暂未接入（标准页矿筛选中该选项禁用，不造假数据）</td></tr>
+        <tr><td>其余 4 矿</td><td class="dim">由各矿正式接入时按本矿制度维护</td><td class="dim">暂未接入</td></tr>
+      </table>
+      <h3>级别分类（按制度固定四级）</h3>
+      <div class="prd-lv"><i class="b1">一般三违 YB</i><i class="b2">严重三违 YZ</i><i class="b3">特别严重三违 TB</i><i class="b3">红线三违 HX</i></div>
+      <p>级别按制度固定为四级，<strong>不提供级别的新增 / 改名 / 删除</strong>（级别管理功能已于 2026-11 移除）。红线三违顶格考核并解除劳动合同。考核标准按制度第九条挂级别（条款不规定具体金额，登记时按标准区间手填）：</p>
+      <table class="prd-tbl">
+        <tr><th style="width:130px">级别</th><th>考核标准（制度第九条原文）</th></tr>
+        <tr><td>一般三违</td><td>停岗培训 3 天，考核 ≥ 500 元；停岗期间无工资。</td></tr>
+        <tr><td>严重三违</td><td>停岗培训 7 天，考核 ≥ 1000 元；停岗期间无工资，家属帮教、返岗承诺。</td></tr>
+        <tr><td>特别严重三违</td><td>考核 3000–20000 元，调离岗位；造成事故依法追责。</td></tr>
+        <tr><td>红线三违</td><td>除按顶格考核外，解除劳动合同，解除后公司部门及单位不得再录用。</td></tr>
+      </table>
+    </section>
+
+    <section id="prd-s3">
+      <h2><span class="no">3</span>用户角色与权限</h2>
+      <p>PC 端两档角色经顶部角色胶囊切换；APP 端每次进入模块先选身份（选「取消」不进入）。集团管理员所辖 6 矿固定顺序：昌兴 / 红果 / 东李 / 谢家河沟 / 老洼地 / 苞谷山。</p>
+      <table class="prd-tbl">
+        <tr><th>功能</th><th>煤矿管理员（PC）</th><th>集团管理员（PC）</th><th>APP（煤矿身份）</th><th>APP（集团身份）</th></tr>
+        <tr><td>三违总览</td><td>本矿看板</td><td>6 矿汇总 + 各矿对比 + 煤矿筛选</td><td>本矿（口径与 PC 一致）</td><td>6 矿汇总</td></tr>
+        <tr><td>登记三违</td><td>登记 / 编辑（未开单）</td><td>代矿登记（选煤矿，留痕=集团代录）</td><td>上报三违（FAB）</td><td>代矿登记</td></tr>
+        <tr><td>确认开单</td><td>✔</td><td class="dim">只读</td><td class="dim">—</td><td class="dim">—</td></tr>
+        <tr><td>缴纳登记</td><td>✔（限安监部）</td><td class="dim">—</td><td class="dim">—（职工端不透出）</td><td class="dim">—</td></tr>
+        <tr><td>停班学习</td><td>创建 / 成绩 / 复岗</td><td>只读 + 煤矿筛选</td><td>查看 / 创建（本人及全矿）</td><td>只读 + 矿胶囊</td></tr>
+        <tr><td>重复违规处置</td><td>确认 / 忽略（留痕）</td><td class="dim">只读</td><td>查看</td><td class="dim">只读</td></tr>
+        <tr><td>三违标准库</td><td>新增 / 编辑 / 导入 / 导出</td><td><strong>只读浏览（按矿切换）</strong></td><td class="dim">—</td><td class="dim">—</td></tr>
+        <tr><td>台账 / 停班 / 重复违规 / 标准导出</td><td>✔</td><td>✔（按筛选范围）</td><td class="dim">—</td><td class="dim">—</td></tr>
+      </table>
+      <div class="prd-note">数据隔离：煤矿管理员仅见本矿数据；集团管理员见 6 矿汇总，各列表带「煤矿」列与矿筛选；集团代矿登记记录留痕「集团代录」。三违台账的集团督办入口已移除（2026-11-26 拍板），集团侧仅浏览与导出。</div>
+    </section>
+
+    <section id="prd-s4">
+      <h2><span class="no">4</span>业务流程与状态机</h2>
+      <h3>4.1 端到端流程</h3>
+      <div class="prd-flow">
+        <span class="st">发现（矿自查 / 集团公司 / 监管部门）</span><span class="ar">→</span>
+        <span class="st">登记台账</span><span class="ar">→</span>
+        <span class="st hl">确认开单（考核通知单推送）</span><span class="ar">→</span>
+        <span class="st">送达签收</span><span class="ar">→</span>
+        <span class="st hl">缴纳（现金 / 工资代扣）</span><span class="ar">→</span>
+        <span class="st">停岗培训</span><span class="ar">→</span>
+        <span class="st">考试合格复岗</span><span class="ar">→</span>
+        <span class="st hl">重复违规引擎自动加重</span><span class="ar">→</span>
+        <span class="st">月度对账导出</span>
+      </div>
+      <p>发现渠道中「视频倒查」等查处手段归入「矿自查」来源；双全日检查中发现的三违转入本模块处理时来源登记为「矿自查」。</p>
+      <h3>4.2 台账状态机（全枚举）</h3>
+      <table class="prd-tbl">
+        <tr><th>字段</th><th>枚举</th><th>口径</th></tr>
+        <tr><td>开票情况</td><td>未开单 / 已开单</td><td>确认开单后生成《考核通知单》并推送被考核人；开单前记录可编辑，开单后不可编辑</td></tr>
+        <tr><td>缴纳状态</td><td>未缴 / 已缴 / 工资代扣</td><td>由缴纳登记写入；作废记录不参与缴纳流程</td></tr>
+        <tr><td>作废</td><td>有效 / 已作废</td><td>作废必填理由（≤ 100 字）留痕；记录保留可见、不计入任何统计</td></tr>
+      </table>
+      <p>状态样例置顶顺序：待开单 → 未缴 → 代扣 → 已缴 → 已作废。<strong>不设「逾期」系统状态</strong>——逾期缴纳为线下电话沟通，制度原文的「三日内缴纳 / 逾期双倍」警示保留在考核通知单文案中。</p>
+      <h3>4.3 缴纳判定规则</h3>
+      <table class="prd-tbl">
+        <tr><th style="width:180px">条件</th><th>缴纳方式</th><th>说明</th></tr>
+        <tr><td>考核金额 ≤ 500 元</td><td>现金自缴</td><td>三日内缴纳，财务开具收据</td></tr>
+        <tr><td>考核金额 &gt; 500 元</td><td>工资代扣</td><td>月底由工资代扣兜底</td></tr>
+      </table>
+      <h3>4.4 重复违规与开单联动</h3>
+      <p>开单时自动检查重复违规档案：当事人存在<strong>待处置</strong>预警 → 弹窗提示「请核实后再开单」；预警<strong>已确认（非忽略）</strong> → 按当前矿口径自动加重（昌兴 = 红线条款顶格考核 + 解除劳动合同；红果 = 考核金额 × 2）。</p>
+    </section>
+
+    <section id="prd-s5">
+      <h2><span class="no">5</span>PC 端功能需求</h2>
+
+      <section id="prd-s51">
+        <h3>5.1 三违总览</h3>
+        <p>本矿 / 集团共用的态势看板，全部统计排除已作废记录。</p>
+        <h4>指标卡（5 项，含环比）</h4>
+        <table class="prd-tbl">
+          <tr><th>指标</th><th>定义</th><th>副口径</th></tr>
+          <tr><td>区间三违（起）</td><td>统计区间内有效登记条数</td><td>环比（较上一等长区间）；区间天数</td></tr>
+          <tr><td>区间考核金额（元）</td><td>区间内记录考核金额合计</td><td>人均金额（金额 ÷ 起数）</td></tr>
+          <tr><td>已开单未缴（单）</td><td>已开单且未缴的记录数</td><td>待开单数 · 未缴金额合计</td></tr>
+          <tr><td>区间停岗培训（项）</td><td>起止日期落在区间内的培训任务数</td><td>学习中 · 已复岗</td></tr>
+          <tr><td>待处置预警（条）</td><td>重复违规引擎待处置条数</td><td>涉及人数（非昌兴矿显示 —）</td></tr>
+        </table>
+        <h4>统计时间范围</h4>
+        <p>本月（默认）/ 上月 / 近 3 个月 / 本年 / 全部 / 自定义；环比 = 紧邻的上一等长区间（本月→上月、上月→上上月、近 3 月→前 3 月）；本年 / 全部 / 自定义不显示环比（演示数据仅覆盖 2026 下半年，无可比样本）。数据截至 = 最新一条登记日期。</p>
+        <h4>图表与列表</h4>
+        <ul>
+          <li><strong>级别分布</strong>：堆叠条 + 图例（四级起数、占比、红线起数），空数据显示「本月暂无登记」；</li>
+          <li><strong>三环形图</strong>：发现来源 / 专业分布 / 三违类型；</li>
+          <li><strong>各矿对比（仅集团 + 全部矿）</strong>：固定 6 矿占位（0 起也显示），横向堆叠条按级别着色、长度按最大矿归一，悬浮显示起数 / 金额 / 未缴 / 红线；</li>
+          <li><strong>重复违规预警榜</strong>：待处置前 4 条（人 · 部门 · 条款数 · 次数）；</li>
+          <li><strong>高频条款</strong>：区间内引用次数与金额排行；</li>
+          <li><strong>最近登记（最新 5 条）</strong>：字段与三违台账逐列一致，纯展示（无操作列、行不可点击）。</li>
+        </ul>
+        <p>集团视角页头提供煤矿筛选胶囊（全部 / 各矿），筛选作用于全部指标与图表。</p>
+      </section>
+
+      <section id="prd-s52">
+        <h3>5.2 三违台账（核心页）</h3>
+        <h4>收缴指标与列表</h4>
+        <p>顶部 4 指标卡（本月起数 / 考核金额 / 未缴 / 已缴）随筛选联动。列表 17 列（集团视角 +1 煤矿列）：煤矿 · 考核日期 · 发生时间 · 姓名 · 部门 · 职务 · 专业 · 考核人 · 地点 · 考核依据 · 级别 · 三违性质 · 金额 · 上报人 · 开票情况 · 缴纳状态 · 缴纳时间 · 操作。</p>
+        <p>筛选：煤矿（集团）/ 级别 / 专业 / 发现来源 / 查处方式 / 缴纳 / 时间范围 + 关键词；下拉类即时生效，关键词与日期由「查询」按钮或回车触发；完整分页器（总数 / 每页 10·20·50 / 跳页）。</p>
+        <p>操作列（煤矿管理员）：详情 · 编辑（未开单且未作废）· 开单 · 缴纳登记（安监部 + 已开单 + 未缴）· 组织学习（可培训记录）；集团视角仅「详情」。</p>
+        <h4>登记表单（15 字段，四组分组）</h4>
+        <p>PC（el-dialog）与 APP 弹窗双端同构；集团代矿登记增加「煤矿」字段。分组：基本信息 / 三违认定 / 考核信息 / 附件与备注。</p>
+        <table class="prd-tbl">
+          <tr><th style="width:150px">字段</th><th style="width:70px">必填</th><th>口径与控件</th></tr>
+          <tr><td>煤矿</td><td>是*</td><td class="dim">仅集团代矿登记显示；选择昌兴 / 红果</td></tr>
+          <tr><td>被考核人</td><td>是</td><td>部门 → 人员级联；带出部门、职务</td></tr>
+          <tr><td>考核人</td><td>是</td><td>部门 → 人员级联</td></tr>
+          <tr><td>考核日期</td><td>是</td><td>日期选择；不能晚于当前日期（今天查出、明天考核）</td></tr>
+          <tr><td>发生时间</td><td>是</td><td>时:分，与考核日期分离</td></tr>
+          <tr><td>发生地点</td><td>是</td><td>地点类型 → 地点级联（可搜索）；数据源 = 基本信息 · 地点清单（只读引用，本矿范围）</td></tr>
+          <tr><td>上报人</td><td>是</td><td>全员可报（人员级联可搜索）；APP 上报 = 本人自动带入；集团代矿 = 登记人</td></tr>
+          <tr><td>发现来源</td><td>是</td><td>枚举 3 项：矿自查 / 集团公司 / 监管部门</td></tr>
+          <tr><td>查处方式</td><td>是</td><td>输入框 ≤ 10 字，默认「现场查处」（现场 / 视频 / 录音 / 电话查处均可填写）</td></tr>
+          <tr><td>专业</td><td>是</td><td>枚举 6 项：通防 / 机运 / 采掘 / 地测 / 调度 / 安全管理</td></tr>
+          <tr><td>三违类型</td><td>是</td><td>枚举 3 项：违章指挥 / 违章作业 / 违反劳动纪律</td></tr>
+          <tr><td>考核依据</td><td>是</td><td>级别 → 三违性质 → 条款三级级联（悬停逐级展开、可搜索）；条款必选禁手填，选中带出级别与考核标准提示</td></tr>
+          <tr><td>考核金额（元）</td><td>是</td><td>0–50000 整数（步进 50），按考核标准手填（演示按级别档位 500/1000/5000/20000 预填可改）</td></tr>
+          <tr><td>三违性质</td><td>是</td><td>枚举 4 项：人的不安全行为 / 物的不安全状态 / 环境上的不安全因素 / 管理上的缺陷</td></tr>
+          <tr><td>附件 + 备注</td><td>否</td><td>图片 ≤ 6 张、视频 ≤ 3 段，缩略卡点击放大预览；备注 ≤ 200 字（演示环境附件为模拟生成）</td></tr>
+        </table>
+        <div class="prd-note">登记表单不设「帮教人」字段（2026-11-26 拍板移除，帮教人在停岗培训任务中登记）。</div>
+        <h4>确认开单</h4>
+        <p>点击「开单」生成《考核通知单》：内容对齐纸质三联单（白 / 红 / 黄），载明三日内缴纳与逾期双倍警示，推送被考核人（APP 消息中心）。开单前系统执行重复违规预检（见 4.4）；开单后记录锁定不可编辑。</p>
+        <h4>缴纳登记</h4>
+        <p>入口仅安监部角色可见（部门门禁）；确认缴纳方式（按 4.3 规则自动判定展示）与缴纳日期后写入缴纳状态。APP 职工端不透出缴纳登记。</p>
+        <h4>导出考核台账</h4>
+        <p>「导出考核台账」为唯一台账导出入口：导出当前筛选内<strong>已开单且未作废</strong>的记录，xlsx 20 列（序号 / 被考核人 / 部门·职务 / 专业 / 发生时间 / 考核日期 / 考核人 / 考核人职务部门 / 发现来源 / 查处方式 / 三违性质 / 三违类型 / 地点 / 考核依据 / 考核金额 / 帮教人 / 最新考试成绩 / 考试合格 / 开票情况 / 备注），标题「矿名 YYYY 年 M 月三违考核台账」随筛选单月联动（筛选跨月或全部时按本月）；最新考试成绩 / 考试合格由停岗培训任务自动带出（无任务留空）。</p>
+      </section>
+
+      <section id="prd-s53">
+        <h3>5.3 三违标准库</h3>
+        <p><strong>各家煤矿各自维护自己的一套标准，集团只能看各家的。</strong>矿端（煤矿管理员）承担条款维护；集团端只读浏览，可按矿切换查看（未接入的矿在下拉中禁用展示，不显示空数据冒充）。</p>
+        <h4>条款结构</h4>
+        <table class="prd-tbl">
+          <tr><th style="width:120px">字段</th><th>口径</th></tr>
+          <tr><td>条款编号</td><td>系统生成：级别前缀（YB / YZ / TB / HX）- 序号，导入时留空自动生成</td></tr>
+          <tr><td>级别</td><td>四级固定（见第 2 章），无级别维护入口</td></tr>
+          <tr><td>条款内容</td><td>矿发制度文件原文（1–200 字，不得杜撰）；本期昌兴 = 昌矿发〔2026〕39 号节选 29 条</td></tr>
+          <tr><td>行为类别</td><td>人的不安全行为 / 物的不安全状态 / 环境上的不安全因素 / 管理上的缺陷</td></tr>
+          <tr><td>考核标准</td><td>制度第九条按级别预填（新增条款时随级别切换带出，可手动调整）</td></tr>
+        </table>
+        <h4>操作（矿端）</h4>
+        <ul>
+          <li><strong>新增条款</strong>：级别 + 行为类别 + 条款内容 + 考核标准；</li>
+          <li><strong>编辑条款</strong>：级别与编号只读，可改行为类别 / 内容 / 考核标准；</li>
+          <li><strong>导入</strong>：xlsx / csv，按条款编号 upsert（已存在则更新、留空自动生成）；</li>
+          <li><strong>导出</strong>：xlsx（编号 / 级别 / 行为类别 / 考核标准 / 条款内容）。</li>
+        </ul>
+        <p>筛选：级别 + 条款编号 / 内容关键词 + 查询 / 重置；分页 10 / 20 / 50。</p>
+      </section>
+
+      <section id="prd-s54">
+        <h3>5.4 停班学习（停岗培训）</h3>
+        <p>4 指标卡（培训任务（当前筛选）/ 学习中 / 已复岗 / 平均考试成绩，均分 &lt; 60 警示色）。</p>
+        <h4>创建培训任务</h4>
+        <p>从台账「组织学习」或本页「创建停班培训任务」进入：按违规记录逐条分行勾选（同人多条分行、级别标色，支持分页选择），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
+        <h4>考试与复岗</h4>
+        <p>任务详情「登记进度」录入考试成绩（0–100 整数），双按钮人工判定：<strong>「不合格，继续学习」</strong>（红，留班补考）与<strong>「合格，确认复岗」</strong>（绿，状态置已复岗）；每次成绩均记入历史考试时间轴。</p>
+        <h4>列表与导出</h4>
+        <p>列：当事人 · 部门 · 违规级别 · 事由 · 培训时长 · 起止日期 · 帮教人 · 最新考试成绩 · 状态。筛选：煤矿（集团）/ 部门 / 违规级别 / 事由（条款级联）/ 状态 / 起止日期 + 姓名帮教人关键词。导出「停班学习台账.xlsx」9 列。</p>
+      </section>
+
+      <section id="prd-s55">
+        <h3>5.5 重复违规</h3>
+        <p>无独立档案录入——由台账按<strong>当前矿口径档案</strong>实时聚合（rv 引擎），判定窗口 30 天（窗口与阈值均为数据口径，适配各矿制度）。</p>
+        <table class="prd-tbl">
+          <tr><th style="width:110px">矿</th><th>判定口径</th><th>触发与加重</th><th>依据</th></tr>
+          <tr><td>昌兴煤矿</td><td>考核周期内一般三违累计 ≥ 2 次</td><td>红线条款 HX-05 顶格考核 + 解除劳动合同</td><td>昌矿发〔2026〕39 号 HX-05</td></tr>
+          <tr><td>红果煤矿</td><td>同一条款再犯 ≥ 2 次</td><td>考核金额 × 2，档案入从业通</td><td>邦达能源〔2025〕171 号</td></tr>
+        </table>
+        <h4>引擎输出</h4>
+        <p>按人聚合：违反条款明细（codes，条款 × 次数）、窗口内总次数、日期序列；待处置条目优先排序。切换矿口径 = 切换数据档案（无配置界面）。</p>
+        <h4>处置留痕</h4>
+        <p>「确认处置」填处置措施（≤ 100 字）；「忽略」填忽略理由（≤ 100 字），忽略后该预警不再提示；留痕键 = 人 + 窗口月，记录操作内容与时间。已确认（非忽略）的预警在开单时按口径自动加重（见 4.4）。</p>
+        <h4>筛选与导出</h4>
+        <p>筛选：违反条款 / 日期范围 / 处置状态（待处置 / 已确认 / 已忽略）等，APP 与 PC 筛选面板对齐；导出「重复违规台账.xlsx」。</p>
+      </section>
+    </section>
+
+    <section id="prd-s6">
+      <h2><span class="no">6</span>APP 端功能需求</h2>
+      <p>APP 端为 Vant 4 组件实现，进入模块先选身份（煤矿 = 职工视角 / 集团 = 汇总视角，取消不进入）。主界面四子 Tab + 悬浮按钮。</p>
+      <table class="prd-tbl">
+        <tr><th style="width:110px">功能</th><th>说明</th></tr>
+        <tr><td>三违总览</td><td>与 PC 同口径 5 项指标（含环比）；「时间范围 + 煤矿」两个并排筛选按钮（集团煤矿筛选收进筛选面板 / 列表页）</td></tr>
+        <tr><td>三违台账</td><td>列表卡 + 搜索 + 筛选抽屉（级别 / 专业 / 发现来源 / 查处方式 / 缴纳 / 时间范围，带重置）；详情含考核通知单字段与缴纳须知；集团视角矿胶囊</td></tr>
+        <tr><td>停班学习</td><td>培训任务进度（最新成绩 / 状态）；筛选（部门 / 级别 / 事由 / 起止日期 / 状态）；煤矿身份可「创建培训任务」（FAB）</td></tr>
+        <tr><td>重复违规</td><td>预警列表与处置（矿身份）；筛选与 PC 对齐</td></tr>
+        <tr><td>上报三违（FAB）</td><td>煤矿身份 = 上报三违（上报人 = 本人自动带入，条款级联带档位金额提示）；集团身份 = 代矿登记；断网可先存草稿</td></tr>
+        <tr><td>草稿箱</td><td>底部滑出弹层；草稿只能「补充完善」→ 必填校验后提交，不可直接提交</td></tr>
+        <tr><td>消息中心</td><td>考核单推送（含缴纳须知）、预警通知，未读角标</td></tr>
+      </table>
+      <div class="prd-note">APP 职工端不透出缴纳登记（缴纳由 PC 煤矿管理员安监部执行）。</div>
+    </section>
+
+    <section id="prd-s7">
+      <h2><span class="no">7</span>数据口径与统计定义</h2>
+      <h3>7.1 指标公式</h3>
+      <table class="prd-tbl">
+        <tr><th>指标</th><th>公式（V = 有效记录集合 = 未作废且满足时间范围与矿筛选）</th></tr>
+        <tr><td>起数</td><td>|V|</td></tr>
+        <tr><td>考核金额</td><td>Σ V.amount；人均 = 金额 ÷ |V|（起数为 0 时取 0）</td></tr>
+        <tr><td>已开单未缴</td><td>|{ r ∈ V | order=已开单 ∧ pay=未缴 }|；未缴金额 = 同集合 Σ amount</td></tr>
+        <tr><td>待开单</td><td>|{ r ∈ V | order=未开单 }|</td></tr>
+        <tr><td>停岗培训 / 学习中 / 已复岗</td><td>任务按起止日期落区间统计；状态取任务当前状态</td></tr>
+        <tr><td>待处置预警</td><td>重复违规引擎输出中 status=待处置 的条数；涉及人数 = 去重人数</td></tr>
+        <tr><td>环比</td><td>本期值 vs 紧邻上一等长区间值（起数 / 金额 / 未缴 / 培训四项）；本年 / 全部 / 自定义区间不环比</td></tr>
+      </table>
+      <h3>7.2 关键枚举汇总</h3>
+      <table class="prd-tbl">
+        <tr><th style="width:130px">字段</th><th>枚举值</th></tr>
+        <tr><td>发现来源</td><td>矿自查 / 集团公司 / 监管部门</td></tr>
+        <tr><td>专业</td><td>通防 / 机运 / 采掘 / 地测 / 调度 / 安全管理</td></tr>
+        <tr><td>三违类型</td><td>违章指挥 / 违章作业 / 违反劳动纪律</td></tr>
+        <tr><td>三违性质 / 行为类别</td><td>人的不安全行为 / 物的不安全状态 / 环境上的不安全因素 / 管理上的缺陷</td></tr>
+        <tr><td>级别</td><td>一般三违 / 严重三违 / 特别严重三违 / 红线三违（固定四级）</td></tr>
+        <tr><td>缴纳状态</td><td>未缴 / 已缴 / 工资代扣</td></tr>
+        <tr><td>培训状态</td><td>学习中 / 已复岗</td></tr>
+        <tr><td>预警处置状态</td><td>待处置 / 已确认（含忽略留痕）</td></tr>
+      </table>
+      <h3>7.3 多矿口径差异</h3>
+      <table class="prd-tbl">
+        <tr><th style="width:130px">口径点</th><th>昌兴煤矿</th><th>红果煤矿</th></tr>
+        <tr><td>重复违规判定 / 加重</td><td>周期内一般累计 ≥ 2 → 红线 HX-05 顶格 + 解除劳动合同</td><td>同条款再犯 → 金额 × 2（档案入从业通）</td></tr>
+        <tr><td>制度依据</td><td>昌矿发〔2026〕39 号</td><td>邦达能源〔2025〕171 号</td></tr>
+        <tr><td>标准库接入</td><td>已接入（节选 29 条）</td><td class="dim">暂未接入</td></tr>
+      </table>
+    </section>
+
+    <section id="prd-s8">
+      <h2><span class="no">8</span>MVP 边界与非功能约束</h2>
+      <h3>8.1 已拍板不做项（非缺陷）</h3>
+      <ul>
+        <li>无「逾期」系统状态与催缴功能（逾期 = 线下电话沟通）；</li>
+        <li>无财务角色（缴纳登记归安监部）；</li>
+        <li>无转办报送页（集团 / 监管部门转办 = 线下文书 + 台账登记，来源枚举体现）；</li>
+        <li>APP 不透出缴纳登记；</li>
+        <li>级别固定四级，不做级别自定义（级别管理已移除）；</li>
+        <li>三违台账集团督办已移除（集团仅浏览 / 导出 / 代矿登记）；</li>
+        <li>标准库本期为制度节选，全量条文导入在正式版。</li>
+      </ul>
+      <h3>8.2 演示环境约束</h3>
+      <ul>
+        <li>台账种子 56 条（昌兴 46 + 红果 10）、停班学习任务、重复违规处置留痕均为演示种子，状态样例按流程顺序置顶；</li>
+        <li>登记附件为模拟生成占位（图 / 视频），无真实上传通道；</li>
+        <li>标准库 29 条为制度节选，受构建断言保护（条文原文不得改动）；</li>
+        <li>界面遵循项目设计令牌：PC = Element Plus 组件规范，APP = Vant 4 移动端规范（详见项目约定）。</li>
+      </ul>
+    </section>
+
+    <section id="prd-s9">
+      <h2><span class="no">9</span>验收与演示</h2>
+      <h3>9.1 演示引导（10 步）</h3>
+      <p>各页「▶ 模拟演示」走查完整闭环：本月态势 → 登记三违 → 电子开单（含重复违规预检）→ 缴纳登记 → 安排停岗培训 → 考试成绩与复岗 → 导出考核台账 → 重复违规预警处置 → 三违标准维护 → 完成。引导自动填表演示关键口径（金额按级别档位预填等）。</p>
+      <h3>9.2 回归基线</h3>
+      <ul>
+        <li>构建检查：语法分段校验 + 29 条制度节选断言；</li>
+        <li>浏览器 smoke：导航 / 台账 / 登记 / 标准导入导出 / 引导 / APP 链路 / 双端同步；</li>
+        <li>级联链路：登记表单级联 + APP 级联 + 附件生成。</li>
+      </ul>
+      <p class="dim" style="margin-top:26px;border-top:1px solid var(--bd-split);padding-top:12px">本文由侧栏「产品需求文档」入口进入；内容与《交接文档-HANDOFF.md》§4 口径同步维护。</p>
+    </section>
+
+  </div>
+</div>
+</script>
 <script>
 /* ===== 共享数据层（Vue reactive 代理）：PC 端（Element Plus Vue 应用）与 APP 端（Vant 风格原生）共用同一事实源。
    演示 Mock 口径见《昌兴煤矿全员查"三违"反"三违"管理制度》（昌矿发〔2026〕39号）；标准库条文与考核标准为文件原文，不得杜撰 ===== */
@@ -1812,18 +2158,50 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
   /* ---------- 侧栏 / 路由（页面渲染移交 Vue 应用；此处维护侧栏与页签状态） ---------- */
   var swSideEl=null,draftSeq=0;
-  function setPage(p){store.ui.page=p;renderSide()}
+  /* ---------- 产品需求文档独立页（#prdPage）：从 #prd-tpl 模板挂载到 .pc-body，与 #main 互斥 ---------- */
+  var prdOpen=false;
+  function prdHideDom(){var p=document.getElementById('prdPage');if(p)p.hidden=true;var m=document.getElementById('main');if(m)m.style.display=''}
+  (function(){
+    var t=document.getElementById('prd-tpl'),host=document.querySelector('.pc-body');
+    if(!t||!host)return;
+    var d=document.createElement('div');
+    d.id='prdPage';d.className='main prd-main';d.hidden=true;
+    d.innerHTML=t.textContent;
+    host.appendChild(d);
+    d.addEventListener('click',function(e){
+      if(e.target.closest('[data-prd-back]')){prdExit();return}
+      var n=e.target.closest('[data-prd-nav]');
+      if(n){var sec=d.querySelector(n.getAttribute('data-prd-nav'));if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'})}
+    });
+  })();
+  function prdEnter(){
+    if(!prdOpen){
+      prdOpen=true;
+      var m=document.getElementById('main');if(m)m.style.display='none';
+      var p=document.getElementById('prdPage');if(p)p.hidden=false;
+      renderSide();
+      var f=document.querySelector('.qa-sw-fab');if(f)f.style.display='none';
+    }
+    var c=document.getElementById('prdBody');if(c)c.scrollTop=0;
+  }
+  function prdExit(){
+    if(!prdOpen)return;
+    prdOpen=false;prdHideDom();renderSide();
+    var f=document.querySelector('.qa-sw-fab');if(f&&!G.on)f.style.display='block';
+  }
+  function setPage(p){store.ui.page=p;if(prdOpen)prdExit();else renderSide()}
   function renderSide(){
     var sb=document.querySelector('.sidebar');if(!sb)return;
     if(swSideEl&&swSideEl.parentNode)swSideEl.parentNode.removeChild(swSideEl);
     swSideEl=document.createElement('div');swSideEl.className='qa-sw-side';sb.appendChild(swSideEl);
     swSideEl.innerHTML='<div class="qa-sw-side-title">三违管理</div><ul class="qa-sw-side-nav">'
-      +MENU.map(function(m){return '<li><button'+(m[0]===store.ui.page?' class="active"':'')+' data-qa-top-module="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>'}).join('')
+      +MENU.map(function(m){return '<li><button'+(m[0]===store.ui.page&&!prdOpen?' class="active"':'')+' data-qa-top-module="'+m[0]+'"><svg class="icon"><use href="'+m[1]+'"/></svg><span>'+m[0]+'</span></button></li>'}).join('')
       +'</ul>'
-      +'<div class="qa-sw-side-foot"><button type="button" class="qa-sw-side-doc" data-sw="prd"><svg class="icon"><use href="#i-book"/></svg><span>产品需求文档</span></button></div>';
+      +'<div class="qa-sw-side-foot"><button type="button" class="qa-sw-side-doc'+(prdOpen?' active':'')+'" data-sw="prd"><svg class="icon"><use href="#i-book"/></svg><span>产品需求文档</span></button></div>';
     sb.classList.add('sw-mode');
   }
   function swEnter(){
+    prdOpen=false;prdHideDom();
     renderSide();
     /* 演示进行中不恢复悬浮按钮：swGo 每步都会重新进入模块，否则 FAB 会盖在引导层上 */
     var f=document.querySelector('.qa-sw-fab');if(f&&!G.on)f.style.display='block';
@@ -1831,6 +2209,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   function swExit(){
     /* 先停演示：侧栏节点可能已被其它模块的互斥逻辑移除，放在 return 之后会导致引导残留 */
     if(typeof G!=='undefined'&&G.on)gStop();
+    prdOpen=false;prdHideDom();
     if(!swSideEl)return;
     if(swSideEl.parentNode)swSideEl.parentNode.removeChild(swSideEl);
     var sb=document.querySelector('.sidebar');if(sb)sb.classList.remove('sw-mode');
@@ -1865,6 +2244,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     if(!a)return;
     var act=a.getAttribute('data-sw'),id=a.getAttribute('data-sw-id');
     if(act==='page'){setPage(a.getAttribute('data-sw-page'));return}
+    if(act==='prd'){prdEnter();return}
     if(SWAPP.active||(window.SQAPP&&window.SQAPP.active)){
       if(act==='register')openRegister();
       else if(act==='register-group')openRegister(null,true);
@@ -4223,21 +4603,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <template #footer><el-button @click="wig.visible=false">取消</el-button><el-button type="danger" @click="confirmWarnIgnore">确认忽略</el-button></template>
   </el-dialog>
 
-  <!-- 弹窗：产品需求文档（入口已预留，正文待补：把 <div class="qa-prd"> 内容换成 PRD 正文即可） -->
-  <el-dialog v-model="prd.visible" title="三违管理 · 产品需求文档" width="720px">
-    <div class="qa-prd">
-      <div class="qa-prd-hd"><b>文档编制中</b><span>入口已预留，正文后续补充</span></div>
-      <ul class="qa-prd-outline">
-        <li>业务背景、角色权限与数据口径</li>
-        <li>三违台账：登记 / 开单 / 缴纳 / 作废 / 导出</li>
-        <li>三违标准库：条款、级别与考核标准</li>
-        <li>停班学习与重复违规预警</li>
-        <li>总览看板：指标定义、时间范围与集团对比</li>
-        <li>合规依据：昌矿发〔2026〕39 号、邦达能源〔2025〕171 号</li>
-      </ul>
-    </div>
-    <template #footer><el-button @click="prd.visible=false">关闭</el-button></template>
-  </el-dialog>
+  <!-- 产品需求文档已改为独立页面（#prdPage，由三违业务层 IIFE 从 #prd-tpl 挂载） -->
 
   <!-- 弹窗：新增条款 -->
   <el-dialog v-model="sa.visible" title="新增条款" width="640px">
@@ -4913,8 +5279,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       }
 
       /* 弹窗：条款（级别按制度固定，不提供级别维护入口） */
-      /* 产品需求文档：入口已就位，正文待补（后续写入 PRD 内容即可，容器与交互不用再改） */
-      var prd=reactive({visible:false});
       var sa=reactive({visible:false,form:{lv:'',text:'',std:'',cat:''}});
       function openStdAddDlg(){sa.form={lv:store.levels[0],text:'',std:store.assess[store.levels[0]]||'',cat:store.cats[0]};sa.visible=true}
       /* 级别切换时按制度第九条预填该级别的考核标准原文（可再手动调整） */
@@ -5179,7 +5543,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         else if(act==='std-export')exportStdXlsx();
         else if(act==='std-import')importStd();
         else if(act==='std-edit')openStdEditDlg(code);
-        else if(act==='prd')prd.visible=true;
         else if(act==='study-new')openStudyNewDlg();
         else if(act==='study'){
           /* 停班学习页按钮传 SB- 任务 id；台账「学习」按钮传记录 id —— 两种都识别，查不到才落创建表单 */
@@ -5215,7 +5578,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         wig:wig,confirmWarnIgnore:confirmWarnIgnore,
         stF:stF,studyRows:studyRows,studyPage:studyPage,studyAgg:studyAgg,studyQuery:studyQuery,studyReset:studyReset,studyTeams:studyTeams,studyLvs:studyLvs,wnQuery:wnQuery,
         warnPage:warnPage,
-        prd:prd,sa:sa,confirmStdAdd:confirmStdAdd,
+        sa:sa,confirmStdAdd:confirmStdAdd,
         se:se,confirmStdEdit:confirmStdEdit,
         today:today};
     }
