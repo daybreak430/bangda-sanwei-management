@@ -59,7 +59,7 @@ step(tocNames[2] === '3 修订记录', '目录第 3 项为修订记录（排在�
 await page.locator('.prd-toc button', { hasText: '3 修订记录' }).click(); await sleep(900);
 step((await page.locator('#prd-s3 h2').innerText()).includes('修订记录'), '锚点跳到 §3 修订记录');
 step((await page.locator('#prd-s3 .prd-note').innerText()).includes('不入表'), '修订记录含记录口径（不入表范围）');
-step((await page.locator('#prd-s3 table tr').count()) >= 2, '修订记录含表头 + 已登记变更行');
+step((await page.locator('#prd-s3 table tr').count()) === 2, '修订记录已清空（仅表头 + 暂无登记项）');
 step((await page.locator('.prd-top p').innerText()).includes('V1.2'), '文档头版本号 V1.2');
 /* 2026-12-04：§7.2 消息通知清单（一期 5 类 + 二期候选 + 明确不推） */
 step(tocNames.includes('7.2 消息通知清单'), '目录含「7.2 消息通知清单」');
