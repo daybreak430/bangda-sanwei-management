@@ -87,7 +87,7 @@ step(s.hlRect && s.hlRect.w > 60, 'A13 高亮「创建培训任务」按钮（�
 await page.locator('[data-sw="study-new"]').first().click(); await sleep(1400);
 s = await state();
 step(s.dialog && s.maskOn === 0, 'A14 创建任务弹窗打开时关闭页面遮罩');
-step(/已选 1 条/.test(await page.locator('.el-dialog:visible').innerText()), 'A15 弹窗已自动勾选 1 条');
+step(/已选 1 人/.test(await page.locator('.el-dialog:visible').innerText()), 'A15 弹窗已自动勾选 1 人（按人员建任务）');
 {
   const picked = await page.evaluate(() => {
     const dlg = [...document.querySelectorAll('.el-dialog')].find(d => d.offsetParent);

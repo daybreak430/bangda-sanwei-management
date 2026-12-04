@@ -189,22 +189,24 @@ await page.locator('.sw-filterbar:visible .el-select').nth(1).click(); await sle
 await page.locator('.el-select-dropdown__item', { hasText: '严重三违' }).first().click(); await sleep(600);
 step(/共 5 条/.test(await page.locator('.sw-pc .el-pagination__total').first().textContent()), '违规级别筛选生效（严重三违 5 条）');
 await page.locator('.sw-filterbar:visible button', { hasText: '重置' }).click(); await sleep(500);
-// 批量创建表单：违规逐条分行（同人合并单元格 + 级别列）+ 分页
+// 批量创建表单：按人员一行（同人多条违规合并，违反条款仅作参考）+ 分页
 await page.locator('.sw-pc [data-sw="study-new"]').click(); await sleep(600);
-step(/共 29 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训违规 29 条逐条分行（逾期样例行删除后候选-1）');
-step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(1).getAttribute('rowspan')) === '4', '冯建军 4 条违规姓名合并单元格');
-step((await page.locator('.el-dialog:visible .el-table__row').nth(2).locator('td').count()) === 4, '被合并行少 2 列（姓名/部门）');
+step(/共 8 条/.test(await page.locator('.el-dialog:visible .el-pagination__total').textContent()), '待培训人员 8 人（29 条违规按人合并成行）');
+step((await page.locator('.el-dialog:visible .sw-pick-hd').innerText()).includes('待培训人员'), '记录区标题为「待培训人员」');
+step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(1).getAttribute('rowspan')) === '1', '一人一行（不再按记录合并单元格）');
+step((await page.locator('.el-dialog:visible .el-table__header').innerText()).includes('违规次数'), '含「违规次数」列');
+step((await page.locator('.el-dialog:visible .el-table__header').innerText()).includes('违反条款（参考）'), '条款列标注「（参考）」');
 await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth(4).click(); await sleep(300);
-step((await page.locator('.el-dialog:visible .el-checkbox.is-checked').count()) === 1, '点击行任意处勾选（row-click 切换）');
+step((await page.locator('.el-dialog:visible .el-checkbox.is-checked').count()) === 1, '点击行任意处勾选（row-click 切换，按人勾选）');
 step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('.el-tag').getAttribute('class')).includes('el-tag--danger'), '三违级别列（严重红 tag）');
 step(!(await page.locator('.el-dialog:visible .el-table__header').textContent()).includes('待培训记录'), '人员列表无「待培训记录」列');
 /* 2026-12-04 布局规范：培训安排分组 + 记录区已选计数 + 分页每页条数 */
 step((await page.locator('.el-dialog:visible .sw-dlg-title').innerText()) === '培训安排', '表单分组标题「培训安排」');
 step((await page.locator('.el-dialog:visible .sw-pick-hd .cnt').innerText()).includes('已选'), '记录区标题右侧显示已选计数');
-step((await page.locator('.el-dialog:visible .el-pagination__sizes').count()) === 1, '待培训记录分页含每页条数选择器');
+step((await page.locator('.el-dialog:visible .el-pagination__sizes').count()) === 1, '待培训人员分页含每页条数选择器');
 await page.locator('.el-dialog:visible .el-pagination__sizes .el-select').click(); await sleep(300);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '10条/页' }).first().click(); await sleep(500);
-step((await page.locator('.el-dialog:visible .el-table__body-wrapper .el-table__row').count()) === 10, '切 10 条/页显示 10 行');
+step((await page.locator('.el-dialog:visible .el-table__body-wrapper .el-table__row').count()) === 8, '切 10 条/页显示全部 8 人');
 step((await page.locator('.el-dialog:visible .el-checkbox.is-checked').count()) === 1, '切换每页条数后已勾选保留（reserve-selection）');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
 // 详情抽屉（2026-11-26 详情页改右侧抽屉）：历史考试成绩时间轴 + 学习中双按钮（继续学习/确认复岗）
