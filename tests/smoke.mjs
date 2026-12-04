@@ -183,6 +183,14 @@ await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('td').nth
 step((await page.locator('.el-dialog:visible .el-checkbox.is-checked').count()) === 1, '点击行任意处勾选（row-click 切换）');
 step((await page.locator('.el-dialog:visible .el-table__row').nth(0).locator('.el-tag').getAttribute('class')).includes('el-tag--danger'), '三违级别列（严重红 tag）');
 step(!(await page.locator('.el-dialog:visible .el-table__header').textContent()).includes('待培训记录'), '人员列表无「待培训记录」列');
+/* 2026-12-04 布局规范：培训安排分组 + 记录区已选计数 + 分页每页条数 */
+step((await page.locator('.el-dialog:visible .sw-dlg-title').innerText()) === '培训安排', '表单分组标题「培训安排」');
+step((await page.locator('.el-dialog:visible .sw-pick-hd .cnt').innerText()).includes('已选'), '记录区标题右侧显示已选计数');
+step((await page.locator('.el-dialog:visible .el-pagination__sizes').count()) === 1, '待培训记录分页含每页条数选择器');
+await page.locator('.el-dialog:visible .el-pagination__sizes .el-select').click(); await sleep(300);
+await page.locator('.el-select-dropdown__item:visible', { hasText: '10条/页' }).first().click(); await sleep(500);
+step((await page.locator('.el-dialog:visible .el-table__body-wrapper .el-table__row').count()) === 10, '切 10 条/页显示 10 行');
+step((await page.locator('.el-dialog:visible .el-checkbox.is-checked').count()) === 1, '切换每页条数后已勾选保留（reserve-selection）');
 await page.locator('.el-dialog:visible .el-dialog__headerbtn').click(); await sleep(400);
 // 详情抽屉（2026-11-26 详情页改右侧抽屉）：历史考试成绩时间轴 + 学习中双按钮（继续学习/确认复岗）
 await page.locator('.sw-pc .el-table__row', { hasText: '张卫国' }).locator('[data-sw="study"]').click(); await sleep(500);

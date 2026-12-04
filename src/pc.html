@@ -462,6 +462,15 @@ body.app-on .sw-form-grid .sw-dlg-title{margin:4px 0 -2px;padding:6px 9px;font-s
 .sw-filterbar{display:flex;gap:14px;align-items:center;flex-wrap:wrap;padding:12px 16px;border:1px solid #ebeef5;border-radius:4px;background:#fff;margin-bottom:14px}
 .sw-fitem{display:flex;align-items:center;gap:8px;min-width:0}
 .sw-flabel{font-size:13px;color:#606266;flex:none}
+/* 创建停岗培训任务弹窗（2026-12-04 布局规范）：分组标题 + 记录区标题/工具条 + 分页统一收紧 */
+.sw-study-dlg .sw-form-grid{gap:14px 18px}
+.sw-study-dlg .sw-pick-hd{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:16px 0 8px}
+.sw-study-dlg .sw-pick-hd b{position:relative;padding-left:11px;font-size:13px;font-weight:600;color:#1f2328}
+.sw-study-dlg .sw-pick-hd b::before{content:'';position:absolute;left:0;top:50%;transform:translateY(-50%);width:3px;height:12px;border-radius:2px;background:#1668fa}
+.sw-study-dlg .sw-pick-hd .cnt{font-size:12.5px;color:#909399}
+.sw-study-dlg .sw-pick-hd .cnt em{font-style:normal;margin:0 2px;color:#1668fa;font-weight:600}
+.sw-study-dlg .sw-filterbar{margin:0 0 10px;padding:8px 12px;gap:12px;background:#fafbfc}
+.sw-study-dlg .el-pagination{justify-content:flex-end;margin-top:10px}
 .sw-sel{position:relative}
 .sw-sel select{height:32px;border:1px solid #dcdfe6;border-radius:4px;background:#fff;color:#303133;font-size:13px;padding:0 28px 0 11px;outline:none;appearance:none;-webkit-appearance:none;cursor:pointer;transition:border-color .15s}
 .sw-sel select:hover{border-color:#c0c4cc}
@@ -1128,7 +1137,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <h3>5.4 停班学习（停岗培训）</h3>
         <p>4 指标卡（培训任务（当前筛选）/ 学习中 / 已复岗 / 平均考试成绩，均分 &lt; 60 警示色）。</p>
         <h4>创建培训任务</h4>
-        <p>从台账「组织学习」或本页「创建停班培训任务」进入：按违规记录逐条分行勾选（同人多条分行、级别标色，支持分页选择），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
+        <p>从台账「组织学习」或本页「创建停班培训任务」进入：按违规记录逐条分行勾选（同人多条分行、级别标色，支持分页选择，每页 5/10/20 条可切），填写<strong>停班起止日期</strong>（日期区间）与<strong>帮教人</strong>（必填）批量创建。培训时长按起止日期自动计算；制度规定一般三违 3 天 / 严重三违 7 天作默认参照（选择表单提示口径）。</p>
         <h4>考试与复岗</h4>
         <p>任务详情「登记进度」录入考试成绩（0–100 整数），双按钮人工判定：<strong>「不合格，继续学习」</strong>（红，留班补考）与<strong>「合格，确认复岗」</strong>（绿，状态置已复岗）；每次成绩均记入历史考试时间轴。</p>
         <h4>列表与导出</h4>
@@ -4115,29 +4124,31 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     <template #footer><el-button @click="voidD.visible=false">取消</el-button><el-button type="danger" @click="confirmVoid">确认作废</el-button></template>
   </el-dialog>
 
-  <!-- 弹窗：创建停班学习 -->
-  <el-dialog v-model="sn.visible" title="创建停岗培训任务" width="860px" :close-on-click-modal="false">
+  <!-- 弹窗：创建停班学习（2026-12-04 布局规范：培训安排 2 列 → 记录区标题/筛选工具条 → 表格 → 分页含每页条数） -->
+  <el-dialog v-model="sn.visible" title="创建停岗培训任务" width="880px" class="sw-study-dlg" :close-on-click-modal="false">
+    <el-form label-position="top" @submit.prevent>
+      <div class="sw-form-grid">
+        <div class="sw-dlg-title full">培训安排</div>
+        <el-form-item label="停班起止日期" required><el-date-picker v-model="sn.form.range" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始日期" end-placeholder="结束日期" style="width:100%"/></el-form-item>
+        <el-form-item label="帮教人" required><el-input v-model="sn.form.coach" maxlength="20" placeholder="如：刘安邦（包保技术员）"/></el-form-item>
+      </div>
+    </el-form>
+    <div class="sw-pick-hd"><b>待培训违规记录</b><span class="cnt">已选 <em>{{snSel.length}}</em> 条</span></div>
     <div class="sw-filterbar">
-      <div class="sw-fitem"><span class="sw-flabel">三违级别</span><el-select v-model="sn.lv" style="width:130px"><el-option label="全部" value="全部"/><el-option label="一般三违" value="一般三违"/><el-option label="严重三违" value="严重三违"/></el-select></div>
-      <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="sn.dept" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="d in snDepts" :key="d" :label="d" :value="d"/></el-select></div>
-      <div class="sw-fitem" style="width:200px"><el-input v-model="sn.kw" clearable placeholder="人员姓名关键词"/></div>
+      <div class="sw-fitem"><span class="sw-flabel">三违级别</span><el-select v-model="sn.lv" style="width:130px" @change="snPage=1"><el-option label="全部" value="全部"/><el-option label="一般三违" value="一般三违"/><el-option label="严重三违" value="严重三违"/></el-select></div>
+      <div class="sw-fitem"><span class="sw-flabel">部门</span><el-select v-model="sn.dept" style="width:130px" @change="snPage=1"><el-option label="全部" value="全部"/><el-option v-for="d in snDepts" :key="d" :label="d" :value="d"/></el-select></div>
+      <div class="sw-fitem" style="width:180px"><el-input v-model="sn.kw" clearable placeholder="人员姓名关键词" @input="snPage=1"/></div>
     </div>
-    <div class="sw-form-grid" style="margin-top:10px">
-      <el-form-item label="停班起止日期" required><el-date-picker v-model="sn.form.range" type="daterange" value-format="YYYY-MM-DD" range-separator="至" start-placeholder="开始" end-placeholder="结束" style="width:100%"/></el-form-item>
-    </div>
-    <el-form-item label="帮教人" required><el-input v-model="sn.form.coach" maxlength="20" placeholder="如：刘安邦（包保技术员）"/></el-form-item>
-    <div class="sw-sub" style="margin:4px 0 6px"><b>待培训违规记录</b></div>
-    <el-table v-if="sn.visible" ref="snTableRef" :data="snRowsPage" row-key="id" size="small" max-height="240" :span-method="snSpan" :cell-style="{verticalAlign:'top'}" @row-click="snRowClick" @selection-change="snSel=$event" style="width:100%">
+    <el-table v-if="sn.visible" ref="snTableRef" :data="snRowsPage" row-key="id" max-height="340" :span-method="snSpan" :cell-style="{verticalAlign:'top'}" @row-click="snRowClick" @selection-change="snSel=$event" style="width:100%">
       <el-table-column type="selection" width="44" reserve-selection/>
       <el-table-column prop="person" label="姓名" width="100"/>
       <el-table-column prop="team" label="部门" width="110"/>
       <el-table-column label="三违级别" width="110"><template #default="s"><el-tag size="small" :type="s.row.tag">{{s.row.lv}}</el-tag></template></el-table-column>
-      <el-table-column label="违反条款" show-overflow-tooltip><template #default="s">{{stdBrief(s.row.code)}}</template></el-table-column>
+      <el-table-column label="违反条款" show-overflow-tooltip><template #default="s">{{stdText(s.row.code)}}</template></el-table-column>
       <el-table-column label="登记日期" width="110"><template #default="s">{{s.row.date}}</template></el-table-column>
     </el-table>
-    <el-pagination v-if="snRowsAll.length>5" v-model:current-page="snPage" :page-size="5" :total="snRowsAll.length" layout="total, prev, pager, next" background small style="margin-top:8px"/>
+    <el-pagination v-model:current-page="snPage" v-model:page-size="sn.size" :page-sizes="[5,10,20]" :total="snRowsAll.length" layout="total, sizes, prev, pager, next" background small @size-change="snPage=1"/>
     <template #footer>
-      <span style="float:left;line-height:32px;color:#606266;font-size:13px">已选 {{snSel.length}} 条</span>
       <el-button @click="sn.visible=false">取消</el-button>
       <el-button type="primary" @click="confirmStudyNew">批量创建任务</el-button>
     </template>
@@ -4763,8 +4774,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         ElMessage.success('记录 '+voidD.r.id+' 已作废（留痕）。');
       }
 
-      /* 弹窗：停班学习（按人员批量创建；人员列表分页 5/页，勾选跨页保留） */
-      var sn=reactive({visible:false,lv:'全部',dept:'全部',kw:'',form:{start:'',end:'',coach:'刘安邦（包保技术员）'}});
+      /* 弹窗：停班学习（按人员批量创建；人员列表分页 5/页起、可切每页条数，勾选跨页保留） */
+      var sn=reactive({visible:false,lv:'全部',dept:'全部',kw:'',size:5,form:{start:'',end:'',coach:'刘安邦（包保技术员）'}});
       var snCands=computed(function(){
         return store.records.filter(function(r){
           if(r.invalid||store.studies.some(function(s){return s.recordId===r.id}))return false;
@@ -4790,8 +4801,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         }).sort(function(a,b){return a.person.localeCompare(b.person,'zh')||b.date.localeCompare(a.date)});
       });
       var snRowsPage=computed(function(){
-        var total=snRowsAll.value.length,max=Math.max(1,Math.ceil(total/5)),p=Math.min(snPage.value,max);
-        return snRowsAll.value.slice((p-1)*5,p*5);
+        var total=snRowsAll.value.length,max=Math.max(1,Math.ceil(total/sn.size)),p=Math.min(snPage.value,max);
+        return snRowsAll.value.slice((p-1)*sn.size,p*sn.size);
       });
       /* 同人分组：姓名/部门列首行 rowspan、后续行 0 */
       function snSpan(param){
@@ -4813,7 +4824,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       function openStudyNewDlg(prefRec){
         if(!snCands.value.length){ElMessage.info('暂无未关联培训任务的一般 / 严重三违记录。');return}
         sn.form={range:[S.curMonth()+'-12',S.curMonth()+'-14'],coach:''};
-        sn.lv='全部';sn.dept='全部';sn.kw='';snPage.value=1;snSel.value=[];
+        sn.lv='全部';sn.dept='全部';sn.kw='';sn.size=5;snPage.value=1;snSel.value=[];
         sn.visible=true;
         if(prefRec){nextTick(function(){
           var row=snRowsAll.value.filter(function(x){return x.id===prefRec})[0];
