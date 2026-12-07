@@ -1682,6 +1682,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     function fmtMoney(n){return String(n)+' 元'}
     function monthOf(d){return d.slice(0,7)}
     function curMonth(){return '2026-11'}
+    /* 演示基准日 = 台账最新一条登记日（2026-11-08）。演示数据冻结在 11 月，日期默认值必须跟它走，
+       否则系统日期进入 12 月后，新登记会把重复违规 30 天窗口锚点推到 12 月，11 月待处置预警被清空。 */
+    function today(){return '2026-11-08'}
     /* 上一个月（跨年安全）：'2026-01' → '2025-12' */
     function prevMonth(m){
       m=m||curMonth();
@@ -1860,7 +1863,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(applied)return {applied:true,msg:'该当事人已确认重复违规（违反 '+hit.codes.length+' 项条款、共 '+hit.count+' 次）。'+p.basis+' 本单'+p.ticketNote+'。'};
       return {applied:false,msg:'该当事人存在待处置重复违规预警（'+hit.count+' 次），请核实后再开单。'};
     }
-    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,prevMonth:prevMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,isGroup:isGroup,isWorker:isWorker,canWrite:canWrite,pcRole:pcRole,download:download,downloadXlsx:downloadXlsx,downloadXlsxSheets:downloadXlsxSheets,pieItems:pieItems,donutSvg:donutSvg,lvColor:lvColor,
+    return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,today:today,prevMonth:prevMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,isGroup:isGroup,isWorker:isWorker,canWrite:canWrite,pcRole:pcRole,download:download,downloadXlsx:downloadXlsx,downloadXlsxSheets:downloadXlsxSheets,pieItems:pieItems,donutSvg:donutSvg,lvColor:lvColor,
       rvProfile:rvProfile,rvKeyLabel:rvKeyLabel,rvList:rvList,rvForPerson:rvForPerson};
   })();
 })();
@@ -2342,7 +2345,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         if(!punisher){markErr(root,'punisher');bad=true}
         if(!time){markErr(root,'happen');bad=true}
         if(!date){markErr(root,'time');bad=true}
-        else{if(date>new Date().toISOString().slice(0,10)){markErr(root,'time','考核日期不能晚于当前日期');bad=true}}
+        else{if(date>S.today()){markErr(root,'time','考核日期不能晚于当前日期');bad=true}}
         if(!place){markErr(root,'place');bad=true}
         if(!code){markErr(root,'code');bad=true}
         if(!prof){markErr(root,'prof');bad=true}
@@ -2371,7 +2374,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         askRvApp(person);
       });
     var dsel=document.querySelector('.modal-body [data-sw-f="date"]');
-    if(dsel&&!dsel.value)dsel.value=new Date().toISOString().slice(0,10);
+    if(dsel&&!dsel.value)dsel.value=S.today();
     /* 草稿继续编辑：回填已保存内容 */
     if(draft){
       var r2=document.querySelector('.modal-body');
@@ -2479,7 +2482,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       set('person','张卫国（掘进工）','张卫国');
       set('punisher','朱孔令（安监科）','朱孔令');
       var t1=gv('time');if(t1)t1.value='08:00';
-      gv('date').value=new Date().toISOString().slice(0,10);
+      gv('date').value=S.today();
       var gsel=function(k,val){var n=gv(k);if(n)n.value=val};
       gsel('source','矿自查');gsel('method','现场查处');gsel('prof','采掘');gsel('stype','违反劳动纪律');
       set('place','1470 回风大巷','1470 回风大巷');
@@ -4506,7 +4509,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   var createApp=Vue.createApp,reactive=Vue.reactive,computed=Vue.computed,watch=Vue.watch,ref=Vue.ref,nextTick=Vue.nextTick;
   var ElMessage=ElementPlus.ElMessage;
   var ElMessageBox=ElementPlus.ElMessageBox;
-  function today(){return new Date().toISOString().slice(0,10)}
+  function today(){return S.today()}
   function payGroupOf(r){return r.invalid?'已作废':r.pay}
 
   var app=createApp({

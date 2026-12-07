@@ -462,7 +462,7 @@ step(gHistTxt.includes('昌兴煤矿 · 归档') && gHistTxt.includes('4120 / 41
 step((await page.locator('#appPage .sq-iss-card').count()) === 2, '昌兴历史结果问题清单 2 条（与红果隔离）');
 await page.locator('#toPc').click(); await sleep(500);
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
-await switchRole('mine');
+await switchRole('safety');
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '切回煤矿：双全日菜单恢复 6 项');
 // 集团找回菜单回归（2026-11-25）：集团端进入包保/三大清单为只读浏览
 await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600);
