@@ -3,7 +3,7 @@
 > **快照：2026-12-07　|　HEAD：以 `git log -1` 为准（2026-12-07「交接文档重写 + 演示基准日修复」）**
 > 读者：接手的 AI / 工程师。本文是**现状快照 + 代码地图 + 操作手册 + 坑位清单**；根目录 `AGENTS.md` 是**长期约定**；侧栏内置 PRD 是**业务口径**。三者冲突时以本文为准，并顺手把 AGENTS 改对。
 > 上一版快照 2026-12-01；本版补齐 12-04 角色三档 / 台账 9 列 / 12-05 批量打分 / PRD 独立页 / 消息中心，并修正了过时的“两档角色”“8 步演示”等口径。
-> 当前所有功能已 commit 并发布（Axhub pid 328）；仓库**没有配置 git remote**，交付靠本地仓库 + Axhub 线上地址。
+> 当前所有功能已 commit 并发布（Axhub pid 328 + GitHub）；GitHub 为 **public** 仓库，`origin/main` 已同步。
 
 ---
 
@@ -39,7 +39,7 @@ npm run test:guide          # 三违 10 步演示引导回归
 ### 0.3 改动流程（固定动作，别跳步）
 
 ```
-改 src/*.html → npm run build → 起 4181 预览自查 → 跑 §0.1 全套 → 中文 commit → npm run publish:axhub
+改 src/*.html → npm run build → 起 4181 预览自查 → 跑 §0.1 全套 → 中文 commit → npm run publish:axhub → git push origin main
 ```
 
 - `邦达集团三违管理Demo.html` 是**构建产物，禁止手改**。
@@ -459,10 +459,10 @@ shell-head.html
 
 ## 12. Git、发布与工作区
 
-- HEAD：2026-12-07 交接文档提交（以 `git log -1` 为准）。仓库**无 remote**，本地 commit 即交付。
-- 工作区：干净（仅 `.workbuddy/` 未跟踪，是 WorkBuddy 工作区数据，**不要提交/删除**）。本轮已修 `tests/sq.mjs` 角色选择器与演示基准日，并发布 pid 328。
-- `docs/` 里有用户提供的真实资料（`双全日检查表/` 50 份、`双全日与三违管理/` 矿方文件、PPT、调研录音转写），已在 12-04 提交；仓库因此约 356 MB。**不要继续往 git 里塞大二进制**。
-- 发布：`npm run publish:axhub`（pid 328）；Token 在钥匙串，勿打印。
+- GitHub：https://github.com/daybreak430/bangda-sanwei-management（**public**，`origin`，`main` 跟踪 `origin/main`）。2026-12-07 首次推送。
+- 历史重写（2026-12-07）：两个超过 GitHub 100MB 单文件限制的原始媒体已从**全部历史**移除——`docs/第5组、10月份双全日总结汇报.pptx`（116MB）与 `docs/调研/集团公司调研/煤矿安全系统功能沟通会.m4a`（115MB）。**本地文件保留并已加入 `.gitignore`**；完整旧历史备份在仓库父目录 `../bangda-sanwei-full-20261207.bundle`，原始媒体备份在 `../bangda-large-media-backup/`。不要把它们重新提交进 git。
+- 工作区：干净（仅 `.workbuddy/` 未跟踪，是 WorkBuddy 工作区数据，**不要提交/删除**）。`.git` 重写后约 13MB；`docs/` 工作区约 232MB（含上述本地保留媒体）。**不要继续往 git 里塞大二进制。**
+- 发布：`npm run publish:axhub`（pid 328）；Token 在钥匙串，勿打印。提交后 `git push origin main`。
 - 提交信息用中文，格式「类型：修改内容」；每批「构建→测试全绿→commit→publish」一气呵成，不等催。
 
 ---

@@ -6,5 +6,6 @@
 - 构建：`npm run build`（`src/` 三片段 + vendor 内联 → 单文件产物，自包含无外部依赖）
 - 基线：`npm run check` / `npm run test:browser` / `node tests/cascade.mjs` / `npm run test:sq` / `npm run test:guide`
 - 发布：`npm run publish:axhub`（线上 http://jtb.boilyun.cn:61000/pro/5SKAVgdksOp/）
+- GitHub：https://github.com/daybreak430/bangda-sanwei-management
 
 `邦达集团三违管理Demo.html` 是构建产物，禁止手改；改动一律进 `src/`。
