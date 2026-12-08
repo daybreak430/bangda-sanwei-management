@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="2147c894f7">
+<meta name="bd-build" content="c7d8a9e4ab">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -2346,7 +2346,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       store.ui.dept=S.isDept();
       /* 普通职工隐藏总览：当前停在总览时跳到台账，并重绘侧栏菜单 */
       if(store.ui.role==='worker'&&store.ui.page==='三违总览')store.ui.page='三违台账';
-      renderSide();
+      /* 只重绘「当前模块」的侧栏：三违 renderSide 会向共用 .sidebar 追加 .qa-sw-side，
+         在双全日/基本信息模块下执行会与在位侧栏双挂（双全日切角色后左侧变成三违菜单的根因） */
+      if(!window.qaCurTab||window.qaCurTab==='三违管理')renderSide();
       if(window.SQStore){
         window.SQStore.ui.role=store.ui.role;
         if(store.ui.role==='group'){var HID=['检查表','三大清单','包保管理'];
@@ -10414,6 +10416,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
 
   var nav=document.getElementById('pcNav');
   var curTab='三违管理';
+  window.qaCurTab=curTab; /* 当前顶部模块（三违管理/双全日/基本信息）：供各模块判断是否该重绘自己的侧栏 */
   function renderPcNav(){
     nav.innerHTML=TABS.map(function(x){
       var act=(x.t===curTab&&!x.off);
@@ -10423,7 +10426,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   /* 顶部标签切换：三违管理 / 双全日 / 基本信息 = 三个模块；其余禁用 */
   function switchTab(t){
     if(t===curTab)return;
-    curTab=t;renderPcNav();
+    curTab=t;window.qaCurTab=t;renderPcNav();
     var sq=document.getElementById('sqPage'),main=document.getElementById('main'),bp=document.getElementById('basePage');
     if(t==='双全日'){
       if(window.qaExitSanwei)window.qaExitSanwei();

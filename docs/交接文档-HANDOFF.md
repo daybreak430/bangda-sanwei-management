@@ -411,6 +411,7 @@ shell-head.html
 - 弹层打开期间隐藏演示 FAB（`body:has(.el-overlay:not([style*="display: none"]))`）。
 - 改样式先删同选择器的旧根规则，再改，不叠覆盖层；有无 `body.app-on` 前缀两套规则要一起清。
 - 侧栏三套（三违/双全日/基本信息）共用 `.qa-sw-side` 与 `sw-mode`，切模块必须成对 remove 另一侧，否则侧栏叠加。
+- **角色胶囊切换（2026-12-08）**：`qa-role-switch` 消息处理只能重绘当前模块的侧栏（`window.qaCurTab` 判定）。三违 `renderSide()` 会往共用 `.sidebar` 追加 `.qa-sw-side`，在双全日/基本信息模块下无条件调用会把在位侧栏挤出/叠成三违菜单（双全日点角色胶囊左侧变三违菜单的根因）。
 
 ### 数据 / 业务
 

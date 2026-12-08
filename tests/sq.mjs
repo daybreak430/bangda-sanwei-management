@@ -414,6 +414,8 @@ step((await page.locator('#sqApp .sq-metrics article').first().textContent()).in
 // 角色权限：集团=跨矿只读 + 督办（PC）
 const switchRole = async (role) => { await page.locator('#pcUser').click(); await sleep(250); await page.locator('.pc-user-item[data-role="' + role + '"]').click(); await sleep(700); };
 await switchRole('group');
+/* 2026-12-08：角色切换只重绘当前模块侧栏——双全日下曾把三违侧栏追加到同一 .sidebar，左侧菜单被换成三违 */
+step((await page.locator('.sidebar .qa-sw-side').count()) === 1 && (await page.locator('.sidebar .qa-sw-side-title').textContent()) === '双全日', '双全日模块切角色：侧栏仍为双全日（不与三违菜单双挂）');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="双全日总览"]').click(); await sleep(400);
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '集团端双全日菜单 6 项（2026-11-25 找回：地点检查表/三大清单/包保管理对集团可见，页面写操作按 isGroup 只读）');
 step((await page.locator('#sqApp .page-title h1').textContent()) === '集团总览', '集团工作台为集团总览');

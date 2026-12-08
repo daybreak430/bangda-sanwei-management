@@ -1964,7 +1964,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       store.ui.dept=S.isDept();
       /* 普通职工隐藏总览：当前停在总览时跳到台账，并重绘侧栏菜单 */
       if(store.ui.role==='worker'&&store.ui.page==='三违总览')store.ui.page='三违台账';
-      renderSide();
+      /* 只重绘「当前模块」的侧栏：三违 renderSide 会向共用 .sidebar 追加 .qa-sw-side，
+         在双全日/基本信息模块下执行会与在位侧栏双挂（双全日切角色后左侧变成三违菜单的根因） */
+      if(!window.qaCurTab||window.qaCurTab==='三违管理')renderSide();
       if(window.SQStore){
         window.SQStore.ui.role=store.ui.role;
         if(store.ui.role==='group'){var HID=['检查表','三大清单','包保管理'];

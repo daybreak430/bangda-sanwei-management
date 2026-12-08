@@ -67,6 +67,7 @@
 
   var nav=document.getElementById('pcNav');
   var curTab='三违管理';
+  window.qaCurTab=curTab; /* 当前顶部模块（三违管理/双全日/基本信息）：供各模块判断是否该重绘自己的侧栏 */
   function renderPcNav(){
     nav.innerHTML=TABS.map(function(x){
       var act=(x.t===curTab&&!x.off);
@@ -76,7 +77,7 @@
   /* 顶部标签切换：三违管理 / 双全日 / 基本信息 = 三个模块；其余禁用 */
   function switchTab(t){
     if(t===curTab)return;
-    curTab=t;renderPcNav();
+    curTab=t;window.qaCurTab=t;renderPcNav();
     var sq=document.getElementById('sqPage'),main=document.getElementById('main'),bp=document.getElementById('basePage');
     if(t==='双全日'){
       if(window.qaExitSanwei)window.qaExitSanwei();
