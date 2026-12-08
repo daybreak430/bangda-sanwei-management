@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="4d7a7a81fa">
+<meta name="bd-build" content="da018a9f42">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -9452,7 +9452,6 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       +'<div class="sub">红果煤矿 · '+esc(g.name)+'（组长 '+esc(g.leader)+'） · 快照 '+esc(p.snapshot||'未发布')+'</div>'
       +'<div class="pg"><i style="width:'+pct+'%"></i></div>'
       +'<div class="pgt"><span>地点 '+pr.donePlaces+' / '+pr.places+'</span><span>检查项 '+pr.done+' / '+pr.items+'</span></div></div>';
-    html+='<button class="sq-adjust" data-sqapp="prefetch"><svg class="icon"><use href="#i-download"/></svg>'+(SQAPP.prefetched?'已预下载检查表':'预下载本组检查表（断网可用）')+'</button>';
     html+='<div class="sq-sec-t">检查地点</div>';
     html+=g.places.map(function(x){
       var pr2=progressOf(x.place),pct2=pr2.total?Math.round(pr2.done/pr2.total*100):0;
@@ -10071,7 +10070,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚');setVal(fieldInput('整改建议'),'安设隔水棚，将淋水引至排水沟')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',waitClose:'登记问题'},
     {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'切到「三违（双全日来源）」：只读汇总视图，登记 / 开单 / 缴纳在三违管理模块完成。',waitTab:'三违'},
     {mode:'pc',page:'双全日总览',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；此视图只读——登记 / 开单 / 缴纳 / 停班统一在三违管理模块完成（页内「去三违模块」跳转）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
-    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},
+    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；进入即自动预下载本组检查表（断网可查），地点清单有更新时点「重新同步地点」刷新。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 实测排查 · 请点「开始检查」',desc:'请点击第一处地点「1470回风大巷」的「继续检查」按钮，进入逐项检查。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 实测排查 · 逐项确认',desc:'子系统可一键「全部符合」（演示可用「模拟符合」整点快速通过）；逐条点「符合 / 不符合」；发现不符合点「不符合」，填现状描述+整改建议并拍照取证。'},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页复核（可编辑 / 删除不符合项）并横屏签字提交；本组即结束，进入各组汇总与检查结果。'},
