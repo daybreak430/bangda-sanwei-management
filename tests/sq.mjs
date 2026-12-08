@@ -74,7 +74,7 @@ const mbTxt = await page.locator('.el-message-box').textContent();
 step(mbTxt.includes('覆盖') && /其余 \d+ 个地点/.test(mbTxt), '复制到同类型二次确认说明影响与后果');
 await page.locator('.el-message-box__btns button', { hasText: '取消' }).click(); await sleep(300);
 const bdl = page.waitForEvent('download', { timeout: 10000 });
-await page.locator('#sqApp .page-title button', { hasText: '生成并导出检查表' }).click(); await sleep(500);
+await page.locator('#sqApp .sq-table-ops button', { hasText: '生成并导出检查表' }).click(); await sleep(500);
 step(/双全日检查表-采面-\d{4}-\d{2}\.xlsx$/.test((await bdl).suggestedFilename()), '批量生成检查表导出 Excel（一地点一 sheet）');
 step((await page.locator('.el-message').last().textContent()).includes('4 个地点检查表'), '批量生成提示地点数');
 
@@ -200,8 +200,8 @@ step(sysTxt.includes('供电系统') && !sysTxt.includes('顶板管理系统'), 
 await page.locator('#sqApp .el-tab-pane:visible .sw-filterbar input').fill('');
 await sleep(300);
 // 系统清单表单（2026-11-26）：新增主系统（无层级字段）/ 新增子系统「所属主系统」为下拉
-step((await page.locator('#sqApp .page-title button', { hasText: '新增主系统' }).count()) === 1, '系统清单入口为「新增主系统」');
-await page.locator('#sqApp .page-title button', { hasText: '新增主系统' }).click(); await sleep(400);
+step((await page.locator('#sqApp .sq-table-ops button', { hasText: '新增主系统' }).count()) === 1, '系统清单入口为「新增主系统」');
+await page.locator('#sqApp .sq-table-ops button', { hasText: '新增主系统' }).click(); await sleep(400);
 const sysDlgLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
 step(!sysDlgLabels.includes('层级') && sysDlgLabels.includes('名称'), '新增主系统表单无「层级」字段');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
@@ -212,7 +212,7 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 await page.locator('#sqApp .el-tabs__item', { hasText: '设施设备清单' }).click(); await sleep(300);
 step((await page.locator('#sqApp .el-tab-pane:visible .el-table__row').count()) > 0, '设施设备清单有数据');
 // 设施设备表单（2026-11-26）：使用地点/责任人改级联可搜索
-await page.locator('#sqApp .page-title button', { hasText: '新增设备设施' }).click(); await sleep(400);
+await page.locator('#sqApp .sq-table-ops button', { hasText: '新增设备设施' }).click(); await sleep(400);
 step((await page.locator('#sqApp .el-dialog:visible .el-cascader').count()) === 2, '设备表单：使用地点与责任人为级联选择器');
 await page.locator('#sqApp .el-dialog:visible .el-form-item', { hasText: '使用地点' }).locator('.el-cascader').click(); await sleep(400);
 const placeLv1 = (await page.locator('.el-cascader__dropdown:visible .el-cascader-node__label').allTextContents()).map(t=>t.trim());
@@ -238,7 +238,7 @@ step((await page.locator('#sqApp .el-drawer:visible').textContent()).includes('�
 await page.locator('#sqApp .el-drawer:visible button', { hasText: '下载' }).click(); await sleep(400);
 step((await page.locator('.el-message').last().textContent()).includes('演示附件'), '演示附件下载提示');
 await page.locator('#sqApp .el-drawer:visible .el-drawer__close-btn').click(); await sleep(400);
-await page.locator('#sqApp .page-title button', { hasText: '新增制度' }).click(); await sleep(400);
+await page.locator('#sqApp .sq-table-ops button', { hasText: '新增制度' }).click(); await sleep(400);
 step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('附件'), '新增制度表单含附件上传');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(400);
@@ -473,10 +473,10 @@ await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(600
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="group"]').click(); await sleep(600);
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(500);
-step((await page.locator('#sqApp .page-title button', { hasText: '新增包保' }).count()) === 0, '集团端包保页无新增包保按钮（只读）');
+step((await page.locator('#sqApp .sq-table-ops button', { hasText: '新增包保' }).count()) === 0, '集团端包保页无新增包保按钮（只读）');
 step((await page.locator('#sqApp .el-table:visible .el-table__row').first().textContent()).includes('只读'), '集团端包保行内操作显示只读');
 await page.locator('.qa-sw-side-nav button[data-sq-menu="三大清单"]').click(); await sleep(500);
-step((await page.locator('#sqApp .page-title button', { hasText: '新增' }).count()) === 0, '集团端三大清单无新增入口（只读）');
+step((await page.locator('#sqApp .sq-table-ops button', { hasText: '新增' }).count()) === 0, '集团端三大清单无新增入口（只读）');
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="safety"]').click(); await sleep(500);
 await page.locator('#toApp').click(); await sleep(600);
@@ -497,7 +497,7 @@ await page.locator('#sqApp .el-table:visible .el-table__row').first().locator('b
 step((await tipT()).includes('纸质 8 列口径'), '预览打开后自动进入讲解并模拟推进');
 await page.locator('#sqApp .el-drawer:visible button', { hasText: '关闭' }).first().click(); await sleep(900);
 step((await tipT()).includes('新建月度计划'), '关闭预览后自动进入新建计划');
-await page.locator('#sqApp .page-title button').first().click(); await sleep(1000);
+await page.locator('#sqApp .sq-table-ops button').first().click(); await sleep(1000);
 step((await tipT()).includes('关键字段'), '计划表单打开后进入字段讲解');
 const filled = await page.evaluate(() => {
   const ds = document.querySelectorAll('#sqApp .el-dialog');

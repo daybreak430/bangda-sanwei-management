@@ -473,17 +473,21 @@ await page.locator('#sqApp .el-table__row .el-link', { hasText: '王守业' }).f
 step((await page.locator('#sqApp .el-drawer:visible .el-table__row').count()) === 1, '按包保人查看（抽屉）：王守业负责范围 1 项');
 step((await page.locator('#sqApp .el-drawer:visible').textContent()).includes('1470回风大巷'), '详情含包保对象');
 await page.locator('#sqApp .el-drawer:visible .el-drawer__close-btn').click(); await sleep(400);
-await page.locator('#sqApp .page-head button, #sqApp .page-title button', { hasText: '新增包保' }).first().click(); await sleep(500);
+await page.locator('#sqApp .sq-table-ops button', { hasText: '新增包保' }).first().click(); await sleep(500);
 const pkgRbs = (await page.locator('#sqApp .el-dialog:visible .el-radio-button').allTextContents()).map(t=>t.trim());
 step(pkgRbs.filter(t=>['巷道','设备','网格区域'].includes(t)).length === 3, '新增包保：对象类型三类（网格区域/巷道/设备）');
 const laneDlgLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
-step(laneDlgLabels.includes('巷道名称（地点清单）') && laneDlgLabels.includes('类型') && laneDlgLabels.includes('巷道长度（米）') && laneDlgLabels.includes('巷道用途'), '巷道包保字段：名称级联 + 类型回填 + 长度 + 用途');
+step(laneDlgLabels.includes('所属网格区域') && laneDlgLabels.includes('巷道名称（地点清单）') && laneDlgLabels.includes('类型') && laneDlgLabels.includes('巷道长度（米）') && laneDlgLabels.includes('巷道用途'), '巷道包保字段：所属网格区域 + 名称级联 + 类型回填 + 长度 + 用途');
 await page.locator('#sqApp .el-dialog:visible .el-radio-button', { hasText: '网格区域' }).click(); await sleep(400);
 const gridLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
 step(gridLabels.includes('网格区域名称') && !gridLabels.includes('巷道用途'), '网格区域包保字段：名称 + 包保人');
 await page.locator('#sqApp .el-dialog:visible .el-radio-button', { hasText: '设备' }).click(); await sleep(400);
 const devLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
-step(devLabels.includes('设备名称（设施设备清单）'), '设备包保字段：名称取自设施设备清单');
+step(devLabels.includes('设备名称（设施设备清单）') && devLabels.includes('所属网格区域'), '设备包保字段：所属网格区域 + 名称取自设施设备清单');
+await page.locator('#sqApp .el-dialog:visible .el-form-item', { hasText: '所属网格区域' }).locator('.el-select').click(); await sleep(350);
+await page.locator('.el-select-dropdown__item:visible', { hasText: '采煤工作面片区' }).first().click(); await sleep(400);
+const devLabels2 = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
+step(devLabels2.includes('所属巷道'), '设备挂片区时必须选择所属巷道（三级归属）');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(500);
 

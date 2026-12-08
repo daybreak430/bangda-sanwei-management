@@ -5653,6 +5653,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-metrics article.warn b{color:#d4380d}
 .sq-metrics article.ok b{color:#0f8a5f}
 .sq-ct-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:4px 0 12px}
+/* 页面主操作与导入导出统一放表格上方左侧工具行（与三违管理 .sw-table-bar 同口径），页头右上角不再放按钮 */
+.sq-table-bar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:0 0 10px}
+.sq-table-bar .el-pagination{margin:0}
+.sq-table-ops{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.sq-table-ops .sep{width:1px;height:16px;background:#e6e9ef;margin:0 2px}
 .sq-ct-toolbar .sp{flex:1}
 .sq-type-tabs{display:flex;gap:6px;flex-wrap:wrap}
 .sq-type-tabs button{height:32px;padding:0 14px;border:1px solid #dcdfe6;background:#fff;border-radius:16px;color:#4e5969;font-size:13px;cursor:pointer}
@@ -5693,8 +5698,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-ct-summary{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 8px;font-size:12.5px;color:#8a97a8}
 .sq-std-text{line-height:1.65;color:#303133;font-size:13px}
 /* 包保对象树（2026-11-26 D1 分组头+数据行）：分组行浅底加粗，数据行轻量，空列统一「—」 */
-.pkg-tree-bar{display:flex;align-items:center;justify-content:flex-end;gap:14px;margin:0 0 8px}
-.pkg-tree-tip{margin-right:auto;color:#8e95a2;font-size:12px}
+.pkg-tree-bar{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin:0 0 8px}
+.pkg-tree-tip{margin-left:auto;color:#8e95a2;font-size:12px}
 .pkg-obj{display:inline-flex;align-items:center;gap:6px;max-width:calc(100% - 20px);vertical-align:middle}
 .pkg-obj-name{font-size:13.5px;color:#1f2328;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .pkg-obj-name.is-zone{font-size:14px;font-weight:500}
@@ -5874,41 +5879,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 <script type="text/x-template" id="sq-tpl">
 <div class="sq-pc">
   <div class="crumb">双全日 / <strong>{{pageTitle}}</strong></div>
-  <div v-if="isGroup" class="sw-filterbar" style="margin:0 0 4px">
-    <div class="sw-fitem"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:150px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
-    <span class="qa-dim" style="font-size:12px">集团视角：按煤矿过滤当前页清单数据（检查表/标准等矿级底数以红果为主库）</span>
-  </div>
   <div class="page-title">
     <div><h1>{{pageTitle}}</h1></div>
-    <div class="sq-actions">
-      <template v-if="page==='检查表'">
-        <el-button v-if="!isGroup" type="primary" @click="batchGen">生成并导出检查表</el-button>
-      </template>
-      <template v-else-if="page==='检查标准'">
-        <template v-if="!isGroup">
-          <el-button @click="importStd">导入 Excel</el-button>
-          <el-button type="primary" @click="stdAdd">新增标准</el-button>
-        </template>
-      </template>
-      <template v-else-if="page==='月度计划'">
-        <template v-if="!isGroup">
-          <el-button type="primary" @click="planAdd">新建计划</el-button>
-        </template>
-      </template>
-      <template v-else-if="page==='三大清单'">
-        <template v-if="clTab==='system'">
-          <el-button v-if="!isGroup" @click="importSysCsv">导入 CSV</el-button>
-          <el-button @click="exportSystems">导出</el-button>
-          <el-button v-if="!isGroup" type="primary" @click="sysAddSys">新增主系统</el-button>
-        </template>
-        <el-button v-if="clTab==='equipment'" @click="exportEquip">导出</el-button>
-        <el-button v-if="clTab!=='system'&&!isGroup" type="primary" @click="clAdd">新增{{clTab==='equipment'?'设备设施':'制度'}}</el-button>
-      </template>
-      <template v-else-if="page==='包保管理'">
-        <el-button @click="exportPkg">导出划分表</el-button>
-        <el-button v-if="!isGroup" type="primary" @click="pkgAdd()">新增包保</el-button>
-      </template>
-    </div>
   </div>
 
   <!-- 总览 -->
@@ -5946,6 +5918,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </section>
         <section class="page-card" style="margin-top:14px">
           <div class="sw-sub" style="margin:0 0 10px"><b>跨矿问题隐患（{{issRows.length}}）</b><span class="qa-dim" style="margin-left:8px;font-size:12px">原问题隐患菜单并入总览，督办在此进行</span><el-button size="small" type="primary" style="margin-left:auto" @click="issAddGroup">代矿登记问题</el-button></div>
+          <div class="sw-filterbar">
+            <div class="sw-fitem"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
+          </div>
           <el-table :data="issRows" size="small" style="width:100%">
             <el-table-column prop="mine" label="煤矿" width="110"><template #default="s">{{s.row.mine||'红果煤矿'}}</template></el-table-column>
             <el-table-column prop="date" label="日期" width="100"/>
@@ -6138,6 +6113,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <!-- 检查表：地点 × 关联子系统（就地配置，不再用 tab 切三块） -->
   <section v-else-if="page==='检查表'">
     <div class="sq-ct-toolbar">
+      <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
       <div class="sq-type-tabs">
         <button :class="{active:ctType==='全部'}" @click="ctType='全部'">全部</button>
         <button v-for="t in placeTypes" :key="t" :class="{active:ctType===t}" @click="ctType=t">{{t}}</button>
@@ -6147,6 +6123,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <span class="qa-dim">地点取自「基本信息 · 地点清单」，此处只配检查表不重复维护地点</span>
     </div>
     <section class="page-card" data-sq-guide="places">
+      <div class="sq-table-bar">
+        <div class="sq-table-ops">
+          <el-button v-if="!isGroup" type="primary" @click="batchGen">生成并导出检查表</el-button>
+        </div>
+        <span class="qa-dim" style="font-size:12px">{{placeRows.length}} 个地点</span>
+      </div>
       <el-table :data="placeRows" style="width:100%">
         <el-table-column prop="place" label="检查地点" min-width="170" show-overflow-tooltip/>
         <el-table-column prop="type" label="地点类型" width="110"/>
@@ -6189,14 +6171,19 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </aside>
     <div class="sq-std-main">
       <div class="sw-filterbar">
+        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
         <div class="sw-fitem" style="width:220px"><el-input v-model="stdF.kw" clearable placeholder="执行标准关键词"/></div>
         <el-button type="primary" @click="stdPage=1">查询</el-button>
         <el-button @click="stdReset">重置</el-button>
       </div>
       <section class="page-card">
-        <div class="sq-std-head">
+        <div class="sq-std-head sq-table-bar">
+          <div class="sq-table-ops" v-if="!isGroup">
+            <el-button @click="importStd">导入 Excel</el-button>
+            <el-button type="primary" @click="stdAdd">新增标准</el-button>
+            <span class="sep"></span>
+          </div>
           <strong>{{stdScopeLabel}}</strong>
-          <span class="qa-dim">{{stdFiltered.length}} 条</span>
           <span class="sp"></span>
           <span v-if="stdSysMeta" class="qa-dim">{{stdSysMeta}}</span>
         </div>
@@ -6223,6 +6210,15 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <!-- 月度计划 -->
   <section v-else-if="page==='月度计划'">
     <section class="page-card" data-sq-guide="plans">
+      <div class="sw-filterbar" v-if="isGroup">
+        <div class="sw-fitem"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
+      </div>
+      <div class="sq-table-bar">
+        <div class="sq-table-ops">
+          <el-button v-if="!isGroup" type="primary" @click="planAdd">新建计划</el-button>
+        </div>
+        <span class="qa-dim" style="font-size:12px">{{visiblePlans.length}} 个月度计划</span>
+      </div>
       <el-table :data="visiblePlans" style="width:100%">
         <el-table-column v-if="isGroup" label="煤矿" width="110"><template #default="s">{{s.row.mine||'红果煤矿'}}</template></el-table-column>
         <el-table-column prop="month" label="月份" width="90"/>
@@ -6250,7 +6246,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-tabs v-model="clTab">
         <el-tab-pane label="系统清单" name="system">
           <div class="sw-filterbar">
+            <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
             <div class="sw-fitem" style="width:230px"><el-input v-model="clF.sys" clearable placeholder="系统 / 子系统 / 专家姓名"/></div>
+          </div>
+          <div class="sq-table-bar">
+            <div class="sq-table-ops">
+              <el-button v-if="!isGroup" @click="importSysCsv">导入 CSV</el-button>
+              <el-button @click="exportSystems">导出</el-button>
+              <el-button v-if="!isGroup" type="primary" @click="sysAddSys">新增主系统</el-button>
+            </div>
+            <span class="qa-dim" style="font-size:12px">{{store.systems.length}} 个主系统</span>
           </div>
           <el-table :data="sysRows" row-key="id" :tree-props="{children:'children'}" default-expand-all style="width:100%">
             <el-table-column prop="name" label="系统 / 子系统" min-width="260"/>
@@ -6278,9 +6283,17 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </el-tab-pane>
         <el-tab-pane label="设施设备清单" name="equipment">
           <div class="sw-filterbar">
+            <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
             <div class="sw-fitem"><span class="sw-flabel">使用地点</span><el-select v-model="clF.place" clearable filterable placeholder="全部" style="width:200px"><el-option v-for="p in eqPlaces" :key="p" :label="p" :value="p"/></el-select></div>
             <div class="sw-fitem" style="width:230px"><el-input v-model="clF.kw" clearable placeholder="设备名称 / 型号 / 责任人"/></div>
             <el-button @click="clReset">重置</el-button>
+          </div>
+          <div class="sq-table-bar">
+            <div class="sq-table-ops">
+              <el-button @click="exportEquip">导出</el-button>
+              <el-button v-if="!isGroup" type="primary" @click="clAdd">新增设备设施</el-button>
+            </div>
+            <span class="qa-dim" style="font-size:12px">{{clRows.length}} 台（套）设备</span>
           </div>
           <el-table :data="clRows" style="width:100%">
             <el-table-column prop="place" label="使用地点" width="170" show-overflow-tooltip/>
@@ -6301,9 +6314,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         </el-tab-pane>
         <el-tab-pane label="制度清单" name="rule">
           <div class="sw-filterbar">
+            <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
             <div class="sw-fitem"><span class="sw-flabel">归属</span><el-radio-group v-model="ruleScope" size="small"><el-radio-button label="全部"/><el-radio-button label="公司制度"/><el-radio-button label="煤矿制度"/></el-radio-group></div>
             <div class="sw-fitem" style="width:230px"><el-input v-model="clF.kw" clearable placeholder="制度名称 / 文号 / 责任科室"/></div>
             <el-button @click="clReset">重置</el-button>
+          </div>
+          <div class="sq-table-bar">
+            <div class="sq-table-ops">
+              <el-button v-if="!isGroup" type="primary" @click="clAdd">新增制度</el-button>
+            </div>
+            <span class="qa-dim" style="font-size:12px">{{clRows.length}} 项制度</span>
           </div>
           <el-table :data="clRows" style="width:100%">
             <el-table-column prop="name" label="制度名称" min-width="240" show-overflow-tooltip/>
@@ -6339,6 +6359,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     </div>
     <section class="page-card" style="margin-top:14px">
       <div class="sw-filterbar">
+        <div class="sw-fitem" v-if="isGroup"><span class="sw-flabel">煤矿</span><el-select v-model="store.sqMineF" style="width:130px"><el-option label="全部" value="全部"/><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">对象类型</span><el-select v-model="pkgF.type" style="width:120px"><el-option label="全部" value="全部"/><el-option label="巷道" value="巷道"/><el-option label="设备" value="设备"/><el-option label="网格区域" value="网格区域"/></el-select></div>
         <div class="sw-fitem"><span class="sw-flabel">包保人</span><el-select v-model="pkgF.person" style="width:150px"><el-option label="全部" value="全部"/><el-option v-for="p in pkgPersonOpts" :key="p" :label="p" :value="p"/></el-select></div>
         <div class="sw-fitem" style="width:220px"><el-input v-model="pkgF.kw" clearable placeholder="包保对象关键词"/></div>
@@ -6346,9 +6367,14 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-button @click="pkgReset">重置</el-button>
       </div>
       <div class="pkg-tree-bar">
+        <div class="sq-table-ops">
+          <el-button v-if="!isGroup" type="primary" @click="pkgAdd()">新增包保</el-button>
+          <el-button @click="exportPkg">导出划分表</el-button>
+          <span class="sep"></span>
+          <el-button link type="primary" size="small" @click="pkgExpandAll">展开全部</el-button>
+          <el-button link size="small" @click="pkgCollapseAll">收起全部</el-button>
+        </div>
         <span class="pkg-tree-tip">{{pkgMetrics.total}} 条包保记录 · 点分组展开查看下级</span>
-        <el-button link type="primary" size="small" @click="pkgExpandAll">展开全部</el-button>
-        <el-button link size="small" @click="pkgCollapseAll">收起全部</el-button>
       </div>
       <el-table :data="pkgTree" row-key="key" :tree-props="{children:'children'}" :indent="22" :expand-row-keys="pkgOpen" :row-class-name="pkgRowClass" class="pkg-tree" style="width:100%">
         <el-table-column label="包保对象" min-width="320"><template #default="s">
@@ -6364,14 +6390,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <template v-if="s.row.patrolPlan"><span class="qa-num">{{s.row.patrolDone||0}} / {{s.row.patrolPlan}} 次</span><el-button v-if="!isGroup" link type="primary" size="small" style="margin-left:6px" @click="pkgPatrol(s.row.rec)">巡查登记</el-button></template>
           <span v-else class="pkg-empty">—</span>
         </template></el-table-column>
-        <el-table-column label="本月动态" width="140"><template #default="s"><span v-if="pkgAct(s.row)" class="qa-danger">{{pkgAct(s.row)}}</span><span v-else-if="s.row.type==='网格区域'" class="pkg-empty">—</span><span v-else class="qa-dim">本月无</span></template></el-table-column>
         <el-table-column label="更新月份" width="96"><template #default="s"><span v-if="s.row.month">{{s.row.month}}</span><span v-else class="pkg-empty">—</span></template></el-table-column>
-        <el-table-column label="操作" width="200" fixed="right"><template #default="s">
+        <el-table-column label="操作" :width="isGroup?80:170" fixed="right"><template #default="s">
           <template v-if="!isGroup">
-            <el-button v-if="s.row.type==='网格区域'&&s.row.kind==='area'" link type="primary" size="small" @click="pkgAddLane">新增巷道</el-button>
+            <el-button v-if="s.row.type==='网格区域'&&s.row.kind==='area'" link type="primary" size="small" @click="pkgAddLane(s.row)">新增巷道</el-button>
             <el-button v-else-if="s.row.type==='网格区域'||s.row.type==='巷道'" link type="primary" size="small" @click="pkgAddDev(s.row)">新增设备</el-button>
-            <el-button v-if="!s.row.rec" link type="primary" size="small" @click="pkgAssign(s.row)">落实包保</el-button>
-            <template v-else>
+            <template v-if="s.row.rec">
               <el-button link type="primary" size="small" @click="pkgEdit(s.row.rec)">编辑</el-button>
               <el-button link type="danger" size="small" @click="pkgDel(s.row.rec)">删除</el-button>
             </template>
@@ -6599,15 +6623,24 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       <el-form-item label="对象类型（网格区域 → 巷道 → 设备 逐级包保）" required><el-radio-group v-model="pkgDlg.form.type" @change="onPkgType"><el-radio-button label="巷道"/><el-radio-button label="设备"/><el-radio-button label="网格区域"/></el-radio-group></el-form-item>
       <el-form-item v-if="pkgDlg.form.type==='网格区域'" label="网格区域名称" required><el-input v-model="pkgDlg.form.target" :maxlength="30" placeholder="如：井底车场片区"/></el-form-item>
       <template v-if="pkgDlg.form.type==='巷道'">
+        <div class="sw-form-grid">
+          <el-form-item label="所属网格区域" required><el-select v-model="pkgDlg.form.zone" placeholder="选择所属网格区域" style="width:100%"><el-option v-for="z in zoneOpts" :key="z" :label="z" :value="z"/></el-select></el-form-item>
+          <el-form-item label="类型"><el-input :value="pkgDlg.form.subType||'选择巷道后自动带出'" readonly/></el-form-item>
+        </div>
         <el-form-item label="巷道名称（地点清单）" required><el-cascader v-model="pkgDlg.form.target" :options="laneTree" :props="{emitPath:false}" filterable clearable placeholder="采面 / 掘进面 / 其他巷道 → 巷道" style="width:100%" @change="onPkgLane"/></el-form-item>
         <div class="sw-form-grid">
-          <el-form-item label="类型"><el-input :value="pkgDlg.form.subType||'选择巷道后自动带出'" readonly/></el-form-item>
           <el-form-item label="巷道长度（米）"><el-input v-model="pkgDlg.form.laneLen" :maxlength="10"/></el-form-item>
+          <el-form-item v-if="pkgDlg.form.subType==='采面'||pkgDlg.form.subType==='掘进面'" label="包保巡查次数（次/月）"><el-input-number v-model="pkgDlg.form.patrolPlan" :min="0" :max="31" :controls="false" placeholder="规定频次，如 2" style="width:100%"/></el-form-item>
         </div>
         <el-form-item label="巷道用途"><el-select v-model="pkgDlg.form.uses" multiple collapse-tags filterable placeholder="可多选" style="width:100%"><el-option v-for="u in laneUses" :key="u" :label="u" :value="u"/></el-select></el-form-item>
-        <el-form-item v-if="pkgDlg.form.subType==='采面'||pkgDlg.form.subType==='掘进面'" label="包保巡查次数（次/月）"><el-input-number v-model="pkgDlg.form.patrolPlan" :min="0" :max="31" :controls="false" placeholder="规定频次，如 2" style="width:140px"/></el-form-item>
       </template>
-      <el-form-item v-if="pkgDlg.form.type==='设备'" label="设备名称（设施设备清单）" required><el-select v-model="pkgDlg.form.target" filterable style="width:100%"><el-option v-for="e in equipOpts" :key="e.id" :label="e.name+'（'+e.place+'）'" :value="e.name"/></el-select></el-form-item>
+      <template v-if="pkgDlg.form.type==='设备'">
+        <div class="sw-form-grid">
+          <el-form-item label="所属网格区域" required><el-select v-model="pkgDlg.form.zone" placeholder="选择所属网格区域" style="width:100%" @change="onPkgDevZone"><el-option v-for="z in zoneOpts" :key="z" :label="z" :value="z"/></el-select></el-form-item>
+          <el-form-item v-if="laneRequired" label="所属巷道" required><el-select v-model="pkgDlg.form.lane" filterable placeholder="选择所属巷道" style="width:100%" @change="onPkgDevLane"><el-option v-for="l in laneOpts" :key="l" :label="l" :value="l"/></el-select></el-form-item>
+        </div>
+        <el-form-item label="设备名称（设施设备清单）" required><el-select v-model="pkgDlg.form.target" filterable placeholder="选择设备" style="width:100%"><el-option v-for="e in equipOpts" :key="e.id" :label="e.name+'（'+e.place+'）'" :value="e.name"/></el-select></el-form-item>
+      </template>
       <div class="sw-form-grid">
         <el-form-item label="包保层级"><el-select v-model="pkgDlg.form.level" style="width:100%"><el-option label="一级包保" value="一级"/><el-option label="二级包保" value="二级"/></el-select></el-form-item>
         <el-form-item label="更新月份" required><el-date-picker v-model="pkgDlg.form.month" type="month" value-format="YYYY-MM" style="width:100%"/></el-form-item>
@@ -7101,6 +7134,24 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     p.subType=/采面/.test(p.target)?'采面':(/掘进/.test(p.target)?'掘进面':'其他巷道');
     if(p.subType!=='其他巷道'){p.patrolPlan=2;p.patrolDone=(p.target.indexOf('1301')>=0?1:0)}
   });
+  /* 三级归属（2026-12-08）：巷道必须挂到一个网格区域，设备必须挂网格区域（挂片区时再挂巷道）。
+     新增/编辑在表单里选，种子数据按现有树的归集口径补齐，保证存量记录同样带 zone/lane */
+  var PKG_ZONES=['采煤工作面片区','掘进工作面片区','主要巷道片区'];
+  var PKG_ZONE_BY_SUB={'采面':'采煤工作面片区','掘进面':'掘进工作面片区','其他巷道':'主要巷道片区'};
+  var PKG_SUB_BY_ZONE={'采煤工作面片区':'采面','掘进工作面片区':'掘进面','主要巷道片区':'其他巷道'};
+  function pkgZoneOfPlace(place){
+    var ground=(PLACES['地面区域']||[]),sub='';
+    if(ground.indexOf(place)>=0)return {zone:place,lane:''};
+    PLACE_TYPES.forEach(function(t){if((PLACES[t]||[]).indexOf(place)>=0)sub=t});
+    return {zone:PKG_ZONE_BY_SUB[sub]||'',lane:place};
+  }
+  pkgs.forEach(function(p){
+    if(p.type==='巷道'){p.zone=p.zone||PKG_ZONE_BY_SUB[p.subType]||'';p.lane='';return}
+    if(p.type!=='设备'){p.zone=p.zone||'';p.lane=p.lane||'';return}
+    var e=equip.filter(function(x){return x.name===p.target})[0],pl=e?e.place:'';
+    var z=pl?pkgZoneOfPlace(pl):{zone:'',lane:''};
+    p.zone=p.zone||z.zone;p.lane=p.lane||z.lane;
+  });
 
   window.SQStore=Vue.reactive({
     ui:{page:'双全日总览',ct:'地点检查表',role:'mine'},
@@ -7417,9 +7468,29 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           return String(b.month).localeCompare(String(a.month));
         });
       },
+      /* 三级归属（2026-12-08）：巷道先选所属网格区域（3 个片区），设备先选网格区域（片区或地面场所）、
+         片区下再选所属巷道；设备清单按所选巷道 / 地面场所过滤 */
+      pkgGroundZones:function(){
+        var out=(PLACES['地面区域']||[]).slice();
+        ST.pkgs.forEach(function(p){if(p.type==='网格区域'&&out.indexOf(p.target)<0)out.push(p.target)});
+        return out;
+      },
+      zoneOpts:function(){
+        var f=this.pkgDlg.form;
+        return f.type==='巷道'?PKG_ZONES.slice():PKG_ZONES.concat(this.pkgGroundZones);
+      },
+      laneRequired:function(){return !!PKG_SUB_BY_ZONE[this.pkgDlg.form.zone]},
+      laneOpts:function(){
+        var zone=this.pkgDlg.form.zone,sub=PKG_SUB_BY_ZONE[zone],out=[];
+        if(!sub)return out;
+        (PLACES[sub]||[]).forEach(function(p){if(out.indexOf(p)<0)out.push(p)});
+        ST.pkgs.forEach(function(p){if(p.type==='巷道'&&p.zone===zone&&out.indexOf(p.target)<0)out.push(p.target)});
+        return out;
+      },
       equipOpts:function(){
-        var p=this.pkgDlg&&this.pkgDlg.form&&this.pkgDlg.form.devPlace;
-        return p?ST.equip.filter(function(e){return e.place===p}):ST.equip;
+        var f=this.pkgDlg&&this.pkgDlg.form;if(!f)return ST.equip;
+        var place=f.lane||(this.laneRequired?'':f.zone);
+        return place?ST.equip.filter(function(e){return e.place===place}):ST.equip;
       },
       pkgMetrics:function(){
         var lane=0,dev=0,grid=0;
@@ -7467,20 +7538,21 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         Object.keys(eqByPlace).forEach(function(p){if(typeOfPlace(p)!=='地面区域'&&laneNames.indexOf(p)<0)laneNames.push(p)});
         var laneNodes=laneNames.map(function(n){
           var r=recOf('巷道',n),sub=(r&&r.subType)||typeOfPlace(n)||'其他巷道';
+          var zone=(r&&r.zone)||PKG_ZONE_BY_SUB[sub]||'';
           var note=['巷道（'+sub+'）'];
           if(r&&r.laneLen)note.push(r.laneLen+' 米');
           if(r&&r.uses&&r.uses.length)note.push(r.uses.join(' / '));
-          var node={key:'lane:'+n,name:n,target:n,type:'巷道',subType:sub,rec:r,note:note.join(' · '),
+          var node={key:'lane:'+n,name:n,target:n,type:'巷道',subType:sub,zone:zone,rec:r,note:note.join(' · '),
             person:r?r.person:'',dept:r?r.dept:'',level:r?r.level:'',month:r?r.month:'',
             patrolPlan:r?(r.patrolPlan||0):0,patrolDone:r?(r.patrolDone||0):0};
           var kids=equipNodes(n);
           if(kids.length)node.children=kids;
           return node;
         });
-        var zoneNames=['采煤工作面片区','掘进工作面片区','主要巷道片区'],zoneSub=['采面','掘进面','其他巷道'];
-        var zoneNodes=zoneNames.map(function(zn,i){
+        var zoneNames=PKG_ZONES;
+        var zoneNodes=zoneNames.map(function(zn){
           var r=recOf('网格区域',zn);
-          var kids=laneNodes.filter(function(l){return l.subType===zoneSub[i]});
+          var kids=laneNodes.filter(function(l){return l.zone===zn});
           var devCount=kids.reduce(function(a,l){return a+(l.children?l.children.length:0)},0);
           var node={key:'zone:'+zn,name:zn,target:zn,type:'网格区域',kind:'area',rec:r,
             note:kids.length+' 条巷道'+(devCount?' · '+devCount+' 台设备':''),
@@ -7995,13 +8067,21 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       /* 包保 */
       pkgAdd:function(type){
         var t=(type==='设备'||type==='网格区域')?type:'巷道';
-        this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:t,subType:'',patrolPlan:(t==='巷道'?2:0),patrolDone:0,target:'',laneLen:'',uses:[],devPlace:'',level:'一级',month:CUR_MONTH}};
+        this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:t,subType:'',patrolPlan:(t==='巷道'?2:0),patrolDone:0,target:'',laneLen:'',uses:[],zone:'',lane:'',level:'一级',month:CUR_MONTH}};
       },
-      pkgAddLane:function(){this.pkgAdd('巷道')},
-      /* 树上按层级新增设备：限定该巷道/地面场所的设备清单 */
+      /* 树上「新增巷道」：带上该网格区域（三级归属由表单选择，不在表格里改结构） */
+      pkgAddLane:function(node){
+        this.pkgAdd('巷道');
+        var zone=node?node.name:'';
+        if(PKG_ZONES.indexOf(zone)>=0)this.pkgDlg.form.zone=zone;
+      },
+      /* 树上「新增设备」：带出所在网格区域 / 巷道 */
       pkgAddDev:function(node){
-        var place=node?node.name:'';
-        this.pkgDlg={visible:true,mode:'add',form:{person:'',dept:'',type:'设备',subType:'',patrolPlan:0,patrolDone:0,target:'',laneLen:'',uses:[],devPlace:place,level:'一级',month:CUR_MONTH}};
+        this.pkgAdd('设备');
+        var f=this.pkgDlg.form;
+        if(!node)return;
+        if(node.type==='巷道'){f.zone=node.zone||'';f.lane=node.name}
+        else if(node.type==='网格区域'){f.zone=node.name;f.lane=''}
       },
       pkgRowClass:function(o){var t=o.row.type;return 'pkg-row pkg-row-'+(t==='巷道'?'lane':(t==='设备'?'dev':'zone'))},
       pkgParentKeys:function(){
@@ -8011,31 +8091,41 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       },
       pkgExpandAll:function(){this.pkgOpen=this.pkgParentKeys()},
       pkgCollapseAll:function(){this.pkgOpen=[]},
-      /* 树上「落实包保」：按节点类型与名称预填 */
-      pkgAssign:function(node){
-        var f={person:'',dept:'',type:node.type,subType:'',patrolPlan:0,patrolDone:0,target:node.name,laneLen:'',uses:[],level:'一级',month:CUR_MONTH};
-        if(node.type==='巷道'){f.subType=node.subType;f.patrolPlan=(node.subType==='其他巷道'?0:2)}
-        this.pkgDlg={visible:true,mode:'add',form:f};
-      },
-      onPkgType:function(){var f=this.pkgDlg.form;f.target='';f.laneLen='';f.uses=[];f.subType='';f.devPlace='';f.patrolPlan=(f.type==='巷道'?2:0);f.patrolDone=0},
-      /* 巷道名称选定后回填类型（采面/掘进面/其他巷道）与巡查频次 */
+      onPkgType:function(){var f=this.pkgDlg.form;f.target='';f.laneLen='';f.uses=[];f.subType='';f.zone='';f.lane='';f.patrolPlan=(f.type==='巷道'?2:0);f.patrolDone=0},
+      /* 巷道名称选定后回填类型（采面/掘进面/其他巷道）、所属网格区域与巡查频次 */
       onPkgLane:function(v){
         var f=this.pkgDlg.form,t='';
         PLACE_TYPES.forEach(function(k){if((PLACES[k]||[]).indexOf(v)>=0)t=k});
-        f.subType=t;f.patrolPlan=(t==='采面'||t==='掘进面')?2:0;f.patrolDone=0;
+        f.subType=t;if(PKG_ZONE_BY_SUB[t])f.zone=PKG_ZONE_BY_SUB[t];
+        f.patrolPlan=(t==='采面'||t==='掘进面')?2:0;f.patrolDone=0;
       },
+      onPkgDevZone:function(){var f=this.pkgDlg.form;f.lane='';f.target=''},
+      onPkgDevLane:function(){this.pkgDlg.form.target=''},
       /* SQ-02 巡查登记：包保区域巡查次数 +1（采面/掘进面），包保台账留痕 */
       pkgPatrol:function(row){row.patrolDone=(row.patrolDone||0)+1;var done=row.patrolDone>=row.patrolPlan;ElMessage.success(row.target+' 巡查登记 +1（本月 '+row.patrolDone+'/'+row.patrolPlan+' 次）'+(done?'，已达规定频次。':'。'));},
-      pkgEdit:function(row){var f=JSON.parse(JSON.stringify(row));f.laneLen=f.laneLen||'';f.uses=f.uses||[];this.pkgDlg={visible:true,mode:'edit',form:f};},
+      pkgEdit:function(row){
+        var f=JSON.parse(JSON.stringify(row));
+        f.laneLen=f.laneLen||'';f.uses=f.uses||[];f.zone=f.zone||'';f.lane=f.lane||'';
+        this.pkgDlg={visible:true,mode:'edit',form:f};
+      },
       pkgSave:function(){
         var f=this.pkgDlg.form;
         if(!f.person){ElMessage.warning('请选择包保人。');return}
         if(!f.target){ElMessage.warning(f.type==='巷道'?'请选择巷道名称。':(f.type==='设备'?'请选择设备名称。':'请填写网格区域名称。'));return}
         f.uses=f.uses||[];
         if(f.type==='巷道'){
+          if(!f.zone){ElMessage.warning('请选择所属网格区域。');return}
           if(!f.subType){ElMessage.warning('请选择巷道名称，类型自动带出。');return}
+          f.lane='';
           if(f.subType==='其他巷道'){f.patrolPlan=0;f.patrolDone=0}
-        }else{f.subType='';f.laneLen='';f.uses=[];f.patrolPlan=0;f.patrolDone=0}
+        }else if(f.type==='设备'){
+          if(!f.zone){ElMessage.warning('请选择所属网格区域。');return}
+          if(this.laneRequired&&!f.lane){ElMessage.warning('请选择所属巷道。');return}
+          if(!this.laneRequired)f.lane='';
+          f.subType='';f.laneLen='';f.uses=[];f.patrolPlan=0;f.patrolDone=0;
+        }else{
+          f.subType='';f.laneLen='';f.uses=[];f.lane='';f.patrolPlan=0;f.patrolDone=0;
+        }
         if(this.pkgDlg.mode==='add'){f.id='PKG-'+(ST.pkgs.length+1);ST.pkgs.push(f);}
         else{var x=ST.pkgs.filter(function(p){return p.id===f.id})[0];if(x)Object.keys(f).forEach(function(k){x[k]=f[k]});}
         this.pkgDlg.visible=false;ElMessage.success('包保关系已保存。');
@@ -9457,8 +9547,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     for(var i=0;i<btns.length;i++){if(btns[i].offsetParent!==null&&(!txt||btns[i].textContent.indexOf(txt)>=0))return btns[i]}
     return btns[0]||null;
   }
-  function pageBtn(idx){var b=document.querySelectorAll('#sqApp .page-title button');return b[idx]||null}
-  function pageBtnTxt(txt){var b=document.querySelectorAll('#sqApp .page-title button');for(var i=0;i<b.length;i++){if(b[i].textContent.indexOf(txt)>=0)return b[i]}return b[0]||null}
+  function pageBtn(idx){var b=document.querySelectorAll('#sqApp .sq-table-ops button');return b[idx]||null}
+  function pageBtnTxt(txt){var b=document.querySelectorAll('#sqApp .sq-table-ops button');for(var i=0;i<b.length;i++){if(b[i].textContent.indexOf(txt)>=0)return b[i]}return b[0]||null}
   function tabBtnTxt(txt){
     var b=document.querySelectorAll('#sqApp .el-tabs__item');
     for(var i=0;i<b.length;i++){if(b[i].offsetParent!==null&&b[i].textContent.indexOf(txt)>=0)return b[i]}
@@ -9475,7 +9565,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     {mode:'pc',page:'检查标准',target:'[data-sq-guide="std"]',title:'① 清单梳理 · 检查标准',desc:'50 份检查表已解析成 15 大系统 / 73 子系统 / 848 条执行标准；左侧按大系统 / 子系统定位，右侧看该范围内的执行标准；支持按专项（《瓦斯现场管理指南》《密闭施工指南》）筛选；判定方式分现场核实 / 实测 / 查记录。'},
     {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return rowBtn('预览')},title:'① 请点开「检查表预览」',desc:'请点击第一行「1301采面」的「预览」按钮，打开检查表预览窗口（我会等你打开）。',wait:function(){return !!dlgEl('检查表预览')}},
     {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return dlgBtn('关闭')},title:'检查表预览 · 纸质 8 列口径',desc:'预览按纸质口径直出：主系统 / 子系统 / 检查内容 / 执行标准 / 符合打√ / 现状描述 / 检查人。默认按检查内容抽代表项（单地点上限 80 条），配置里可切「全量条目」。看完点下方「关闭」继续。',waitClose:'检查表预览'},
-    {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'请点击右上角「新建计划」，打开计划表单（也可从列表行「复制」一键带入上月配置）。',wait:function(){return !!dlgEl('月度计划')}},
+    {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'请点击列表上方左侧的「新建计划」，打开计划表单（也可从列表行「复制」一键带入上月配置）。',wait:function(){return !!dlgEl('月度计划')}},
     {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'计划表单 · 关键字段',desc:'表单只填月份与检查组：计划名称随月份自动带出；启动会 / 预备会 / 总结会为线下会议，日程由矿方当月实施方案确定，系统不做节点日期登记。检查组里组长必选，记录员、工具携带员、防爆手机按组配置，监管跟组登记能源局；检查路线可上下移动排序。发布时锁定检查表快照。看完点「取消」退出。',waitClose:'月度计划'},
     {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'排查汇总 / 问题隐患 / 三违整治已并入总览「本月动态」三个页签。实测实量直接列出本月不符合条目（各地点完整进度见上方「检查组进度」表）。',waitTab:'实测实量'},
     {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'请点击第一行「1470回风大巷」的「查看明细」，看地点内的逐条检查结果。',wait:function(){return !!dlgEl('排查明细')}},
