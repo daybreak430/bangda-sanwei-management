@@ -178,8 +178,10 @@ step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('�
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 // 三违页签
 await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).click(); await sleep(400);
-const swPane = await page.locator('#sqApp .sq-dyn-sw').textContent();
-step(swPane.includes('29') && swPane.includes('7900'), '三违页签 29 起 / 7900 元');
+const swTabLabel = (await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).textContent()).trim();
+step(swTabLabel.includes('29 起'), '三违页签标题显示本月 29 起');
+step((await page.locator('#sqApp .sq-dyn-sw .sq-metrics').count()) === 0, '三违页签无指标卡（2026-12-08 移除 4 卡）');
+step((await page.locator('#sqApp .sq-dyn-sw .el-pagination__total').textContent()).includes('29'), '三违页签分页合计 29 条');
 step((await page.locator('#sqApp .sq-dyn-sw .el-table__row').count()) === 10, '三违页签每页 10 行');
 step((await page.locator('#sqApp .sq-dyn-sw .el-table__row').first().textContent()).includes('未缴'), '三违按处置流程排序（未缴置顶）');
 step((await page.locator('#sqApp .sq-dyn-sw button', { hasText: '去三违管理登记' }).count()) >= 1, '三违页签保留去三违管理入口');

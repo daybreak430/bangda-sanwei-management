@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="dba2bca6f5">
+<meta name="bd-build" content="4c277fafd4">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -6472,12 +6472,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <el-tab-pane name="sw">
           <template #label>三违（双全日来源）<span style="margin-left:4px">· {{monthSanwei.length}} 起</span></template>
           <div class="sq-dyn-sw" data-sq-guide="sanwei">
-            <div class="sq-metrics" style="grid-template-columns:repeat(4,1fr);margin:0 0 12px">
-              <article><b>{{monthSanwei.length}}</b><span>本月三违（双全日来源，起）</span></article>
-              <article><b>{{monthSanweiAmount}}</b><span>考核金额（元）</span></article>
-              <article class="warn"><b>{{monthSanweiOpen}}</b><span>未处置</span></article>
-              <article><b>{{monthSanweiStop}}</b><span>停班学习</span></article>
-            </div>
             <div class="sw-sub" style="margin:0 0 10px"><b>三违台账（双全日来源汇总，登记 / 开单 / 缴纳在三违管理模块）</b>
               <span style="margin-left:auto;display:flex;gap:8px">
                 <el-button size="small" @click="exportSanwei">导出</el-button>
@@ -7632,8 +7626,6 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       issueCount:function(){return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH}).length},
       monthSanwei:function(){return scopedList(ST.sanwei).filter(sqMineOk).filter(function(x){return x.month===CUR_MONTH})},
       monthSanweiAmount:function(){var n=0;this.monthSanwei.forEach(function(x){n+=Number(x.amount||0)});return n},
-      monthSanweiOpen:function(){return this.monthSanwei.filter(function(x){return !x.closed}).length},
-      monthSanweiStop:function(){return this.monthSanwei.filter(function(x){return x.status==='停班'}).length},
       swFiltered:function(){
         var f=this.swF,W={'未缴':0,'停班':1,'已缴':2,'已处置':3};
         return this.monthSanwei.filter(function(x){
