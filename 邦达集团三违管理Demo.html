@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="2c60b058bf">
+<meta name="bd-build" content="2147c894f7">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -1019,6 +1019,8 @@ body.app-on .modal-foot.sw-dual-foot{padding:12px 16px 16px}
 /* 弹层（弹窗/详情抽屉）打开期间隐藏演示悬浮按钮：抽屉在 .pc-body 堆叠上下文内，右下角 footer 会被 FAB 挡住 */
 body:has(.el-overlay:not([style*="display: none"])) .qa-sw-fab,
 body:has(.el-overlay:not([style*="display: none"])) .qa-sq-fab{display:none!important}
+/* 引导进行中隐藏双全日演示 FAB：避免误点直接结束演示，也避免说明卡与按钮重叠 */
+body:has(.sq-gtip) .qa-sq-fab{display:none!important}
 /* 聚光遮罩用 4 块实心 div 拼洞（box-shadow 超大 spread 在部分内核下不绘制，勿用） */
 .qa-sw-guide-mask{position:fixed;z-index:400;background:rgba(15,23,42,.45);pointer-events:none;display:none}
 .qa-sw-guide-hl{position:fixed;z-index:401;border:2px solid var(--bd-primary);border-radius:8px;background:transparent;box-shadow:0 0 0 4px rgba(22,104,250,.16);pointer-events:none;transition:all .18s ease}
@@ -9747,9 +9749,15 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
 
   /* ---------- 双端模拟演示引导 ---------- */
   /* 弹窗探测与模拟填写（Element Plus；详情页改抽屉后同时匹配 el-drawer） */
-  function dlgEl(){
+  function dlgEl(kw){
     var ds=document.querySelectorAll('#sqApp .el-dialog,#sqApp .el-drawer');
-    for(var i=0;i<ds.length;i++){if(ds[i].getBoundingClientRect().height>0)return ds[i]}
+    for(var i=0;i<ds.length;i++){
+      var d=ds[i];if(d.getBoundingClientRect().height<=0)continue;
+      /* kw 用于区分「哪一个弹层」：等待条件必须锁定本步要打开/关闭的弹层，
+         否则别的抽屉还开着（如检查表预览）会让下一步的等待条件瞬间成立、跳步 */
+      if(kw){var h=d.querySelector('.el-dialog__title,.el-drawer__title');if(!h||h.textContent.indexOf(kw)<0)continue}
+      return d;
+    }
     return null;
   }
   function fieldInput(label){
@@ -9786,17 +9794,17 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   var STEPS=[
     {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'八步工作台',desc:'按 55 号文八步组织日常工作；总览六张指标卡汇总本月计划 / 覆盖率 / 检查项 / 不符 / 问题 / 三违（双全日来源），检查组进度表含组长与组员。本次演示会逐步打开关键表单：提示「打开/点击」时请跟着操作，打开后表单会模拟填写并讲解字段。'},
     {mode:'pc',page:'检查标准',target:'[data-sq-guide="std"]',title:'① 清单梳理 · 检查标准',desc:'50 份检查表已解析成 15 大系统 / 73 子系统 / 848 条执行标准；左侧按大系统 / 子系统定位，右侧看该范围内的执行标准；支持按专项（《瓦斯现场管理指南》《密闭施工指南》）筛选；判定方式分现场核实 / 实测 / 查记录。'},
-    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return rowBtn('预览')},title:'① 请点开「检查表预览」',desc:'请点击第一行「1301采面」的「预览」按钮，打开检查表预览窗口（我会等你打开）。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return dlgBtn('关闭')},title:'检查表预览 · 纸质 8 列口径',desc:'预览按纸质口径直出：主系统 / 子系统 / 检查内容 / 执行标准 / 符合打√ / 现状描述 / 检查人。默认按检查内容抽代表项（单地点上限 80 条），配置里可切「全量条目」。看完点下方「关闭」继续。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'请点击右上角「新建计划」，打开计划表单（也可从列表行「复制」一键带入上月配置）。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'计划表单 · 关键字段',desc:'表单只填月份与检查组：计划名称随月份自动带出；启动会 / 预备会 / 总结会为线下会议，日程由矿方当月实施方案确定，系统不做节点日期登记。检查组里组长必选，记录员、工具携带员、防爆手机按组配置，监管跟组登记能源局；检查路线可上下移动排序。发布时锁定检查表快照。看完点「取消」退出。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'排查汇总 / 问题隐患 / 三违整治已并入总览「本月动态」三个页签。实测实量直接列出本月不符合条目（各地点完整进度见上方「检查组进度」表）。',wait:function(){return dynPaneVisible('.sq-dyn-nc')}},
-    {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'请点击第一行「1470回风大巷」的「查看明细」，看地点内的逐条检查结果。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'排查明细 · 逐条结果与转问题',desc:'明细按地点列出每条检查项的执行标准、判定结果与检查人；不符合项可点「转问题」，直接进入第④步隐患整改。看完点「关闭」继续。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「问题隐患」页签',desc:'切到「问题隐患」：当月登记问题的全过程台账，可就地登记、编辑、转隐患。',wait:function(){return dynPaneVisible('.sq-dyn-iss')}},
-    {mode:'pc',page:'双全日总览',target:function(){return guideSel('[data-sq-guide="dyn-iss-add"]')},title:'④ 请点开「登记问题」',desc:'请点击「登记问题」，打开问题登记表单。',wait:function(){return !!dlgEl()}},
-    {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',wait:function(){return !dlgEl()}},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'切到「三违（双全日来源）」：只读汇总视图，登记 / 开单 / 缴纳在三违管理模块完成。',wait:function(){return dynPaneVisible('.sq-dyn-sw')}},
+    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return rowBtn('预览')},title:'① 请点开「检查表预览」',desc:'请点击第一行「1301采面」的「预览」按钮，打开检查表预览窗口（我会等你打开）。',wait:function(){return !!dlgEl('检查表预览')}},
+    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return dlgBtn('关闭')},title:'检查表预览 · 纸质 8 列口径',desc:'预览按纸质口径直出：主系统 / 子系统 / 检查内容 / 执行标准 / 符合打√ / 现状描述 / 检查人。默认按检查内容抽代表项（单地点上限 80 条），配置里可切「全量条目」。看完点下方「关闭」继续。',waitClose:'检查表预览'},
+    {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'请点击右上角「新建计划」，打开计划表单（也可从列表行「复制」一键带入上月配置）。',wait:function(){return !!dlgEl('月度计划')}},
+    {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'计划表单 · 关键字段',desc:'表单只填月份与检查组：计划名称随月份自动带出；启动会 / 预备会 / 总结会为线下会议，日程由矿方当月实施方案确定，系统不做节点日期登记。检查组里组长必选，记录员、工具携带员、防爆手机按组配置，监管跟组登记能源局；检查路线可上下移动排序。发布时锁定检查表快照。看完点「取消」退出。',waitClose:'月度计划'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'排查汇总 / 问题隐患 / 三违整治已并入总览「本月动态」三个页签。实测实量直接列出本月不符合条目（各地点完整进度见上方「检查组进度」表）。',waitTab:'实测实量'},
+    {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'请点击第一行「1470回风大巷」的「查看明细」，看地点内的逐条检查结果。',wait:function(){return !!dlgEl('排查明细')}},
+    {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'排查明细 · 逐条结果与转问题',desc:'明细按地点列出每条检查项的执行标准、判定结果与检查人；不符合项可点「转问题」，直接进入第④步隐患整改。看完点「关闭」继续。',waitClose:'排查明细'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「问题隐患」页签',desc:'切到「问题隐患」：当月登记问题的全过程台账，可就地登记、编辑、转隐患。',waitTab:'问题隐患'},
+    {mode:'pc',page:'双全日总览',target:function(){return guideSel('[data-sq-guide="dyn-iss-add"]')},title:'④ 请点开「登记问题」',desc:'请点击「登记问题」，打开问题登记表单。',wait:function(){return !!dlgEl('登记问题')}},
+    {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚');setVal(fieldInput('整改建议'),'安设隔水棚，将淋水引至排水沟')},target:function(){return dlgBtn('取消')},title:'登记问题 · 不强制关联清单',desc:'已模拟填写。现场发现问题先记录：地点 / 问题描述 / 整改建议是常用项；「关联标准」选填（预备会再对应条款）；来源支持现场不符合 / 手工登记 / 监管督查。点「取消」退出（演示不落库）。',waitClose:'登记问题'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'切到「三违（双全日来源）」：只读汇总视图，登记 / 开单 / 缴纳在三违管理模块完成。',waitTab:'三违'},
     {mode:'pc',page:'双全日总览',target:'[data-sq-guide="sanwei"]',title:'⑥ 三违整治',desc:'本月 29 起 / 7900 元，按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总；此视图只读——登记 / 开单 / 缴纳 / 停班统一在三违管理模块完成（页内「去三违模块」跳转）。八步⑤系统优化（预备会定清单修改）与⑧考核激励（总结会发奖励）为线下会议动作，见工作台卡片说明。'},
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；下井前先点「预下载本组检查表」，断网可查。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 实测排查 · 请点「开始检查」',desc:'请点击第一处地点「1470回风大巷」的「继续检查」按钮，进入逐项检查。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
@@ -9807,7 +9815,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④问题评定→⑤预备会定清单修改（线下）→⑧总结会考核激励（线下，通报隐患与三违查处、发放月度奖励），当月即闭环；检查结果与历史归档在 APP「历史检查」回看。',end:true}
   ];
   var G={on:false,i:-1,tip:null,box:null,timer:null};
-  function clear(){if(G.timer){clearInterval(G.timer);G.timer=null}if(G.tip){G.tip.remove();G.tip=null}if(G.box){G.box.remove();G.box=null}}
+  function clear(){if(G.tabOff){G.tabOff();G.tabOff=null}if(G.timer){clearInterval(G.timer);G.timer=null}if(G.tip){G.tip.remove();G.tip=null}if(G.box){G.box.remove();G.box=null}}
   function stop(){G.on=false;G.i=-1;clear()}
   function showStep(){
     clear();if(!G.on)return;
@@ -9832,6 +9840,34 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var ok=false;try{ok=s.wait()}catch(e){}
         if(ok){clearInterval(G.timer);G.timer=null;if(G.i===idx){G.i++;showStep()}}
       },280)}
+      /* waitClose：先确认弹层真的打开过（armed），关闭后才推进：
+         否则「关闭后继续」的讲解步在用户没打开弹层时会立刻自我满足自动跳过，讲解一块内容都看不到 */
+      else if(s.waitClose){G.armed=false;G.timer=setInterval(function(){
+        var d=null;try{d=dlgEl(s.waitClose)}catch(e){}
+        if(d)G.armed=true;
+        else if(G.armed){clearInterval(G.timer);G.timer=null;if(G.i===idx){G.i++;showStep()}}
+      },280)}
+      /* waitTab：页签步骤只在用户「点了该页签」后推进（点已选中的页签也算）。
+         不能只看「该页签是否处于激活态」——实测实量是默认页签，一进步骤条件就成立会直接跳步 */
+      else if(s.waitTab){
+        var curTab=function(){var a=document.querySelector('#sqApp .el-tabs__item.is-active');return a?a.textContent:''};
+        var before=curTab();
+        var done=function(){
+          if(G.i!==idx)return;
+          if(G.tabOff){G.tabOff();G.tabOff=null}
+          if(G.timer){clearInterval(G.timer);G.timer=null}
+          G.i++;showStep();
+        };
+        var onTab=function(e){
+          var it=e.target&&e.target.closest&&e.target.closest('.el-tabs__item');
+          if(it&&it.textContent.indexOf(s.waitTab)>=0)done();
+        };
+        document.addEventListener('click',onTab,true);
+        G.tabOff=function(){document.removeEventListener('click',onTab,true)};
+        if(before.indexOf(s.waitTab)<0)G.timer=setInterval(function(){
+          if(curTab().indexOf(s.waitTab)>=0)done();
+        },280);
+      }
     }, s.mode==='app'?420:260);
   }
   function drawStep(s){
@@ -9845,6 +9881,16 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     document.body.appendChild(tip);G.tip=tip;
     var target=typeof s.target==='function'?s.target():document.querySelector(s.target);
     var dlg=dlgEl();
+    /* 目标不在视口内（总览页滚到下方、页签在首屏以下）：先把目标滚进视野再画高亮与说明卡。
+       否则说明卡按视口外坐标定位（y<0 或 y>视口高），用户既看不到提示，也点不到「下一步」 */
+    if(target&&!(dlg&&dlg.contains(target))){
+      var t0=target.getBoundingClientRect();
+      var out=t0.height&&(t0.bottom<=0||t0.top>=innerHeight);
+      var part=t0.height&&(t0.top<0||t0.bottom>innerHeight);
+      if(out||(part&&t0.height<innerHeight*0.8)){
+        try{target.scrollIntoView({block:'center',inline:'nearest'})}catch(err){}
+      }
+    }
     if(dlg&&target&&dlg.contains(target)){
       /* 弹窗内的目标：提示条放弹窗右侧空白区（不挡已填字段与底部按钮）；空间不足则落到弹窗下方 */
       var dr=dlg.getBoundingClientRect();
@@ -9860,20 +9906,36 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       var box=document.createElement('div');box.className='sq-gbox';
       box.style.left=(r.left-4)+'px';box.style.top=(r.top-4)+'px';box.style.width=(r.width+8)+'px';box.style.height=(r.height+8)+'px';
       document.body.appendChild(box);G.box=box;
-      var top=r.bottom+12;if(top+150>innerHeight)top=Math.max(12,r.top-160);
-      tip.style.left=Math.max(12,Math.min(innerWidth-352,r.left))+'px';tip.style.top=top+'px';
+      /* APP 端目标都在手机壳里：右侧留白够就贴手机外放说明卡，不遮底部吸底条和点检按钮 */
+      var phone=document.querySelector('.phone');
+      var pr=(phone&&phone.contains(target))?phone.getBoundingClientRect():null;
+      var prw=pr?Math.min(360,innerWidth-pr.right-24):0;
+      if(pr&&prw>=280){
+        tip.style.left=(pr.right+16)+'px';tip.style.maxWidth=prw+'px';
+        tip.style.top=Math.max(12,Math.min(r.top,innerHeight-160))+'px';
+      }else{
+        var top=r.bottom+12;if(top+150>innerHeight)top=Math.max(12,r.top-160);
+        tip.style.left=Math.max(12,Math.min(innerWidth-352,r.left))+'px';tip.style.top=top+'px';
+      }
     }else{
       tip.style.left=(innerWidth/2-170)+'px';tip.style.top=(innerHeight/2-70)+'px';
     }
+    /* 兜底：说明卡不得落到视口外（目标超高或贴边时仍能读到提示并点按钮） */
+    var tw=tip.offsetWidth||340,th=tip.offsetHeight||150;
+    var tx=parseFloat(tip.style.left),ty=parseFloat(tip.style.top);
+    if(isFinite(tx))tip.style.left=Math.max(12,Math.min(tx,Math.max(12,innerWidth-tw-12)))+'px';
+    if(isFinite(ty))tip.style.top=Math.max(12,Math.min(ty,Math.max(12,innerHeight-th-12)))+'px';
     tip.addEventListener('click',function(e){
       var b=e.target.closest('[data-sqg]');if(!b)return;
       if(b.getAttribute('data-sqg')==='stop'){stop();return}
-      /* 弹窗还开着就点「下一步」：先替用户关掉（取消优先，其次关闭），再推进 */
+      /* 弹层还开着就点「下一步」：先替用户关掉（取消优先，其次关闭；抽屉/弹窗都认），再推进。
+         抽屉 footer 也要匹配——只查 el-dialog 会留下预览抽屉，下一步的等待条件被它误判成立而跳步 */
       var d=dlgEl();
       if(d){
-        var btns=d.querySelectorAll('.el-dialog__footer button'),pick=null,i;
+        var btns=d.querySelectorAll('.el-dialog__footer button,.el-drawer__footer button'),pick=null,i;
         for(i=0;i<btns.length;i++){if(btns[i].offsetParent!==null&&btns[i].textContent.indexOf('取消')>=0){pick=btns[i];break}}
         if(!pick)for(i=0;i<btns.length;i++){if(btns[i].offsetParent!==null&&btns[i].textContent.indexOf('关闭')>=0){pick=btns[i];break}}
+        if(!pick){var cb=d.querySelector('.el-drawer__close-btn');if(cb&&cb.getBoundingClientRect().width)pick=cb}
         if(pick){var idx=G.i;pick.click();setTimeout(function(){if(G.on&&G.i===idx){G.i++;showStep()}},380);return}
       }
       G.i++;showStep();
@@ -9882,7 +9944,16 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   var fab=document.createElement('button');
   fab.className='qa-sq-fab';fab.type='button';fab.textContent='▶ 双全日演示';
   fab.addEventListener('click',function(){
-    if(G.on)stop();else{G.on=true;G.i=0;showStep()}
+    if(G.on){stop();return}
+    /* 剧本按矿端权限编排（新建计划 / 登记问题 / 本月动态三页签）：集团或普通职工身份先切回煤矿安监科，
+       否则这些入口不渲染，等待条件永远不成立、页签步骤直接卡死（与三违引导口径一致） */
+    try{
+      if(ST.ui.role!=='mine'){
+        var mi=document.querySelector('.pc-user-item[data-role="safety"]');
+        if(mi)mi.click();
+      }
+    }catch(err){}
+    G.on=true;G.i=0;showStep();
   });
   document.body.appendChild(fab);
   window.sqGuideShow=function(on){fab.style.display=on?'block':'none';if(!on&&G.on)stop();};

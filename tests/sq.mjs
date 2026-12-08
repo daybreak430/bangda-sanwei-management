@@ -544,6 +544,20 @@ step((await tipT()).includes('历史检查'), 'APP 历史检查步（归档回�
 await gnext();
 step((await tipT()).includes('演示完成'), '引导末步：演示完成（19 步全流程）');
 
+/* ── 引导健壮性（2026-12-08）：集团身份启动 / 抽屉开着点下一步 / 目标在视口外 ── */
+await page.locator('[data-sqg="next"]').click(); await sleep(600); /* 完成 → 停止 */
+await switchRole('group');
+await page.locator('.qa-sq-fab').click(); await sleep(900);
+step((await page.locator('[data-user-name]').textContent()) === '煤矿安监科', '集团身份启动演示：自动切回煤矿安监科（页签与维护入口可渲染）');
+step((await tipT()).includes('八步工作台'), '集团身份下引导从第 1 步正常开始');
+await gnext(); await gnext(); /* → 第 3 步 */
+await page.locator('#sqApp .el-table:visible .el-table__row').first().locator('button', { hasText: '预览' }).click(); await sleep(900);
+step((await tipT()).includes('纸质 8 列口径'), '预览打开后进入第 4 步讲解');
+await page.locator('[data-sqg="next"]').click(); await sleep(900);
+step((await page.locator('#sqApp .el-drawer:visible').count()) === 0, '抽屉开着点下一步：先关闭抽屉再推进');
+step((await tipT()).includes('新建月度计划'), '抽屉关闭后进入第 5 步（不会因残留抽屉跳步）');
+await page.locator('[data-sqg="stop"]').click(); await sleep(300);
+
 console.log('\nERRORS:', errors.length ? errors.join(' | ') : '无');
 console.log('FAILS:', fails.length ? fails.join(' | ') : '全部通过');
 await browser.close();
