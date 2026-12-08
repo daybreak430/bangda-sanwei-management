@@ -296,17 +296,18 @@ step((await page.locator('#appPage').textContent()).includes('预下载本组检
 await page.locator('[data-sqapp-place]').nth(1).click(); await sleep(500);
 step((await page.locator('.sq-check-prog').textContent()).includes('0/80'), '地点检查从 0/80 开始');
 step((await page.locator('[data-sq-mv]').count()) === 0, 'APP 检查项无固定实测值输入框（SQ-C07：符合时按需弹出）');
-// SQ-C07：含数字标准点「符合」→ 弹实测实量值表单（现状描述预填标准原文、数字挖空）
+// SQ-C07：含数字标准点「符合」→ 弹实测实量值表单（现状描述默认复制标准原文，可编辑）
 const okBtnIdx = await page.evaluate(() => {
   const btns=[...document.querySelectorAll('[data-sqapp-set$="|符合"]')];
   return btns.findIndex(b=>{var t=window.SQH.stdById(b.getAttribute('data-sqapp-set').split('|')[0]);return t&&/\d/.test(t.t)});
 });
 if (okBtnIdx >= 0) {
   await page.locator('[data-sqapp-set$="|符合"]').nth(okBtnIdx).click(); await sleep(500);
-  step((await page.locator('#modalBody').textContent()).includes('把实测数值填入'), 'SQ-C07：含数字标准点「符合」弹实测值表单');
+  step((await page.locator('#modalBody').textContent()).includes('按实测情况修改'), 'SQ-C07：含数字标准点「符合」弹实测值表单');
   const v = await page.locator('#modalBody textarea[data-sq-f="desc"]').inputValue();
-  step(v.includes('____'), 'SQ-C07：现状描述预填标准原文并挖空数字');
-  await page.locator('#modalBody textarea[data-sq-f="desc"]').fill(v.replace(/____/g, '12'));
+  const stdShown = (await page.locator('#modalBody .qa-dim').first().textContent()).trim();
+  step(v.trim() === stdShown && !v.includes('____'), 'SQ-C07：现状描述默认复制执行标准原文（不再挖空）');
+  await page.locator('#modalBody textarea[data-sq-f="desc"]').fill(v.replace(/100m/g, '95m'));
   await page.locator('#modalConfirm').click(); await sleep(450);
   step((await page.locator('.van-toast').textContent()).includes('实测值已记录'), 'SQ-C07：实测值保存提示');
 } else { step(true, 'SQ-C07：当前地点无含数字标准（跳过）'); }

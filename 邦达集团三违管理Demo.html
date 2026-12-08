@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="ea563a6e55">
+<meta name="bd-build" content="6a7de0feec">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -9603,10 +9603,9 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     SQAPP.signed[place]=false;
   }
   /* SQ-C07（2026-11-24 口径，覆盖 11-19「实测值移除」）：执行标准文本含数字时，「符合」也须填实测值——
-     现状描述预填标准原文并把数字挖空（____），填入实测值后保存；无数字标准直接符合。
-     「模拟符合」批量捷径保持直通（演示辅助）。 */
+     现状描述默认复制执行标准原文（2026-12-08 起不再把数字挖空成 ____），操作人按现场实测二次编辑后保存；
+     无数字标准直接符合。「模拟符合」批量捷径保持直通（演示辅助）。 */
   function hasNum(t){return /\d/.test(t||'')}
-  function blankNum(t){return String(t||'').replace(/\d+(?:\.\d+)?/g,'____')}
   function openOkFor(place,stdId){
     var t=window.SQH.stdById(stdId);
     if(!t||!hasNum(t.t)){
@@ -9617,12 +9616,12 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     window.openModal('实测实量值',
       '<div class="sw-form-grid">'
       +'<div class="sw-form-item full"><label>执行标准</label><div class="qa-dim" style="font-size:12px;line-height:1.5">'+esc(t.t)+'</div></div>'
-      +'<div class="sw-form-item full"><label>现状描述（把实测数值填入 ____ 空位）<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="160" rows="3">'+esc(blankNum(t.t))+'</textarea></div>'
+      +'<div class="sw-form-item full"><label>现状描述（已复制执行标准，按实测情况修改）<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="160" rows="3">'+esc(t.t)+'</textarea></div>'
       +'</div>','保存实测值',
       function(){
         var root=document.querySelector('#modalBody');
         var desc=((root.querySelector('[data-sq-f="desc"]')||{}).value||'').trim();
-        if(!desc||desc.indexOf('____')>=0){sqToast('请把实测数值填入 ____ 空位后再保存。');return}
+        if(!desc){sqToast('请填写现状描述。');return}
         setResult(place,stdId,'符合','');
         var ex=execOf(place,stdId);if(ex)ex.val=desc;
         window.closeModal();render();sqToast('实测值已记录（符合）。');
