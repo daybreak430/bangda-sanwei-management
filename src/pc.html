@@ -215,12 +215,13 @@
     ST.types.splice(i,1);
     delete grouped[name];syncGrouped();emit({kind:'type-del',name:name});
   };
-  /* 角色（煤矿=本矿红果；集团=所辖两矿汇总）随顶部胶囊切换 */
-  try{ST.role=(JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole)==='group'?'group':'mine'}catch(e){}
+  /* 角色（煤矿安监科=mine 可维护；普通职工=worker 只读本矿；集团=group 只读两矿）随顶部胶囊切换 */
+  function normRole(r){return r==='group'?'group':(r==='worker'?'worker':'mine')}
+  try{ST.role=normRole(JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole)}catch(e){}
   window.addEventListener('message',function(e){
     var m=e.data||{};
     if(m.type!=='qa-role-switch')return;
-    ST.role=m.role==='group'?'group':'mine';
+    ST.role=normRole(m.role);
     if(ST.role!=='group')ST.mineF='全部';
   });
   window.BASEStore=ST;
@@ -6023,6 +6024,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           <div class="sq-dyn-nc">
             <div class="sw-filterbar">
               <div class="sw-fitem"><span class="sw-flabel">检查组</span><el-select v-model="sumF.group" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></div>
+              <div class="sw-fitem"><span class="sw-flabel">地点</span><el-cascader v-model="sumF.place" :options="ncPlaceOpts" :props="placeCascProps" placeholder="地点类型 → 地点" style="width:210px" filterable clearable/></div>
               <div class="sw-fitem" style="width:240px"><el-input v-model="sumF.kw" clearable placeholder="地点 / 执行标准 / 现状描述关键词"/></div>
               <el-button @click="exportSummary">导出</el-button>
             </div>
@@ -6055,6 +6057,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             </div>
             <div class="sw-filterbar">
               <div class="sw-fitem"><span class="sw-flabel">检查组</span><el-select v-model="issF.group" style="width:130px"><el-option label="全部" value="全部"/><el-option v-for="g in groupNames" :key="g" :label="g" :value="g"/></el-select></div>
+              <div class="sw-fitem"><span class="sw-flabel">地点</span><el-cascader v-model="issF.place" :options="issPlaceOpts" :props="placeCascProps" placeholder="地点类型 → 地点" style="width:210px" filterable clearable/></div>
               <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="issF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="待评定" value="待评定"/><el-option label="已评定" value="已评定"/></el-select></div>
               <div class="sw-fitem"><span class="sw-flabel">来源</span><el-select v-model="issF.source" style="width:130px"><el-option label="全部" value="全部"/><el-option label="现场不符合" value="现场不符合"/><el-option label="手工登记" value="手工登记"/><el-option label="监管督查" value="监管督查"/></el-select></div>
               <div class="sw-fitem" style="width:240px"><el-input v-model="issF.kw" clearable placeholder="地点 / 问题描述关键词"/></div>
@@ -6102,29 +6105,35 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
             <div class="sw-filterbar">
               <div class="sw-fitem"><span class="sw-flabel">类别</span><el-select v-model="swF.cat" style="width:140px"><el-option label="全部" value="全部"/><el-option label="工作失职" value="工作失职"/><el-option label="工程质量" value="工程质量"/><el-option label="违反劳动纪律" value="违反劳动纪律"/><el-option label="违章作业" value="违章作业"/></el-select></div>
               <div class="sw-fitem"><span class="sw-flabel">状态</span><el-select v-model="swF.status" style="width:120px"><el-option label="全部" value="全部"/><el-option label="已缴" value="已缴"/><el-option label="未缴" value="未缴"/><el-option label="停班" value="停班"/><el-option label="已处置" value="已处置"/></el-select></div>
+              <div class="sw-fitem"><span class="sw-flabel">地点</span><el-cascader v-model="swF.place" :options="swPlaceOpts" :props="placeCascProps" placeholder="地点类型 → 地点" style="width:210px" filterable clearable/></div>
               <div class="sw-fitem" style="width:200px"><el-input v-model="swF.kw" clearable placeholder="人员 / 地点 / 类别"/></div>
               <el-button type="primary" @click="swQuery">查询</el-button>
               <el-button @click="swReset">重置</el-button>
             </div>
             <el-pagination v-model:current-page="swPage" v-model:page-size="swSize" :page-sizes="[10,20,50]" :total="swFiltered.length" layout="total, sizes, prev, pager, next, jumper" background style="margin:0 0 8px"/>
+            <!-- 字段与「三违管理 · 三违台账」逐列一致（矿端 9 列），列宽沿用台账，故横向可滚动 -->
             <el-table :data="swRows" style="width:100%">
-              <el-table-column prop="date" label="日期" width="106"/>
-              <el-table-column prop="group" label="检查组" width="90"/>
-              <el-table-column prop="place" label="地点" width="150" show-overflow-tooltip/>
-              <el-table-column prop="person" label="人员" width="90"/>
-              <el-table-column prop="cat" label="类别" width="110"/>
-              <el-table-column prop="amount" label="金额（元）" width="95"/>
-              <el-table-column prop="source" label="来源" width="80"/>
-              <el-table-column label="状态" width="90"><template #default="s"><el-tag size="small" :type="s.row.status==='已缴'||s.row.status==='已处置'?'success':(s.row.status==='停班'?'warning':'danger')">{{s.row.status}}</el-tag></template></el-table-column>
-              <el-table-column label="附件" width="72"><template #default="s">
-                <el-button v-if="s.row.media&&s.row.media.length" link type="primary" size="small" @click="attOpen(s.row.media,'三违附件 · '+s.row.person)">{{s.row.media.length}} 个</el-button>
+              <el-table-column prop="date" label="考核日期" width="110"/>
+              <el-table-column prop="person" label="姓名" width="90"/>
+              <el-table-column label="部门" width="95"><template #default="s">{{s.row.team||'—'}}</template></el-table-column>
+              <el-table-column label="考核依据 / 地点" min-width="260"><template #default="s">
+                <el-tooltip :content="s.row.content||'—'" placement="top" :show-after="200"><div class="sw-cell-clip">{{s.row.content||'—'}}</div></el-tooltip>
+                <div class="qa-cell-sub">{{s.row.place}}</div>
+              </template></el-table-column>
+              <el-table-column label="级别 / 性质" width="152"><template #default="s"><el-tag size="small" :type="swLvType(s.row.level)">{{s.row.level||'—'}}</el-tag><div class="qa-cell-sub">{{s.row.nature||'—'}}</div></template></el-table-column>
+              <el-table-column label="金额" width="90"><template #default="s"><span class="qa-num">{{s.row.amount}} 元</span></template></el-table-column>
+              <el-table-column label="收缴" width="132"><template #default="s">
+                <el-tag size="small" :type="swCollectType(s.row)">{{swCollectLabel(s.row)}}</el-tag>
+              </template></el-table-column>
+              <el-table-column label="学习状态" width="100"><template #default="s">
+                <el-tag v-if="s.row.study" size="small" :type="s.row.study==='已复岗'?'success':'warning'">{{s.row.study}}</el-tag>
                 <span v-else class="qa-dim">—</span>
               </template></el-table-column>
-              <el-table-column label="操作" width="90" fixed="right"><template #default="s">
+              <el-table-column label="操作" width="100" fixed="right"><template #default="s">
                 <el-button link type="primary" size="small" @click="goSanweiModule">去三违模块</el-button>
               </template></el-table-column>
             </el-table>
-            <p class="qa-note">三违记录统一在三违管理模块登记 / 开单；此处为双全日来源的汇总视图，考核金额与处置状态从三违台账带出。</p>
+            <p class="qa-note">三违记录统一在三违管理模块登记 / 开单；此处为双全日来源的汇总视图，字段与考核台账一致，考核金额与处置状态从三违台账带出。</p>
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -7021,7 +7030,33 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       issues.push({id:r[0],mine:'昌兴煤矿',month:'2026-10',group:r[2],date:r[1],place:r[3],type:r[4],subId:'',stdId:'',desc:r[5],suggest:'按五定要求整改并复核',source:'现场不符合',level:r[6],status:r[7],disposition:'保留定级',note:'',person:'',due:'',transferred:r[7]==='已评定',photos:1,createdAt:r[1]+' 09:30'});
     });
   }
+  /* 三违（双全日来源）字段对齐「三违台账」（2026-12-08）：补 地点类型 / 部门 / 考核依据 / 级别·性质 /
+     开票缴纳 / 学习状态。考核依据取三违标准库条款原文（不杜撰），级别按考核金额分档（≥300 元=严重三违），
+     收缴与学习状态由处置状态派生，使本月动态三违表与台账列口径一致 */
+  var SQ_SW_PLACE_TYPE={'1470回风大巷':'其他巷道','1301采面':'采面','1280掘进工作面':'掘进面','1380运输大巷':'其他巷道',
+    '主通风机房':'其他巷道','3101采面':'采面','南翼回风巷':'其他巷道','3102掘进工作面':'掘进面'};
+  var SQ_SW_DEPT={'王建军':'生产科','刘志强':'通风队','陈国栋':'掘进一队'};
+  function sqSwDept(name){
+    var p=PEOPLE.filter(function(x){return x.name===name})[0];if(p)return p.dept;
+    var w=((window.SWStore&&window.SWStore.workers)||[]).filter(function(x){return x[0]===name})[0];
+    return (w&&w[2])||SQ_SW_DEPT[name]||'';
+  }
+  function enrichSanwei(list){
+    var std=(window.SWStore&&window.SWStore.std)||[];
+    var yb=std.filter(function(x){return x.lv==='一般三违'});
+    var yz=std.filter(function(x){return x.lv==='严重三违'});
+    (list||[]).forEach(function(x,i){
+      x.type=x.type||SQ_SW_PLACE_TYPE[x.place]||'其他巷道';
+      x.team=x.team||sqSwDept(x.person);
+      var pool=Number(x.amount)>=300?yz:yb,c=pool.length?pool[i%pool.length]:null;
+      if(c){x.code=c.code;x.content=c.text;x.level=c.lv;x.nature=c.grp}
+      x.order='已开单';
+      x.pay=(x.status==='已缴'||x.status==='已处置')?'已缴':'未缴';
+      x.study=x.status==='停班'?'学习中':(x.status==='已处置'?'已复岗':'');
+    });
+  }
   seedThirdMine(F0);
+  enrichSanwei(sanwei);
   var CUR_PLAN=plans.filter(function(p){return p.month===CUR_MONTH})[0]||plans.filter(function(p){return p.status==="进行中"})[0]||plans[0];
   /* 矿别过滤：矿端只见本矿（红果）；集团端见所辖两矿 */
   function mineOf(x){return x.mine||'红果煤矿'}
@@ -7105,10 +7140,11 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       placeTypes:PLACE_TYPES,
       laneUses:['运输','装料','提升','行人','排水','进风','避险','回采','瓦斯抽采','安装机电设备'],
       ctType:'采面',ctKw:'',
+      placeCascProps:{expandTrigger:'hover',emitPath:false},
       stdF:{sys:'',sub:'',kw:''},stdPage:1,stdSize:10,
       dynTab:'nc',
-      sumF:{group:'全部',kw:''},
-      issF:{group:'全部',status:'全部',source:'全部',kw:''},
+      sumF:{group:'全部',place:'',kw:''},
+      issF:{group:'全部',status:'全部',source:'全部',place:'',kw:''},
       clTab:'system',clF:{kw:'',sys:'',place:''},ruleScope:'全部',
       pkgF:{person:'全部',type:'全部',kw:'',num:1,size:10},
       pkgOpen:[],pkgOpenInit:false,
@@ -7118,7 +7154,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       planDlg:{visible:false,mode:'add',form:{groups:[]},gIdx:'g0',pType:'采面'},
       planDetail:{visible:false,plan:null,groups:[],stats:{}},
       attDlg:{visible:false,files:[],title:''},
-      swF:{cat:'全部',status:'全部',kw:''},swPage:1,swSize:10,
+      swF:{cat:'全部',status:'全部',place:'',kw:''},swPage:1,swSize:10,
       sysDlg:{visible:false,mode:'add',kind:'sys',parent:'',title:'',form:{}},
       copyDlg:{visible:false,from:'',month:'',name:''},
       sumDlg:{visible:false,place:'',items:[]},
@@ -7221,6 +7257,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         return this.monthSanwei.filter(function(x){
           if(f.cat!=='全部'&&x.cat!==f.cat)return false;
           if(f.status!=='全部'&&x.status!==f.status)return false;
+          if(f.place&&x.place!==f.place)return false;
           if(f.kw&&x.person.indexOf(f.kw)<0&&x.place.indexOf(f.kw)<0&&x.cat.indexOf(f.kw)<0)return false;
           return true;
         }).sort(function(a,b){
@@ -7229,6 +7266,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           return b.date.localeCompare(a.date)||a.id.localeCompare(b.id);
         });
       },
+      swPlaceOpts:function(){return this.placeOptsOf(this.monthSanwei)},
       swRows:function(){var s=(this.swPage-1)*this.swSize;return this.swFiltered.slice(s,s+this.swSize)},
       ct:{get:function(){return ST.ui.ct},set:function(v){ST.ui.ct=v}},
       allSubs:function(){return allSubs()},
@@ -7353,17 +7391,22 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var f=this.sumF;
         return this.dynNc.filter(function(e){
           if(f.group!=='全部'&&f.group!==e.group)return false;
+          if(f.place&&e.place!==f.place)return false;
           if(f.kw&&(e.place+' '+(e.text||'')+' '+(e.desc||'')).indexOf(f.kw)<0)return false;
           return true;
         });
       },
+      /* 地点筛选级联选项：按本月实际记录的地点归集（类型 → 地点），集团切换矿别时随之变化 */
+      ncPlaceOpts:function(){return this.placeOptsOf(this.dynNc)},
+      issBase:function(){var m=CUR_MONTH;return scopedList(ST.issues).filter(sqMineOk).filter(function(x){return x.month===m})},
+      issPlaceOpts:function(){return this.placeOptsOf(this.issBase)},
       issRows:function(){
         var f=this.issF;
-        return scopedList(ST.issues).filter(sqMineOk).filter(function(x){
-          if(x.month!==CUR_MONTH)return false;
+        return this.issBase.filter(function(x){
           if(f.group!=='全部'&&x.group!==f.group)return false;
           if(f.status!=='全部'&&x.status!==f.status)return false;
           if(f.source!=='全部'&&x.source!==f.source)return false;
+          if(f.place&&x.place!==f.place)return false;
           if(f.kw&&x.desc.indexOf(f.kw)<0&&x.place.indexOf(f.kw)<0)return false;
           return true;
         }).sort(function(a,b){return b.date.localeCompare(a.date)});
@@ -7547,7 +7590,30 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         if(t)t.click();else ElMessage.info('三违管理入口在顶部导航。');
       },
       swQuery:function(){this.swPage=1;},
-      swReset:function(){this.swF={cat:'全部',status:'全部',kw:''};this.swPage=1;},
+      swReset:function(){this.swF={cat:'全部',status:'全部',place:'',kw:''};this.swPage=1;},
+      /* 三违列表标签口径与三违台账一致（级别配色 / 收缴状态） */
+      swLvType:function(l){
+        var m=(window.SWStore&&window.SWStore.lmeta)||{};
+        return {blue:'primary',orange:'warning',red:'danger'}[m[l]]||'info';
+      },
+      swCollectLabel:function(r){return r.order==='未开单'?'待开单':(r.pay||'—')},
+      swCollectType:function(r){return {'已缴':'success','未缴':'warning','工资代扣':'primary'}[r.pay]||'info'},
+      /* 地点筛选级联选项（2026-12-08）：按当前页签实际记录归集「地点类型 → 地点」，
+         值=地点名（placeCascProps.emitPath:false）；选项只列本月记录里真实出现的地点 */
+      placeOptsOf:function(rows){
+        var map={},out=[];
+        (rows||[]).forEach(function(r){
+          var t=r.type||'其他巷道';
+          if(!map[t])map[t]=[];
+          if(map[t].indexOf(r.place)<0)map[t].push(r.place);
+        });
+        PLACE_TYPES.concat(Object.keys(map)).forEach(function(t){
+          if(!map[t]||!map[t].length)return;
+          if(out.some(function(o){return o.value===t}))return;
+          out.push({value:t,label:t,children:map[t].slice().sort().map(function(p){return {value:p,label:p}})});
+        });
+        return out;
+      },
       issSup:function(row){
         var self=this;
         ElMessageBox.prompt('对「'+row.place+' · '+row.desc.slice(0,20)+'」填写督办意见（留痕到问题记录，不改动矿端数据）。','集团督办',{confirmButtonText:'提交督办',cancelButtonText:'取消',inputPlaceholder:'如：请矿安监科 3 日内反馈整改情况'}).then(function(o){
@@ -8003,6 +8069,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           ElMessageBox.confirm('将重建演示数据（计划 / 排查 / 问题 / 预备会 / 三违），当前修改不保留。','重新生成演示数据',{type:'warning',confirmButtonText:'确认重建'}).then(function(){
             var F=buildFlow();
             seedThirdMine(F);
+            enrichSanwei(F.sanwei);
             ['plans','executions','issues','meetings','sanwei'].forEach(function(k){ST[k]=F[k]});
             if(window.sqApp&&window.sqApp.reset)window.sqApp.reset();
             ElMessage.success('演示数据已重建。');
@@ -9586,11 +9653,11 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   <div class="crumb">基本信息 / <strong>{{pageTitle}}</strong></div>
   <div class="page-title">
     <div><h1>{{pageTitle}}</h1></div>
-    <div class="sq-actions" v-if="page==='地点清单'">
+    <div class="sq-actions" v-if="page==='地点清单'&&canEdit">
       <el-button @click="openTypeDlg">管理地点类型</el-button>
       <el-button type="primary" @click="openAdd">新增地点</el-button>
     </div>
-    <div class="sq-actions" v-else>
+    <div class="sq-actions" v-else-if="page!=='地点清单'">
       <el-button @click="exportLogs">导出</el-button>
     </div>
   </div>
@@ -9617,7 +9684,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         <el-table-column prop="mine" label="所属煤矿" width="140"/>
         <el-table-column prop="name" label="地点名称" min-width="220" show-overflow-tooltip/>
         <el-table-column prop="type" label="地点类型" width="140"/>
-        <el-table-column label="操作" width="140" fixed="right"><template #default="s">
+        <el-table-column v-if="canEdit" label="操作" width="140" fixed="right"><template #default="s">
           <el-button link type="primary" size="small" @click="openEdit(s.row)">编辑</el-button>
           <el-button link type="danger" size="small" @click="delPlace(s.row)">删除</el-button>
         </template></el-table-column>
@@ -9751,6 +9818,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       page:function(){return this.store.ui.page},
       pageTitle:function(){return this.page},
       isGroup:function(){return this.store.role==='group'},
+      /* 地点清单维护权限（2026-12-08）：仅煤矿安监科（role=mine）；普通职工与集团只读 */
+      canEdit:function(){return this.store.role==='mine'},
       types:function(){return this.store.types},
       typeRows:function(){
         var self=this,fixed=this.store.fixedTypes;
