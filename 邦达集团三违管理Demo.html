@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="da018a9f42">
+<meta name="bd-build" content="38adee4dc3">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -6088,6 +6088,12 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-sub-check .sq-sub-empty{padding:18px;text-align:center;color:#8a97a8;font-size:12.5px}
 .sq-ct-summary{display:flex;align-items:center;justify-content:space-between;margin:-4px 0 8px;font-size:12.5px;color:#8a97a8}
 .sq-std-text{line-height:1.65;color:#303133;font-size:13px}
+/* 排查明细：现状描述列与执行标准并列（无论符合/不符合都展示，2026-12-08） */
+.sq-dyn-cmp{line-height:1.65;font-size:12.5px;color:#4e5969;white-space:pre-wrap;word-break:break-all}
+.sq-dyn-cmp.is-ok{color:#0f8a5f}
+.sq-dyn-cmp.is-no{color:#d4380d}
+/* 三违详情：字段名不换行 */
+.sq-sw-detail .el-descriptions__label{white-space:nowrap}
 /* 包保对象树（2026-11-26 D1 分组头+数据行）：分组行浅底加粗，数据行轻量，空列统一「—」 */
 .pkg-tree-bar{display:flex;align-items:center;justify-content:flex-start;gap:14px;margin:0 0 8px}
 .pkg-tree-tip{margin-left:auto;color:#8e95a2;font-size:12px}
@@ -6448,7 +6454,6 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
               <el-table-column prop="desc" label="问题描述" min-width="180" show-overflow-tooltip/>
               <el-table-column prop="source" label="来源" width="98"/>
               <el-table-column label="定级" width="116"><template #default="s">{{s.row.level?(s.row.level+' · '+s.row.disposition):'待定级'}}</template></el-table-column>
-              <el-table-column label="状态" width="82"><template #default="s"><el-tag size="small" :type="s.row.status==='已评定'?'success':'warning'">{{s.row.status}}</el-tag></template></el-table-column>
               <el-table-column label="附件" width="72"><template #default="s">
                 <el-button v-if="s.row.photos" link type="primary" size="small" @click="attOpen(mockFiles(s.row.photos,'img'),'问题附件 · '+s.row.id)">{{s.row.photos}} 个</el-button>
                 <span v-else class="qa-dim">—</span>
@@ -6501,11 +6506,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
                 <el-tag v-if="s.row.study" size="small" :type="s.row.study==='已复岗'?'success':'warning'">{{s.row.study}}</el-tag>
                 <span v-else class="qa-dim">—</span>
               </template></el-table-column>
-              <el-table-column label="操作" width="100" fixed="right"><template #default="s">
-                <el-button link type="primary" size="small" @click="goSanweiModule">去三违模块</el-button>
+              <el-table-column label="操作" :width="canEdit?230:90" fixed="right"><template #default="s">
+                <el-button link type="primary" size="small" @click="swDetail(s.row)">详情</el-button>
+                <template v-if="canEdit">
+                  <el-button v-if="s.row.pay==='未缴'" link type="primary" size="small" @click="swPayReg(s.row)">缴纳登记</el-button>
+                  <el-button v-if="swCanStudy(s.row)" link type="primary" size="small" @click="swStudy(s.row)">组织学习</el-button>
+                </template>
+                <span v-if="!canEdit" class="qa-dim">只读</span>
               </template></el-table-column>
             </el-table>
-            <p class="qa-note">三违记录统一在三违管理模块登记 / 开单；此处为双全日来源的汇总视图，字段与考核台账一致，考核金额与处置状态从三违台账带出。</p>
+            <p class="qa-note">三违记录统一在三违管理模块登记 / 开单；此处为双全日来源的汇总视图，字段与考核台账一致（详情 / 缴纳登记 / 组织学习与台账同口径），考核金额与处置状态从三违台账带出。</p>
           </div>
         </el-tab-pane>
       </el-tabs>
@@ -6923,12 +6933,41 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
   <el-drawer v-model="sumDlg.visible" :title="'排查明细 · '+sumDlg.place" size="880px">
     <el-table :data="sumDlg.items" max-height="520" style="width:100%">
       <el-table-column label="子系统" width="150" show-overflow-tooltip><template #default="s">{{subName(s.row.subId)}}</template></el-table-column>
-      <el-table-column label="执行标准" min-width="300"><template #default="s"><div class="sq-std-text">{{s.row.text}}</div></template></el-table-column>
+      <el-table-column label="执行标准" min-width="270"><template #default="s"><div class="sq-std-text">{{s.row.text}}</div></template></el-table-column>
+      <el-table-column label="现状描述" min-width="270"><template #default="s"><div class="sq-dyn-cmp" :class="s.row.result==='不符合'?'is-no':(s.row.result==='符合'?'is-ok':'')">{{s.row.desc||(s.row.result==='符合'?'符合':(s.row.result==='不符合'?'—':'未检查'))}}</div></template></el-table-column>
       <el-table-column label="结果" width="90"><template #default="s"><el-tag size="small" :type="s.row.result==='符合'?'success':(s.row.result==='不符合'?'danger':'info')">{{s.row.result||'未检'}}</el-tag></template></el-table-column>
       <el-table-column prop="inspector" label="检查人" width="100"/>
       <el-table-column label="操作" width="110"><template #default="s"><el-button v-if="canEdit&&s.row.result==='不符合'&&!s.row.issueId" link type="success" size="small" @click="issueFromExec(s.row)">转问题</el-button></template></el-table-column>
     </el-table>
     <template #footer><el-button @click="sumDlg.visible=false">关闭</el-button></template>
+  </el-drawer>
+
+  <!-- 详情抽屉：双全日来源三违（字段与三违台账详情一致，2026-12-08） -->
+  <el-drawer v-model="swDlg.visible" :title="'三违记录 · '+(swDlg.row?swDlg.row.id:'')" size="620px" class="sq-sw-detail">
+    <template v-if="swDlg.row">
+      <el-descriptions :column="2" border size="small">
+        <el-descriptions-item label="考核日期">{{swDlg.row.date}}</el-descriptions-item>
+        <el-descriptions-item label="来源">双全日检查（矿自查）</el-descriptions-item>
+        <el-descriptions-item label="姓名">{{swDlg.row.person}}</el-descriptions-item>
+        <el-descriptions-item label="部门">{{swDlg.row.team||'—'}}</el-descriptions-item>
+        <el-descriptions-item label="地点">{{swDlg.row.place}}</el-descriptions-item>
+        <el-descriptions-item label="条款编号">{{swDlg.row.code||'—'}}</el-descriptions-item>
+        <el-descriptions-item label="级别"><el-tag size="small" :type="swLvType(swDlg.row.level)">{{swDlg.row.level||'—'}}</el-tag></el-descriptions-item>
+        <el-descriptions-item label="性质">{{swDlg.row.nature||'—'}}</el-descriptions-item>
+        <el-descriptions-item label="考核金额">{{swDlg.row.amount}} 元</el-descriptions-item>
+        <el-descriptions-item label="收缴"><el-tag size="small" :type="swCollectType(swDlg.row)">{{swCollectLabel(swDlg.row)}}</el-tag></el-descriptions-item>
+        <el-descriptions-item label="学习状态">{{swDlg.row.study||'—'}}</el-descriptions-item>
+        <el-descriptions-item label="双全日类别">{{swDlg.row.cat||'—'}}</el-descriptions-item>
+        <el-descriptions-item label="考核依据" :span="2">{{swDlg.row.content||'—'}}</el-descriptions-item>
+        <el-descriptions-item label="纳入计划">{{swDlg.row.month}} 双全日三违汇总</el-descriptions-item>
+        <el-descriptions-item label="附件">
+          <el-button v-if="swDlg.row.media&&swDlg.row.media.length" link type="primary" size="small" @click="attOpen(swDlg.row.media,'三违附件 · '+swDlg.row.person)">{{swDlg.row.media.length}} 个</el-button>
+          <span v-else class="qa-dim">—</span>
+        </el-descriptions-item>
+      </el-descriptions>
+      <p class="qa-note">登记 / 开单在三违管理模块完成；此处为双全日来源汇总视图，考核依据与金额从三违台账带出，可在此看详情、做缴纳登记与组织学习。</p>
+    </template>
+    <template #footer><el-button @click="swDlg.visible=false">关闭</el-button></template>
   </el-drawer>
 
   <!-- 弹窗：问题登记 -->
@@ -7641,6 +7680,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       ruleFilesView:{visible:false,name:'',files:[]},
       pkgDlg:{visible:false,mode:'add',form:{}},
       patrolDlg:{visible:false,rec:null,time:''},
+      swDlg:{visible:false,row:null},
       pkgViewDlg:{visible:false,p:null,rows:[]},
     }},
     computed:{
@@ -8126,6 +8166,26 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var m=(window.SWStore&&window.SWStore.lmeta)||{};
         return {blue:'primary',orange:'warning',red:'danger'}[m[l]]||'info';
       },
+      /* 三违台账操作口径（2026-12-08）：详情 / 缴纳登记 / 组织学习，与三违管理模块一致 */
+      swDetail:function(row){this.swDlg={visible:true,row:row};},
+      swCanStudy:function(row){return (row.level==='一般三违'||row.level==='严重三违')&&row.study!=='已复岗';},
+      swPayReg:function(row){
+        var self=this;
+        ElMessageBox.prompt('「'+row.person+' · '+row.amount+' 元」登记缴纳（现金自缴或工资代扣），请填写缴纳日期。','缴纳登记',{confirmButtonText:'确认缴纳',cancelButtonText:'取消',inputValue:TODAY,inputPlaceholder:'YYYY-MM-DD'}).then(function(o){
+          var d=(o.value||'').trim();
+          if(!d){ElMessage.warning('请填写缴纳日期。');return}
+          row.pay='已缴';row.payDate=d;row.order='已开单';
+          ElMessage.success(row.person+' 已缴 '+row.amount+' 元（'+d+'）。');
+        }).catch(function(){});
+      },
+      swStudy:function(row){
+        ElMessageBox.prompt('为「'+row.person+'」安排停岗培训，请填写培训开始日期。','组织学习',{confirmButtonText:'安排培训',cancelButtonText:'取消',inputValue:TODAY,inputPlaceholder:'YYYY-MM-DD'}).then(function(o){
+          var d=(o.value||'').trim();
+          if(!d){ElMessage.warning('请填写培训日期。');return}
+          row.study='学习中';row.studyFrom=d;
+          ElMessage.success('已安排停岗培训（'+d+' 起），学习状态=学习中。');
+        }).catch(function(){});
+      },
       swCollectLabel:function(r){return r.order==='未开单'?'待开单':(r.pay||'—')},
       swCollectType:function(r){return {'已缴':'success','未缴':'warning','工资代扣':'primary'}[r.pay]||'info'},
       /* 地点筛选级联选项（2026-12-08）：按当前页签实际记录归集「地点类型 → 地点」，
@@ -8450,7 +8510,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var ex=ST.executions.filter(function(e){return e.planId===this.monthPlan.id&&e.place===row.place},this);
         var items=its.map(function(t){
           var e=ex.filter(function(x){return x.stdId===t.id})[0];
-          return {subId:t.u,text:t.t,result:e?e.result:'',inspector:e?e.inspector:'',issueId:e?e.issueId:''};
+          var now=e?(e.result==='不符合'?(e.desc||''):(e.val||e.desc||'')):'';
+          return {subId:t.u,text:t.t,result:e?e.result:'',desc:now,inspector:e?e.inspector:'',issueId:e?e.issueId:''};
         });
         this.sumDlg={visible:true,group:row.group,place:row.place,items:items};
       },
@@ -9093,11 +9154,18 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       var scope=rg==='本组'?[g.name]:(rg==='全部'?groups:[rg]);
       function inScope(x){return scope.indexOf(x.group)>=0||(rg==='全部'&&x.group==='—')}
       var nc=ST.executions.filter(function(e){return e.planId===p.id&&e.result==='不符合'&&inScope(e)});
-      var iss=ST.issues.filter(function(x){return x.month===p.month&&inScope(x)});
-      var type=SQAPP.recType||'全部';
+      var issOf=function(e){return e.issueId?ST.issues.filter(function(k){return k.id===e.issueId})[0]:null};
+      var isTransferred=function(e){var i=issOf(e);return !!(i&&i.transferred)};
+      var toIss=nc.filter(isTransferred);
+      var toSw=nc.filter(function(e){return !!e.swFlag});
+      var pend=nc.filter(function(e){return !isTransferred(e)&&!e.swFlag});
+      var TYPES=['全部','不符合项','已转隐患','已转三违'];
+      var type=SQAPP.recType||'全部';if(TYPES.indexOf(type)<0)type='全部';
       var rgLabel=rg==='本组'?('本组（'+g.name+'）'):(rg==='全部'?'全部检查组':rg);
-      var counts={all:nc.length+iss.length,nc:nc.length,iss:iss.length};
-      return {p:p,g:g,nc:nc,iss:iss,type:type,counts:counts,rgLabel:rgLabel,drafts:sqDrafts()};
+      var src=type==='全部'?nc:(type==='不符合项'?pend:(type==='已转隐患'?toIss:toSw));
+      var rows=src.map(function(e){return Object.assign({},e,{issueTransferred:isTransferred(e)})});
+      var counts={all:nc.length,nc:pend.length,iss:toIss.length,sw:toSw.length};
+      return {p:p,g:g,nc:pend,rows:rows,type:type,counts:counts,rgLabel:rgLabel,drafts:sqDrafts()};
     });
     var T={task:'双全日',check:'地点检查',record:'问题汇总',review:'汇总核查',wait:'检查结果汇总',result:'检查结果',history:'历史检查',histResult:'检查结果'};
     function headInfo(){
@@ -9234,34 +9302,29 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'      <div class="swapp-chips">'
     +'        <button class="swapp-chip" :class="{active:S.recType===\'全部\'}" data-sqapp-rec-type="全部">全部 {{rec.counts.all}}</button>'
     +'        <button class="swapp-chip" :class="{active:S.recType===\'不符合项\'}" data-sqapp-rec-type="不符合项">不符合项 {{rec.counts.nc}}</button>'
-    +'        <button class="swapp-chip" :class="{active:S.recType===\'登记问题\'}" data-sqapp-rec-type="登记问题">登记问题 {{rec.counts.iss}}</button>'
+    +'        <button class="swapp-chip" :class="{active:S.recType===\'已转隐患\'}" data-sqapp-rec-type="已转隐患">已转隐患 {{rec.counts.iss}}</button>'
+    +'        <button class="swapp-chip" :class="{active:S.recType===\'已转三违\'}" data-sqapp-rec-type="已转三违">已转三违 {{rec.counts.sw}}</button>'
     +'      </div>'
     +'      <div style="display:flex;gap:8px;align-items:center;margin:10px 0 12px">'
     +'        <span style="font-size:12px;color:#8a97a8;flex:none">检查组</span>'
     +'        <button class="sq-filter-btn" data-sqapp-rec-group-pick aria-label="按检查组筛选">{{rec.rgLabel}}<svg class="icon"><use href="#i-chev-down"/></svg></button>'
     +'        <button data-sqapp="drafts" style="flex:none;height:34px;padding:0 12px;border:1px solid #d7e1f5;border-radius:17px;background:#fff;color:#1668fa;font-size:12.5px;font-weight:600">草稿箱</button>'
     +'      </div>'
-    +'      <template v-if="S.recType!==\'登记问题\'">'
-    +'        <div class="sq-sec-t">不符合项（{{rec.nc.length}}）</div>'
-    +'        <div v-for="e in rec.nc" :key="e.id" class="sq-iss-card">'
-    +'          <div class="r1"><span class="who">{{e.group}}<small>{{e.place}} · {{e.time||\'\'}}</small></span><span class="sw-chip payNo">不符合</span></div>'
-    +'          <div class="ds">{{e.desc||e.text||\'\'}}</div>'
-    +'          <div class="mt"><span>{{ncSub(e)}}</span><span>{{e.inspector||\'\'}}</span></div>'
-    +'          <div v-if="!e.issueId" class="ops"><button class="mini-btn primary" data-sqapp="nc-transfer" :data-id="e.id">转隐患</button><button class="mini-btn" data-sqapp="nc-to-sw" :data-id="e.id">转三违</button></div>'
+    +'      <div class="sq-sec-t">{{rec.type}}（{{rec.rows.length}}）</div>'
+    +'      <div v-for="e in rec.rows" :key="e.id" class="sq-iss-card">'
+    +'        <div class="r1"><span class="who">{{e.group}}<small>{{e.place}} · {{e.time||\'\'}}</small></span>'
+    +'          <span v-if="e.issueTransferred" class="sw-chip payOk">已转隐患</span>'
+    +'          <span v-if="e.swFlag" class="sw-chip payHold">已转三违</span>'
+    +'          <span v-if="!e.issueTransferred&&!e.swFlag" class="sw-chip payNo">不符合</span></div>'
+    +'        <div class="ds">{{e.desc||e.text||\'\'}}</div>'
+    +'        <div class="mt"><span>{{ncSub(e)}}</span><span>{{e.inspector||\'\'}}</span></div>'
+    +'        <div class="ops">'
+    +'          <button class="mini-btn" data-sqapp="nc-edit" :data-id="e.id" :data-mode="rec.type">编辑</button>'
+    +'          <button v-if="!e.issueTransferred" class="mini-btn primary" data-sqapp="nc-transfer" :data-id="e.id">转隐患</button>'
+    +'          <button v-if="!e.swFlag" class="mini-btn" data-sqapp="nc-to-sw" :data-id="e.id">转三违</button>'
     +'        </div>'
-    +'        <van-empty v-if="!rec.nc.length" description="本组暂无不符合项"/>'
-    +'      </template>'
-    +'      <template v-if="S.recType!==\'不符合项\'">'
-    +'        <div class="sq-sec-t" style="margin-top:14px">登记问题（{{rec.iss.length}}）</div>'
-    +'        <div v-for="x in rec.iss" :key="x.id" class="sq-iss-card">'
-    +'          <div class="r1"><span class="who">{{x.group||\'—\'}}<small>{{x.date}} · {{x.place}}</small></span>'
-    +'            <span class="sw-chip" :class="x.status===\'已评定\'?\'payOk\':\'payNo\'">{{x.status}}</span></div>'
-    +'          <div class="ds">{{x.desc}}</div>'
-    +'          <div class="mt"><span>{{x.source}}</span><span>{{x.level||\'待定级\'}}</span><span v-if="x.disposition">{{x.disposition}}</span><span v-if="x.transferred" style="color:#0f8a5f">已转隐患</span></div>'
-    +'          <div v-if="!x.transferred" class="ops"><button class="mini-btn primary" data-sqapp="transfer" :data-id="x.id">转隐患</button></div>'
-    +'        </div>'
-    +'        <van-empty v-if="!rec.iss.length" description="本组暂无登记问题"/>'
-    +'      </template>'
+    +'      </div>'
+    +'      <van-empty v-if="!rec.rows.length" description="暂无记录"/>'
     +'      </template>'
     +'    </template>'
     /* —— W6 批2 分支 —— */
@@ -9876,10 +9939,16 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       foot.insertBefore(dBtn,foot.querySelector('#modalConfirm'));
     }
   }
-  function openTransferIssue(id){
+  /* 三违表单入口（转三违 / 已转三违的「编辑」共用）：地点 + 来源=矿自查，条款与金额在三违表单补全 */
+  function openSwDraft(e){
+    if(!e||!window.SW_DRAFT_OPEN)return;
+    window.SW_DRAFT_OPEN({place:e.place,source:'矿自查',method:'现场查处',date:(e.time||'').slice(0,10)||new Date().toISOString().slice(0,10),time:'08:00'});
+  }
+  function openTransferIssue(id,edit){
     var x=ST.issues.filter(function(k){return k.id===id})[0];
-    if(!x||x.transferred)return;
-    window.openModal('转隐患',
+    if(!x)return;
+    if(x.transferred&&!edit)return;
+    window.openModal(edit?'编辑隐患':'转隐患',
       '<p class="swapp-note" style="margin:0 0 12px">隐患表单复用「隐患排查」模块：地点 / 隐患描述 / 整改建议 / 隐患等级 / 五定责任人与期限，确认后进入隐患台账。</p>'
       +'<div class="sw-form-grid">'
       +'<div class="sw-form-item"><label>地点</label><input readonly value="'+esc(x.place)+'"></div>'
@@ -9889,13 +9958,14 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       +'<div class="sw-form-item"><label>整改责任人</label><input data-sq-f="person" placeholder="五定责任人" value="'+esc(x.person||'')+'"></div>'
       +'<div class="sw-form-item"><label>整改期限</label><input data-sq-f="due" placeholder="如 11-30" value="'+esc(x.due||'')+'"></div>'
       +'</div>',
-      '确认转隐患',function(){
+      edit?'保存修改':'确认转隐患',function(){
         var root=document.querySelector('#modalBody');
         var v=function(k){var e=root.querySelector('[data-sq-f="'+k+'"]');return e?e.value:''};
         x.level=v('level')||'一般隐患';x.person=v('person').trim();x.due=v('due').trim();
         x.desc=v('desc').trim()||x.desc;x.suggest=v('suggest').trim();
-        x.transferred=true;x.status='已评定';x.disposition='转五定';
-        window.closeModal();render();sqToast('已转隐患（复用隐患排查模块表单，演示）。');
+        if(!edit){x.transferred=true;x.status='已评定';x.disposition='转五定';}
+        window.closeModal();render();
+        sqToast(edit?'隐患已更新（复用隐患排查模块表单，演示）。':'已转隐患（复用隐患排查模块表单，演示）。');
       });
   }
 
@@ -9948,7 +10018,12 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     else if(act==='nc-transfer'){
       /* SQ-C04：不符项 → 问题记录 → 转隐患（复用隐患排查表单） */
       var e2=ST.executions.filter(function(x){return x.id===b.getAttribute('data-id')})[0];
-      if(!e2||e2.issueId)return;
+      if(!e2)return;
+      if(e2.issueId){
+        var ix=ST.issues.filter(function(k){return k.id===e2.issueId})[0];
+        if(ix&&ix.transferred){sqToast('该不符项已转隐患。');return}
+        openTransferIssue(e2.issueId);return;
+      }
       var iid=issueId();
       ST.issues.unshift({id:iid,month:curPlan().month,group:e2.group||curGroup().name,date:new Date().toISOString().slice(0,10),place:e2.place,type:checkFor(e2.place).type,subId:e2.subId,stdId:e2.stdId,desc:e2.desc||e2.text||'',suggest:'按执行标准整改',source:'现场不符合',level:'',status:'待评定',disposition:'',note:'',person:'',due:'',transferred:false,photos:0,createdAt:new Date().toLocaleString('zh-CN',{hour12:false})});
       e2.issueId=iid;
@@ -9959,10 +10034,19 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       /* SQ-C04：不符项 → 三违（发现来源枚举 2026-11-26 精简，双全日检查并入「矿自查」）：地点/来源/查处方式预填，条款与金额在三违表单补全 */
       var e3=ST.executions.filter(function(x){return x.id===b.getAttribute('data-id')})[0];
       if(!e3)return;
-      if(e3.swFlag){sqToast('该不符项已转过三违。');return}
-      e3.swFlag=true;
-      if(window.SW_DRAFT_OPEN)window.SW_DRAFT_OPEN({place:e3.place,source:'矿自查',method:'现场查处',date:new Date().toISOString().slice(0,10),time:'08:00'});
+      if(e3.swFlag){openSwDraft(e3);return}
+      e3.swFlag=true;render();
+      openSwDraft(e3);
       sqToast('已带入地点与来源（矿自查），请在表单补全条款与考核金额。');
+    }
+    else if(act==='nc-edit'){
+      /* 编辑：按当前分类打开对应表单——不符合项 / 已转隐患（隐患表单）/ 已转三违（三违表单） */
+      var e4=ST.executions.filter(function(x){return x.id===b.getAttribute('data-id')})[0];
+      if(!e4)return;
+      var mode=b.getAttribute('data-mode')||'';
+      if(mode==='已转隐患'&&e4.issueId){openTransferIssue(e4.issueId,true);return}
+      if(mode==='已转三违'){openSwDraft(e4);return}
+      reviewEdit(e4.id);
     }
     else if(act==='back'){if(SQAPP.tab==='histResult'){SQAPP.tab='history';render()}else{SQAPP.tab='task';SQAPP.place=null;render()}}
     else if(act==='offline'){SQAPP.offline=!SQAPP.offline;render()}

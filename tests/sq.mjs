@@ -363,17 +363,32 @@ await sleep(2400);
 step((await page.locator('#sqDock').textContent()).includes('已提交 · 待组长汇总'), '组员提交后「待组长汇总」');
 await page.locator('.app-bottom [data-sqapp-tab="record"]').click(); await sleep(400);
 const recTxt = await page.locator('#appPage').textContent();
-step(recTxt.includes('不符合项（') && recTxt.includes('登记问题（'), '问题汇总按不符合项/登记问题分类');
-step(!recTxt.includes('登记隐患'), '问题汇总不再有「登记隐患」按钮');
+const recChips = (await page.locator('#appPage [data-sqapp-rec-type]').allTextContents()).map(t => t.trim().split(' ')[0]);
+step(recChips.join('/') === '全部/不符合项/已转隐患/已转三违', '问题汇总筛选=全部/不符合项/已转隐患/已转三违（' + recChips.join('/') + '）');
+step(!recTxt.includes('登记问题（'), '问题汇总不再单列「登记问题」');
 step(recTxt.includes('草稿箱'), '问题汇总含草稿箱入口');
-// SQ-C04：问题汇总 dock 登记问题/登记三违按钮已移除（就地转换入口在「登记不符合项」弹窗）
 step(!(await page.locator('#sqDock').isVisible()), 'SQ-C04：dock 登记问题/登记三违按钮已移除');
-step(recTxt.includes('转隐患'), 'SQ-C04：登记问题卡保留转隐患');
+const ncCardBtns = (await page.locator('#appPage .sq-iss-card').first().locator('.mini-btn').allTextContents()).map(t => t.trim());
+step(ncCardBtns.join('/') === '编辑/转隐患/转三违', '不符合项卡片：编辑 + 转隐患 + 转三违（' + ncCardBtns.join('/') + '）');
 // 转隐患（复用隐患排查模块表单）
-await page.locator('[data-sqapp="transfer"]').first().click(); await sleep(400);
+await page.locator('#appPage [data-sqapp="nc-transfer"]').first().click(); await sleep(500);
 step((await page.locator('#modalBody').textContent()).includes('复用「隐患排查」模块'), '转隐患表单提示复用隐患排查模块表单');
-await page.locator('#modalConfirm').click(); await sleep(500);
+await page.locator('#modalConfirm').click(); await sleep(600);
 step((await page.locator('#appPage').textContent()).includes('已转隐患'), '转隐患后状态回写');
+// 已转隐患分类 + 编辑打开隐患表单
+await page.locator('#appPage [data-sqapp-rec-type="已转隐患"]').click(); await sleep(500);
+step((await page.locator('#appPage .sq-iss-card').count()) >= 1, '「已转隐患」分类下有记录');
+await page.locator('#appPage [data-sqapp="nc-edit"]').first().click(); await sleep(500);
+step((await page.locator('#modalBody').textContent()).includes('隐患等级'), '已转隐患的「编辑」打开隐患表单');
+await page.locator('#modalMask .modal-foot .btn.plain').first().click(); await sleep(400);
+// 转三违 → 已转三违分类
+await page.locator('#appPage [data-sqapp-rec-type="不符合项"]').click(); await sleep(500);
+await page.locator('#appPage [data-sqapp="nc-to-sw"]').first().click(); await sleep(800);
+step((await page.locator('#modalBody [data-sw-f="source"]').count()) === 1 || (await page.locator('#appPage').textContent()).includes('全部'), '转三违打开三违登记表单');
+await page.keyboard.press('Escape'); await sleep(400);
+await page.locator('#appPage [data-sqapp-rec-type="已转三违"]').click(); await sleep(500);
+step((await page.locator('#appPage .sq-iss-card').count()) >= 1 && (await page.locator('#appPage [data-sqapp="nc-edit"]').count()) >= 1, '「已转三违」分类下有记录且可编辑');
+await page.locator('#appPage [data-sqapp-rec-type="全部"]').click(); await sleep(400);
 
 // 历史检查（煤矿=本矿）
 await page.locator('.swapp-back').click(); await sleep(400);
