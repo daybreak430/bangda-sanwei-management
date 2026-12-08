@@ -34,7 +34,7 @@ step(wbTxt.includes('预备会（每月') && wbTxt.includes('总结会（每月'
 // 检查表（单页，不再用 tab 切三块）
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查表"]').click(); await sleep(500);
 step((await page.locator('#sqApp .el-tabs__item').count()) === 0, '检查表单页（无 tab 分栏）');
-step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 4, '采面地点检查表 4 行');
+step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 20 && (await page.locator('#sqApp .sq-type-tabs button.active').textContent()).trim() === '全部', '地点检查表默认「全部」（20 行）');
 step(!(await page.locator('#sqApp .el-table:visible .el-table__row').filter({ hasText: '1109采面' }).textContent()).includes('有变更'), '检查表「状态」列已移除');
 step((await page.locator('#sqApp .el-table:visible .el-switch').count()) >= 4, '每行「参与检查」开关');
 await page.locator('#sqApp .sq-type-tabs button', { hasText: '地面区域' }).click(); await sleep(400);
@@ -91,6 +91,17 @@ await page.locator('#sqApp .sq-std-tree .leaf', { hasText: '全部标准' }).cli
 await page.locator('.qa-sw-side-nav button[data-sq-menu="月度计划"]').click(); await sleep(400);
 step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 3, '月度计划 3 条');
 step((await page.locator('#sqApp .el-table:visible .el-table__row').first().textContent()).includes('编制中'), '计划按流程顺序置顶（编制中在最上）');
+// 月份筛选（2026-12-08）
+const planFbar = page.locator('#sqApp .page-card .sw-filterbar');
+step((await planFbar.textContent()).includes('月份'), '月度计划带「月份」筛选');
+await planFbar.locator('.el-select').first().click(); await sleep(300);
+const monthOpts = (await page.locator('.el-select-dropdown__item:visible').allTextContents()).map(t => t.trim());
+step(monthOpts.indexOf('全部') === 0 && monthOpts.length >= 3, '月份选项含全部与各计划月份：' + monthOpts.join('/'));
+await page.locator('.el-select-dropdown__item:visible', { hasText: '2026-10' }).first().click(); await sleep(400);
+step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 1, '按月份筛选（10 月 1 条）');
+await planFbar.locator('.el-select').first().click(); await sleep(300);
+await page.locator('.el-select-dropdown__item:visible', { hasText: '全部' }).first().click(); await sleep(400);
+step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 3, '月份恢复全部（3 条）');
 await page.locator('#sqApp .el-table__row').filter({ hasText: '11月' }).locator('button', { hasText: '编辑' }).click(); await sleep(500);
 step((await page.locator('#sqApp .el-dialog:visible .el-tabs__item').count()) === 8, '计划表单 8 个检查组');
 const gLabels = await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents();
@@ -200,6 +211,9 @@ step(sysTxt.includes('供电系统') && !sysTxt.includes('顶板管理系统'), 
 await page.locator('#sqApp .el-tab-pane:visible .sw-filterbar input').fill('');
 await sleep(300);
 // 系统清单表单（2026-11-26）：新增主系统（无层级字段）/ 新增子系统「所属主系统」为下拉
+const sysOps = (await page.locator('#sqApp .el-tab-pane:visible .sq-table-ops button').allTextContents()).map(t => t.trim());
+step(sysOps[0] === '新增主系统', '系统清单：核心操作在导入导出左侧（' + sysOps.join('/') + '）');
+step(sysOps.includes('导入') && !sysOps.some(t => t.includes('CSV')), '导入按钮统一为「导入」');
 step((await page.locator('#sqApp .sq-table-ops button', { hasText: '新增主系统' }).count()) === 1, '系统清单入口为「新增主系统」');
 await page.locator('#sqApp .sq-table-ops button', { hasText: '新增主系统' }).click(); await sleep(400);
 const sysDlgLabels = (await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents()).join('|');
@@ -244,9 +258,9 @@ await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); a
 await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(400);
 step((await page.locator('#sqApp .sq-metrics article').first().locator('b').textContent()).trim() === '11', '包保记录 11 条');
 const pkgRowsN = await page.locator('#sqApp .el-table__row:visible').count();
-step(pkgRowsN === 14, '包保树默认只展开网格区域（14 行）');
+step(pkgRowsN === 13, '包保树默认只展开网格区域（13 行，仅已落实对象）');
 await page.locator('#sqApp .pkg-tree-bar button', { hasText: '展开全部' }).click(); await sleep(500);
-step((await page.locator('#sqApp .el-table__row:visible').count()) === 19 && (await page.locator('#sqApp .el-table__row--level-2:visible').count()) === 5, '包保对象三级树（网格区域 → 巷道 → 设备）');
+step((await page.locator('#sqApp .el-table__row:visible').count()) === 15 && (await page.locator('#sqApp .el-table__row--level-2:visible').count()) === 2, '包保对象三级树（网格区域 → 巷道 → 设备）');
 await page.locator('#sqApp .pkg-tree-bar button', { hasText: '收起全部' }).click(); await sleep(400);
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('系统优化') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('考核与总结'), '侧栏无系统优化/考核与总结菜单');
 step(!(await page.locator('.qa-sw-side-nav').textContent()).includes('排查汇总') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('三违整治') && !(await page.locator('.qa-sw-side-nav').textContent()).includes('监督督查'), '侧栏无排查汇总/问题隐患/三违整治/监督督查菜单');
