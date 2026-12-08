@@ -194,6 +194,18 @@ step((await page.locator('.el-drawer:visible').innerText()).includes('详情') =
 step((await page.locator('.el-drawer:visible [data-guide="study-pass"]').count()) === 0, '普通职工无法判定复岗（无成绩按钮）');
 await page.locator('.el-drawer:visible .el-drawer__footer button').first().click(); await sleep(400);
 await page.locator('.qa-sw-side-nav button', { hasText: '三违台账' }).click(); await sleep(500);
+/* 双全日（2026-12-08）：普通职工只读，且看不到「双全日总览」 */
+await page.locator('.pc-tab', { hasText: '双全日' }).click(); await sleep(700);
+const sqNavWorker = (await page.locator('.qa-sw-side-nav button[data-sq-menu]').allInnerTexts()).join('/');
+step(!sqNavWorker.includes('双全日总览') && sqNavWorker.includes('月度计划'), '普通职工双全日侧栏无「双全日总览」：' + sqNavWorker);
+step((await page.locator('#sqApp .page-title h1').textContent()).trim() === '月度计划', '普通职工进入双全日落在月度计划（不进工作台）');
+step((await page.locator('#sqApp .sq-table-ops button', { hasText: '新建计划' }).count()) === 0, '普通职工不能新建月度计划');
+await page.locator('.qa-sw-side-nav button[data-sq-menu="检查表"]').click(); await sleep(500);
+step((await page.locator('#sqApp .sq-table-ops button').count()) === 0, '普通职工检查表无生成/导出操作');
+step((await page.locator('#sqApp .el-table:visible .el-switch').count()) === 0, '普通职工检查表无「参与检查」开关');
+await page.locator('.qa-sw-side-nav button[data-sq-menu="包保管理"]').click(); await sleep(500);
+step((await page.locator('#sqApp .sq-table-ops button', { hasText: '新增包保' }).count()) === 0 && (await page.locator('#sqApp .el-table__row button', { hasText: '巡查登记' }).count()) === 0, '普通职工包保只读（无新增包保/巡查登记）');
+await page.locator('.pc-tab', { hasText: '三违管理' }).click(); await sleep(500);
 await page.locator('#pcUser').click(); await sleep(300);
 await page.locator('.pc-user-item[data-role="safety"]').click(); await sleep(700);
 

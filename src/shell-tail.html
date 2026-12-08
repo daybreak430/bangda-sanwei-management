@@ -137,7 +137,10 @@
     var page=window.SQStore.ui.page;
     var isGroup=window.SQStore.ui.role==='group';
     var html='<div class="qa-sw-side-title">双全日</div><ul class="qa-sw-side-nav">';
+    var isWorker=window.SQStore.ui.role==='worker';
     SQ_NAV.forEach(function(g){
+      /* 普通职工不显示「双全日总览」（八步工作台，2026-12-08）：只保留清单/计划/包保的只读浏览 */
+      if(isWorker&&g.page==='双全日总览')return;
       if(!g.children){
         html+='<li class="sq-nav-leaf"><button'+(g.page===page?' class="active"':'')+' data-sq-menu="'+g.page+'"><svg class="icon"><use href="'+g.icon+'"/></svg><span>'+(g.label2||g.label)+'</span></button></li>';
         return;

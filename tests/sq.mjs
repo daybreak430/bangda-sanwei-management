@@ -104,6 +104,15 @@ step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) ===
 await planFbar.locator('.el-select').first().click(); await sleep(300);
 await page.locator('.el-select-dropdown__item:visible', { hasText: '全部' }).first().click(); await sleep(400);
 step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 3, '月份恢复全部（3 条）');
+// 状态筛选（2026-12-08）
+await planFbar.locator('.el-select').nth(1).click(); await sleep(300);
+const stOpts = (await page.locator('.el-select-dropdown__item:visible').allTextContents()).map(t => t.trim());
+step(stOpts.join('/') === '全部/编制中/进行中/已总结', '状态选项：' + stOpts.join('/'));
+await page.locator('.el-select-dropdown__item:visible', { hasText: '已总结' }).first().click(); await sleep(400);
+step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 1, '按状态筛选（已总结 1 条）');
+await planFbar.locator('.el-select').nth(1).click(); await sleep(300);
+await page.locator('.el-select-dropdown__item:visible', { hasText: '全部' }).first().click(); await sleep(400);
+step((await page.locator('#sqApp .el-table:visible .el-table__row').count()) === 3, '状态恢复全部（3 条）');
 await page.locator('#sqApp .el-table__row').filter({ hasText: '11月' }).locator('button', { hasText: '编辑' }).click(); await sleep(500);
 step((await page.locator('#sqApp .el-dialog:visible .el-tabs__item').count()) === 8, '计划表单 8 个检查组');
 const gLabels = await page.locator('#sqApp .el-dialog:visible .el-form-item__label').allTextContents();
