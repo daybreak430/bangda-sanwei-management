@@ -68,6 +68,8 @@ step((await page.locator('#sqApp .el-drawer:visible .el-table__row').count()) > 
 const pvHead = await page.locator('#sqApp .el-drawer:visible .el-table__header').textContent();
 step(pvHead.includes('主系统') && pvHead.includes('子系统') && pvHead.includes('检查内容'), '预览按 主系统/子系统/检查内容/执行标准 层级');
 step(pvHead.includes('符合要求打√') && pvHead.includes('现状描述及存在问题') && pvHead.includes('检查人') && pvHead.includes('备注'), '预览补齐纸质 8 列');
+const pvStd = await page.locator('#sqApp .el-drawer:visible .sq-std-text').allTextContents();
+step(pvStd.length > 0 && !pvStd.some(t => /^\s*\d{1,2}\s*[.．、]/.test(t) || /^\s*[（(]\d{1,3}[）)]/.test(t)), '执行标准列已去掉行首序号（1. / （1））');
 await page.locator('#sqApp .el-drawer:visible .el-drawer__close-btn').click(); await sleep(400);
 await page.locator('#sqApp .el-table__row').first().locator('button', { hasText: '复制到同类型' }).click(); await sleep(400);
 const mbTxt = await page.locator('.el-message-box').textContent();
