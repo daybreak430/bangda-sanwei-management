@@ -773,9 +773,10 @@
   /* 三违二级页底部子 tab（高亮跟随三违模块当前页签） */
   window.renderAppBottom=function(mode){
     if(mode==='sq'){
-      var cur=(window.sqApp&&window.sqApp.tab)||'task';if(cur==='check')cur='task';
-      /* 历史检查为工作台独立入口页，不属于双全日模块内页——不显示模块底部 tab */
-      if(cur==='history'||cur==='histResult'){appBottom.style.display='none';return}
+      var cur=(window.sqApp&&window.sqApp.tab)||'task';
+      /* 2026-12-08：只有「实测实量 / 问题汇总」两个主 Tab 显示底部 tab；
+         地点检查、汇总核查、待汇总、检查结果、历史检查等二级页一律不显示（靠页头返回） */
+      if(cur!=='task'&&cur!=='record'){appBottom.style.display='none';return}
       appBottom.style.display='';
       setBar(SQ_TABS.map(function(x){return {key:x[0],icon:x[1],label:x[2]}}),
         Math.max(0,SQ_TABS.map(function(x){return x[0]}).indexOf(cur)),'data-sqapp-tab');

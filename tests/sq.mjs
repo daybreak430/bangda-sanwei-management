@@ -292,8 +292,12 @@ await page.locator('#toApp').click(); await sleep(400);
 await page.locator('[data-sqapp-open]').click(); await sleep(500);
 await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(500);
 step((await page.locator('.app-bottom [data-sqapp-tab]').allTextContents()).join('/') === '实测实量/问题汇总', 'APP 实测实量/问题汇总 2 Tab');
-step((await page.locator('#appPage').textContent()).includes('预下载本组检查表'), '任务页含预下载');
+step((await page.locator('[data-sqapp="prefetch"]').count()) === 0 && !(await page.locator('#appPage').textContent()).includes('预下载本组检查表'), '预下载按钮已移除（进入自动下载）');
+step((await page.locator('[data-sqapp="sync-places"]').count()) === 1, '检查地点标题旁有「重新同步地点」');
+await page.locator('[data-sqapp="sync-places"]').click(); await sleep(600);
+step((await page.locator('.van-toast').textContent()).includes('已同步最新地点清单'), '重新同步地点：刷新本组地点与检查项');
 await page.locator('[data-sqapp-place]').nth(1).click(); await sleep(500);
+step(!(await page.locator('.app-bottom').isVisible()), '地点检查（二级页）不显示底部 tab');
 step((await page.locator('.sq-check-prog').textContent()).includes('0/80'), '地点检查从 0/80 开始');
 step((await page.locator('[data-sq-mv]').count()) === 0, 'APP 检查项无固定实测值输入框（SQ-C07：符合时按需弹出）');
 // SQ-C07：含数字标准点「符合」→ 弹实测实量值表单（现状描述默认复制标准原文，可编辑）
@@ -307,9 +311,11 @@ if (okBtnIdx >= 0) {
   const v = await page.locator('#modalBody textarea[data-sq-f="desc"]').inputValue();
   const stdShown = (await page.locator('#modalBody .qa-dim').first().textContent()).trim();
   step(v.trim() === stdShown && !v.includes('____'), 'SQ-C07：现状描述默认复制执行标准原文（不再挖空）');
-  await page.locator('#modalBody textarea[data-sq-f="desc"]').fill(v.replace(/100m/g, '95m'));
+  await page.locator('#modalBody textarea[data-sq-f="desc"]').fill(v + '（实测复核通过）');
   await page.locator('#modalConfirm').click(); await sleep(450);
   step((await page.locator('.van-toast').textContent()).includes('实测值已记录'), 'SQ-C07：实测值保存提示');
+  const cmpOk = (await page.locator('#appPage .sq-cmp').first().textContent()).replace(/\s+/g, ' ');
+  step(cmpOk.includes('标准') && cmpOk.includes('现状') && cmpOk.includes('实测复核通过'), '符合项展示标准/现状对比（含实测值）：' + cmpOk.slice(0, 56));
 } else { step(true, 'SQ-C07：当前地点无含数字标准（跳过）'); }
 await page.locator('[data-sqapp-all-place]').click(); await sleep(500);
 step(await page.locator('.van-dialog').isVisible(), '地点级全部符合需二次确认（van-dialog）');
@@ -317,8 +323,18 @@ await page.locator('.van-dialog__confirm').click(); await sleep(500);
 step((await page.locator('.sq-check-prog').textContent()).includes('80/80'), '一键全部符合');
 // 制造一条不符合项（供组长汇总核查页编辑/删除验证）
 await page.locator('[data-sqapp-set$="|不符合"]').first().click(); await sleep(450);
+const ncFoot = await page.evaluate(() => [...document.querySelectorAll('#modalMask .modal-foot button')].map(b => {
+  const r = b.getBoundingClientRect(); return { t: b.textContent.trim(), y: Math.round(r.y), bg: getComputedStyle(b).backgroundColor };
+}));
+const ncTop = ncFoot.filter(b => b.y === Math.min(...ncFoot.map(x => x.y))).map(b => b.t);
+const ncBottom = ncFoot.filter(b => b.y !== Math.min(...ncFoot.map(x => x.y))).map(b => b.t);
+step(ncTop.join('/') === '保存并转隐患/保存并转三违' && ncBottom.join('/') === '取消/保存不符合项', '登记不符合项底栏：转出在上、取消与保存在下（' + ncTop.join('/') + ' | ' + ncBottom.join('/') + '）');
+step(ncFoot.find(b => b.t === '保存不符合项').bg === 'rgb(22, 104, 250)' && ncFoot.filter(b => b.t.indexOf('保存并转') === 0).every(b => b.bg === 'rgb(244, 246, 250)'), '底栏配色：主操作蓝底、转出浅灰底');
+step((await page.locator('#modalMask .modal-foot').getAttribute('class')).includes('sq-nc-foot'), '底栏打上两级操作样式类');
 await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('跑偏距超标，需立即整改');
 await page.locator('#modalConfirm').click(); await sleep(450);
+const cmpNo = await page.locator('#appPage .sq-cmp').first().textContent();
+step(cmpNo.includes('现状') && cmpNo.includes('跑偏距超标，需立即整改'), '不符合项展示标准/现状对比（含现状描述）');
 step((await page.locator('.sq-check-prog').textContent()).includes('80/80'), '不符合项登记后检查项仍完整');
 // SQ-C04：实测实量过程中就地转三违——「保存并转三违」预填地点/来源（矿自查，2026-11-26 来源枚举精简）
 await page.locator('[data-sqapp-set$="|不符合"]').nth(1).click(); await sleep(450);
@@ -390,6 +406,8 @@ await page.locator('[data-sqapp="submit-check"]').click(); await sleep(300);
 await page.locator('.van-dialog__confirm').click(); await sleep(2600);
 step((await page.locator('.swapp-head b').textContent()).includes('汇总核查'), '组长提交后进入汇总核查');
 step((await page.locator('#appPage').textContent()).includes('组长签字'), '汇总核查含签字模块');
+step((await page.locator('#appPage .swapp-metrics article').count()) === 2 && !(await page.locator('#appPage .swapp-metrics').textContent()).includes('组长签字'), '汇总核查指标卡不再含「组长签字」');
+step(!(await page.locator('.app-bottom').isVisible()), '汇总核查（二级页）不显示底部 tab');
 step((await page.locator('[data-sqapp="review-edit"]').count()) >= 1, '汇总核查组长可编辑不符合项');
 await page.locator('[data-sqapp="review-edit"]').first().click(); await sleep(450);
 await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('组长复核：跑偏距超标已现场整改');
@@ -416,6 +434,7 @@ step((await page.locator('#appPage').textContent()).includes('已签字'), '组�
 await page.locator('[data-sqapp="review-submit"]').click(); await sleep(300);
 await page.locator('.van-dialog__confirm').click(); await sleep(2600);
 step((await page.locator('.swapp-head b').textContent()).includes('检查结果汇总'), '核查提交后进入待汇总页');
+step(!(await page.locator('.app-bottom').isVisible()), '待汇总/检查结果（二级页）不显示底部 tab');
 step((await page.locator('#appPage .sq-place').count()) === 8, '待汇总页展示 8 个检查组');
 await page.locator('[data-sqapp="wait-demo"]').click(); await sleep(400);
 await page.locator('[data-sqapp="open-result"]').click(); await sleep(500);

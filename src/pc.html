@@ -247,7 +247,7 @@
     modalTitle.textContent=title;modalBody.innerHTML=html;modalConfirm.textContent=confirmText||'保存并继续';modalHandler=handler||null;
     /* footer 复位为默认态：清掉上次登记表单注入的草稿按钮与双按钮布局，避免残留到其他弹窗 */
     var mf=document.querySelector('#modalMask .modal-foot');
-    if(mf){mf.classList.remove('sw-dual-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();mf.querySelectorAll('.sw-extra-btn').forEach(function(x){x.remove()});var pb=mf.querySelector('.btn.plain');if(pb){pb.style.display=(opts&&opts.single)?'none':'';pb.textContent=(opts&&opts.cancelText)||'取消';if(opts&&opts.resetFn)pb.setAttribute('data-modal-reset','1');else pb.removeAttribute('data-modal-reset')}var mc=mf.querySelector('#modalConfirm');if(mc){mc.style.display=(opts&&opts.hideConfirm)?'none':'';mc.classList.remove('sw-btn-green')}mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
+    if(mf){mf.classList.remove('sw-dual-foot');mf.classList.remove('sq-nc-foot');var db=mf.querySelector('.sw-draft-btn');if(db)db.remove();var vb=mf.querySelector('.sw-void-btn');if(vb)vb.remove();mf.querySelectorAll('.sw-extra-btn').forEach(function(x){x.remove()});var pb=mf.querySelector('.btn.plain');if(pb){pb.style.display=(opts&&opts.single)?'none':'';pb.textContent=(opts&&opts.cancelText)||'取消';if(opts&&opts.resetFn)pb.setAttribute('data-modal-reset','1');else pb.removeAttribute('data-modal-reset')}var mc=mf.querySelector('#modalConfirm');if(mc){mc.style.display=(opts&&opts.hideConfirm)?'none':'';mc.classList.remove('sw-btn-green')}mf.querySelectorAll('.sw-op-btn').forEach(function(x){x.remove()});mf.style.display='';}
     window.__modalResetFn=(opts&&opts.resetFn)||null;
     /* 移动端组件初始化：原生 select → 底部弹层选择；日期输入 → 三列日期弹层 */
     if(window.appModalInit)window.appModalInit();
@@ -932,6 +932,11 @@ body.app-on .modal-foot{flex-wrap:wrap;gap:10px}
 /* 三按钮弹窗（保存并转隐患/转三违 + 取消/确认）：附加按钮占一整行两等分，主次操作落第二行 */
 body.app-on .modal-foot .sw-extra-btn{order:-1;flex:1 0 calc(50% - 5px);height:42px;border:1px solid #dcdfe6;border-radius:8px;background:#fff;color:var(--app-t2);font-size:14px;font-weight:600}
 body.app-on .modal-foot .sw-extra-btn:active{background:#f5f7fb}
+/* 登记不符合项底栏（2026-12-08）：转出=次要浅色小按钮（上一行），取消=窄次要、保存不符合项=主操作（下一行） */
+body.app-on .modal-foot.sq-nc-foot .btn.plain.sw-extra-btn{order:-1;flex:1 0 calc(50% - 5px);height:38px;margin:0;border:0;background:#f4f6fa;color:#4e5969;font-size:13.5px;font-weight:500;border-radius:8px}
+body.app-on .modal-foot.sq-nc-foot .btn.plain.sw-extra-btn:active{background:#e9eef6}
+body.app-on .modal-foot.sq-nc-foot .btn.plain{order:1;flex:0 0 34%;height:44px;color:#646566;border-color:#e2e6ee;background:#fff}
+body.app-on .modal-foot.sq-nc-foot #modalConfirm{order:2;flex:1;height:44px}
 body.app-on .modal-foot .btn.plain,
 body.app-on .modal-foot #modalConfirm{flex:1 0 calc(50% - 5px);margin:0}
 body.app-on .modal-foot .sw-op-btn{flex:1;height:40px;margin:0;border:1px solid #dcdfe6;border-radius:10px;background:#fff;color:#1f2328;font-size:14px;font-weight:600}
@@ -5779,6 +5784,19 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-taskcard .pgt{margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:#8a97a8}
 .sq-adjust{width:100%;height:42px;margin:12px 0 14px;border:1px solid rgba(22,104,250,.35);border-radius:10px;background:rgba(22,104,250,.04);color:#1668fa;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .sq-sec-t{margin:0 0 10px;font-size:15px;font-weight:700;color:#1f2328}
+/* 检查地点标题行右侧「重新同步地点」（2026-12-08）：进入即自动预下载，不再单独放预下载按钮 */
+.sq-sec-t-ops{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.sq-sync{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border:1px solid #dfe3e8;border-radius:15px;background:#fff;color:#1668fa;font-size:12px;font-weight:600;cursor:pointer}
+.sq-sync .icon{width:13px;height:13px}
+.sq-sync:active{background:#f2f6ff}
+/* 逐项「标准 / 现状」对比块（2026-12-08）：符合与不符合都展示 */
+.sq-cmp{border:1px solid #eef0f4;border-radius:8px;background:#fafbfd;padding:8px 10px}
+.sq-cmp .r{display:flex;gap:8px;font-size:12.5px;line-height:1.6}
+.sq-cmp .r+.r{margin-top:6px;padding-top:6px;border-top:1px dashed #e8ecf2}
+.sq-cmp .r b{flex:0 0 30px;color:#8a97a8;font-weight:600}
+.sq-cmp .r span{flex:1;color:#303133;word-break:break-all}
+.sq-cmp .r span.is-ok{color:#0f8a5f;font-weight:600}
+.sq-cmp .r span.is-no{color:#d4380d}
 .sq-place{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:0;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
 .sq-place .ic{flex:none;width:44px;height:44px;border-radius:10px;background:#eaf2ff;color:#1668fa;display:grid;place-items:center}
 .sq-place .ic .icon{width:20px;height:20px}
@@ -8746,7 +8764,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var done=arr.filter(function(t){return execOf(place,t.id)}).length;
         var items=arr.map(function(t){
           var e=execOf(place,t.id),res=e?e.result:'';
-          return {id:t.id,t:t.t,g:t.g,m:t.m,b:t.b||'',sp:t.sp||'',res:res,why:(res==='不符合'&&e&&e.desc)?e.desc:''};
+          var now=e?(res==='不符合'?(e.desc||''):(e.val||e.desc||'')):'';
+          return {id:t.id,t:t.t,g:t.g,m:t.m,b:t.b||'',sp:t.sp||'',res:res,now:now};
         });
         subs.push({uid:uid,name:window.SQH.subName(uid),done:done,total:arr.length,collapsed:collapsed,items:items});
       });
@@ -8909,8 +8928,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'        <div class="pg"><i :style="{width:task.pct+\'%\'}"></i></div>'
     +'        <div class="pgt"><span>地点 {{task.pr.donePlaces}} / {{task.pr.places}}</span><span>检查项 {{task.pr.done}} / {{task.pr.items}}</span></div>'
     +'      </div>'
-    +'      <button class="sq-adjust" data-sqapp="prefetch"><svg class="icon"><use href="#i-download"/></svg>{{task.prefetched?\'已预下载检查表\':\'预下载本组检查表（断网可用）\'}}</button>'
-    +'      <div class="sq-sec-t">检查地点</div>'
+    +'      <div class="sq-sec-t sq-sec-t-ops"><span>检查地点</span><button class="sq-sync" data-sqapp="sync-places"><svg class="icon"><use href="#i-repeat"/></svg>重新同步地点</button></div>'
     +'      <div v-for="x in task.places" :key="x.place" class="sq-place">'
     +'        <span class="ic"><svg class="icon"><use href="#i-list"/></svg></span>'
     +'        <span class="bd"><div class="nm">{{x.place}}</div>'
@@ -8932,11 +8950,14 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'          <button class="all" :data-sqapp-all="sg.uid">全部符合</button><span class="qa-dim">{{sg.collapsed?\'▸\':\'▾\'}}</span></div>'
     +'        <template v-if="!sg.collapsed">'
     +'          <div v-for="t in sg.items" :key="t.id" class="sq-item">'
-    +'            <div class="tx">{{t.t}}</div>'
+    +'            <div v-if="!t.res" class="tx">{{t.t}}</div>'
+    +'            <div v-else class="sq-cmp">'
+    +'              <div class="r"><b>标准</b><span>{{t.t}}</span></div>'
+    +'              <div class="r"><b>现状</b><span :class="t.res===\'符合\'?\'is-ok\':\'is-no\'">{{t.now||(t.res===\'符合\'?\'符合\':\'—\')}}</span></div>'
+    +'            </div>'
     +'            <div class="mt"><span>{{t.g}}</span><span>{{t.m}}</span><span v-if="t.b">{{t.b}}</span><span v-if="t.sp" class="sq-sp-tag">专项·{{t.sp}}</span></div>'
     +'            <div class="ops"><button :class="{\'on-ok\':t.res===\'符合\'}" :data-sqapp-set="t.id+\'|符合\'">符合</button>'
     +'              <button :class="{\'on-no\':t.res===\'不符合\'}" :data-sqapp-set="t.id+\'|不符合\'">不符合</button></div>'
-    +'            <div v-if="t.why" class="why">{{t.why}}</div>'
     +'          </div>'
     +'        </template>'
     +'      </div>'
@@ -8949,8 +8970,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'      <template v-if="review">'
     +'      <div class="swapp-metrics">'
     +'        <article><b>{{review.pr.donePlaces}}/{{review.pr.places}}</b><span>地点已检查</span></article>'
-    +'        <article class="warn"><b>{{review.nc.length}}</b><span>汇总问题</span></article>'
-    +'        <article><b>{{review.reviewSig?\'1/1\':\'0/1\'}}</b><span>组长签字</span></article></div>'
+    +'        <article class="warn"><b>{{review.nc.length}}</b><span>汇总问题</span></article></div>'
     +'      <div class="sq-sec-t" style="margin-top:12px">不符合项（{{review.nc.length}}）</div>'
     +'      <div v-for="e in review.rows" :key="e.id" class="sq-iss-card">'
     +'        <div class="r1"><span class="who">{{e.place}}<small>{{e.time}} · {{e.inspector}}</small></span><span class="sw-chip payNo">不符合</span></div>'
@@ -8976,6 +8996,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     var mounted=mountSqVue();
     if(!mounted){console.warn('sqVue 挂载失败（vant 未就绪）');return}
     if(varLastVueTab!==SQAPP.tab){varLastVueTab=SQAPP.tab;el().scrollTop=0}
+    /* 进入实测实量即自动预下载本组检查表（原「预下载本组检查表」按钮已移除） */
+    if(SQAPP.tab==='task'&&!SQAPP.prefetched)SQAPP.prefetched=true;
     if(window.renderAppBottom)window.renderAppBottom('sq');
     renderDock();
   }
@@ -9285,6 +9307,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     /* SQ-C04（2026-11-24）：实测实量过程中就地转换——保存并转隐患 / 保存并转三违（发现来源归矿自查，2026-11-26 枚举精简） */
     var mf=document.querySelector('#modalMask .modal-foot');
     if(mf){
+      /* 2026-12-08：底部改两级——转出（次要浅色）在上，取消 / 保存不符合项在下 */
+      mf.classList.add('sq-nc-foot');
       var mk=function(txt,fn){var bb=document.createElement('button');bb.type='button';bb.className='btn plain sw-extra-btn';bb.textContent=txt;bb.addEventListener('click',fn);mf.insertBefore(bb,mf.querySelector('#modalConfirm'));return bb};
       mk('保存并转隐患',function(){
         var id2=saveNcIssue();if(!id2)return;
@@ -9418,8 +9442,16 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       });
     });
   }
-  function prefetch(){
-    SQAPP.prefetched=true;sqToast('本组检查表已预下载，井下断网可继续检查。');render();
+  /* 重新同步地点（2026-12-08）：重新拉取「地点清单 / 检查表配置」刷新本组任务（地点与检查项实时取自底数，
+     不改动月度计划的检查组路线）；清单里存在本月计划未纳入的地点时在提示里点出来 */
+  function syncTaskPlaces(){
+    var p=curPlan(),g=curGroup();
+    if(!p||!g){sqToast('本月暂无双全日计划。');return}
+    var pr=planProgress();
+    var inPlan={};(p.groups||[]).forEach(function(gr){gr.places.forEach(function(x){inPlan[x.type+'|'+x.place]=1})});
+    var extra=ST.checks.filter(function(c){return c.on!==false&&!inPlan[c.type+'|'+c.place]}).length;
+    render();
+    sqToast('已同步最新地点清单：本组 '+g.places.length+' 个地点 · '+pr.items+' 个检查项'+(extra?('（地点清单另有 '+extra+' 个地点未纳入本月计划）'):'')+'。');
   }
   function openIssueFree(draft){
     var g=curGroup();
@@ -9553,7 +9585,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     }
     else if(act==='back'){if(SQAPP.tab==='histResult'){SQAPP.tab='history';render()}else{SQAPP.tab='task';SQAPP.place=null;render()}}
     else if(act==='offline'){SQAPP.offline=!SQAPP.offline;render()}
-    else if(act==='prefetch')prefetch();
+    else if(act==='sync-places')syncTaskPlaces();
     else if(act==='save'){
       var pl=SQAPP.place,prs=progressOf(pl);
       SQAPP.saved[pl]=true;
