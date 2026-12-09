@@ -406,6 +406,14 @@ step(recTxt.includes('草稿箱'), '问题汇总含草稿箱入口');
 step(!(await page.locator('#sqDock').isVisible()), 'SQ-C04：dock 登记问题/登记三违按钮已移除');
 const ncCardBtns = (await page.locator('#appPage .sq-iss-card').first().locator('.mini-btn').allTextContents()).map(t => t.trim());
 step(ncCardBtns.join('/') === '编辑/转隐患/转三违', '不符合项卡片：编辑 + 转隐患 + 转三违（' + ncCardBtns.join('/') + '）');
+const ncBtnStyle = await page.evaluate(() => {
+  const card = document.querySelector('#appPage .sq-iss-card');
+  return [...card.querySelectorAll('.nc-ops .mini-btn')].map(b => {
+    const cs = getComputedStyle(b);
+    return { t: b.textContent.trim(), bg: cs.backgroundColor };
+  });
+});
+step(ncBtnStyle.find(b => b.t === '转隐患').bg === 'rgb(255, 248, 238)' && ncBtnStyle.find(b => b.t === '转三违').bg === 'rgb(255, 243, 241)' && ncBtnStyle.find(b => b.t === '编辑').bg === 'rgba(0, 0, 0, 0)', '卡片操作配色：编辑透明、转隐患橙、转三违红（无蓝色主按钮）');
 // 转隐患（复用隐患排查模块表单）
 await page.locator('#appPage [data-sqapp="nc-transfer"]').first().click(); await sleep(500);
 step((await page.locator('#modalBody').textContent()).includes('复用「隐患排查」模块'), '转隐患表单提示复用隐患排查模块表单');
