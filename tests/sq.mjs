@@ -46,6 +46,8 @@ await page.locator('#sqApp .sq-type-tabs button', { hasText: '采面' }).click()
 await page.locator('.qa-sw-side-nav button[data-sq-menu="检查标准"]').click(); await sleep(500);
 step(/共 848 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()), '检查标准 848 条');
 step((await page.locator('#sqApp .sq-std-el-tree .el-tree-node').filter({ hasText: '采煤' }).count()) >= 1, '检查标准左树 el-tree（15 大系统层级）');
+const sysNodeTxt = (await page.locator('#sqApp .sq-std-el-tree .el-tree-node__content').first().textContent()).replace(/\s+/g, '');
+step(/系统\d+$/.test(sysNodeTxt) && !/系统0$/.test(sysNodeTxt), '左树大系统条数为子系统之和（不再显示 0）：' + sysNodeTxt);
 await page.locator('#sqApp .sq-std-el-tree .el-tree-node__content', { hasText: '采煤工作面顶板管理' }).first().click(); await sleep(400);
 step(/共 \d+ 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()) && !/共 848 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()), '树形左树点子系统筛选生效（条数收窄）');
 step(/共 \d+ 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()) && !/共 848 条/.test(await page.locator('#sqApp .el-pagination__total').textContent()), '大系统筛选生效（条数收窄）');
@@ -621,17 +623,15 @@ const filled = await page.evaluate(() => {
 });
 step(filled === '12月双全日检查计划', '计划表单模拟填写计划名称');
 await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
-let tabTipOk = false;
-for (let i = 0; i < 10; i++) {
-  const t = await tipT();
-  if (t.includes('实测实量」页签') || t.includes('查看明细')) { tabTipOk = true; break; }
-  await sleep(300);
-}
-step(tabTipOk, '取消后指示打开总览实测页签（三页已并入总览）');
+await sleep(1000);
+step((await tipT()).includes('责任包保'), '取消后进入②责任包保步骤（八步第二环已补齐）');
+step((await page.locator('#sqApp .page-title h1').textContent()).trim() === '包保管理', '包保步骤自动切到包保管理页');
+await gnext();
+step((await tipT()).includes('实测实量」页签'), '包保讲解后指示打开总览实测页签（三页已并入总览）');
 await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(900);
 step((await tipT()).includes('查看明细'), '指示打开查看明细');
 await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(900);
-step((await tipT()).includes('逐条结果与转问题'), '明细讲解（无实测值）');
+step((await tipT()).includes('逐条对照与转问题'), '明细讲解（标准/现状并列 + 转问题）');
 await page.locator('#sqApp .el-drawer:visible button', { hasText: '关闭' }).first().click(); await sleep(900);
 step((await tipT()).includes('问题隐患」页签'), '指示打开问题隐患页签');
 await page.locator('#sqApp .el-tabs__item', { hasText: '问题隐患' }).click(); await sleep(900);
@@ -655,7 +655,7 @@ step((await tipT()).includes('组长汇总核查'), 'APP 汇总核查讲解步�
 await gnext();
 step((await tipT()).includes('历史检查'), 'APP 历史检查步（归档回看）');
 await gnext();
-step((await tipT()).includes('演示完成'), '引导末步：演示完成（19 步全流程）');
+step((await tipT()).includes('演示完成') && (await page.locator('.sq-gtip .t em').textContent()).includes('22'), '引导末步：演示完成（22 步全流程，含②责任包保）');
 
 /* ── 引导健壮性（2026-12-08）：集团身份启动 / 抽屉开着点下一步 / 目标在视口外 ── */
 await page.locator('[data-sqg="next"]').click(); await sleep(600); /* 完成 → 停止 */
