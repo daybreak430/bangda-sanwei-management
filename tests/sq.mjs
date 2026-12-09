@@ -293,11 +293,28 @@ await page.locator('[data-sqapp-open]').click(); await sleep(500);
 await page.locator('.van-action-sheet__item', { hasText: '检查组员' }).click(); await sleep(500);
 step((await page.locator('.app-bottom [data-sqapp-tab]').allTextContents()).join('/') === '实测实量/问题汇总', 'APP 实测实量/问题汇总 2 Tab');
 step((await page.locator('[data-sqapp="prefetch"]').count()) === 0 && !(await page.locator('#appPage').textContent()).includes('预下载本组检查表'), '预下载按钮已移除（进入自动下载）');
-step((await page.locator('[data-sqapp="sync-places"]').count()) === 1, '检查地点标题旁有「重新同步地点」');
+step((await page.locator('[data-sqapp="sync-places"]').count()) === 1, '检查地点标题旁有「重新同步」');
+const syncGap = await page.evaluate(() => {
+  const btn = document.querySelector('[data-sqapp="sync-places"]').getBoundingClientRect();
+  const t = document.querySelector('#appPage .sq-sec-hd>span').getBoundingClientRect();
+  return Math.round(btn.x - (t.x + t.width));
+});
+step(syncGap >= 0 && syncGap < 24, '「重新同步」紧邻标题（间距 ' + syncGap + 'px）');
+step((await page.locator('[data-sqapp="place-add"]').count()) === 1, '标题行右侧「离线新增个人检查地点」');
+await page.locator('[data-sqapp="place-add"]').click(); await sleep(500);
+step((await page.locator('.van-toast').textContent()).includes('复用质量标准化'), '离线新增地点提示复用质量标准化组件');
+step((await page.locator('#appPage .sq-place-del').count()) === 2, '地点卡片带「删除」');
 await page.locator('[data-sqapp="sync-places"]').click(); await sleep(600);
-step((await page.locator('.van-toast').textContent()).includes('已同步最新地点清单'), '重新同步地点：刷新本组地点与检查项');
+step((await page.locator('.van-toast').textContent()).includes('已同步最新地点清单'), '重新同步：刷新本组地点与检查项');
 await page.locator('[data-sqapp-place]').nth(1).click(); await sleep(500);
 step(!(await page.locator('.app-bottom').isVisible()), '地点检查（二级页）不显示底部 tab');
+step((await page.locator('#sqDock').textContent()).trim() === '离线保存' && (await page.locator('#appPage .sq-check-foot').count()) === 0, '「离线保存」吸底（内联按钮已移除）');
+const dockGap = await page.evaluate(() => {
+  const d = document.getElementById('sqDock').getBoundingClientRect();
+  const p = document.querySelector('.phone').getBoundingClientRect();
+  return Math.round(p.bottom - d.bottom);
+});
+step(dockGap <= 2, '吸底条贴住壳底（间距 ' + dockGap + 'px）');
 step((await page.locator('.sq-check-prog').textContent()).includes('0/80'), '地点检查从 0/80 开始');
 step((await page.locator('[data-sq-mv]').count()) === 0, 'APP 检查项无固定实测值输入框（SQ-C07：符合时按需弹出）');
 // SQ-C07：含数字标准点「符合」→ 弹实测实量值表单（现状描述默认复制标准原文，可编辑）
@@ -316,6 +333,13 @@ if (okBtnIdx >= 0) {
   step((await page.locator('.van-toast').textContent()).includes('实测值已记录'), 'SQ-C07：实测值保存提示');
   const cmpOk = (await page.locator('#appPage .sq-cmp').first().textContent()).replace(/\s+/g, ' ');
   step(cmpOk.includes('标准') && cmpOk.includes('现状') && cmpOk.includes('实测复核通过'), '符合项展示标准/现状对比（含实测值）：' + cmpOk.slice(0, 56));
+  await page.locator('#appPage .sq-cmp-edit').first().click(); await sleep(500);
+  step((await page.locator('#modalBody').textContent()).includes('现状描述'), '现状行「编辑」打开现状描述表单');
+  await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('现场复核：实测值满足标准');
+  await page.locator('#modalConfirm').click(); await sleep(500);
+  step((await page.locator('#appPage .sq-cmp').first().textContent()).includes('现场复核：实测值满足标准'), '现状二次编辑后回写');
+  const cmpAll = await page.locator('#appPage .sq-cmp').allTextContents();
+  step(cmpAll.every(t => !/现状\s*符合\s*$/m.test(t.replace(/\s+/g, ' '))), '符合项现状显示描述文案（非“符合”二字）');
 } else { step(true, 'SQ-C07：当前地点无含数字标准（跳过）'); }
 await page.locator('[data-sqapp-all-place]').click(); await sleep(500);
 step(await page.locator('.van-dialog').isVisible(), '地点级全部符合需二次确认（van-dialog）');

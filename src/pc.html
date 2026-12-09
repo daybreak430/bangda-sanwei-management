@@ -5790,29 +5790,36 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-taskcard .pgt{margin-top:6px;display:flex;justify-content:space-between;font-size:11.5px;color:#8a97a8}
 .sq-adjust{width:100%;height:42px;margin:12px 0 14px;border:1px solid rgba(22,104,250,.35);border-radius:10px;background:rgba(22,104,250,.04);color:#1668fa;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .sq-sec-t{margin:0 0 10px;font-size:15px;font-weight:700;color:#1f2328}
-/* 检查地点标题行右侧「重新同步地点」（2026-12-08）：进入即自动预下载，不再单独放预下载按钮 */
-.sq-sec-t-ops{display:flex;align-items:center;justify-content:space-between;gap:10px}
-.sq-sync{display:inline-flex;align-items:center;gap:5px;height:30px;padding:0 11px;border:1px solid #dfe3e8;border-radius:15px;background:#fff;color:#1668fa;font-size:12px;font-weight:600;cursor:pointer}
-.sq-sync .icon{width:13px;height:13px}
-.sq-sync:active{background:#f2f6ff}
+/* 检查地点标题行：标题 + 紧邻「重新同步」；右侧「离线新增个人检查地点」入口（2026-12-08/09） */
+.sq-sec-t-ops{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+.sq-sec-hd{display:flex;align-items:center;gap:8px;min-width:0}
+.sq-sec-hd>span{font-size:15px;font-weight:700;color:#1f2328}
+.sq-sync{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border:1px solid #d7e3f7;border-radius:12px;background:#f5f9ff;color:#1668fa;font-size:11.5px;font-weight:600;cursor:pointer}
+.sq-sync .icon{width:12px;height:12px}
+.sq-sync:active{background:#e9f2ff}
+.sq-add-place{flex:none;height:26px;padding:0 10px;border:1px dashed #b9cdea;border-radius:13px;background:#f7faff;color:#1668fa;font-size:11.5px;font-weight:600;cursor:pointer;white-space:nowrap}
+.sq-add-place:active{background:#edf4ff}
 /* 逐项「标准 / 现状」对比块（2026-12-08）：符合与不符合都展示 */
-.sq-cmp{border:1px solid #eef0f4;border-radius:8px;background:#fafbfd;padding:8px 10px}
+.sq-cmp{border:1px solid #eef0f4;border-radius:8px;background:#fafbfd;padding:9px 11px}
 .sq-cmp .r{display:flex;gap:8px;font-size:12.5px;line-height:1.6}
 .sq-cmp .r+.r{margin-top:6px;padding-top:6px;border-top:1px dashed #e8ecf2}
 .sq-cmp .r b{flex:0 0 30px;color:#8a97a8;font-weight:600}
 .sq-cmp .r span{flex:1;color:#303133;word-break:break-all}
 .sq-cmp .r span.is-ok{color:#0f8a5f;font-weight:600}
 .sq-cmp .r span.is-no{color:#d4380d}
-.sq-place{display:flex;align-items:center;gap:12px;padding:14px;background:#fff;border:0;border-radius:12px;margin-bottom:10px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
-.sq-place .ic{flex:none;width:44px;height:44px;border-radius:10px;background:#eaf2ff;color:#1668fa;display:grid;place-items:center}
-.sq-place .ic .icon{width:20px;height:20px}
+.sq-place{display:flex;align-items:center;gap:11px;padding:13px 14px;background:#fff;border:0;border-radius:12px;margin-bottom:9px;box-shadow:0 1px 2px rgba(16,24,40,.04)}
+.sq-place .ic{flex:none;width:42px;height:42px;border-radius:10px;background:#eaf2ff;color:#1668fa;display:grid;place-items:center}
+.sq-place .ic .icon{width:19px;height:19px}
 .sq-place .bd{flex:1;min-width:0}
-.sq-place .nm{font-size:15px;font-weight:600;color:#1f2328}
-.sq-place .tp{margin-top:4px;display:flex;align-items:center;gap:8px}
-.sq-place .bar{margin-top:6px;height:6px;border-radius:3px;background:#eef1f6;overflow:hidden}
+.sq-place .nm{font-size:14.5px;font-weight:600;color:#1f2328;line-height:1.35}
+.sq-place .tp{margin-top:5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.sq-place .bar{margin-top:8px;height:5px;border-radius:3px;background:#eef1f6;overflow:hidden}
 .sq-place .bar i{display:block;height:100%;background:#0f8a5f;border-radius:3px}
 .sq-place .mini-btn.primary{flex:none;height:36px;padding:0 16px;border-radius:18px}
-.sq-place .done{flex:none;color:#0f8a5f;font-size:13px;font-weight:600;display:flex;align-items:center;gap:2px;cursor:pointer}
+.sq-place .rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+.sq-place .done{flex:none;color:#0f8a5f;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap}
+.sq-place-del{border:0;background:none;padding:0 2px;color:#b0b8c6;font-size:11.5px;cursor:pointer}
+.sq-place-del:active{color:#d4380d}
 .sq-issue-act{display:flex;gap:8px;margin:0 0 12px}
 .sq-filter-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;height:34px;padding:0 12px;border:1px solid #e2e6ee;border-radius:17px;background:#fff;color:#4e5969;font-size:12.5px;cursor:pointer;overflow:hidden}
 .sq-filter-btn .icon{width:14px;height:14px;color:#8e95a2;flex:none}
@@ -5836,10 +5843,11 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-sub-hd .nm{flex:1;font-size:14px;font-weight:600;color:#1f2328}
 .sq-sub-hd .cnt{font-size:12px;color:#8e95a2;font-variant-numeric:tabular-nums}
 .sq-sub-hd .all{border:0;background:#e8f3ee;color:#0f8a5f;border-radius:16px;height:32px;padding:0 14px;font-size:12.5px;font-weight:600;cursor:pointer}
-.sq-item{padding:10px 14px;border-top:1px solid #f2f4f8}
+.sq-item{padding:12px 14px;border-top:1px solid #f2f4f8}
+.sq-cmp-edit{flex:none;align-self:flex-start;border:0;background:none;padding:0 2px;color:#1668fa;font-size:11.5px;font-weight:600;cursor:pointer}
 .sq-item .tx{font-size:12.5px;color:#303133;line-height:1.6}
 .sq-item .mt{margin-top:4px;font-size:11px;color:#8a97a8;display:flex;gap:8px;flex-wrap:wrap}
-.sq-item .ops{margin-top:8px;display:flex;gap:8px}
+.sq-item .ops{margin-top:10px;display:flex;gap:8px}
 .sq-item .ops button{height:38px;padding:0 18px;border-radius:19px;border:1px solid #dcdfe6;background:#fff;color:#606266;font-size:13px;cursor:pointer}
 .sq-item .ops button.on-ok{background:#0f8a5f;border-color:#0f8a5f;color:#fff}
 .sq-item .ops button.on-no{background:#d4380d;border-color:#d4380d;color:#fff}
@@ -5857,6 +5865,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 #sqDock .van-action-bar::after{display:none}
 #sqDock .van-action-bar-button{height:42px;border-radius:10px;font-size:14px;font-weight:600}
 #sqDock .van-action-bar-button--warning{background:var(--bd-primary);border-color:var(--bd-primary)}
+#sqDock .van-action-bar-button--primary{background:var(--bd-primary);border-color:var(--bd-primary);color:#fff}
+#sqDock .van-action-bar-button--primary.van-button--disabled{background:#f2f4f8;border-color:#f2f4f8;color:#b0b8c6}
 .sq-res-metrics{display:flex;gap:8px;margin-top:12px;padding-top:12px;border-top:1px dashed #eef0f4}
 .sq-res-metrics>div{flex:1;text-align:center}
 .sq-res-metrics b{display:block;font-size:18px;color:#1f2328;font-variant-numeric:tabular-nums}
@@ -7024,7 +7034,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       var c=checkOf(type,place); if(!c)return [];
       var items=buildItems(c), made=[];
       items.forEach(function(t,i){
-        if(i<okCount){ made.push({id:execId(),planId:CUR_PLAN.id,month:CUR_PLAN.month,group:group,type:type,place:place,subId:t.u,stdId:t.id,text:t.t,result:'符合',desc:'',inspector:inspector,time:MOCK_DAY+' 09:'+String(10+i%45).padStart(2,'0'),signed:false,issueId:''}); }
+        if(i<okCount){ made.push({id:execId(),planId:CUR_PLAN.id,month:CUR_PLAN.month,group:group,type:type,place:place,subId:t.u,stdId:t.id,text:t.t,result:'符合',desc:t.t,inspector:inspector,time:MOCK_DAY+' 09:'+String(10+i%45).padStart(2,'0'),signed:false,issueId:''}); }
       });
       for(var k=0;k<badCount;k++){
         var t=items[okCount+k]; if(!t)break;
@@ -7040,7 +7050,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       var c=checkOf('掘进面','1280掘进工作面');
       buildItems(c).forEach(function(t,i){
         var has=executions.some(function(e){return e.place==='1280掘进工作面'&&e.stdId===t.id});
-        if(!has)executions.push({id:execId(),planId:CUR_PLAN.id,month:CUR_PLAN.month,group:'第三组',type:'掘进面',place:'1280掘进工作面',subId:t.u,stdId:t.id,text:t.t,result:'符合',desc:'',inspector:'王守业',time:MOCK_DAY+' 11:'+String(10+i%45).padStart(2,'0'),signed:true,issueId:''});
+        if(!has)executions.push({id:execId(),planId:CUR_PLAN.id,month:CUR_PLAN.month,group:'第三组',type:'掘进面',place:'1280掘进工作面',subId:t.u,stdId:t.id,text:t.t,result:'符合',desc:t.t,inspector:'王守业',time:MOCK_DAY+' 11:'+String(10+i%45).padStart(2,'0'),signed:true,issueId:''});
       });
       executions.forEach(function(e){if(e.place==='1280掘进工作面')e.signed=true});
     })();
@@ -7918,7 +7928,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
             var c=checkOf(p.type,p.place);if(!c)return;
             buildItems(c).forEach(function(t){
               if(ST.executions.some(function(e){return e.planId===row.id&&e.place===p.place&&e.stdId===t.id}))return;
-              ST.executions.push({id:'JC-'+row.month.replace('-','')+'-'+String(ST.executions.length+1).padStart(3,'0'),planId:row.id,month:row.month,group:g.name,type:p.type,place:p.place,subId:t.u,stdId:t.id,text:t.t,result:'符合',desc:'',inspector:g.leader||'张大军',time:TODAY+' 演示补齐',signed:true,issueId:''});
+              ST.executions.push({id:'JC-'+row.month.replace('-','')+'-'+String(ST.executions.length+1).padStart(3,'0'),planId:row.id,month:row.month,group:g.name,type:p.type,place:p.place,subId:t.u,stdId:t.id,text:t.t,result:'符合',desc:t.t,inspector:g.leader||'张大军',time:TODAY+' 演示补齐',signed:true,issueId:''});
               added++;
             });
             ST.executions.filter(function(e){return e.planId===row.id&&e.place===p.place}).forEach(function(e){e.signed=true});
@@ -8832,7 +8842,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var done=arr.filter(function(t){return execOf(place,t.id)}).length;
         var items=arr.map(function(t){
           var e=execOf(place,t.id),res=e?e.result:'';
-          var now=e?(res==='不符合'?(e.desc||''):(e.val||e.desc||'')):'';
+          var now=e?(e.desc||e.val||''):'';
           return {id:t.id,t:t.t,g:t.g,m:t.m,b:t.b||'',sp:t.sp||'',res:res,now:now};
         });
         subs.push({uid:uid,name:window.SQH.subName(uid),done:done,total:arr.length,collapsed:collapsed,items:items});
@@ -8991,13 +9001,17 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'        <div class="pg"><i :style="{width:task.pct+\'%\'}"></i></div>'
     +'        <div class="pgt"><span>地点 {{task.pr.donePlaces}} / {{task.pr.places}}</span><span>检查项 {{task.pr.done}} / {{task.pr.items}}</span></div>'
     +'      </div>'
-    +'      <div class="sq-sec-t sq-sec-t-ops"><span>检查地点</span><button class="sq-sync" data-sqapp="sync-places"><svg class="icon"><use href="#i-repeat"/></svg>重新同步地点</button></div>'
+    +'      <div class="sq-sec-t sq-sec-t-ops">'
+    +'        <div class="sq-sec-hd"><span>检查地点</span><button class="sq-sync" data-sqapp="sync-places"><svg class="icon"><use href="#i-repeat"/></svg>重新同步</button></div>'
+    +'        <button class="sq-add-place" data-sqapp="place-add">＋ 离线新增个人检查地点</button>'
+    +'      </div>'
     +'      <div v-for="x in task.places" :key="x.place" class="sq-place">'
     +'        <span class="ic"><svg class="icon"><use href="#i-list"/></svg></span>'
     +'        <span class="bd"><div class="nm">{{x.place}}</div>'
     +'          <div class="tp"><span class="sw-chip payHold">{{x.type}}</span><span class="qa-dim" style="font-size:11.5px">{{x.done}} / {{x.total}} 项<span v-if="x.nc"> · <span class="qa-danger">不符合 {{x.nc}}</span></span></span></div>'
     +'          <div class="bar"><i :style="{width:x.pct+\'%\'}"></i></div></span>'
-    +'        <span class="done" :data-sqapp-place="x.type+\'|\'+x.place">{{x.saved?\'已离线保存 ›\':(x.done?\'继续检查 ›\':\'开始检查 ›\')}}</span>'
+    +'        <span class="rt"><span class="done" :data-sqapp-place="x.type+\'|\'+x.place">{{x.saved?\'已离线保存 ›\':(x.done?\'继续检查 ›\':\'开始检查 ›\')}}</span>'
+    +'          <button class="sq-place-del" data-sqapp="place-del" :data-place="x.place">删除</button></span>'
     +'      </div>'
     +'      </template>'
     +'      <van-empty v-else description="本月暂无双全日计划"/>'
@@ -9016,7 +9030,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'            <div v-if="!t.res" class="tx">{{t.t}}</div>'
     +'            <div v-else class="sq-cmp">'
     +'              <div class="r"><b>标准</b><span>{{t.t}}</span></div>'
-    +'              <div class="r"><b>现状</b><span :class="t.res===\'符合\'?\'is-ok\':\'is-no\'">{{t.now||(t.res===\'符合\'?\'符合\':\'—\')}}</span></div>'
+    +'              <div class="r"><b>现状</b><span :class="t.res===\'符合\'?\'is-ok\':\'is-no\'">{{t.now||\'—\'}}</span>'
+    +'                <button class="sq-cmp-edit" data-sqapp="item-edit" :data-id="t.id" :data-place="S.place">编辑</button></div>'
     +'            </div>'
     +'            <div class="mt"><span>{{t.g}}</span><span>{{t.m}}</span><span v-if="t.b">{{t.b}}</span><span v-if="t.sp" class="sq-sp-tag">专项·{{t.sp}}</span></div>'
     +'            <div class="ops"><button :class="{\'on-ok\':t.res===\'符合\'}" :data-sqapp-set="t.id+\'|符合\'">符合</button>'
@@ -9024,7 +9039,6 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'          </div>'
     +'        </template>'
     +'      </div>'
-    +'      <div class="sq-check-foot"><button class="primary" style="flex:1" data-sqapp="save">离线保存</button></div>'
     +'      </template>'
     +'      <van-empty v-else description="未配置检查表"/>'
     +'    </template>'
@@ -9085,6 +9099,11 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     if(!info){if(dock)dock.style.display='none';if(sqDockHost)sqDockHost=null;if(pg)pg.style.paddingBottom='';return}
     if(!dock){dock=document.createElement('div');dock.id='sqDock';dock.className='sq-dock';host.appendChild(dock)}
     dock.style.display='block';dock.innerHTML='';
+    /* 无底部 Tab 的页面（地点检查 / 汇总核查 / 待汇总 / 检查结果）让吸底条贴住壳底（2026-12-09） */
+    var bar=document.getElementById('appBottom');
+    var noTabs=!!bar&&bar.style.display==='none';
+    dock.style.bottom=noTabs?'0':'72px';
+    if(pg)pg.style.paddingBottom=noTabs?'96px':'150px';
     var mount=document.createElement('div');dock.appendChild(mount);
     if(sqDockApp){try{sqDockApp.unmount()}catch(e){}}
     sqDockApp=Vue.createApp({
@@ -9100,6 +9119,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   /* 吸底条按钮配置（W3 抽成数据；type: primary 主操作 / default 次操作） */
   function dockInfo(){
     if(!SQAPP.active||appGroupMode())return null;
+    /* 地点检查「离线保存」吸底（2026-12-08）：原来内联 sticky 会压住检查项，改用底部动作条 */
+    if(SQAPP.tab==='check')return {buttons:[{act:'save',type:'primary',label:'离线保存'}]};
     if(SQAPP.tab==='task'){
       if(SQAPP.phase==='submitted')return {buttons:[{act:'submitted-tip',type:'primary',label:'已提交 · 待组长汇总核查'}]};
       if(SQAPP.phase==='review'||SQAPP.phase==='reviewed')return {buttons:[{act:'review-open',type:'primary',label:'进入汇总核查'}]};
@@ -9311,7 +9332,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   function openOkFor(place,stdId){
     var t=window.SQH.stdById(stdId);
     if(!t||!hasNum(t.t)){
-      setResult(place,stdId,'符合','');
+      setResult(place,stdId,'符合',t.t);
       render();
       return;
     }
@@ -9324,20 +9345,20 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var root=document.querySelector('#modalBody');
         var desc=((root.querySelector('[data-sq-f="desc"]')||{}).value||'').trim();
         if(!desc){sqToast('请填写现状描述。');return}
-        setResult(place,stdId,'符合','');
+        setResult(place,stdId,'符合',desc);
         var ex=execOf(place,stdId);if(ex)ex.val=desc;
         window.closeModal();render();sqToast('实测值已记录（符合）。');
       });
   }
   function confirmSub(place,uid){
     var its=itemsFor(place).filter(function(t){return t.u===uid}),n=0;
-    its.forEach(function(t){var e=execOf(place,t.id);if(e&&e.result==='不符合')return;setResult(place,t.id,'符合','');n++;});
+    its.forEach(function(t){var e=execOf(place,t.id);if(e&&e.result==='不符合')return;setResult(place,t.id,'符合',t.t);n++;});
     sqToast('已确认「'+window.SQH.subName(uid)+'」'+n+' 项符合（不符合项保留）。');
     render();
   }
   function confirmPlace(place){
     var n=0;
-    itemsFor(place).forEach(function(t){var e=execOf(place,t.id);if(e&&e.result==='不符合')return;setResult(place,t.id,'符合','');n++;});
+    itemsFor(place).forEach(function(t){var e=execOf(place,t.id);if(e&&e.result==='不符合')return;setResult(place,t.id,'符合',t.t);n++;});
     sqToast('本地点 '+n+' 项已确认符合（不符合项保留）。');
     render();
   }
@@ -9557,6 +9578,39 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       foot.insertBefore(dBtn,foot.querySelector('#modalConfirm'));
     }
   }
+  /* 个人离线删除本组检查地点（2026-12-08）：只从本组任务里移除，已有检查记录保留，联网后随草稿同步 */
+  function delTaskPlace(place){
+    var p=curPlan(),g=curGroup();
+    if(!p||!g||!place)return;
+    window.vb.confirm({title:'删除检查地点',confirmText:'确认删除',cancelText:'取消',
+      message:'从本组任务里删除「'+place+'」？离线可操作，已有检查记录保留，联网后随草稿同步。'
+    }).then(function(ok){
+      if(!ok)return;
+      var i=-1;g.places.forEach(function(x,k){if(x.place===place)i=k});
+      if(i<0)return;
+      g.places.splice(i,1);
+      SQAPP.offlineDel=SQAPP.offlineDel||[];
+      if(SQAPP.offlineDel.indexOf(place)<0)SQAPP.offlineDel.push(place);
+      render();
+      sqToast('已删除「'+place+'」（离线操作，联网后同步）。');
+    });
+  }
+  /* 编辑现状描述（符合/不符合都可二次编辑）：检查页对比块右侧「编辑」 */
+  function editItemDesc(place,stdId){
+    var t=window.SQH.stdById(stdId),e=execOf(place,stdId);
+    if(!t||!e)return;
+    window.openModal('编辑现状描述',
+      '<div class="sw-form-grid">'
+      +'<div class="sw-form-item full"><label>执行标准</label><div class="qa-dim" style="font-size:12px;line-height:1.5">'+esc(t.t)+'</div></div>'
+      +'<div class="sw-form-item full"><label>现状描述<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="160" rows="3">'+esc(e.desc||e.val||'')+'</textarea></div>'
+      +'</div>','保存',
+      function(){
+        var desc=((document.querySelector('#modalBody [data-sq-f="desc"]')||{}).value||'').trim();
+        if(!desc){sqToast('请填写现状描述。');return}
+        e.desc=desc;if(e.result==='符合')e.val=desc;
+        window.closeModal();render();sqToast('现状描述已更新。');
+      });
+  }
   /* 三违表单入口（转三违 / 已转三违的「编辑」共用）：地点 + 来源=矿自查，条款与金额在三违表单补全 */
   function openSwDraft(e){
     if(!e||!window.SW_DRAFT_OPEN)return;
@@ -9669,6 +9723,12 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     else if(act==='back'){if(SQAPP.tab==='histResult'){SQAPP.tab='history';render()}else{SQAPP.tab='task';SQAPP.place=null;render()}}
     else if(act==='offline'){SQAPP.offline=!SQAPP.offline;render()}
     else if(act==='sync-places')syncTaskPlaces();
+    else if(act==='place-add'){
+      /* 离线新增个人检查地点（2026-12-08）：交互复用质量标准化模块最新组件，双全日只留入口 */
+      sqToast('「离线新增个人检查地点」复用质量标准化模块最新交互组件（离线新增 → 本地草稿，联网后上传）。');
+    }
+    else if(act==='place-del')delTaskPlace(b.getAttribute('data-place'));
+    else if(act==='item-edit')editItemDesc(b.getAttribute('data-place')||SQAPP.place,b.getAttribute('data-id'));
     else if(act==='save'){
       var pl=SQAPP.place,prs=progressOf(pl);
       SQAPP.saved[pl]=true;
@@ -9775,7 +9835,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量',desc:'切到 APP「实测实量」：本组任务卡、地点进度、检查项进度；进入即自动预下载本组检查表（断网可查），地点清单有更新时点「重新同步地点」刷新。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 实测排查 · 请点「开始检查」',desc:'请点击第一处地点「1470回风大巷」的「继续检查」按钮，进入逐项检查。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 实测排查 · 逐项确认',desc:'子系统可一键「全部符合」（演示可用「模拟符合」整点快速通过）；逐条点「符合 / 不符合」；发现不符合点「不符合」，填现状描述+整改建议并拍照取证。'},
-    {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-check-foot',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页复核（可编辑 / 删除不符合项）并横屏签字提交；本组即结束，进入各组汇总与检查结果。'},
+    {mode:'app',tab:'check',place:'1470回风大巷',target:'[data-sqapp="save"]',title:'③ 实测排查 · 离线保存与提交',desc:'检查完点「离线保存」回实测实量页；全部地点保存后底部吸底显示「提交检查结果」→ 二次确认 → 上传后由组长在「汇总核查」页复核（可编辑 / 删除不符合项）并横屏签字提交；本组即结束，进入各组汇总与检查结果。'},
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 组长汇总核查（讲解）',desc:'组长提交后进入「汇总核查」：可对不符合项就地编辑（同步问题记录）或删除（该项按符合计）；核对后横屏签字确认提交——签字板为横向大画布，手指 / 触控笔手写，未签名不可提交。'},
     {mode:'app',home:true,target:function(){return document.querySelector('[data-sqapp-history]')},title:'APP 历史检查',desc:'回到 APP 工作台：「双全日」功能组的「历史检查」回看已完成归档的月度检查（煤矿端仅本矿，集团端跨矿筛选），结果页含归档指标、按组数据与问题清单。'},
     {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'APP 点检结果已回 PC 汇总。日常按八步推进：④问题评定→⑤预备会定清单修改（线下）→⑧总结会考核激励（线下，通报隐患与三违查处、发放月度奖励），当月即闭环；检查结果与历史归档在 APP「历史检查」回看。',end:true}
