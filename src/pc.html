@@ -5791,7 +5791,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-adjust{width:100%;height:42px;margin:12px 0 14px;border:1px solid rgba(22,104,250,.35);border-radius:10px;background:rgba(22,104,250,.04);color:#1668fa;font-size:13.5px;font-weight:600;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:8px}
 .sq-sec-t{margin:0 0 10px;font-size:15px;font-weight:700;color:#1f2328}
 /* 检查地点标题行：标题 + 紧邻「重新同步」；右侧「离线新增个人检查地点」入口（2026-12-08/09） */
-.sq-sec-t-ops{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px}
+.sq-sec-t-ops{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:18px 0 9px}
 .sq-sec-hd{display:flex;align-items:center;gap:8px;min-width:0}
 .sq-sec-hd>span{font-size:15px;font-weight:700;color:#1f2328}
 .sq-sync{display:inline-flex;align-items:center;gap:4px;height:24px;padding:0 9px;border:1px solid #d7e3f7;border-radius:12px;background:#f5f9ff;color:#1668fa;font-size:11.5px;font-weight:600;cursor:pointer}
@@ -5811,15 +5811,16 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 .sq-place .ic{flex:none;width:42px;height:42px;border-radius:10px;background:#eaf2ff;color:#1668fa;display:grid;place-items:center}
 .sq-place .ic .icon{width:19px;height:19px}
 .sq-place .bd{flex:1;min-width:0}
-.sq-place .nm{font-size:14.5px;font-weight:600;color:#1f2328;line-height:1.35}
-.sq-place .tp{margin-top:5px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
-.sq-place .bar{margin-top:8px;height:5px;border-radius:3px;background:#eef1f6;overflow:hidden}
+.sq-place .nm-row{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.sq-place .nm{flex:1;min-width:0;font-size:14.5px;font-weight:600;color:#1f2328;line-height:1.35;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sq-place .ft-row{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:6px}
+.sq-place .tp{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+.sq-place .bar{margin-top:7px;height:5px;border-radius:3px;background:#eef1f6;overflow:hidden}
 .sq-place .bar i{display:block;height:100%;background:#0f8a5f;border-radius:3px}
 .sq-place .mini-btn.primary{flex:none;height:36px;padding:0 16px;border-radius:18px}
-.sq-place .rt{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px}
 .sq-place .done{flex:none;color:#0f8a5f;font-size:12.5px;font-weight:600;display:flex;align-items:center;gap:2px;cursor:pointer;white-space:nowrap}
-.sq-place-del{border:0;background:none;padding:0 2px;color:#b0b8c6;font-size:11.5px;cursor:pointer}
-.sq-place-del:active{color:#d4380d}
+.sq-place-del{flex:none;border:0;background:none;padding:0;color:#ee0a24;font-size:12px;font-weight:600;cursor:pointer;line-height:1.2}
+.sq-place-del:active{opacity:.6}
 .sq-issue-act{display:flex;gap:8px;margin:0 0 12px}
 .sq-filter-btn{display:flex;align-items:center;justify-content:space-between;gap:6px;flex:1;min-width:0;height:34px;padding:0 12px;border:1px solid #e2e6ee;border-radius:17px;background:#fff;color:#4e5969;font-size:12.5px;cursor:pointer;overflow:hidden}
 .sq-filter-btn .icon{width:14px;height:14px;color:#8e95a2;flex:none}
@@ -9007,11 +9008,14 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'      </div>'
     +'      <div v-for="x in task.places" :key="x.place" class="sq-place">'
     +'        <span class="ic"><svg class="icon"><use href="#i-list"/></svg></span>'
-    +'        <span class="bd"><div class="nm">{{x.place}}</div>'
-    +'          <div class="tp"><span class="sw-chip payHold">{{x.type}}</span><span class="qa-dim" style="font-size:11.5px">{{x.done}} / {{x.total}} 项<span v-if="x.nc"> · <span class="qa-danger">不符合 {{x.nc}}</span></span></span></div>'
+    +'        <span class="bd">'
+    +'          <div class="nm-row"><div class="nm">{{x.place}}</div>'
+    +'            <button class="sq-place-del" data-sqapp="place-del" :data-place="x.place">删除</button></div>'
+    +'          <div class="ft-row">'
+    +'            <div class="tp"><span class="sw-chip payHold">{{x.type}}</span><span class="qa-dim" style="font-size:11.5px">{{x.done}} / {{x.total}} 项<span v-if="x.nc"> · <span class="qa-danger">不符合 {{x.nc}}</span></span></span></div>'
+    +'            <span class="done" :data-sqapp-place="x.type+\'|\'+x.place">{{x.saved?\'已离线保存 ›\':(x.done?\'继续检查 ›\':\'开始检查 ›\')}}</span>'
+    +'          </div>'
     +'          <div class="bar"><i :style="{width:x.pct+\'%\'}"></i></div></span>'
-    +'        <span class="rt"><span class="done" :data-sqapp-place="x.type+\'|\'+x.place">{{x.saved?\'已离线保存 ›\':(x.done?\'继续检查 ›\':\'开始检查 ›\')}}</span>'
-    +'          <button class="sq-place-del" data-sqapp="place-del" :data-place="x.place">删除</button></span>'
     +'      </div>'
     +'      </template>'
     +'      <van-empty v-else description="本月暂无双全日计划"/>'
@@ -9328,19 +9332,18 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   /* SQ-C07（2026-11-24 口径，覆盖 11-19「实测值移除」）：执行标准文本含数字时，「符合」也须填实测值——
      现状描述默认复制执行标准原文（2026-12-08 起不再把数字挖空成 ____），操作人按现场实测二次编辑后保存；
      无数字标准直接符合。「模拟符合」批量捷径保持直通（演示辅助）。 */
-  function hasNum(t){return /\d/.test(t||'')}
+  /* 点「符合」一律先弹「现状描述」让操作人二次编辑（2026-12-09，口径同「编辑现状描述」）：
+     预填该条已有现状描述，没有则复制执行标准原文；保存后才记为符合 */
   function openOkFor(place,stdId){
     var t=window.SQH.stdById(stdId);
-    if(!t||!hasNum(t.t)){
-      setResult(place,stdId,'符合',t.t);
-      render();
-      return;
-    }
-    window.openModal('实测实量值',
+    if(!t)return;
+    var e=execOf(place,stdId);
+    var def=(e&&(e.desc||e.val))||t.t;
+    window.openModal('现状描述',
       '<div class="sw-form-grid">'
       +'<div class="sw-form-item full"><label>执行标准</label><div class="qa-dim" style="font-size:12px;line-height:1.5">'+esc(t.t)+'</div></div>'
-      +'<div class="sw-form-item full"><label>现状描述（已复制执行标准，按实测情况修改）<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="160" rows="3">'+esc(t.t)+'</textarea></div>'
-      +'</div>','保存实测值',
+      +'<div class="sw-form-item full"><label>现状描述（已复制执行标准，按实测情况修改）<span class="req">*</span></label><textarea data-sq-f="desc" maxlength="160" rows="3">'+esc(def)+'</textarea></div>'
+      +'</div>','保存并记为符合',
       function(){
         var root=document.querySelector('#modalBody');
         var desc=((root.querySelector('[data-sq-f="desc"]')||{}).value||'').trim();

@@ -341,6 +341,18 @@ if (okBtnIdx >= 0) {
   const cmpAll = await page.locator('#appPage .sq-cmp').allTextContents();
   step(cmpAll.every(t => !/现状\s*符合\s*$/m.test(t.replace(/\s+/g, ' '))), '符合项现状显示描述文案（非“符合”二字）');
 } else { step(true, 'SQ-C07：当前地点无含数字标准（跳过）'); }
+// 点「符合」一律先弹「现状描述」（2026-12-09）：无数字标准也一样
+const noNumIdx = await page.evaluate(() => {
+  const b=[...document.querySelectorAll('[data-sqapp-set$="|符合"]')];
+  return b.findIndex(x=>{var t=window.SQH.stdById(x.getAttribute('data-sqapp-set').split('|')[0]);return t&&!/\d/.test(t.t)});
+});
+if (noNumIdx >= 0) {
+  await page.locator('[data-sqapp-set$="|符合"]').nth(noNumIdx).click(); await sleep(500);
+  step((await page.locator('#modalTitle').textContent()).trim() === '现状描述', '无数字标准点「符合」也先弹「现状描述」');
+  await page.locator('#modalBody textarea[data-sq-f="desc"]').fill('现场核实：符合要求（无数字标准）');
+  await page.locator('#modalConfirm').click(); await sleep(450);
+  step((await page.locator('#appPage .sq-cmp').first().textContent()).includes('无数字标准'), '现状描述保存后记为符合并回写');
+}
 await page.locator('[data-sqapp-all-place]').click(); await sleep(500);
 step(await page.locator('.van-dialog').isVisible(), '地点级全部符合需二次确认（van-dialog）');
 await page.locator('.van-dialog__confirm').click(); await sleep(500);
