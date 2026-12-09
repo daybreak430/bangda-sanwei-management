@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="6d99269d61">
+<meta name="bd-build" content="064d99b970">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -9177,8 +9177,9 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       var nc=ST.executions.filter(function(e){return e.planId===p.id&&e.result==='不符合'&&inScope(e)});
       var issOf=function(e){return e.issueId?ST.issues.filter(function(k){return k.id===e.issueId})[0]:null};
       var isTransferred=function(e){var i=issOf(e);return !!(i&&i.transferred)};
-      var toIss=nc.filter(isTransferred);
-      var toSw=nc.filter(function(e){return !!e.swFlag});
+      /* 转隐患 / 转三违 二选一（2026-12-09）：先到先得，已转出的一律不再出现在其它分类里 */
+      var toIss=nc.filter(function(e){return isTransferred(e)});
+      var toSw=nc.filter(function(e){return !isTransferred(e)&&!!e.swFlag});
       var pend=nc.filter(function(e){return !isTransferred(e)&&!e.swFlag});
       var TYPES=['全部','不符合项','已转隐患','已转三违'];
       var type=SQAPP.recType||'全部';if(TYPES.indexOf(type)<0)type='全部';
@@ -9342,8 +9343,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     +'        <div class="ops nc-ops">'
     +'          <button class="mini-btn ghost" data-sqapp="nc-edit" :data-id="e.id" :data-mode="rec.type">编辑</button>'
     +'          <span class="sp"></span>'
-    +'          <button v-if="!e.issueTransferred" class="mini-btn to-issue" data-sqapp="nc-transfer" :data-id="e.id">转隐患</button>'
-    +'          <button v-if="!e.swFlag" class="mini-btn to-sw" data-sqapp="nc-to-sw" :data-id="e.id">转三违</button>'
+    +'          <button v-if="!e.issueTransferred&&!e.swFlag" class="mini-btn to-issue" data-sqapp="nc-transfer" :data-id="e.id">转隐患</button>'
+    +'          <button v-if="!e.issueTransferred&&!e.swFlag" class="mini-btn to-sw" data-sqapp="nc-to-sw" :data-id="e.id">转三违</button>'
     +'        </div>'
     +'      </div>'
     +'      <van-empty v-if="!rec.rows.length" description="暂无记录"/>'
@@ -10087,6 +10088,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       /* SQ-C04：不符项 → 问题记录 → 转隐患（复用隐患排查表单） */
       var e2=ST.executions.filter(function(x){return x.id===b.getAttribute('data-id')})[0];
       if(!e2)return;
+      if(e2.swFlag){sqToast('该项已转三违，转隐患与转三违只能二选一。');return}
       if(e2.issueId){
         var ix=ST.issues.filter(function(k){return k.id===e2.issueId})[0];
         if(ix&&ix.transferred){sqToast('该不符项已转隐患。');return}
@@ -10102,6 +10104,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       /* SQ-C04：不符项 → 三违（发现来源枚举 2026-11-26 精简，双全日检查并入「矿自查」）：地点/来源/查处方式预填，条款与金额在三违表单补全 */
       var e3=ST.executions.filter(function(x){return x.id===b.getAttribute('data-id')})[0];
       if(!e3)return;
+      var i3=e3.issueId?ST.issues.filter(function(k){return k.id===e3.issueId})[0]:null;
+      if(i3&&i3.transferred){sqToast('该项已转隐患，转隐患与转三违只能二选一。');return}
       if(e3.swFlag){openSwDraft(e3);return}
       e3.swFlag=true;render();
       openSwDraft(e3);

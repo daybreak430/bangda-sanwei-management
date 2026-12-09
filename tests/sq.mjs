@@ -432,6 +432,11 @@ step((await page.locator('#modalBody [data-sw-f="source"]').count()) === 1 || (a
 await page.keyboard.press('Escape'); await sleep(400);
 await page.locator('#appPage [data-sqapp-rec-type="已转三违"]').click(); await sleep(500);
 step((await page.locator('#appPage .sq-iss-card').count()) >= 1 && (await page.locator('#appPage [data-sqapp="nc-edit"]').count()) >= 1, '「已转三违」分类下有记录且可编辑');
+// 转隐患 / 转三违 二选一（2026-12-09）
+const swCardBtns = (await page.locator('#appPage .sq-iss-card').first().locator('.mini-btn').allTextContents()).map(t => t.trim());
+step(swCardBtns.join('/') === '编辑', '已转三违的卡片不再出现「转隐患」（二选一）：' + swCardBtns.join('/'));
+const chipNums = (await page.locator('#appPage [data-sqapp-rec-type]').allTextContents()).map(t => Number(t.trim().split(' ').pop()));
+step(chipNums[0] === chipNums[1] + chipNums[2] + chipNums[3], '分类计数互斥（全部 = 不符项 + 已转隐患 + 已转三违）：' + chipNums.join('/'));
 await page.locator('#appPage [data-sqapp-rec-type="全部"]').click(); await sleep(400);
 
 // 历史检查（煤矿=本矿）
