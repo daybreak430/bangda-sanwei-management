@@ -5,7 +5,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <link rel="icon" href="data:,">
-<meta name="bd-build" content="c0501d29f9">
+<meta name="bd-build" content="3f6439344a">
 <title>邦达三违管理 - Web Demo</title>
 <style>
 /* ===== bd 设计令牌（浅色 · Element 口径） ===== */
@@ -2254,8 +2254,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       if(applied)return {applied:true,msg:'该当事人已确认重复违规（违反 '+hit.codes.length+' 项条款、共 '+hit.count+' 次）。'+p.basis+' 本单'+p.ticketNote+'。'};
       return {applied:false,msg:'该当事人存在待处置重复违规预警（'+hit.count+' 次），请核实后再开单。'};
     }
+    /* 台账实时条数（双全日「转三违」判断实际落库用；SWH 在 store 之前初始化，不能引用 RECORDS） */
+    function recLive(){var s=window.SWStore;return s?((s.records?s.records.length:0)+((s.recordsHG&&s.recordsHG.length)||0)):0}
     return {esc:esc,fmtMoney:fmtMoney,monthOf:monthOf,curMonth:curMonth,today:today,prevMonth:prevMonth,findStd:findStd,stdBrief:stdBrief,isDept:isDept,isGroup:isGroup,isWorker:isWorker,canWrite:canWrite,pcRole:pcRole,download:download,downloadXlsx:downloadXlsx,downloadXlsxSheets:downloadXlsxSheets,pieItems:pieItems,donutSvg:donutSvg,lvColor:lvColor,
-      rvProfile:rvProfile,rvKeyLabel:rvKeyLabel,rvList:rvList,rvForPerson:rvForPerson};
+      rvProfile:rvProfile,rvKeyLabel:rvKeyLabel,rvList:rvList,rvForPerson:rvForPerson,recLive:recLive};
   })();
 })();
 </script>
@@ -2767,6 +2769,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
           RECORDS.unshift(rec);
         }
         if(draft){var di=DRAFTS.indexOf(draft);if(di>=0)DRAFTS.splice(di,1)}
+        /* 先广播落库再关弹窗：双全日转三违的标记回调需要读到新台账条数 */
+        fireRecord();
         closeModal();refreshView();showToast(groupMode?'集团代矿考核已留痕（'+(gMine||'昌兴煤矿')+'，未开单）；与矿端重复考核时以集团为准。':'已上报三违，待安监部核实登记。');
         askRvApp(person);
       });
@@ -3858,6 +3862,10 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
     return !mine||mine==='全部'||(x.mine||'昌兴煤矿')===mine;
   }
   var swVueApp=null;
+  /* 三违台账落库通知（双全日「转三违」据此打双全日来源标记） */
+  var RECORD_HOOKS=[];
+  window.SW_ON_RECORD=function(fn){RECORD_HOOKS.push(fn);return function(){var i=RECORD_HOOKS.indexOf(fn);if(i>=0)RECORD_HOOKS.splice(i,1)}};
+  function fireRecord(){RECORD_HOOKS.slice().forEach(function(f){try{f()}catch(e){}})}
   function swRender(){
     if(!SWAPP.active)return;
     if(!document.getElementById('swVueRoot'))mountSwApp();
@@ -6128,9 +6136,9 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <tr><td>①清单梳理</td><td>检查标准 / 地点检查表 / 三大清单</td><td>按 848 条标准配置各地点检查表，锁定为本月快照。</td></tr>
         <tr><td>②责任包保</td><td>月度计划 + 包保管理</td><td>地点分到检查组（组长 + 组员 + 路线顺序）；区域 / 巷道 / 设备三级包保到人。</td></tr>
         <tr><td>③实测排查</td><td>APP 实测实量 → 地点检查</td><td>逐项判符合 / 不符合，现状描述留痕，离线保存后提交。</td></tr>
-        <tr><td>④隐患整改</td><td>总览「本月动态 · 问题隐患」</td><td>不符合就地转隐患，五定闭环；PC 可登记 / 编辑 / 评定。</td></tr>
+        <tr><td>④隐患整改</td><td>总览「本月动态 · 已转隐患」</td><td>实测不符合就地转隐患（复用隐患登记表单），五定闭环；已转隐患页签只做汇总与编辑，不再单列「转隐患」入口。</td></tr>
         <tr><td>⑤系统优化</td><td class="dim">无页面（线下预备会）</td><td>预备会评定隐患、定三张清单修改项；清单与标准据此调整，下月执行新版。</td></tr>
-        <tr><td>⑥三违整治</td><td>总览「本月动态 · 三违」</td><td>APP 就地转三违 → 三违模块登记开单 → 本模块只读汇总。</td></tr>
+        <tr><td>⑥三违整治</td><td>总览「本月动态 · 已转三违」</td><td>APP / PC 就地转三违（复用登记三违表单）→ 三违模块登记开单 → 本模块只读汇总。</td></tr>
         <tr><td>⑦监督督查</td><td class="dim">无页面（外部动作）</td><td>集团跟组、能源局下井出具文书；发现的隐患由安监科登记（来源=监管督查）。</td></tr>
         <tr><td>⑧考核激励</td><td class="dim">无页面（线下总结会）</td><td>通报隐患与三违查处、发放月度奖励；结算周期 25 号–次月 24 号。</td></tr>
       </table>
@@ -6143,7 +6151,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
       </ul>
       <h3>5.3 不符合项的处置链路（关键）</h3>
       <div class="prd-flow"><span class="st">判不符合</span><span class="ar">→ 填现状 + 建议（可拍照）→</span><span class="st hl">转隐患</span><span class="ar">/</span><span class="st hl">转三违</span><span class="ar">→ 二选一后按钮消失 →</span><span class="st">问题台账 / 三违台账</span></div>
-      <p><strong>二选一是硬约束</strong>：同一不符合项只能转出一次（要么转隐患、要么转三违），避免一事两罚或重复整改；两处入口（APP 卡片、PC 明细）与三处处理函数都做了拦截。</p>
+      <p><strong>二选一是硬约束</strong>：同一不符合项只能转出一次（要么转隐患、要么转三违），避免一事两罚或重复整改；入口在 APP 问题汇总卡片、PC 实测实量操作列与查看明细，处理函数均做拦截。</p>
     </section>
 
     <section id="sqprd-s6">
@@ -6155,7 +6163,7 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
         <li><strong>六张指标卡</strong>：本月计划（含状态）/ 地点覆盖率（已检 / 应检）/ 检查项进度 / 不符合项 / 登记问题（含待评定）/ 三违（起 + 金额）。</li>
         <li><strong>八步工作台</strong>：8 张卡片，③④⑥ 卡跳对应页签；⑤⑦⑧ 为静态说明（线下 / 外部动作）。</li>
         <li><strong>检查组进度表</strong>：每组地点数、检查项完成、不符合数、组长与组员。</li>
-        <li><strong>本月动态三页签</strong>：实测实量（只列不符合 + 查看明细：执行标准与现状描述并列，可转问题）、问题隐患（台账：登记 / 编辑 / 转隐患 / 删除 / 附件 / 导出，状态不单列列、用筛选）、三违（字段与操作对齐三违台账：详情 / 缴纳登记 / 组织学习）。</li>
+        <li><strong>本月动态三页签</strong>：实测实量（只列不符合；查看明细并列执行标准与现状描述；操作列「转隐患 / 转三违」二选一——转隐患复用隐患排查登记表单、转三违复用登记三违表单）、已转隐患（字段取自隐患登记：隐患编号 / 排查日期 / 地点 / 地点类型 / 隐患描述 / 整改建议 / 等级·处置 / 五定责任人·期限 / 来源 / 附件，无「转隐患」操作，条目全部由实测实量「转隐患」转入）、已转三违（字段与操作对齐三违台账：详情 / 缴纳登记 / 组织学习）。</li>
         <li><strong>空态</strong>：本月未建计划时给引导条（去建计划 / 复制上月）。</li>
       </ul>
 
@@ -6269,8 +6277,8 @@ body.app-on .qa-pc-table-wrap th,body.app-on .qa-pc-table-wrap td{padding:8px}
 
     <section id="sqprd-s10">
       <h2><span class="no">10</span>验收与演示引导</h2>
-      <h3>10.1 演示引导（22 步）</h3>
-      <p>右下「▶ 双全日演示」：①检查标准 → ①检查表预览 → ②新建计划（模拟填写）→ ②计划表单讲解 → ②责任包保 → ③总览实测实量 / 查看明细 → ④问题隐患 / 登记问题（模拟填写）→ ⑥三违 → APP 实测实量 / 地点检查 / 离线保存 → 汇总核查 → 历史检查 → 回工作台。需要用户点开的步骤会自动等待，打开后模拟填写并讲解字段；集团身份启动会自动切回安监科。</p>
+      <h3>10.1 演示引导（21 步）</h3>
+      <p>右下「▶ 双全日演示」：①检查标准 → ①检查表预览 → ②新建计划（模拟填写）→ ②计划表单讲解 → ②责任包保 → ③总览实测实量 / 查看明细 → ④已转隐患页签 / 转隐患·转三违二选一 → ⑥已转三违 → APP 实测实量 / 地点检查 / 离线保存 → 汇总核查 → 历史检查 → 回工作台。需要用户点开的步骤会自动等待，打开后模拟填写并讲解字段；集团身份启动会自动切回安监科。</p>
       <h3>10.2 自测脚本</h3>
       <table class="prd-tbl">
         <tr><th style="width:160px">脚本</th><th>覆盖</th></tr>
@@ -6685,7 +6693,7 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
       </el-table>
     </section>
     <section class="page-card" style="margin-top:14px" v-if="monthPlan" data-sq-guide="dyn">
-      <div class="sw-sub" style="margin:0 0 10px"><b>本月动态</b><span class="qa-dim" style="margin-left:8px;font-size:12px">当月实测实量、问题隐患与三违全过程记录（原排查汇总 / 问题隐患 / 三违整治三页并入）</span></div>
+      <div class="sw-sub" style="margin:0 0 10px"><b>本月动态</b><span class="qa-dim" style="margin-left:8px;font-size:12px">当月实测实量、已转隐患与已转三违全过程记录（原排查汇总 / 问题隐患 / 三违整治三页并入）</span></div>
       <el-tabs v-model="dynTab">
         <el-tab-pane name="nc">
           <template #label>实测实量<span class="qa-danger" style="margin-left:4px">{{dynNc.length?' · '+dynNc.length+' 不符':''}}</span></template>
@@ -6707,20 +6715,24 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
                 <el-button v-if="s.row.photos" link type="primary" size="small" @click="attOpen(mockFiles(s.row.photos,'img'),'实测附件 · '+s.row.place)">{{s.row.photos}} 个</el-button>
                 <span v-else class="qa-dim">—</span>
               </template></el-table-column>
-              <el-table-column label="操作" width="94" fixed="right"><template #default="s">
+              <el-table-column label="操作" width="176" fixed="right"><template #default="s">
                 <el-button link type="primary" size="small" @click="openNcDetail(s.row)">查看明细</el-button>
+                <el-button v-if="canEdit&&!s.row.issueTransferred&&!s.row.swFlag" link type="warning" size="small" @click="ncToIss(s.row)">转隐患</el-button>
+                <el-button v-if="canEdit&&!s.row.issueTransferred&&!s.row.swFlag" link type="danger" size="small" @click="ncToSw(s.row)">转三违</el-button>
+                <span v-if="s.row.issueTransferred" class="qa-dim">已转隐患</span>
+                <span v-if="s.row.swFlag" class="qa-dim">已转三违</span>
               </template></el-table-column>
             </el-table>
-            <p class="qa-note">仅列不符合条目（各地点完整进度见上方「检查组进度」）；查看明细可看该地点全部检查项结果，不符合可在明细内转问题隐患。</p>
+            <p class="qa-note">仅列不符合条目（各地点完整进度见上方「检查组进度」）；不符合项可直接「转隐患 / 转三违」（二选一）：转隐患复用隐患登记表单（登记后并入「已转隐患」页签），转三违复用登记三违表单（带入地点与来源=矿自查）。</p>
           </div>
         </el-tab-pane>
         <el-tab-pane name="iss">
-          <template #label>问题隐患<span class="qa-danger" style="margin-left:4px">{{pendingIssues.length?' · '+pendingIssues.length+' 待评定':''}}</span></template>
+          <template #label>已转隐患<span class="qa-danger" style="margin-left:4px">{{pendingIssues.length?' · '+pendingIssues.length+' 待评定':''}}</span></template>
           <div class="sq-dyn-iss">
-            <div class="sw-sub" style="margin:0 0 10px"><b>登记问题（{{issueCount}}）</b>
+            <div class="sw-sub" style="margin:0 0 10px"><b>已转隐患台账（{{issueCount}}）</b>
+              <span style="margin-left:8px;font-size:12px" class="qa-dim">仅列已转隐患的条目（登记入口在「实测实量」操作列「转隐患」）</span>
               <span style="margin-left:auto;display:flex;gap:8px" v-if="canEdit">
                 <el-button size="small" @click="exportIssues">导出</el-button>
-                <el-button size="small" type="primary" data-sq-guide="dyn-iss-add" @click="issAdd">登记问题</el-button>
               </span>
             </div>
             <div class="sw-filterbar">
@@ -6731,33 +6743,34 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
               <div class="sw-fitem" style="width:240px"><el-input v-model="issF.kw" clearable placeholder="地点 / 问题描述关键词"/></div>
             </div>
             <el-table :data="issRows" style="width:100%">
-              <el-table-column prop="id" label="编号" width="126"/>
-              <el-table-column prop="date" label="日期" width="106"/>
-              <el-table-column prop="group" label="组" width="70"/>
-              <el-table-column prop="place" label="地点" width="128" show-overflow-tooltip/>
-              <el-table-column prop="desc" label="问题描述" min-width="180" show-overflow-tooltip/>
+              <el-table-column prop="id" label="隐患编号" width="132"/>
+              <el-table-column prop="date" label="排查日期" width="104"/>
+              <el-table-column prop="place" label="地点" width="120" show-overflow-tooltip/>
+              <el-table-column prop="type" label="地点类型" width="100"/>
+              <el-table-column prop="desc" label="隐患描述" min-width="200" show-overflow-tooltip/>
+              <el-table-column prop="suggest" label="整改建议" min-width="150" show-overflow-tooltip/>
+              <el-table-column label="隐患等级 / 处置" width="150"><template #default="s">{{s.row.level?(s.row.level+' · '+(s.row.disposition||'待处置')):'待定级'}}</template></el-table-column>
+              <el-table-column label="五定责任人 / 期限" width="150"><template #default="s">{{(s.row.person||'—')+' / '+(s.row.due||'—')}}</template></el-table-column>
               <el-table-column prop="source" label="来源" width="98"/>
-              <el-table-column label="定级" width="116"><template #default="s">{{s.row.level?(s.row.level+' · '+s.row.disposition):'待定级'}}</template></el-table-column>
               <el-table-column label="附件" width="72"><template #default="s">
                 <el-button v-if="s.row.photos" link type="primary" size="small" @click="attOpen(mockFiles(s.row.photos,'img'),'问题附件 · '+s.row.id)">{{s.row.photos}} 个</el-button>
                 <span v-else class="qa-dim">—</span>
               </template></el-table-column>
-              <el-table-column label="操作" width="176" fixed="right"><template #default="s">
+              <el-table-column label="操作" width="132" fixed="right"><template #default="s">
                 <template v-if="canEdit">
                   <el-button link type="primary" size="small" @click="issEdit(s.row)">编辑</el-button>
-                  <el-button link type="success" size="small" :disabled="s.row.transferred" @click="transferIssue(s.row)">转隐患</el-button>
                   <el-button v-if="s.row.status==='待评定'" link type="danger" size="small" @click="issDel(s.row)">删除</el-button>
                 </template>
                 <el-button v-else link type="warning" size="small" @click="issSup(s.row)">{{s.row.sup?'督办已提交':'督办'}}</el-button>
               </template></el-table-column>
             </el-table>
-            <p class="qa-note">问题登记不强制关联三大清单：现场发现问题先记录，预备会再对应条款、定级与处置；集团 / 能源局督查发现的隐患来源选「监管督查」，督查表与文书线下归档。</p>
+            <p class="qa-note">字段取自「隐患排查」登记表单：隐患编号 / 排查日期 / 地点 / 地点类型 / 隐患描述 / 整改建议 / 隐患等级·处置 / 五定责任人·期限 / 来源 / 附件。条目由「实测实量」操作列「转隐患」转入（复用隐患登记表单），本页只做汇总与编辑，不再单列「转隐患」操作。</p>
           </div>
         </el-tab-pane>
         <el-tab-pane name="sw">
-          <template #label>三违（双全日来源）<span style="margin-left:4px">· {{monthSanwei.length}} 起</span></template>
+          <template #label>已转三违<span style="margin-left:4px">· {{monthSanwei.length}} 起</span></template>
           <div class="sq-dyn-sw" data-sq-guide="sanwei">
-            <div class="sw-sub" style="margin:0 0 10px"><b>三违台账（双全日来源汇总，登记 / 开单 / 缴纳在三违管理模块）</b>
+            <div class="sw-sub" style="margin:0 0 10px"><b>已转三违台账（双全日来源汇总，登记 / 开单 / 缴纳在三违管理模块）</b>
               <span style="margin-left:auto;display:flex;gap:8px">
                 <el-button size="small" @click="exportSanwei">导出</el-button>
                 <el-button v-if="canEdit" size="small" type="primary" @click="goSanweiModule">去三违管理登记</el-button>
@@ -7221,7 +7234,12 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
       <el-table-column label="现状描述" min-width="270"><template #default="s"><div class="sq-dyn-cmp" :class="s.row.result==='不符合'?'is-no':(s.row.result==='符合'?'is-ok':'')">{{s.row.desc||(s.row.result==='符合'?'符合':(s.row.result==='不符合'?'—':'未检查'))}}</div></template></el-table-column>
       <el-table-column label="结果" width="90"><template #default="s"><el-tag size="small" :type="s.row.result==='符合'?'success':(s.row.result==='不符合'?'danger':'info')">{{s.row.result||'未检'}}</el-tag></template></el-table-column>
       <el-table-column prop="inspector" label="检查人" width="100"/>
-      <el-table-column label="操作" width="110"><template #default="s"><el-button v-if="canEdit&&s.row.result==='不符合'&&!s.row.issueId" link type="success" size="small" @click="issueFromExec(s.row)">转问题</el-button></template></el-table-column>
+      <el-table-column label="操作" width="132"><template #default="s">
+        <el-button v-if="canEdit&&s.row.result==='不符合'&&!s.row.issueTransferred&&!s.row.swFlag" link type="warning" size="small" @click="ncTransfer(s.row)">转隐患</el-button>
+        <el-button v-if="canEdit&&s.row.result==='不符合'&&!s.row.issueTransferred&&!s.row.swFlag" link type="danger" size="small" @click="ncToSw(s.row)">转三违</el-button>
+        <span v-if="s.row.issueTransferred" class="qa-dim">已转隐患</span>
+        <span v-else-if="s.row.swFlag" class="qa-dim">已转三违</span>
+      </template></el-table-column>
     </el-table>
     <template #footer><el-button @click="sumDlg.visible=false">关闭</el-button></template>
   </el-drawer>
@@ -7255,7 +7273,7 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
   </el-drawer>
 
   <!-- 弹窗：问题登记 -->
-  <el-dialog v-model="issDlg.visible" :title="issDlg.mode==='add'?'登记问题':'编辑问题'" width="720px" :close-on-click-modal="false">
+  <el-dialog v-model="issDlg.visible" :title="issDlg.mode==='add'?'登记隐患':'编辑隐患'" width="720px" :close-on-click-modal="false">
     <el-form label-position="top">
       <div class="sw-form-grid">
         <el-form-item label="煤矿" required v-if="isGroup"><el-select v-model="issDlg.form.mine" style="width:100%"><el-option label="红果煤矿" value="红果煤矿"/><el-option label="昌兴煤矿" value="昌兴煤矿"/></el-select></el-form-item>
@@ -7264,7 +7282,7 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
         <el-form-item label="地点" required><el-input v-model="issDlg.form.place" :maxlength="40"/></el-form-item>
         <el-form-item v-if="pkgLink.devices.length||pkgLink.laneOwner" label="包保联动"><div style="font-size:12.5px;line-height:1.7">
           <div v-if="pkgLink.devices.length">该地点包保设备：<b>{{pkgLink.devices.join('、')}}</b></div>
-          <div v-if="pkgLink.owner">设备包保人：<b>{{pkgLink.owner}}</b>（问题将落到包保人并在包保台账提醒）</div>
+          <div v-if="pkgLink.owner">设备包保人：<b>{{pkgLink.owner}}</b>（隐患将落到包保人并在包保台账提醒）</div>
           <div v-if="pkgLink.laneOwner">巷道包保人：<b>{{pkgLink.laneOwner}}</b></div>
         </div></el-form-item>
         <el-form-item label="子系统"><el-select v-model="issDlg.form.subId" filterable clearable style="width:100%"><el-option v-for="u in allSubs" :key="u.id" :label="u.name" :value="u.id"/></el-select></el-form-item>
@@ -7272,11 +7290,30 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
         <el-form-item label="初判等级"><el-select v-model="issDlg.form.level" style="width:100%"><el-option label="一般隐患" value="一般隐患"/><el-option label="重大隐患" value="重大隐患"/></el-select></el-form-item>
       </div>
       <el-form-item label="关联标准（可选）"><el-select v-model="issDlg.form.stdId" filterable clearable placeholder="选填，现场不必逐条对应清单" style="width:100%"><el-option v-for="t in stdPick" :key="t.id" :label="t.g+' · '+t.t.slice(0,40)" :value="t.id"/></el-select></el-form-item>
-      <el-form-item label="问题描述" required><el-input v-model="issDlg.form.desc" type="textarea" :maxlength="160" show-word-limit :rows="2"/></el-form-item>
+      <el-form-item label="隐患描述" required><el-input v-model="issDlg.form.desc" type="textarea" :maxlength="160" show-word-limit :rows="2"/></el-form-item>
       <el-form-item label="整改建议"><el-input v-model="issDlg.form.suggest" type="textarea" :maxlength="160" show-word-limit :rows="2"/></el-form-item>
       <el-form-item label="取证"><el-upload list-type="picture-card" :auto-upload="false" :limit="3"><span style="font-size:12px;color:#8a97a8">+ 照片</span></el-upload></el-form-item>
     </el-form>
-    <template #footer><el-button @click="issDlg.visible=false">取消</el-button><el-button type="primary" @click="issSave">保存问题</el-button></template>
+    <template #footer><el-button @click="issDlg.visible=false">取消</el-button><el-button type="primary" @click="issSave">保存隐患</el-button></template>
+  </el-dialog>
+
+  <!-- 弹窗：实测不符合 → 转隐患（复用隐患排查登记表单字段，2026-12-10） -->
+  <el-dialog v-model="ncTransferDlg.visible" title="转隐患" width="640px" :close-on-click-modal="false">
+    <p class="qa-note" style="margin:0 0 12px">复用「隐患排查」登记表单：地点 / 隐患描述 / 整改建议 / 隐患等级 / 五定责任人 / 整改期限，确认后进入「本月动态 · 已转隐患」。</p>
+    <el-form label-position="top">
+      <div class="sw-form-grid">
+        <el-form-item label="地点"><el-input :model-value="ncTransferDlg.row?ncTransferDlg.row.place:''" readonly/></el-form-item>
+        <el-form-item label="隐患等级" required><el-select v-model="ncTransferDlg.form.level" style="width:100%"><el-option label="一般隐患" value="一般隐患"/><el-option label="重大隐患" value="重大隐患"/></el-select></el-form-item>
+      </div>
+      <el-form-item label="隐患描述" required><el-input v-model="ncTransferDlg.form.desc" type="textarea" :maxlength="160" show-word-limit :rows="2"/></el-form-item>
+      <el-form-item label="整改建议"><el-input v-model="ncTransferDlg.form.suggest" type="textarea" :maxlength="160" show-word-limit :rows="2"/></el-form-item>
+      <div class="sw-form-grid">
+        <el-form-item label="五定责任人"><el-input v-model="ncTransferDlg.form.person" :maxlength="20" placeholder="五定责任人"/></el-form-item>
+        <el-form-item label="整改期限"><el-input v-model="ncTransferDlg.form.due" :maxlength="20" placeholder="如 12-20"/></el-form-item>
+      </div>
+      <el-form-item label="取证"><el-upload list-type="picture-card" :auto-upload="false" :limit="3"><span style="font-size:12px;color:#8a97a8">+ 照片</span></el-upload></el-form-item>
+    </el-form>
+    <template #footer><el-button @click="ncTransferDlg.visible=false">取消</el-button><el-button type="primary" @click="ncTransferSave">确认转隐患</el-button></template>
   </el-dialog>
 
   <!-- 弹窗：标准编辑 -->
@@ -7747,6 +7784,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         /* 首条=已处置样例（流程闭环态） */
         if(swSeq===1){st='已处置';}
         sanwei.push({id:'SW-'+String(swSeq).padStart(2,'0'),month:CUR_MONTH,date:MOCK_DAY.slice(0,8)+String(20+i%3).padStart(2,'0'),group:'第五组',place:SANWEI_PLACES[i%SANWEI_PLACES.length],person:SANWEI_PEOPLE[i%SANWEI_PEOPLE.length],cat:c[0],amount:amts[i],status:st,source:i%3===0?'视频':'现场',closed:st==='已缴'||st==='已处置',
+          /* sqFrom：双全日来源标记（「已转三违」页签只认它，2026-12-10） */
+          sqFrom:true,
           media:(swSeq===1?[{name:'现场照片-1.jpg',type:'img'},{name:'现场视频-1.mp4',type:'video'}]:(swSeq===2?[{name:'现场照片-1.jpg',type:'img'}]:[]))});
       }
     });
@@ -7829,6 +7868,9 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   }
   seedThirdMine(F0);
   enrichSanwei(sanwei);
+  /* 双全日来源打标（「已转三违」页签只认 sqFrom）：初始与重建演示数据后都要补。
+     注：演示台账月份跟随系统当日（CUR_MONTH），页签不按月份硬过滤，标记才是唯一口径 */
+  function markSqFromSeed(){ (sanwei||[]).forEach(function(x){ if(!x.sqFrom){ x.sqFrom=true; } }); }
   var CUR_PLAN=plans.filter(function(p){return p.month===CUR_MONTH})[0]||plans.filter(function(p){return p.status==="进行中"})[0]||plans[0];
   /* 矿别过滤：矿端只见本矿（红果）；集团端见所辖两矿 */
   function mineOf(x){return x.mine||'红果煤矿'}
@@ -7922,6 +7964,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     ui2:{}
   });
   var ST=window.SQStore;
+  markSqFromSeed();
   /* 角色随顶部胶囊初始化（安监科=mine 可维护；普通职工=worker 只读；集团=group 只读两矿） */
   ST.ui.role=(function(){try{var r=JSON.parse(localStorage.getItem('bonda-qa-flow')||'{}').pcRole;return r==='group'?'group':(r==='worker'?'worker':'mine')}catch(e){return 'mine'}})();
   /* 普通职工看不到双全日总览（八步工作台，2026-12-08）：落在总览时改到月度计划 */
@@ -7957,6 +8000,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       sysDlg:{visible:false,mode:'add',kind:'sys',parent:'',title:'',form:{}},
       copyDlg:{visible:false,from:'',month:'',name:''},
       sumDlg:{visible:false,place:'',items:[]},
+      ncTransferDlg:{visible:false,row:null,form:{level:'一般隐患',desc:'',suggest:'',person:'',due:''}},
       issDlg:{visible:false,mode:'add',form:{}},
       stdDlg:{visible:false,mode:'add',form:{}},
       eqDlg:{visible:false,mode:'add',form:{}},
@@ -8064,7 +8108,9 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         ];
       },
       issueCount:function(){return scopedList(ST.issues).filter(function(x){return x.month===CUR_MONTH}).length},
-      monthSanwei:function(){return scopedList(ST.sanwei).filter(sqMineOk).filter(function(x){return x.month===CUR_MONTH})},
+      /* 已转三违：只取双全日来源的记录（2026-12-10）。本模块种子月份跟随系统当日滚动，
+         不按 CUR_MONTH 硬过滤（否则页签恒为空），双全日来源条数由下表口径体现 */
+      monthSanwei:function(){return scopedList(ST.sanwei).filter(sqMineOk).filter(function(x){return !!x.sqFrom})},
       monthSanweiAmount:function(){var n=0;this.monthSanwei.forEach(function(x){n+=Number(x.amount||0)});return n},
       swFiltered:function(){
         var f=this.swF,W={'未缴':0,'停班':1,'已缴':2,'已处置':3};
@@ -8210,11 +8256,17 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
           if(f.place&&e.place!==f.place)return false;
           if(f.kw&&(e.place+' '+(e.text||'')+' '+(e.desc||'')).indexOf(f.kw)<0)return false;
           return true;
+        }).map(function(e){
+          /* 转出状态（2026-12-10）：转隐患 / 转三违二选一，操作列按钮据此显隐 */
+          var iss=e.issueId?ST.issues.filter(function(k){return k.id===e.issueId})[0]:null;
+          return Object.assign({},e,{issueTransferred:!!(iss&&iss.transferred),swFlag:!!e.swFlag});
         });
       },
       /* 地点筛选级联选项：按本月实际记录的地点归集（类型 → 地点），集团切换矿别时随之变化 */
       ncPlaceOpts:function(){return this.placeOptsOf(this.dynNc)},
-      issBase:function(){var m=CUR_MONTH;return scopedList(ST.issues).filter(sqMineOk).filter(function(x){return x.month===m})},
+      /* 已转隐患：只收「实测实量 → 转隐患」转出的条目（2026-12-10，与 APP 问题汇总「已转隐患」口径一致）；
+         演示种子月份跟随系统滚动，同样不按 CUR_MONTH 硬过滤 */
+      issBase:function(){return scopedList(ST.issues).filter(sqMineOk).filter(function(x){return !!x.transferred})},
       issPlaceOpts:function(){return this.placeOptsOf(this.issBase)},
       issRows:function(){
         var f=this.issF;
@@ -8797,15 +8849,65 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         var items=its.map(function(t){
           var e=ex.filter(function(x){return x.stdId===t.id})[0];
           var now=e?(e.result==='不符合'?(e.desc||''):(e.val||e.desc||'')):'';
-          return {subId:t.u,text:t.t,result:e?e.result:'',desc:now,inspector:e?e.inspector:'',issueId:e?e.issueId:''};
+          var iss=e&&e.issueId?ST.issues.filter(function(k){return k.id===e.issueId})[0]:null;
+          return {id:e?e.id:'',group:row.group,place:row.place,subId:t.u,text:t.t,result:e?e.result:'',desc:now,inspector:e?e.inspector:'',issueId:e?e.issueId:'',issueTransferred:!!(iss&&iss.transferred),swFlag:!!(e&&e.swFlag)};
         });
         this.sumDlg={visible:true,group:row.group,place:row.place,items:items};
       },
       placeTypeOf:function(place){var t='其他巷道';PLACE_TYPES.forEach(function(x){if((PLACES[x]||[]).indexOf(place)>=0)t=x});return t;},
-      issueFromExec:function(row){
-        var id=issId();
-        ST.issues.push({id:id,month:CUR_MONTH,group:this.sumDlg.group||'第一组',date:TODAY,place:this.sumDlg.place,type:this.placeTypeOf(this.sumDlg.place),subId:row.subId,stdId:'',desc:row.text.slice(0,80),suggest:'按执行标准整改',source:'现场不符合',level:'',status:'待评定',disposition:'',note:'',person:'',due:'',transferred:false,photos:1,createdAt:TODAY});
-        row.issueId=id;ElMessage.success('已转入问题隐患。');
+      /* 实测实量：转隐患 / 转三违（二选一，2026-12-10） */
+      ncTransfer:function(row){
+        if(!row||!row.id){ElMessage.warning('该检查项还没有检查记录，无法转出。');return}
+        if(row.swFlag){ElMessage.warning('该项已转三违，转隐患与转三违只能二选一。');return}
+        if(row.issueTransferred){ElMessage.warning('该项已转隐患。');return}
+        this.ncTransferDlg={visible:true,row:row,form:{level:'一般隐患',desc:row.desc||row.text||'',suggest:'按执行标准整改',person:'',due:''}};
+      },
+      ncTransferSave:function(){
+        var d=this.ncTransferDlg,f=d.form,row=d.row;
+        if(!f.desc||!f.desc.trim()){ElMessage.warning('请填写隐患描述。');return}
+        var iss=row&&row.issueId?ST.issues.filter(function(k){return k.id===row.issueId})[0]:null;
+        if(iss){
+          iss.level=f.level;iss.desc=f.desc.trim();iss.suggest=f.suggest;iss.person=f.person;iss.due=f.due;
+          iss.transferred=true;iss.status='已评定';iss.disposition='转五定';
+        }else{
+          var id=issId();
+          ST.issues.unshift({id:id,month:CUR_MONTH,group:row.group||'',date:TODAY,place:row.place,type:this.placeTypeOf(row.place),subId:row.subId||'',stdId:'',desc:f.desc.trim(),suggest:f.suggest,source:'现场不符合',level:f.level,status:'已评定',disposition:'转五定',note:'',person:f.person,due:f.due,transferred:true,photos:1,createdAt:TODAY});
+          var ex=ST.executions.filter(function(x){return x.id===row.id})[0];if(ex)ex.issueId=id;
+        }
+        d.visible=false;ElMessage.success('已转隐患（复用隐患登记表单，已并入「本月动态 · 已转隐患」）。');
+      },
+      ncToSw:function(row){
+        if(!row||!row.id){ElMessage.warning('该检查项还没有检查记录，无法转出。');return}
+        if(row.issueTransferred){ElMessage.warning('该项已转隐患，转隐患与转三违只能二选一。');return}
+        if(row.swFlag){ElMessage.warning('该项已转三违。');return}
+        var self=this,e=ST.executions.filter(function(x){return x.id===row.id})[0];if(!e)return;
+        /* 复用「登记三违」表单；三违台账实际落库后（SWH.recLive 增行）再标记本项已转三违，
+           取消登记不标记（2026-12-10：事件驱动，不轮询 modal 节点，避免误判） */
+        if(window.SW_DRAFT_OPEN){
+          var before=window.SWH.recLive();
+          window.SW_DRAFT_OPEN({place:row.place,source:'矿自查',method:'现场查处',date:TODAY,time:'08:00'});
+          var off=window.SW_ON_RECORD(function(){
+            if(window.SWH.recLive()>before){
+              off();
+              if(!e.swFlag)e.swFlag=true;
+              self.markSqFrom();
+              ElMessage.success('已转三违，可在「已转三违」页签查看汇总。');
+            }
+          });
+        }
+        ElMessage.success('已带入地点与来源（矿自查），请在「登记三违」表单补全条款与金额。');
+      },
+      /* 新登记的三违打双全日来源标记（供「已转三违」页签过滤） */
+      markSqFrom:function(){
+        var list=ST.sanwei||[];
+        for(var i=list.length-1;i>=0;i--){if(!list[i].sqFrom){list[i].sqFrom=true;break}}
+      },
+      /* 转隐患：复用「隐患登记表单」的字段（地点 / 隐患等级 / 隐患描述 / 整改建议 / 五定责任人 / 整改期限） */
+      ncToIss:function(row){
+        if(!row||!row.id){ElMessage.warning('该检查项还没有检查记录，无法转出。');return}
+        if(row.swFlag){ElMessage.warning('该项已转三违，转隐患与转三违只能二选一。');return}
+        if(row.issueTransferred){ElMessage.warning('该项已转隐患。');return}
+        this.ncTransferDlg={visible:true,row:row,form:{level:'一般隐患',desc:row.desc||row.text||'',suggest:'按执行标准整改',person:'',due:''}};
       },
       /* 问题 */
       issAdd:function(){this.issDlg={visible:true,mode:'add',form:{mine:'红果煤矿',group:this.groupNames[0]||'',date:TODAY,place:'',subId:'',stdId:'',source:'手工登记',level:'',desc:'',suggest:''}};},
@@ -8814,7 +8916,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       issEdit:function(row){this.issDlg={visible:true,mode:'edit',form:JSON.parse(JSON.stringify(row))};},
       issSave:function(){
         var f=this.issDlg.form;
-        if(!f.place||!f.desc){ElMessage.warning('请填写地点与问题描述。');return}
+        if(!f.place||!f.desc){ElMessage.warning('请填写地点与隐患描述。');return}
         if(this.pkgLink.owner&&!f.pkgOwner)f.pkgOwner=this.pkgLink.owner;
         if(this.pkgLink.laneOwner&&!f.pkgLane)f.pkgLane=this.pkgLink.laneOwner;
         if(this.issDlg.mode==='add'){
@@ -8822,7 +8924,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         }else{
           var x=ST.issues.filter(function(i){return i.id===f.id})[0];if(x)Object.keys(f).forEach(function(k){x[k]=f[k]});
         }
-        this.issDlg.visible=false;ElMessage.success('问题已保存，待预备会评定。');
+        this.issDlg.visible=false;ElMessage.success('隐患已保存，待预备会评定。');
       },
       transferIssue:function(row){row.transferred=true;ElMessage.success('已转入隐患排查模块（12 字段映射，演示）。');},
       issDel:function(row){
@@ -8983,6 +9085,7 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
             seedThirdMine(F);
             enrichSanwei(F.sanwei);
             ['plans','executions','issues','meetings','sanwei'].forEach(function(k){ST[k]=F[k]});
+            (ST.sanwei||[]).forEach(function(x){x.sqFrom=true});
             if(window.sqApp&&window.sqApp.reset)window.sqApp.reset();
             ElMessage.success('演示数据已重建。');
           }).catch(function(){});
@@ -9092,8 +9195,8 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
         ElMessage.success('实测不符清单已导出（'+rows.length+' 条）。');
       },
       exportIssues:function(){
-        var self=this,rows=this.issRows.map(function(x){return [x.id,x.date,x.group,x.place,x.desc,x.suggest||'—',x.source,x.status,x.level?(x.level+' · '+x.disposition):'—']});
-        window.SWH.downloadXlsx('双全日问题隐患清单.xlsx',CUR_MONTH+' 问题隐患清单',['编号','日期','检查组','地点','隐患描述','整改建议','来源','状态','评定结果'],rows,[15,11,9,16,40,26,10,9,16]);
+        var rows=this.issRows.map(function(x){return [x.id,x.date,x.place,x.type||'—',x.desc,x.suggest||'—',x.level?(x.level+' · '+(x.disposition||'待处置')):'待定级',(x.person||'—')+' / '+(x.due||'—'),x.source]});
+        window.SWH.downloadXlsx('双全日已转隐患清单.xlsx',CUR_MONTH+' 已转隐患清单',['隐患编号','排查日期','地点','地点类型','隐患描述','整改建议','隐患等级 / 处置','五定责任人 / 期限','来源'],rows,[13,11,16,10,40,26,16,18,10]);
         ElMessage.success('问题清单已导出（Excel）。');
       },
       exportSanwei:function(){
@@ -10491,14 +10594,13 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
     {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'功能：一个月一张计划，把地点分到各检查组，是月度工作的起点。\n流程：请点列表左上「新建计划」（也可复制上月）。\n要点：核心操作统一放表格工具行左侧，导入导出在右；集团端可跨矿查看但只有矿端能建。',wait:function(){return !!dlgEl('月度计划')}},
     {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'② 计划表单 · 关键字段与状态',desc:'功能：只填月份 + 检查组（组长必选、组员可多选，组名自动编号）；检查路线可上下移动排序。\n流程：保存草稿 → 保存并发布（锁检查表快照）→ 组员进场检查 → 完成总结归档。\n要点：启动会 / 预备会 / 总结会是线下会议，系统不登记节点日期；状态只有 编制中 → 进行中 → 已总结，列表可按月份 / 状态筛选。\n看完点「取消」退出。',waitClose:'月度计划'},
     {mode:'pc',page:'包保管理',target:function(){return guideSel('.pkg-tree-bar')},title:'② 责任包保 · 三级包保台账',desc:'功能：包保人 × 对象三级落地——网格区域 → 巷道（采面 / 掘进面 / 其他巷道）→ 设备。\n流程：新增巷道选所属网格区域，新增设备先选网格区域（片区再选巷道），设备清单按所选巷道过滤；采面 / 掘进面挂规定巡查次数，点「巡查登记」先确认巡查时间再计次。\n要点：包保人必填，树上只列已建包保关系的对象（无「未落实」）；导出「包保责任划分表」交矿方签字。'},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'功能：本月动态＝实测实量 / 问题隐患 / 三违（双全日来源）三页签，全部数据来自 APP 现场点检。\n流程：请点「实测实量」页签。\n要点：本页只列不符合条目，各地点完整进度看上方「检查组进度」表（含组长、组员）。',waitTab:'实测实量'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'功能：本月动态＝实测实量 / 已转隐患 / 已转三违三页签，全部数据来自 APP 现场点检。\n流程：请点「实测实量」页签。\n要点：本页只列不符合条目，各地点完整进度看上方「检查组进度」表（含组长、组员）；操作列可「转隐患 / 转三违」。',waitTab:'实测实量'},
     {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'功能：钻进一个地点看逐条检查结果。\n流程：请点第一行「1470回风大巷」的「查看明细」。\n要点：PC 只读+转问题，改判与补录在 APP 现场完成。',wait:function(){return !!dlgEl('排查明细')}},
-    {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'③ 明细 · 逐条对照与转问题',desc:'功能：逐条并列「执行标准」与「现状描述」（符合也留痕、未检标未检查），右侧判定结果与检查人。\n流程：不符合项可直接「转问题」进入第④步。\n要点：现状描述由点检人现场填写（判符合时先弹弹窗、复制标准后按实测改），这是向矿方解释「检查不是打勾」的关键。\n看完点「关闭」继续。',waitClose:'排查明细'},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「问题隐患」页签',desc:'功能：当月登记问题台账（编号 / 日期 / 组 / 地点 / 描述 / 来源 / 定级 / 附件），可就地登记、编辑、转隐患。\n流程：请点「问题隐患」页签。\n要点：列表不单列状态列，待评定数量看页签与指标卡；来源分现场不符合 / 手工登记 / 监管督查。',waitTab:'问题隐患'},
-    {mode:'pc',page:'双全日总览',target:function(){return guideSel('[data-sq-guide="dyn-iss-add"]')},title:'④ 请点开「登记问题」',desc:'功能：把现场发现（含督查）的问题先记下来，再走五定。\n流程：请点「登记问题」打开表单（我会等你打开）。\n要点：登记即进入台账，状态为待评定，评定 → 转五定 → 闭环。',wait:function(){return !!dlgEl('登记问题')}},
-    {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚');setVal(fieldInput('整改建议'),'安设隔水棚，将淋水引至排水沟')},target:function(){return dlgBtn('取消')},title:'④ 登记问题 · 不强制关联清单',desc:'功能：地点 / 问题描述 / 整改建议是常用三项，其余（关联标准、五定责任人、期限）可后补。\n流程：已模拟填写，点「取消」退出（演示不落库）。\n要点：不强制关联清单条款——条款映射放在预备会评定环节，避免现场卡壳。',waitClose:'登记问题'},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'功能：本月双全日查出的三违，字段与三违台账完全一致（日期 / 姓名 / 部门 / 依据·地点 / 级别·性质 / 金额 / 收缴 / 学习状态）。\n流程：请点「三违」页签。\n要点：登记 / 开单仍在三违管理模块，本页可看详情、做缴纳登记与组织学习。',waitTab:'三违'},
-    {mode:'pc',page:'双全日总览',target:function(){return guideSel('.sq-dyn-sw .sw-sub')},title:'⑥ 三违整治 · 只读联动三违模块',desc:'功能：按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总，金额与收缴状态从三违台账带出。\n流程：不符合项在 APP 就地「转三违」即进这里。\n要点：转隐患与转三违二选一，转了就不再重复出按钮，避免一事两罚；⑤系统优化（预备会定清单修改）、⑧考核激励（总结会发奖励）为线下动作。'},
+    {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'③ 明细 · 逐条对照与转出',desc:'功能：逐条并列「执行标准」与「现状描述」（符合也留痕、未检标未检查），右侧判定结果与检查人。\n流程：不符合项可直接「转隐患 / 转三违」（二选一），转隐患复用隐患排查登记表单、转三违复用登记三违表单。\n要点：现状描述由点检人现场填写（判符合时先弹弹窗、复制标准后按实测改），这是向矿方解释「检查不是打勾」的关键。\n看完点「关闭」继续。',waitClose:'排查明细'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「已转隐患」页签',desc:'功能：已转隐患台账（隐患编号 / 排查日期 / 地点 / 地点类型 / 隐患描述 / 整改建议 / 隐患等级·处置 / 五定责任人·期限 / 来源 / 附件），字段取自隐患排查登记表单。\n流程：请点「已转隐患」页签。\n要点：条目统一由「实测实量」操作列「转隐患」转入（复用隐患登记表单），本页不再单列「转隐患」入口；待评定数量看页签与指标卡。',waitTab:'已转隐患'},
+    {mode:'pc',page:'双全日总览',target:function(){return rowBtn('转三违')},title:'④ 转隐患 / 转三违 · 二选一',desc:'功能：实测实量操作列的「转隐患」「转三违」二选一，任一转出后两个按钮即消失。\n流程：「转隐患」提示复用隐患登记表单（等级 / 描述 / 整改建议 / 五定责任人 / 期限）；「转三违」复用登记三违表单（带入地点与来源=矿自查）。\n要点：一事只能转出一次，避免一事两罚或重复整改。'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「已转三违」页签',desc:'功能：本月由实测不符合转出的三违，字段与三违台账完全一致（日期 / 姓名 / 部门 / 依据·地点 / 级别·性质 / 金额 / 收缴 / 学习状态）。\n流程：请点「三违」页签。\n要点：登记 / 开单仍在三违管理模块，本页可看详情、做缴纳登记与组织学习。',waitTab:'三违'},
+    {mode:'pc',page:'双全日总览',target:function(){return guideSel('.sq-dyn-sw .sw-sub')},title:'⑥ 三违整治 · 只读联动三违模块',desc:'功能：已转三违按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总，金额与收缴状态从三违台账带出。\n流程：不符合项在 APP 或 PC 实测实量里「转三违」即进这里。\n要点：转隐患与转三违二选一，转了就不再重复出按钮，避免一事两罚；⑤系统优化（预备会定清单修改）、⑧考核激励（总结会发奖励）为线下动作。'},
     {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量（进场）',desc:'功能：组员进场后的主界面——本组任务卡 + 地点 / 检查项双进度。\n流程：进入即自动预下载本组检查表（井下班中可离线）；地点清单有变点「重新同步」；临时地点用「离线新增个人检查地点」，也可删除本组某个地点。\n要点：删除只影响本组任务、已有记录不丢。'},
     {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 请点「开始检查」',desc:'\n流程：请点第一处地点「1470回风大巷」的「继续检查」。\n要点：每检查完一个地点先「离线保存」（底部吸底），全部地点保存后「提交检查结果」才可点。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
     {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 逐项确认 · 判定留痕',desc:'功能：按子系统分组列检查项，可一键「全部符合」，演示可用「模拟符合」。\n流程：点「符合」先弹「现状描述」——已复制执行标准，按实测改完再记为符合，事后还能在对比块右侧「编辑」；点「不符合」填现状 + 整改建议，可就地转隐患 / 转三违（二选一）。\n要点：判定必须留痕，这是复查与考核的证据。'},

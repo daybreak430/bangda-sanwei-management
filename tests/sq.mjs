@@ -189,29 +189,35 @@ step((await page.locator('#sqApp .el-tabs__item').allTextContents()).join('|').i
 await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(400);
 await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(500);
 const sumDlgTxt = await page.locator('#sqApp .el-drawer:visible').innerText();
-step(sumDlgTxt.includes('执行标准') && sumDlgTxt.includes('不符合'), '查看明细含逐条结果（不符合可转问题）');
+step(sumDlgTxt.includes('执行标准') && sumDlgTxt.includes('不符合'), '查看明细含逐条结果（不符合可转隐患/转三违）');
 await page.locator('#sqApp .el-drawer:visible .el-drawer__close-btn').click(); await sleep(400);
 step((await page.locator('#sqApp .sq-dyn-nc .el-table').nth(0).locator('.el-table__row').count()) === 3, '实测页签直接展示不符合条目 3 条');
 step((await page.locator('#sqApp .sq-dyn-nc .el-table__header').textContent()).includes('执行标准') && !(await page.locator('#sqApp .sq-dyn-nc .el-table__header').textContent()).includes('检查项进度'), '实测页签无地点进度列（去重）');
 step((await page.locator('#sqApp .sq-dyn-nc').textContent()).includes('附件'), '实测页签含附件列');
-// 问题隐患页签
-await page.locator('#sqApp .el-tabs__item', { hasText: '问题隐患' }).click(); await sleep(400);
-step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').count()) === 6, '问题页签 6 条（含状态/来源样例置顶）');
-step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').first().textContent()).includes('WT-202611-004'), '状态样例按日期倒序置顶');
-step((await page.locator('#sqApp .sq-dyn-iss button', { hasText: '登记问题' }).count()) >= 1, '问题页签保留登记入口');
-await page.locator('#sqApp .sq-dyn-iss .el-select').nth(1).click(); await sleep(300);
-await page.locator('.el-select-dropdown__item:visible', { hasText: '待评定' }).click(); await sleep(400);
-step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').count()) === 4, '待评定筛选 4 条');
-await page.locator('#sqApp .sq-dyn-iss .el-select').nth(1).click(); await sleep(300);
-await page.locator('.el-select-dropdown__item:visible', { hasText: '全部' }).first().click(); await sleep(400);
-step(!(await page.locator('#sqApp .sq-dyn-iss').textContent()).includes('关联清单类别'), '问题登记不强制关联清单');
-// SQ-04：地点→设备→包保联动（登记问题填 1301采面 → 带出巷道包保人李振华）
-await page.locator('#sqApp .sq-dyn-iss button', { hasText: '登记问题' }).first().click(); await sleep(500);
-await page.locator('#sqApp .el-dialog:visible .el-form-item', { hasText: '地点' }).locator('input').fill('1301采面'); await sleep(500);
-step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('巷道包保人') && (await page.locator('#sqApp .el-dialog:visible').textContent()).includes('李振华'), 'SQ-04：地点联动带出包保人');
+// 已转隐患页签（只列「实测实量 → 转隐患」转出的条目，字段取自隐患登记表单）
+await page.locator('#sqApp .el-tabs__item', { hasText: '已转隐患' }).click(); await sleep(400);
+step((await page.locator('#sqApp .sq-dyn-iss .el-table__row').count()) >= 2, '已转隐患页签只列已转出的隐患');
+step((await page.locator('#sqApp .sq-dyn-iss button', { hasText: '登记隐患' }).count()) === 0, '已转隐患页签移除登记入口');
+step((await page.locator('#sqApp .sq-dyn-iss button', { hasText: '转隐患' }).count()) === 0, '已转隐患移除行内「转隐患」操作');
+const issHdr = await page.locator('#sqApp .sq-dyn-iss .el-table__header').textContent();
+step(issHdr.includes('隐患编号') && issHdr.includes('排查日期') && issHdr.includes('地点类型') && issHdr.includes('隐患描述') && issHdr.includes('整改建议') && issHdr.includes('五定责任人'), '已转隐患列取自隐患登记字段');
+await page.locator('#sqApp .sq-dyn-iss .el-table__row').first().locator('button', { hasText: '编辑' }).click(); await sleep(500);
+step((await page.locator('#sqApp .el-dialog:visible .el-form-item').filter({ hasText: '地点' }).locator('input').inputValue()).length > 0, '已转隐患「编辑」走隐患登记表单（复用隐患排查字段）');
 await page.locator('#sqApp .el-dialog:visible .el-dialog__headerbtn').click(); await sleep(300);
 // 三违页签
-await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).click(); await sleep(400);
+// 实测不符合 → 转隐患 / 转三违（二选一，2026-12-10）
+await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(400);
+const ncOps0 = (await page.locator('#sqApp .sq-dyn-nc .el-table__row').first().locator('button').allTextContents())
+  .map(t => t.trim()).filter(t => ['查看明细', '转隐患', '转三违'].includes(t));
+step(ncOps0.join('/') === '查看明细/转隐患/转三违', '实测操作列：查看明细 + 转隐患 + 转三违（' + ncOps0.join('/') + '）');
+await page.locator('#sqApp .sq-dyn-nc .el-table__row').first().locator('button', { hasText: '转隐患' }).click(); await sleep(500);
+step((await page.locator('#sqApp .el-dialog:visible').textContent()).includes('复用「隐患排查」登记表单'), '转隐患弹窗提示复用隐患登记表单');
+await page.locator('#sqApp .el-dialog:visible button', { hasText: '确认转隐患' }).click(); await sleep(600);
+step((await page.locator('#sqApp .sq-dyn-nc .el-table__row').first().textContent()).includes('已转隐患'), '转隐患后行内标记已转隐患');
+await page.locator('#sqApp .sq-dyn-nc .el-table__row').nth(1).locator('button', { hasText: '转三违' }).click(); await sleep(800);
+step((await page.locator('#modalBody [data-sw-f="source"]').count()) === 1, '转三违复用登记三违表单（带入地点/来源）');
+await page.keyboard.press('Escape'); await sleep(500);
+await page.locator('#sqApp .el-tabs__item', { hasText: '已转三违' }).click(); await sleep(400);
 const swTabLabel = (await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).textContent()).trim();
 step(swTabLabel.includes('29 起'), '三违页签标题显示本月 29 起');
 step((await page.locator('#sqApp .sq-dyn-sw .sq-metrics').count()) === 0, '三违页签无指标卡（2026-12-08 移除 4 卡）');
@@ -416,15 +422,13 @@ step(recChips.join('/') === '全部/不符合项/已转隐患/已转三违', '�
 step(!recTxt.includes('登记问题（'), '问题汇总不再单列「登记问题」');
 step(recTxt.includes('草稿箱'), '问题汇总含草稿箱入口');
 step(!(await page.locator('#sqDock').isVisible()), 'SQ-C04：dock 登记问题/登记三违按钮已移除');
-const ncCardBtns = (await page.locator('#appPage .sq-iss-card').first().locator('.mini-btn').allTextContents()).map(t => t.trim());
+const ncCard = page.locator('#appPage .sq-iss-card').filter({ has: page.locator('[data-sqapp="nc-transfer"]') }).first();
+const ncCardBtns = (await ncCard.locator('.mini-btn').allTextContents()).map(t => t.trim());
 step(ncCardBtns.join('/') === '编辑/转隐患/转三违', '不符合项卡片：编辑 + 转隐患 + 转三违（' + ncCardBtns.join('/') + '）');
-const ncBtnStyle = await page.evaluate(() => {
-  const card = document.querySelector('#appPage .sq-iss-card');
-  return [...card.querySelectorAll('.nc-ops .mini-btn')].map(b => {
-    const cs = getComputedStyle(b);
-    return { t: b.textContent.trim(), bg: cs.backgroundColor };
-  });
-});
+const ncBtnStyle = await ncCard.evaluate(card => [...card.querySelectorAll('.nc-ops .mini-btn')].map(b => {
+  const cs = getComputedStyle(b);
+  return { t: b.textContent.trim(), bg: cs.backgroundColor };
+}));
 step(ncBtnStyle.find(b => b.t === '转隐患').bg === 'rgb(255, 248, 238)' && ncBtnStyle.find(b => b.t === '转三违').bg === 'rgb(255, 243, 241)' && ncBtnStyle.find(b => b.t === '编辑').bg === 'rgba(0, 0, 0, 0)', '卡片操作配色：编辑透明、转隐患橙、转三违红（无蓝色主按钮）');
 // 转隐患（复用隐患排查模块表单）
 await page.locator('#appPage [data-sqapp="nc-transfer"]').first().click(); await sleep(500);
@@ -641,16 +645,14 @@ step((await tipT()).includes('实测实量」页签'), '包保讲解后指示打
 await page.locator('#sqApp .el-tabs__item', { hasText: '实测实量' }).click(); await sleep(900);
 step((await tipT()).includes('查看明细'), '指示打开查看明细');
 await page.locator('#sqApp .sq-dyn-nc button', { hasText: '查看明细' }).first().click(); await sleep(900);
-step((await tipT()).includes('逐条对照与转问题'), '明细讲解（标准/现状并列 + 转问题）');
+step((await tipT()).includes('逐条对照与转出'), '明细讲解（标准/现状并列 + 转隐患/转三违）');
 await page.locator('#sqApp .el-drawer:visible button', { hasText: '关闭' }).first().click(); await sleep(900);
-step((await tipT()).includes('问题隐患」页签'), '指示打开问题隐患页签');
-await page.locator('#sqApp .el-tabs__item', { hasText: '问题隐患' }).click(); await sleep(900);
-step((await tipT()).includes('登记问题」'), '指示打开登记问题');
-await page.locator('[data-sq-guide="dyn-iss-add"]').click(); await sleep(1000);
-step((await tipT()).includes('不强制关联清单'), '问题表单讲解');
-await page.locator('#sqApp .el-dialog:visible button', { hasText: '取消' }).first().click(); await sleep(900);
-step((await tipT()).includes('三违」页签'), '指示打开三违页签');
-await page.locator('#sqApp .el-tabs__item', { hasText: '三违' }).click(); await sleep(900);
+step((await tipT()).includes('已转隐患」页签'), '指示打开已转隐患页签');
+await page.locator('#sqApp .el-tabs__item', { hasText: '已转隐患' }).click(); await sleep(1200);
+step((await tipT()).includes('二选一'), '④ 转隐患 / 转三违 二选一讲解');
+await gnext(); await sleep(900);
+step((await tipT()).includes('已转三违」页签'), '指示打开已转三违页签');
+await page.locator('#sqApp .el-tabs__item', { hasText: '已转三违' }).click(); await sleep(900);
 step((await tipT()).includes('⑥ 三违整治'), '三违页签讲解（⑤⑦⑧线下/外部动作，引导跳过页面）');
 await gnext();
 step((await tipT()).includes('APP 实测实量'), '引导直接切到 APP 实测实量（⑤⑦⑧线下/外部步骤已并入讲解）');
@@ -665,7 +667,7 @@ step((await tipT()).includes('组长汇总核查'), 'APP 汇总核查讲解步�
 await gnext();
 step((await tipT()).includes('历史检查'), 'APP 历史检查步（归档回看）');
 await gnext();
-step((await tipT()).includes('演示完成') && (await page.locator('.sq-gtip .t em').textContent()).includes('22'), '引导末步：演示完成（22 步全流程，含②责任包保）');
+step((await tipT()).includes('演示完成') && (await page.locator('.sq-gtip .t em').textContent()).includes('21'), '引导末步：演示完成（21 步全流程，含②责任包保）');
 
 /* ── 引导健壮性（2026-12-08）：集团身份启动 / 抽屉开着点下一步 / 目标在视口外 ── */
 await page.locator('[data-sqg="next"]').click(); await sleep(600); /* 完成 → 停止 */
