@@ -101,6 +101,7 @@
       removeBaseSide();
       if(sq)sq.hidden=true;
       if(bp)bp.hidden=true;
+      var spp=document.getElementById('sqPrdPage');if(spp){spp.hidden=true;window.__sqPrdOn=false;}
       main.style.display='';
       if(t==='三违管理'&&window.qaEnterSanwei)window.qaEnterSanwei();
     }
@@ -158,18 +159,62 @@
       });
     });
     html+='</ul>';
+    /* 侧栏底部：产品需求文档入口（2026-12-09 移交版 PRD） */
+    html+='<div class="qa-sw-side-foot"><button type="button" class="qa-sw-side-doc'+(window.__sqPrdOn?' active':'')+'" data-sq-doc="1"><svg class="icon"><use href="#i-book"/></svg><span>产品需求文档</span></button></div>';
     sqSideEl.innerHTML=html;
     sb.appendChild(sqSideEl);
     sb.classList.add('sw-mode');
   }
   document.addEventListener('click',function(e){
+    var db=e.target.closest('[data-sq-doc]');
+    if(db&&window.sqPrdOpen){window.sqPrdOpen();return}
     var gb=e.target.closest('[data-sq-nav-group]');
     if(gb){var lb=gb.getAttribute('data-sq-nav-group');SQ_NAV_OPEN[lb]=(SQ_NAV_OPEN[lb]===false);renderSqSide();return}
     var mb=e.target.closest('[data-sq-menu]');
-    if(mb&&window.SQStore){window.SQStore.ui.page=mb.getAttribute('data-sq-menu');renderSqSide()}
+    if(mb&&window.SQStore){
+      if(window.__sqPrdOn&&window.sqPrdExit)window.sqPrdExit();
+      window.SQStore.ui.page=mb.getAttribute('data-sq-menu');renderSqSide();
+    }
   });
 
   window.sqRenderSide=renderSqSide;
+
+  /* ---------- 双全日 PRD 独立页（#sqPrdPage）：与 #sqPage 互斥，入口在双全日侧栏底部 ---------- */
+  (function(){
+    var mounted=false;
+    function ensure(){
+      if(mounted)return true;
+      var t=document.getElementById('sq-prd-tpl'),page=document.getElementById('sqPrdPage');
+      if(!t||!page)return false;
+      page.innerHTML=t.textContent;mounted=true;
+      page.addEventListener('click',function(e){
+        if(e.target.closest('[data-sqprd-back]')){window.sqPrdExit();return}
+        var n=e.target.closest('[data-sqprd-nav]');
+        if(n){var sec=page.querySelector(n.getAttribute('data-sqprd-nav'));if(sec)sec.scrollIntoView({behavior:'smooth',block:'start'})}
+      });
+      return true;
+    }
+    window.sqPrdOpen=function(){
+      if(!ensure())return;
+      window.__sqPrdOn=true;
+      var sq=document.getElementById('sqPage'),page=document.getElementById('sqPrdPage');
+      if(sq)sq.hidden=true;
+      if(page)page.hidden=false;
+      renderSqSide();
+      var f=document.querySelector('.qa-sq-fab');if(f)f.style.display='none';
+      var body=document.getElementById('sqPrdBody');if(body)body.scrollTop=0;
+    };
+    window.sqPrdExit=function(){
+      if(!window.__sqPrdOn)return;
+      window.__sqPrdOn=false;
+      var sq=document.getElementById('sqPage'),page=document.getElementById('sqPrdPage');
+      if(page)page.hidden=true;
+      if(sq)sq.hidden=false;
+      renderSqSide();
+      var f=document.querySelector('.qa-sq-fab');
+      if(f&&(!window.SQStore||window.SQStore.ui.role!=='worker'))f.style.display='block';
+    };
+  })();
 
   /* ===== 基本信息侧栏（地点清单 / 登录日志；与三违、双全日侧栏同位互斥） ===== */
   var BASE_NAV=[['地点清单','#i-list'],['平台使用情况','#i-chart']];

@@ -25,6 +25,16 @@ step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 3,
 await page.locator('[data-sq-nav-group="清单梳理"]').click(); await sleep(300);
 step((await page.locator('.qa-sw-side-nav button[data-sq-menu]').count()) === 6, '分组可展开（恢复子项）');
 step(!(await page.locator('#sqApp .sq-stepbar').count()), '步骤横幅已移除');
+// 移交版 PRD（2026-12-09）：入口在双全日侧栏底部，与业务页互斥
+const prdBtn = page.locator('.sidebar .qa-sw-side-foot button');
+step((await prdBtn.textContent()).includes('产品需求文档'), '双全日侧栏底部有「产品需求文档」入口');
+await prdBtn.click(); await sleep(600);
+step(await page.locator('#sqPrdPage').isVisible() && !(await page.locator('#sqPage').isVisible()), 'PRD 页打开且业务页隐藏（互斥）');
+step((await page.locator('#sqPrdPage .prd-body section').count()) === 10, '双全日 PRD 共 10 章');
+const prdTxt = await page.locator('#sqPrdPage').textContent();
+step(prdTxt.includes('二选一') && prdTxt.includes('责任包保') && prdTxt.includes('22 步'), 'PRD 覆盖转出二选一 / 包保 / 演示 22 步');
+await page.locator('#sqPrdPage [data-sqprd-back]').click(); await sleep(500);
+step(await page.locator('#sqPage').isVisible() && !(await page.locator('#sqPrdPage').isVisible()), '「返回双全日」回到业务页');
 step((await page.locator('#sqApp .sq-metrics').first().locator('article').count()) === 6, '总览 6 指标（3×2 排满）');
 step((await page.locator('#sqApp .sq-wb-card').count()) === 8, '八步工作台 8 张步骤卡');
 const wbTxt = await page.locator('#sqApp .sq-wb-grid').textContent();
