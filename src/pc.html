@@ -6170,6 +6170,9 @@ body.app-on .nc-ops .mini-btn.to-sw:active{background:#fde5e2}
 .sq-gtip .t{font-weight:700;margin-bottom:6px}
 .sq-gtip .t em{font-style:normal;color:#1668fa;margin-right:6px}
 .sq-gtip .d{color:#4e5969;line-height:1.7}
+.sq-gtip .d .dl{margin:0}
+.sq-gtip .d .dl+.dl{margin-top:7px}
+.sq-gtip .d .dl b{display:inline-block;margin-right:2px;color:#1668fa;font-weight:600}
 .sq-gtip .ops{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
 .sq-gtip .mini-btn{height:32px;padding:0 14px}
 /* APP 进入身份选择 + 模块内角色胶囊 */
@@ -10098,28 +10101,28 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
   function appTab(t){ if(window.qaSetMode)window.qaSetMode('app'); if(window.applyAppRole)window.applyAppRole('member'); setTimeout(function(){ if(window.sqApp){window.sqApp.enter();window.sqApp.go(t);} },160); }
   /* 移交版说明口径（2026-12-09）：每步写清「功能 / 流程 / 要点」，供接手的产品经理照着讲、照着查 */
   var STEPS=[
-    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'八步工作台 · 全局',desc:'功能：按 55 号文八步动线组织月度工作——①清单梳理 ②责任包保 ③实测排查 ④隐患整改 ⑤系统优化 ⑥三违整治 ⑦监督督查 ⑧考核激励。六张指标卡＝本月计划 / 地点覆盖率 / 检查项进度 / 不符合项 / 登记问题（含待评定）/ 三违（双全日来源）。要点：⑤⑦⑧是线下会议与外部动作，卡片只做导航与说明，不代判状态。'},
-    {mode:'pc',page:'检查标准',target:function(){return guideSel('.sq-std-el-tree .el-tree-node__content')},title:'① 清单梳理 · 检查标准（标准库）',desc:'功能：50 份矿方检查表解析成 15 大系统 / 73 子系统 / 848 条执行标准，是全模块的底数。流程：左树按系统 → 子系统定位，右侧读该范围的执行标准（含判定方式：现场核实 / 实测 / 查记录），可按专项筛选。要点：标准库由安监科维护（新增 / 导入 Excel），条文原文不得杜撰；条目行首序号已在入库时清洗。'},
-    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return rowBtn('预览')},title:'① 请点开「检查表预览」',desc:'功能：每个地点配「查哪些子系统」，预览即逐条检查项。流程：请点第一行「1301采面」的「预览」（我会等你打开）。要点：地点清单来自「基本信息」主数据，检查表只引用不再重录；新增地点后回来重新配置即可。',wait:function(){return !!dlgEl('检查表预览')}},
-    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return dlgBtn('关闭')},title:'① 检查表预览 · 纸质 8 列口径',desc:'功能：预览按纸质检查表口径直出 8 列——主系统 / 子系统 / 检查内容 / 执行标准 / 符合要求打√ / 现状描述及存在问题 / 检查人 / 备注。流程：单地点默认按检查内容抽代表项（上限 80 条），可在配置里改选子系统；配置完点「生成并导出检查表」批量出 xlsx。要点：计划发布时锁定快照，之后改标准不影响已发布月份。看完点「关闭」继续。',waitClose:'检查表预览'},
-    {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'功能：一个月一张计划，把地点分到各检查组，是月度工作的起点。流程：请点列表左上「新建计划」（也可复制上月）。要点：核心操作统一放表格工具行左侧，导入导出在右；集团端可跨矿查看但只有矿端能建。',wait:function(){return !!dlgEl('月度计划')}},
-    {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'② 计划表单 · 关键字段与状态',desc:'功能：只填月份 + 检查组（组长必选、组员可多选，组名自动编号）；检查路线可上下移动排序。流程：保存草稿 → 保存并发布（锁检查表快照）→ 组员进场检查 → 完成总结归档。要点：启动会 / 预备会 / 总结会是线下会议，系统不登记节点日期；状态只有 编制中 → 进行中 → 已总结，列表可按月份 / 状态筛选。看完点「取消」退出。',waitClose:'月度计划'},
-    {mode:'pc',page:'包保管理',target:function(){return guideSel('.pkg-tree-bar')},title:'② 责任包保 · 三级包保台账',desc:'功能：包保人 × 对象三级落地——网格区域 → 巷道（采面 / 掘进面 / 其他巷道）→ 设备。流程：新增巷道选所属网格区域，新增设备先选网格区域（片区再选巷道），设备清单按所选巷道过滤；采面 / 掘进面挂规定巡查次数，点「巡查登记」先确认巡查时间再计次。要点：包保人必填，树上只列已建包保关系的对象（无「未落实」）；导出「包保责任划分表」交矿方签字。'},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'功能：本月动态＝实测实量 / 问题隐患 / 三违（双全日来源）三页签，全部数据来自 APP 现场点检。流程：请点「实测实量」页签。要点：本页只列不符合条目，各地点完整进度看上方「检查组进度」表（含组长、组员）。',waitTab:'实测实量'},
-    {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'功能：钻进一个地点看逐条检查结果。流程：请点第一行「1470回风大巷」的「查看明细」。要点：PC 只读+转问题，改判与补录在 APP 现场完成。',wait:function(){return !!dlgEl('排查明细')}},
-    {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'③ 明细 · 逐条对照与转问题',desc:'功能：逐条并列「执行标准」与「现状描述」（符合也留痕、未检标未检查），右侧判定结果与检查人。流程：不符合项可直接「转问题」进入第④步。要点：现状描述由点检人现场填写（判符合时先弹弹窗、复制标准后按实测改），这是向矿方解释「检查不是打勾」的关键。看完点「关闭」继续。',waitClose:'排查明细'},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「问题隐患」页签',desc:'功能：当月登记问题台账（编号 / 日期 / 组 / 地点 / 描述 / 来源 / 定级 / 附件），可就地登记、编辑、转隐患。流程：请点「问题隐患」页签。要点：列表不单列状态列，待评定数量看页签与指标卡；来源分现场不符合 / 手工登记 / 监管督查。',waitTab:'问题隐患'},
-    {mode:'pc',page:'双全日总览',target:function(){return guideSel('[data-sq-guide="dyn-iss-add"]')},title:'④ 请点开「登记问题」',desc:'功能：把现场发现（含督查）的问题先记下来，再走五定。流程：请点「登记问题」打开表单（我会等你打开）。要点：登记即进入台账，状态为待评定，评定 → 转五定 → 闭环。',wait:function(){return !!dlgEl('登记问题')}},
-    {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚');setVal(fieldInput('整改建议'),'安设隔水棚，将淋水引至排水沟')},target:function(){return dlgBtn('取消')},title:'④ 登记问题 · 不强制关联清单',desc:'功能：地点 / 问题描述 / 整改建议是常用三项，其余（关联标准、五定责任人、期限）可后补。流程：已模拟填写，点「取消」退出（演示不落库）。要点：不强制关联清单条款——条款映射放在预备会评定环节，避免现场卡壳。',waitClose:'登记问题'},
-    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'功能：本月双全日查出的三违，字段与三违台账完全一致（日期 / 姓名 / 部门 / 依据·地点 / 级别·性质 / 金额 / 收缴 / 学习状态）。流程：请点「三违」页签。要点：登记 / 开单仍在三违管理模块，本页可看详情、做缴纳登记与组织学习。',waitTab:'三违'},
-    {mode:'pc',page:'双全日总览',target:function(){return guideSel('.sq-dyn-sw .sw-sub')},title:'⑥ 三违整治 · 只读联动三违模块',desc:'功能：按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总，金额与收缴状态从三违台账带出。流程：不符合项在 APP 就地「转三违」即进这里。要点：转隐患与转三违二选一，转了就不再重复出按钮，避免一事两罚；⑤系统优化（预备会定清单修改）、⑧考核激励（总结会发奖励）为线下动作。'},
-    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量（进场）',desc:'功能：组员进场后的主界面——本组任务卡 + 地点 / 检查项双进度。流程：进入即自动预下载本组检查表（井下班中可离线）；地点清单有变点「重新同步」；临时地点用「离线新增个人检查地点」，也可删除本组某个地点。要点：删除只影响本组任务、已有记录不丢。'},
-    {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 请点「开始检查」',desc:'流程：请点第一处地点「1470回风大巷」的「继续检查」。要点：每检查完一个地点先「离线保存」（底部吸底），全部地点保存后「提交检查结果」才可点。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
-    {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 逐项确认 · 判定留痕',desc:'功能：按子系统分组列检查项，可一键「全部符合」，演示可用「模拟符合」。流程：点「符合」先弹「现状描述」——已复制执行标准，按实测改完再记为符合，事后还能在对比块右侧「编辑」；点「不符合」填现状 + 整改建议，可就地转隐患 / 转三违（二选一）。要点：判定必须留痕，这是复查与考核的证据。'},
-    {mode:'app',tab:'check',place:'1470回风大巷',target:'[data-sqapp="save"]',title:'③ 离线保存与提交',desc:'功能：断网也能检，数据先落本地。流程：点吸底「离线保存」回上一页 → 全部地点保存后「提交检查结果」→ 二次确认 → 上传进度。要点：未保存完不能提交；提交后本组进入组长汇总核查。'},
-    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 组长汇总核查 · 复核与签字',desc:'功能：组长对本组结果把关。流程：编辑不符合项（同步问题记录）或删除误报（该项按符合计）→ 横屏手写签字 → 确认提交核查。要点：未签字不能提交；签字后本组结果冻结，进入各组汇总（8 组）与「检查结果」页。'},
-    {mode:'app',home:true,target:function(){return document.querySelector('[data-sqapp-history]')},title:'APP 历史检查 · 归档回看',desc:'功能：已归档月份的结果留档。流程：工作台「历史检查」→ 选月份 → 结果页（归档指标 / 按组数据 / 问题清单）。要点：矿端只看本矿，集团端可跨矿筛选，数据按矿隔离；归档后不可改。'},
-    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'八步闭环：④问题评定（五定）→⑤预备会定清单修改（线下）→⑧总结会考核激励（线下，通报隐患与三违查处、发月度奖励），当月即闭环。移交提示：侧栏底部「产品需求文档」是本模块 PRD；演示数据可用右上「模拟数据」重建，讲解口径以 PRD 为准。',end:true}
+    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'八步工作台 · 全局',desc:'功能：按 55 号文八步动线组织月度工作——①清单梳理 ②责任包保 ③实测排查 ④隐患整改 ⑤系统优化 ⑥三违整治 ⑦监督督查 ⑧考核激励。六张指标卡＝本月计划 / 地点覆盖率 / 检查项进度 / 不符合项 / 登记问题（含待评定）/ 三违（双全日来源）。\n要点：⑤⑦⑧是线下会议与外部动作，卡片只做导航与说明，不代判状态。'},
+    {mode:'pc',page:'检查标准',target:function(){return guideSel('.sq-std-el-tree .el-tree-node__content')},title:'① 清单梳理 · 检查标准（标准库）',desc:'功能：50 份矿方检查表解析成 15 大系统 / 73 子系统 / 848 条执行标准，是全模块的底数。\n流程：左树按系统 → 子系统定位，右侧读该范围的执行标准（含判定方式：现场核实 / 实测 / 查记录），可按专项筛选。\n要点：标准库由安监科维护（新增 / 导入 Excel），条文原文不得杜撰；条目行首序号已在入库时清洗。'},
+    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return rowBtn('预览')},title:'① 请点开「检查表预览」',desc:'功能：每个地点配「查哪些子系统」，预览即逐条检查项。\n流程：请点第一行「1301采面」的「预览」（我会等你打开）。\n要点：地点清单来自「基本信息」主数据，检查表只引用不再重录；新增地点后回来重新配置即可。',wait:function(){return !!dlgEl('检查表预览')}},
+    {mode:'pc',page:'检查表',ct:'地点检查表',target:function(){return dlgBtn('关闭')},title:'① 检查表预览 · 纸质 8 列口径',desc:'功能：预览按纸质检查表口径直出 8 列——主系统 / 子系统 / 检查内容 / 执行标准 / 符合要求打√ / 现状描述及存在问题 / 检查人 / 备注。\n流程：单地点默认按检查内容抽代表项（上限 80 条），可在配置里改选子系统；配置完点「生成并导出检查表」批量出 xlsx。\n要点：计划发布时锁定快照，之后改标准不影响已发布月份。\n看完点「关闭」继续。',waitClose:'检查表预览'},
+    {mode:'pc',page:'月度计划',target:function(){return pageBtn(0)},title:'② 请点开「新建月度计划」',desc:'功能：一个月一张计划，把地点分到各检查组，是月度工作的起点。\n流程：请点列表左上「新建计划」（也可复制上月）。\n要点：核心操作统一放表格工具行左侧，导入导出在右；集团端可跨矿查看但只有矿端能建。',wait:function(){return !!dlgEl('月度计划')}},
+    {mode:'pc',page:'月度计划',fill:function(){setVal(fieldInput('计划名称'),'12月双全日检查计划')},target:function(){return dlgBtn('取消')},title:'② 计划表单 · 关键字段与状态',desc:'功能：只填月份 + 检查组（组长必选、组员可多选，组名自动编号）；检查路线可上下移动排序。\n流程：保存草稿 → 保存并发布（锁检查表快照）→ 组员进场检查 → 完成总结归档。\n要点：启动会 / 预备会 / 总结会是线下会议，系统不登记节点日期；状态只有 编制中 → 进行中 → 已总结，列表可按月份 / 状态筛选。\n看完点「取消」退出。',waitClose:'月度计划'},
+    {mode:'pc',page:'包保管理',target:function(){return guideSel('.pkg-tree-bar')},title:'② 责任包保 · 三级包保台账',desc:'功能：包保人 × 对象三级落地——网格区域 → 巷道（采面 / 掘进面 / 其他巷道）→ 设备。\n流程：新增巷道选所属网格区域，新增设备先选网格区域（片区再选巷道），设备清单按所选巷道过滤；采面 / 掘进面挂规定巡查次数，点「巡查登记」先确认巡查时间再计次。\n要点：包保人必填，树上只列已建包保关系的对象（无「未落实」）；导出「包保责任划分表」交矿方签字。'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('实测实量')},title:'③ 请点开「实测实量」页签',desc:'功能：本月动态＝实测实量 / 问题隐患 / 三违（双全日来源）三页签，全部数据来自 APP 现场点检。\n流程：请点「实测实量」页签。\n要点：本页只列不符合条目，各地点完整进度看上方「检查组进度」表（含组长、组员）。',waitTab:'实测实量'},
+    {mode:'pc',page:'双全日总览',target:function(){return rowBtn('查看明细')},title:'③ 请点开「查看明细」',desc:'功能：钻进一个地点看逐条检查结果。\n流程：请点第一行「1470回风大巷」的「查看明细」。\n要点：PC 只读+转问题，改判与补录在 APP 现场完成。',wait:function(){return !!dlgEl('排查明细')}},
+    {mode:'pc',page:'双全日总览',target:function(){return dlgBtn('关闭')},title:'③ 明细 · 逐条对照与转问题',desc:'功能：逐条并列「执行标准」与「现状描述」（符合也留痕、未检标未检查），右侧判定结果与检查人。\n流程：不符合项可直接「转问题」进入第④步。\n要点：现状描述由点检人现场填写（判符合时先弹弹窗、复制标准后按实测改），这是向矿方解释「检查不是打勾」的关键。\n看完点「关闭」继续。',waitClose:'排查明细'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('问题隐患')},title:'④ 请点开「问题隐患」页签',desc:'功能：当月登记问题台账（编号 / 日期 / 组 / 地点 / 描述 / 来源 / 定级 / 附件），可就地登记、编辑、转隐患。\n流程：请点「问题隐患」页签。\n要点：列表不单列状态列，待评定数量看页签与指标卡；来源分现场不符合 / 手工登记 / 监管督查。',waitTab:'问题隐患'},
+    {mode:'pc',page:'双全日总览',target:function(){return guideSel('[data-sq-guide="dyn-iss-add"]')},title:'④ 请点开「登记问题」',desc:'功能：把现场发现（含督查）的问题先记下来，再走五定。\n流程：请点「登记问题」打开表单（我会等你打开）。\n要点：登记即进入台账，状态为待评定，评定 → 转五定 → 闭环。',wait:function(){return !!dlgEl('登记问题')}},
+    {mode:'pc',page:'双全日总览',fill:function(){setVal(fieldInput('地点'),'1470回风大巷');setVal(fieldInput('问题描述'),'皮带 H 架处电缆上方有淋水，未安设隔水棚');setVal(fieldInput('整改建议'),'安设隔水棚，将淋水引至排水沟')},target:function(){return dlgBtn('取消')},title:'④ 登记问题 · 不强制关联清单',desc:'功能：地点 / 问题描述 / 整改建议是常用三项，其余（关联标准、五定责任人、期限）可后补。\n流程：已模拟填写，点「取消」退出（演示不落库）。\n要点：不强制关联清单条款——条款映射放在预备会评定环节，避免现场卡壳。',waitClose:'登记问题'},
+    {mode:'pc',page:'双全日总览',target:function(){return tabBtnTxt('三违')},title:'⑥ 请点开「三违」页签',desc:'功能：本月双全日查出的三违，字段与三违台账完全一致（日期 / 姓名 / 部门 / 依据·地点 / 级别·性质 / 金额 / 收缴 / 学习状态）。\n流程：请点「三违」页签。\n要点：登记 / 开单仍在三违管理模块，本页可看详情、做缴纳登记与组织学习。',waitTab:'三违'},
+    {mode:'pc',page:'双全日总览',target:function(){return guideSel('.sq-dyn-sw .sw-sub')},title:'⑥ 三违整治 · 只读联动三违模块',desc:'功能：按工作失职 / 工程质量 / 违反劳动纪律 / 违章作业四类汇总，金额与收缴状态从三违台账带出。\n流程：不符合项在 APP 就地「转三违」即进这里。\n要点：转隐患与转三违二选一，转了就不再重复出按钮，避免一事两罚；⑤系统优化（预备会定清单修改）、⑧考核激励（总结会发奖励）为线下动作。'},
+    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 实测排查 · APP 实测实量（进场）',desc:'功能：组员进场后的主界面——本组任务卡 + 地点 / 检查项双进度。\n流程：进入即自动预下载本组检查表（井下班中可离线）；地点清单有变点「重新同步」；临时地点用「离线新增个人检查地点」，也可删除本组某个地点。\n要点：删除只影响本组任务、已有记录不丢。'},
+    {mode:'app',tab:'task',target:'[data-sqapp-place]',title:'③ 请点「开始检查」',desc:'\n流程：请点第一处地点「1470回风大巷」的「继续检查」。\n要点：每检查完一个地点先「离线保存」（底部吸底），全部地点保存后「提交检查结果」才可点。',wait:function(){return window.SQAPP&&window.SQAPP.tab==='check'}},
+    {mode:'app',tab:'check',place:'1470回风大巷',target:'.sq-sub-card',title:'③ 逐项确认 · 判定留痕',desc:'功能：按子系统分组列检查项，可一键「全部符合」，演示可用「模拟符合」。\n流程：点「符合」先弹「现状描述」——已复制执行标准，按实测改完再记为符合，事后还能在对比块右侧「编辑」；点「不符合」填现状 + 整改建议，可就地转隐患 / 转三违（二选一）。\n要点：判定必须留痕，这是复查与考核的证据。'},
+    {mode:'app',tab:'check',place:'1470回风大巷',target:'[data-sqapp="save"]',title:'③ 离线保存与提交',desc:'功能：断网也能检，数据先落本地。\n流程：点吸底「离线保存」回上一页 → 全部地点保存后「提交检查结果」→ 二次确认 → 上传进度。\n要点：未保存完不能提交；提交后本组进入组长汇总核查。'},
+    {mode:'app',tab:'task',target:'.sq-taskcard',title:'③ 组长汇总核查 · 复核与签字',desc:'功能：组长对本组结果把关。\n流程：编辑不符合项（同步问题记录）或删除误报（该项按符合计）→ 横屏手写签字 → 确认提交核查。\n要点：未签字不能提交；签字后本组结果冻结，进入各组汇总（8 组）与「检查结果」页。'},
+    {mode:'app',home:true,target:function(){return document.querySelector('[data-sqapp-history]')},title:'APP 历史检查 · 归档回看',desc:'功能：已归档月份的结果留档。\n流程：工作台「历史检查」→ 选月份 → 结果页（归档指标 / 按组数据 / 问题清单）。\n要点：矿端只看本矿，集团端可跨矿筛选，数据按矿隔离；归档后不可改。'},
+    {mode:'pc',page:'双全日总览',target:'.sq-workbench',title:'演示完成 · 回到工作台',desc:'八步闭环：④问题评定（五定）→⑤预备会定清单修改（线下）→⑧总结会考核激励（线下，通报隐患与三违查处、发月度奖励），当月即闭环。\n移交提示：侧栏底部「产品需求文档」是本模块 PRD；演示数据可用右上「模拟数据」重建，讲解口径以 PRD 为准。',end:true}
   ];
   var G={on:false,i:-1,tip:null,box:null,timer:null};
   function clear(){if(G.tabOff){G.tabOff();G.tabOff=null}if(G.timer){clearInterval(G.timer);G.timer=null}if(G.tip){G.tip.remove();G.tip=null}if(G.box){G.box.remove();G.box=null}}
@@ -10177,13 +10180,22 @@ var SQ_PLACE_SEED=(window.BASEStore?window.BASEStore.seedMap('红果煤矿'):{})
       }
     }, s.mode==='app'?420:260);
   }
+  /* 说明分段（2026-12-10）：desc 用 \n 分段，渲染成带标签的小段，便于讲读 */
+  function descHtml(txt){
+    return String(txt||'').split('\n').map(function(line){
+      var l=line.trim();if(!l)return '';
+      var m=/^(功能|流程|要点|闭环|移交|演示)[：:]/.exec(l);
+      if(m)return '<div class="dl"><b>'+esc(m[1])+'</b>'+esc(l.slice(m[1].length))+'</div>';
+      return '<div class="dl">'+esc(l)+'</div>';
+    }).join('');
+  }
   function drawStep(s){
     if(!G.on)return;
     if(G.tip){G.tip.remove();G.tip=null}
     if(G.box){G.box.remove();G.box=null}
     var tip=document.createElement('div');tip.className='sq-gtip';
     var pct=(G.i+1)+' / '+STEPS.length;
-    tip.innerHTML='<div class="t"><em>第'+pct+'步</em>'+esc(s.title)+'</div><div class="d">'+esc(s.desc)+'</div>'
+    tip.innerHTML='<div class="t"><em>第'+pct+'步</em>'+esc(s.title)+'</div><div class="d">'+descHtml(s.desc)+'</div>'
       +'<div class="ops"><button class="mini-btn" data-sqg="stop">结束演示</button><button class="mini-btn primary" data-sqg="next">'+(s.end?'完成':'下一步')+'</button></div>';
     document.body.appendChild(tip);G.tip=tip;
     var target=typeof s.target==='function'?s.target():document.querySelector(s.target);
